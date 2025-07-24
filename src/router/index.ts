@@ -1,23 +1,54 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import MainLayout from '@/components/layout/MainLayout.vue'
+import TrainingPlanDetailView from '@/views/TrainingPlanDetailView.vue'
+import TrainingPlansView from '@/views/TrainingPlansView.vue'
+
+const routes = [
+  {
+    path: '/',
+    component: MainLayout,
+    children: [
+      {
+        path: '',
+        redirect: '/training-plans'
+      },
+      {
+        path: 'training-plans',
+        name: 'TrainingPlans',
+        component: TrainingPlansView,
+        meta: {
+          title: 'My Workouts',
+          subtitle: 'Build your perfect training routine',
+          showBottomNav: true
+        }
+      },
+      {
+        path: 'training-plan/:id',
+        name: 'TrainingPlanDetail',
+        component: TrainingPlanDetailView,
+        props: true,
+        meta: {
+          title: 'Workout',
+          subtitle: 'your workout',
+          showBottomNav: false,
+          showBack: true
+        }
+      }
+    ]
+  },
+  {
+    path: '/training-plan',
+    redirect: '/training-plans'
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/training-plans'
+  }
+]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-    },
-    {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
-    },
-  ],
+  routes
 })
 
 export default router

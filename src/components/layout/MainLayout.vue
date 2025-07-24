@@ -1,0 +1,61 @@
+<template>
+    <div class="min-h-screen bg-gray-900">
+        <!-- Dynamic Header -->
+        <AppHeader :title="headerTitle" :subtitle="headerSubtitle" :show-back="showBackButton" @back="handleBack" />
+
+        <!-- Main Content Area -->
+        <main>
+            <router-view />
+        </main>
+
+        <!-- Bottom Navigation -->
+        <!--  <BottomNavigation v-if="showBottomNav" :active-tab="currentTab" /> -->
+    </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AppHeader from '@/components/layout/AppHeader.vue'
+
+const route = useRoute()
+const router = useRouter()
+
+// Computed properties based on current route
+const headerTitle = computed(() => {
+    return route.meta.title || 'Fitness App'
+})
+
+const headerSubtitle = computed(() => {
+    return route.meta.subtitle || ''
+})
+
+const showBackButton = computed(() => {
+    return route.meta.showBack || false
+})
+
+const showBottomNav = computed(() => {
+    return route.meta.showBottomNav !== false // Show by default unless explicitly false
+})
+
+const currentTab = computed(() => {
+    // Map route names to tab names
+    const tabMap = {
+        'Home': 'home',
+        'Workouts': 'workouts',
+        'Progress': 'progress',
+        'Settings': 'settings'
+    }
+    return tabMap[route.name] || 'home'
+})
+
+// Handle back button
+const handleBack = () => {
+    if (window.history.length > 1) {
+        router.go(-1) // Go back in history
+    } else {
+        router.push('/') // Fallback to home
+    }
+}
+
+</script>
