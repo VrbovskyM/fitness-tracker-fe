@@ -6,7 +6,7 @@
 
             <div class="flex gap-1.5 items-center">
                 <div class="w-14">
-                    <input type="number" :value="track.weight || ''" @input="updateWeight($event.target.value)"
+                    <input type="number" v-model="localWeight"
                         class="w-full bg-gray-700 text-white text-xs font-normal px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none text-center"
                         placeholder="0" />
                 </div>
@@ -15,61 +15,49 @@
                 <span class="text-gray-400 text-xs">×</span>
 
                 <div class="w-10">
-                    <input type="number" :value="track.reps || ''" @input="updateReps($event.target.value)"
+                    <input type="number" v-model="localReps"
                         class="w-full bg-gray-700 text-white text-xs font-normal px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none text-center"
                         placeholder="0" />
                 </div>
                 <span class="text-gray-400 text-xs">reps</span>
-                <button @click="$emit('save')"
-                    class="w-10 h-6 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                </button>
+                <SaveButton size="small" variant="primary" :on-save="handleUpdate" />
             </div>
         </div>
 
         <!-- Second Row: Note and action -->
         <div class="flex gap-2 items-center">
-            <input type="text" :value="track.note || ''" @input="updateNote($event.target.value)"
+            <input type="text" v-model="localNote"
                 class="flex-1 bg-gray-700 text-white text-xs font-normal px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
                 placeholder="Add note..." />
-
-            <!-- <button @click="$emit('save')"
-                class="w-8 h-6 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-            </button> -->
         </div>
 
     </div>
 </template>
 
-<script setup>
-import { computed } from 'vue'
-import { useTheme } from '@/composables/useTheme'
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { ProgressTrack } from '@/models/ProgressTrackModel';
+import { progressApi } from '@/api/progressTrack'
+import SaveButton from '@/components/ui/SaveButton.vue'
 
-const { getSecondaryButtonColors, getPrimaryButtonColors } = useTheme()
+const props = defineProps<{
+    track: ProgressTrack
+}>()
 
-const props = defineProps({
-    track: {
-        type: Object,
-        required: true
-    }
-})
+// Local reactive state for form inputs
+const localWeight = ref(props.track.weight || 0)
+const localReps = ref(props.track.reps || 0)
+const localNote = ref(props.track.note || '')
 
-defineEmits(['edit', 'delete', 'save', 'update:weight', 'update:reps', 'update:note'])
+const handleUpdate = async (): Promise<boolean> => {
+    // Simple API call - SaveButton handles all UI states
+    const result = await progressApi.updateProgress({
+        id: props.track.id,
+        weight: localWeight.value,
+        reps: localReps.value,
+        note: localNote.value
+    })
 
-const updateWeight = (value) => {
-    $emit('update:weight', Number(value) || 0)
-}
-
-const updateReps = (value) => {
-    $emit('update:reps', Number(value) || 0)
-}
-
-const updateNote = (value) => {
-    $emit('update:note', value)
+    return result.success
 }
 </script>

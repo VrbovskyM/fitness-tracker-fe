@@ -1,20 +1,47 @@
 <template>
     <div class="h-full flex flex-col">
         <!-- Days Navigation (Horizontal) - Fixed -->
-        <DaysNavigation :days="workout.exerciseDays" :active-day-id="activeDayId" @select-day="handleDaySelect"
+        <DaysNavigation :days="exerciseDays" :active-day-id="activeDayId" @select-day="handleDaySelect"
             @add-day="handleAddDay" />
 
-        <!-- Selected Day Content - Scrollable -->
+        <!-- Exercises List -->
         <div class="px-5 py-6 overflow-y-auto flex-1">
 
-            <!-- Exercises List -->
-            <ExerciseList v-if="activeDay" :exercises="activeDay.exercises" :day-id="activeDayId"
-                @edit-exercise="handleEditExercise" @delete-exercise="handleDeleteExercise"
-                @add-progress="handleAddProgress" @show-graph="handleShowGraph" />
+            <div v-if="activeDay && activeDayId" class="space-y-3">
+                <!-- Reorder Mode Instructions -->
+                <ReorderHeader v-model="isReorderMode" title="Reorder Mode Active"
+                    description="Drag exercises to reorder them" />
 
-            <!-- Add Exercise Button - After exercises -->
+                <draggable v-model="localExercises" item-key="id" :disabled="!isReorderMode" tag="div" class="space-y-3"
+                    ghost-class="ghost-exercise" chosen-class="chosen-exercise" drag-class="drag-exercise">
+                    <template #item="{ element, index }">
+                        <div class="relative">
+                            <ExerciseCard :workoutExercise="element" :show-progress="getShowProgress()"
+                                :show-sets="getExerciseSetVisibility(element.id)" :is-reorder-mode="isReorderMode"
+                                @edit="!isReorderMode && handleEditExercise(element)"
+                                @delete="!isReorderMode && handleDeleteExercise(element.id)"
+                                @toggle-sets="!isReorderMode && handleToggleExerciseSets(element.id)"
+                                @change-color="!isReorderMode && handleChangeExerciseColor(element.id, $event)"
+                                @toggle-reorder="handleToggleReorder" />
+
+                            <!-- Modern divider between exercises -->
+                            <div v-if="index < localExercises.length - 1" class="flex items-center justify-center my-6">
+                                <div
+                                    class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700/50 to-transparent">
+                                </div>
+                                <div class="mx-4 w-2 h-2 rounded-full bg-gray-700/60"></div>
+                                <div
+                                    class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700/50 to-transparent">
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </draggable>
+            </div>
+
+            <!-- Add Exercise Button-->
             <div v-if="activeDay" class="mt-6">
-                <button @click="showAddExercise = true" :class="[
+                <button @click="handleAddExercise" :class="[
                     'w-full px-4 py-3 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2',
                     getSecondaryButtonColors('purple')
                 ]">
@@ -36,193 +63,263 @@
         </div>
     </div>
 </template>
-<script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+<script setup lang="ts">
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import draggable from 'vuedraggable'
 import DaysNavigation from '@/components/workout/DaysNavigation.vue'
-import ExerciseList from '@/components/workout/ExerciseList.vue'
+import ExerciseCard from '@/components/workout/ExerciseCard.vue'
+import ReorderHeader from '@/components/ui/ReorderHeader.vue'
 import { useTheme } from '@/composables/useTheme'
+import { useSortable } from '@/composables/useSortable'
+import { useWorkoutStore } from '@/stores/workout'
+import type { WorkoutExercise } from '@/models/WorkoutExerciseModel';
+import type { ExerciseDay } from '@/models/ExerciseDayModel';
+import mockData from '@/mocks'
+import type { TrainingPlan } from '@/models/TrainingPlanModel'
+import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
+import { ExerciseDayService } from '@/services/ExerciseDayService'
+import { TrainingPlanService } from '@/services/TrainingPlanService'
+import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
 
 const route = useRoute()
+const router = useRouter()
+const workoutStore = useWorkoutStore()
 const { getSecondaryButtonColors } = useTheme()
 
-// Props from router
-const workoutId = route.params.id
-
-// State
-const activeDayId = ref(null)
-const showAddExercise = ref(false)
-
-// Mock workout data (replace with API call later)
-const workout = ref({
-    id: 1,
-    name: 'Upper Body Power',
-    note: 'Focus on compound movements and progressive overload',
-    exerciseDays: [
-        {
-            id: 1,
-            name: 'Push Day',
-            exercises: [
-                {
-                    id: 1,
-                    name: 'Bench Press',
-                    note: 'Focus on form, control the weight',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 1, name: 'Working Set', weight: 185, reps: 5, note: 'RPE 8' },
-                        { id: 2, name: 'Backoff Set', weight: 155, reps: 8, note: 'Focus on form' }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: 'Bench Press',
-                    note: 'Focus on form, control the weight',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 1, name: 'Working Set', weight: 185, reps: 5, note: 'RPE 8' },
-                        { id: 2, name: 'Backoff Set', weight: 155, reps: 8, note: 'Focus on form' }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: 'Bench Press',
-                    note: 'Focus on form, control the weight',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 1, name: 'Working Set', weight: 185, reps: 5, note: 'RPE 8' },
-                        { id: 2, name: 'Backoff Set', weight: 155, reps: 8, note: 'Focus on form' }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: 'Bench Press',
-                    note: 'Focus on form, control the weight',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 1, name: 'Working Set', weight: 185, reps: 5, note: 'RPE 8' },
-                        { id: 2, name: 'Backoff Set', weight: 155, reps: 8, note: 'Focus on form' }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: 'Bench Press',
-                    note: 'Focus on form, control the weight',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 1, name: 'Working Set', weight: 185, reps: 5, note: 'RPE 8' },
-                        { id: 2, name: 'Backoff Set', weight: 155, reps: 8, note: 'Focus on form' }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: 'Bench Press',
-                    note: 'Focus on form, control the weight',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 1, name: 'Working Set', weight: 185, reps: 5, note: 'RPE 8' },
-                        { id: 2, name: 'Backoff Set', weight: 155, reps: 8, note: 'Focus on form' }
-                    ]
-                },
-
-                {
-                    id: 2,
-                    name: 'Overhead Press',
-                    note: 'Keep core tight, drive through heels',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 3, name: 'Working Set', weight: 135, reps: 5, note: 'Good depth' }
-                    ]
-                }
-            ]
-        },
-        {
-            id: 2,
-            name: 'Pull Day',
-            exercises: [
-                {
-                    id: 3,
-                    name: 'Deadlift',
-                    note: 'Keep back straight, drive through heels',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 4, name: 'Working Set', weight: 225, reps: 5, note: 'Perfect form' },
-                        { id: 5, name: 'Backoff Set', weight: 185, reps: 8, note: 'Speed work' }
-                    ]
-                },
-                {
-                    id: 4,
-                    name: 'Pull-ups',
-                    note: 'Full range of motion',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 6, name: 'Bodyweight', weight: 0, reps: 12, note: 'Clean reps' }
-                    ]
-                }
-            ]
-        },
-        {
-            id: 3,
-            name: 'Legs',
-            exercises: [
-                {
-                    id: 5,
-                    name: 'Squat',
-                    note: 'Go below parallel',
-                    imageUrl: null,
-                    progressTracks: [
-                        { id: 7, name: 'Working Set', weight: 205, reps: 5, note: 'Good depth' }
-                    ]
-                }
-            ]
-        },
-        {
-            id: 4,
-            name: 'Cardio',
-            exercises: []
-        }
-    ]
-})
+// Reactive
+const showDayProgress = ref<Record<number, boolean>>({})
+const exerciseVisibility = ref<Record<number, boolean>>({})
+const isReorderMode = ref<boolean>(false)
+const trainingPlan = ref<TrainingPlan | null>(null)
+const loading = ref(true)
+const error = ref<string | null>(null)
 
 // Computed
+const trainingPlanId = computed(() => Number(route.params.id))
+const exerciseDays = computed(() => trainingPlan.value?.exerciseDays ?? [])
+const activeDayId = computed({
+    get: () => trainingPlanId.value ? workoutStore.getActiveDayId(trainingPlanId.value) : null,
+    set: (value) => {
+        if (value != null && trainingPlanId.value) {
+            workoutStore.setActiveDayId(trainingPlanId.value, value)
+        }
+    }
+})
 const activeDay = computed(() => {
     if (!activeDayId.value) return null
-    return workout.value.exerciseDays.find(day => day.id === activeDayId.value)
+    return trainingPlan.value?.exerciseDays?.find(day => day.id === activeDayId.value) || null
+})
+
+// Use the sortable composable for exercise reordering (after activeDay is defined)
+const { localItems: localExercises } = useSortable({
+    sourceData: () => activeDay.value?.exercises || [],
+    onReorder: (reorderedExercises) => {
+        handleReorderExercises(reorderedExercises)
+    }
 })
 
 // Methods
-const handleDaySelect = (dayId) => {
-    activeDayId.value = dayId
+const handleDaySelect = (dayId: number) => {
+    if (activeDayId.value === dayId) {
+        // Toggle day progress visibility if clicking the same day
+        const currentDayProgress = showDayProgress.value[dayId] ?? true
+        showDayProgress.value[dayId] = !currentDayProgress
+
+        if (showDayProgress.value[dayId]) {
+            // If we're showing the day again, reset exercise visibility for this day's exercises
+            if (activeDay.value?.exercises) {
+                activeDay.value.exercises.forEach((exercise: WorkoutExercise) => {
+                    delete exerciseVisibility.value[exercise.id]
+                })
+            }
+        } else {
+            // If we're hiding the day, explicitly set all exercises to false for this day
+            if (activeDay.value?.exercises) {
+                activeDay.value.exercises.forEach((exercise: WorkoutExercise) => {
+                    exerciseVisibility.value[exercise.id] = false
+                })
+            }
+        }
+    } else {
+        activeDayId.value = dayId
+    }
 }
 
-const handleAddDay = () => {
-    console.log('Add new day')
-    // TODO: Show add day form
+const handleToggleExerciseSets = (exerciseId: number) => {
+    const currentState = exerciseVisibility.value[exerciseId] ?? true
+    exerciseVisibility.value[exerciseId] = !currentState
 }
 
-const handleEditExercise = (exercise) => {
-    console.log('Edit exercise:', exercise)
-    // TODO: Show edit exercise form
+// Handle toggle reorder mode from ExerciseCard
+const handleToggleReorder = () => {
+    isReorderMode.value = !isReorderMode.value
 }
 
-const handleDeleteExercise = (exerciseId) => {
+// Function to determine if exercise sets should be visible
+const getExerciseSetVisibility = (exerciseId: number): boolean => {
+    // Get individual exercise visibility state
+    const individualVisibility = exerciseVisibility.value?.[exerciseId]
+
+    // If individual exercise visibility is explicitly set, use that
+    if (individualVisibility !== undefined) {
+        return individualVisibility
+    }
+
+    // Otherwise, use day-level visibility (default to true if not set)
+    return activeDayId.value ? (showDayProgress.value[activeDayId.value] ?? true) : true
+}
+
+// Function to get show progress state
+const getShowProgress = () => {
+    return activeDayId.value ? (showDayProgress.value[activeDayId.value] ?? true) : true
+}
+
+const handleAddDay = (name: string) => {
+    console.log('Add new day:', name)
+    // TODO: Implement day creation logic with useWorkoutActions
+}
+
+const handleAddExercise = () => {
+    workoutStore.clearCurrentWorkoutExercise()
+
+    if (activeDayId.value) {
+        workoutStore.setActiveDayId(trainingPlanId.value!, activeDayId.value)
+    }
+
+    router.push({
+        name: 'ExerciseEdit',
+        query: {
+            trainingPlanId: trainingPlan.value!.id.toString(),
+            dayId: activeDayId.value?.toString()
+        }
+    })
+}
+
+const handleEditExercise = (exercise: WorkoutExercise) => {
+    workoutStore.setCurrentWorkoutExercise(exercise)
+
+    if (activeDayId.value) {
+        workoutStore.setActiveDayId(trainingPlanId.value!, activeDayId.value)
+    }
+
+    router.push({ name: 'ExerciseEdit' })
+}
+
+const handleDeleteExercise = (exerciseId: number) => {
     console.log('Delete exercise:', exerciseId)
     // TODO: Show confirmation dialog
 }
 
-const handleAddProgress = (exerciseId, progressData) => {
-    console.log('Add progress:', exerciseId, progressData)
-    // TODO: Add progress track
-}
-
-const handleShowGraph = (exercise) => {
-    console.log('Show graph for:', exercise)
-    // TODO: Show progress graph modal
-}
-
-// Initialize with first day selected
-onMounted(() => {
-    if (workout.value.exerciseDays.length > 0) {
-        activeDayId.value = workout.value.exerciseDays[0].id
+const handleChangeExerciseColor = (exerciseId: number, color: string) => {
+    console.log('TrainingPlanDetailView: Changing color for exercise:', exerciseId, 'to:', color)
+    // Find and update the exercise color in the current trainingPlan data
+    if (activeDay.value?.exercises) {
+        const exercise = activeDay.value.exercises.find((ex: WorkoutExercise) => ex.id === exerciseId)
+        if (exercise) {
+            console.log('TrainingPlanDetailView: Found exercise, updating color from:', exercise.color, 'to:', color)
+            exercise.color = color
+            console.log(`Updated exercise ${exerciseId} color to ${color}`)
+            // TODO: Save to API when connected
+        } else {
+            console.error('TrainingPlanDetailView: Exercise not found with ID:', exerciseId)
+        }
+    } else {
+        console.error('TrainingPlanDetailView: No active day or exercises found')
     }
+}
+
+const handleReorderExercises = (reorderedExercises: WorkoutExercise[]) => {
+    if (activeDay.value) {
+        activeDay.value.exercises = reorderedExercises
+    }
+}
+
+// Fetch training plan data
+const fetchTrainingPlan = async () => {
+    try {
+        loading.value = true
+        error.value = null
+
+        const idk = new ExerciseDayService(new DexieExerciseDayRepository())
+        const idk2 = idk.getAll()
+        const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
+        const planId = trainingPlanId.value!
+        const plan = await trainingPlanService.get(planId)
+
+        if (!plan) {
+            error.value = 'Training plan not found'
+            return
+        }
+        
+        trainingPlan.value = plan
+        
+        initializeActiveDay()
+        
+    } catch (err) {
+        error.value = 'Failed to load training plan'
+        console.error('Error fetching training plan:', err)
+    } finally {
+        loading.value = false
+    }
+}
+
+const initializeActiveDay = () => {
+    const planId = trainingPlan.value!.id
+    
+    if (!workoutStore.getActiveDayId(planId)) {
+        const firstDay = trainingPlan.value!.exerciseDays?.[0] ?? undefined
+        if (firstDay !== undefined) {
+            workoutStore.setActiveDayId(planId, firstDay.id)
+        }
+    }
+}
+
+onMounted(async () => {
+    if (!route.params.id) {
+        error.value = 'Training plan ID is required'
+        return
+    }
+
+    await fetchTrainingPlan()
+    checkForExerciseUpdate()
 })
+
+watch(() => route.fullPath, () => {
+    checkForExerciseUpdate()
+})
+
+/* 
+* Check for updates to the current workout exercise
+* This is used to update the exercise in the active day if it was edited
+*/
+const checkForExerciseUpdate = () => {
+    const updatedExercise = workoutStore.currentWorkoutExercise
+    if (!updatedExercise || !activeDay.value || !activeDay.value.exercises) return
+
+    const existingIndex = activeDay.value.exercises.findIndex((ex: WorkoutExercise) => ex.id === updatedExercise.id)
+
+    if (existingIndex >= 0) {
+        activeDay.value.exercises[existingIndex] = updatedExercise
+        workoutStore.clearCurrentWorkoutExercise()
+    }
+}
 </script>
+
+<style scoped>
+.ghost-exercise {
+    opacity: 0.5;
+    background: rgba(59, 130, 246, 0.1);
+    border: 2px dashed rgba(59, 130, 246, 0.3);
+}
+
+.chosen-exercise {
+    transform: rotate(2deg);
+}
+
+.drag-exercise {
+    opacity: 1;
+    transform: rotate(2deg);
+    z-index: 1000;
+}
+</style>

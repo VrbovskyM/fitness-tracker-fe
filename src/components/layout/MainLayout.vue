@@ -3,20 +3,21 @@
         <!-- Dynamic Header -->
         <AppHeader :title="headerTitle" :subtitle="headerSubtitle" :show-back="showBackButton" @back="handleBack" />
 
-        <!-- Main Content Area -->
-        <main>
+        <!-- Main Content Area with bottom padding for nav -->
+        <main class="pb-16">
             <router-view />
         </main>
 
         <!-- Bottom Navigation -->
-        <!--  <BottomNavigation v-if="showBottomNav" :active-tab="currentTab" /> -->
+        <BottomNavigator />
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import BottomNavigator from '@/components/layout/BottomNavigator.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -40,13 +41,13 @@ const showBottomNav = computed(() => {
 
 const currentTab = computed(() => {
     // Map route names to tab names
-    const tabMap = {
+    const tabMap: Record<string, string> = {
         'Home': 'home',
         'Workouts': 'workouts',
         'Progress': 'progress',
         'Settings': 'settings'
     }
-    return tabMap[route.name] || 'home'
+    return tabMap[route.name as string] || 'home'
 })
 
 // Handle back button

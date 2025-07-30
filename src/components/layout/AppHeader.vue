@@ -47,6 +47,10 @@ interface Props {
 
 defineProps<Props>()
 
+defineSlots<{
+    actions(): any
+}>()
+
 const router = useRouter()
 
 const handleBack = () => {

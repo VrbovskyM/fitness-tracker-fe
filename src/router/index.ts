@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import MainLayout from '@/components/layout/MainLayout.vue'
 import TrainingPlanDetailView from '@/views/TrainingPlanDetailView.vue'
 import TrainingPlansView from '@/views/TrainingPlansView.vue'
+import ExerciseEditView from '@/views/ExerciseEditView.vue'
+import DiscoverView from '@/views/DiscoverView.vue'
 
 const routes = [
   {
@@ -23,6 +25,16 @@ const routes = [
         }
       },
       {
+        path: 'discover',
+        name: 'Discover',
+        component: DiscoverView,
+        meta: {
+          title: 'Discover Exercises',
+          subtitle: 'Explore new exercises',
+          showBottomNav: true
+        }
+      },
+      {
         path: 'training-plan/:id',
         name: 'TrainingPlanDetail',
         component: TrainingPlanDetailView,
@@ -30,6 +42,17 @@ const routes = [
         meta: {
           title: 'Workout',
           subtitle: 'your workout',
+          showBottomNav: false,
+          showBack: true
+        }
+      },
+      {
+        path: 'exercise/edit',
+        name: 'ExerciseEdit',
+        component: ExerciseEditView,
+        meta: {
+          title: 'Edit Exercise',
+          subtitle: 'Modify your exercise details',
           showBottomNav: false,
           showBack: true
         }
