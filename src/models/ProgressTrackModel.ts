@@ -1,16 +1,9 @@
 export interface ProgressTrack {
   id: number
-  workoutExerciseId: number
+  workoutExerciseId?: number
   name: string
-  note: string
-  weight?: number | null
-  reps?: number | null
-}
-
-export interface ProgressTrackInput {
-  workoutExerciseId: number
-  name: string
+  order: number
   note?: string
-  weight?: number | null
-  reps?: number | null
+  weight?: number
+  reps?: number
 }

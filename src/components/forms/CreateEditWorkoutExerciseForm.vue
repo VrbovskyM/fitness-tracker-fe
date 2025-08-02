@@ -1,5 +1,5 @@
 <template>
-    <Modal :is-open="show" @close="$emit('close')" modal-class="w-full h-full max-w-none max-h-none m-0 rounded-none">
+    <Modal :modal-id="'create-edit-workout-exercise'" modal-class="w-full h-full max-w-none max-h-none m-0 rounded-none">
         <div class="h-full flex flex-col bg-gray-900">
             <!-- Header -->
             <div class="flex gap-3 items-center px-5 py-4 border-b border-gray-700/50 relative">
@@ -156,9 +156,8 @@
             </div>
 
             <!-- Create Exercise Modal -->
-            <Modal :is-open="showCreateExerciseModal" @close="showCreateExerciseModal = false"
-                modal-class="max-w-lg w-full mx-4">
-                <CreateExerciseForm @cancel="showCreateExerciseModal = false" @created="handleCreateExercise" />
+            <Modal :modal-id="'create-exercise'" modal-class="max-w-2xl">
+                <CreateExerciseForm @cancel="handleCloseCreateExercise" @created="handleCreateExercise" />
             </Modal>
         </div>
     </Modal>
@@ -166,7 +165,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import type { WorkoutExercise, WorkoutExerciseInput } from '@/models/WorkoutExerciseModel';
+import type { WorkoutExercise } from '@/models/WorkoutExerciseModel';
 import type { ProgressTrack } from '@/models/ProgressTrackModel';
 import type { Exercise } from '@/models/ExerciseModel';
 import SaveButton from '@/components/ui/SaveButton.vue'
@@ -175,6 +174,7 @@ import CreateExerciseForm from '@/components/forms/CreateExerciseForm.vue'
 import Modal from '@/components/ui/Modal.vue'
 import { SearchIcon, PlusIcon, TrashIcon, CheckIcon } from '@/components/icons'
 import { useTheme } from '@/composables/useTheme'
+import { useModalStore } from '@/stores/modalStore'
 import { mockData } from '@/mocks'
 import { WorkoutExerciseService } from '@/services/WorkoutExerciseService';
 import { DexieWorkoutExerciseRepository } from '@/repositories/dexie/DexieWorkoutExerciseRepository';
@@ -194,6 +194,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
 const { getSecondaryButtonColors } = useTheme()
+const modalStore = useModalStore()
 
 // State
 const currentWorkoutExercise = ref<WorkoutExercise | null>(null)
@@ -202,7 +203,6 @@ const exerciseNote = ref<string>('')
 const progressTracks = ref<ProgressTrack[]>([])
 const showExerciseSelector = ref(false)
 const exerciseSearch = ref('')
-const showCreateExerciseModal = ref(false)
 
 // Mock system exercises (replace with API call)
 const systemExercises = ref<Exercise[]>(mockData.exercises)
@@ -217,10 +217,20 @@ const filteredSystemExercises = computed(() => {
     )
 })
 
-// Watch for prop changes to initialize the form
+// Watch for prop changes to sync with modal store
 watch(() => props.show, (newShow) => {
     if (newShow) {
+        modalStore.open('create-edit-workout-exercise')
         initializeForm()
+    } else {
+        modalStore.close('create-edit-workout-exercise')
+    }
+})
+
+// Watch for modal store changes to emit close event
+watch(() => modalStore.modals['create-edit-workout-exercise'], (isOpen) => {
+    if (!isOpen && props.show) {
+        emit('close')
     }
 })
 
@@ -259,7 +269,7 @@ const handleSave = async (): Promise<boolean> => {
         
         if (isNewExercise.value) {
             // Creating a new exercise
-            const newWorkoutExerciseInput: WorkoutExerciseInput = {
+            const newWorkoutExerciseInput = {
                 exerciseId: currentExercise.value.id,
                 exerciseDayId: props.exerciseDayId,
                 order: 0, // TODO: Calculate proper order
@@ -333,7 +343,7 @@ const handleBlur = () => {
 
 const createOwnExercise = () => {
     console.log('Create own exercise clicked')
-    showCreateExerciseModal.value = true
+    modalStore.open('create-exercise')
     showExerciseSelector.value = false
 }
 
@@ -355,6 +365,6 @@ const handleCreateExercise = (newExercise: Partial<Exercise>) => {
     selectExercise(exercise)
 
     console.log('New exercise created and selected:', exercise.name)
-    showCreateExerciseModal.value = false
+    modalStore.close('create-exercise')
 }
 </script>

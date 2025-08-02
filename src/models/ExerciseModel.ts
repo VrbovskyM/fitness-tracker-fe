@@ -1,4 +1,5 @@
 import type { MuscleGroup } from './MuscleGroupModel.ts';
+import type { User } from './UserModel.ts';
 
 export interface Exercise {
   id: number
@@ -6,13 +7,6 @@ export interface Exercise {
   imageUrl?: string
   name: string
   description?: string
-  muscleGroups?: MuscleGroup[]
-}
-
-export interface ExerciseInput {
-  userId?: number;
-  imageUrl?: string;
-  name: string;
-  description?: string;
-  muscleGroupIds?: number[];
+  muscleGroups?: MuscleGroup[],
+  user?: User
 }
