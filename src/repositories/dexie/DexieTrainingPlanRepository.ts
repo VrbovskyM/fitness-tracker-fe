@@ -24,8 +24,24 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
     return await db.trainingPlans.toArray()
   }
 
-  async update(id: number, item: Partial<TrainingPlan>): Promise<number> {
-    return await db.trainingPlans.update(id, item)
+  async update(item: Partial<TrainingPlan>): Promise<number> {
+    if (!item.id) {
+      throw new Error('Invalid training plan ID')
+    }
+    return await db.trainingPlans.update(item.id, item)
+  }
+
+  async bulkUpdate(items: Partial<TrainingPlan>[]): Promise<number> {
+    const bulkUpdateItems = items.map(item => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { id, exerciseDays, ...changes } = item
+      return {
+        key: item.id!,
+        changes: changes,
+      }
+    })
+
+    return await db.trainingPlans.bulkUpdate(bulkUpdateItems)
   }
 
   async delete(id: number): Promise<boolean> {

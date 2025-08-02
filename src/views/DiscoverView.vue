@@ -89,7 +89,6 @@ import Modal from '@/components/ui/Modal.vue'
 import { SearchIcon, DiscoverIcon, PlusIcon } from '@/components/icons'
 import { useTheme } from '@/composables/useTheme'
 import type { Exercise } from '@/models/ExerciseModel';
-import type { MuscleGroup } from '@/models/MuscleGroupModel';
 import { mockData, muscleGroups } from '@/mocks'
 
 const searchQuery = ref('')

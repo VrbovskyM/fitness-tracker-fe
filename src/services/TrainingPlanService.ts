@@ -1,19 +1,21 @@
-import type { TrainingPlan, TrainingPlanInput } from '@/models/TrainingPlanModel'
+import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainingPlanRepository'
 import type { ID } from '@/repositories/interfaces/IBaseRepository'
 
 export class TrainingPlanService {
   constructor(private repository: ITrainingPlanRepository) {}
 
-  async create(data: TrainingPlanInput): Promise<TrainingPlan> {
+  async create(data: Partial<TrainingPlan>): Promise<TrainingPlan> {
     this.validateInput(data)
 
-    const trainingPlan = await this.addOrder(data)
-    const id = await this.repository.add(trainingPlan)
+    const id = await this.repository.add(data)
 
     return {
-      ...trainingPlan,
       id: Number(id),
+      name: data.name!,
+      note: data.note!,
+      order: data.order!,
+      exerciseDays: [],
     }
   }
 
@@ -22,38 +24,47 @@ export class TrainingPlanService {
   }
 
   async getAll(): Promise<TrainingPlan[]> {
-    return await this.repository.getAllWithAll()
+    const plans = await this.repository.getAllWithAll()
+    return plans.sort((a, b) => a.order - b.order)
   }
 
-  async update(id: number, data: Partial<TrainingPlan>): Promise<number> {
-    return await this.repository.update(id, data)
+  async update(data: Partial<TrainingPlan>): Promise<number> {
+    return await this.repository.update(data)
   }
+  async updateBulk(items: Partial<TrainingPlan>[]): Promise<number> {
+    if (!items || items.length === 0) {
+      throw new Error('No items to update')
+    }
 
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error('All items must have an ID for bulk update')
+      }
+    }
+
+    return await this.repository.bulkUpdate(items)
+  }
   async delete(id: number): Promise<boolean> {
     return await this.repository.delete(id)
   }
 
-  validateInput(data: any): boolean {
+  validateInput(data: Partial<TrainingPlan>): boolean {
     if (!data.name || typeof data.name !== 'string') {
       throw new Error('Invalid name')
     }
     if (data.note && typeof data.note !== 'string') {
       throw new Error('Invalid note')
     }
-    return true
-  }
-  async getNextOrderNumber(): Promise<number> {
-    const allPlans = await this.repository.getAll()
-    return allPlans.length + 1
-  }
-
-  async addOrder(data: TrainingPlanInput): Promise<Omit<TrainingPlan, 'id'>> {
-    const order = await this.getNextOrderNumber()
-
-    return {
-      name: data.name,
-      note: data.note,
-      order: order ?? 0,
+    //validate length of name and note
+    if (data.name.length > 30) {
+      throw new Error('Name must be less than 30 characters')
     }
+    if (data.note && data.note.length > 100) {
+      throw new Error('Note must be less than 100 characters')
+    }
+    if (data.order !== undefined && typeof data.order !== 'number') {
+      throw new Error('Order must be a number')
+    }
+    return true
   }
 }

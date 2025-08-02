@@ -1,5 +1,5 @@
 <template>
-    <Modal :is-open="isOpen" @close="$emit('close')" modal-class="max-w-2xl w-full mx-4">
+    <Modal :modal-id="'edit-exercise-days'" modal-class="max-w-2xl w-full mx-4">
         <div class="space-y-6">
             <!-- Header -->
             <div class="text-center">
@@ -42,7 +42,7 @@
 
             <!-- Actions -->
             <div class="flex gap-3 pt-4 border-t border-gray-700">
-                <button @click="$emit('close')"
+                <button @click="modalStore.close('edit-exercise-days')"
                     class="flex-1 px-4 py-2 text-gray-400 hover:text-white border border-gray-600 hover:border-gray-500 rounded-lg transition-colors">
                     Cancel
                 </button>
@@ -56,41 +56,31 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import { useSortable } from '@/composables/useSortable'
+import { ref, watch } from 'vue'
 import type { ExerciseDay } from '@/models/ExerciseDayModel';
 import Modal from '@/components/ui/Modal.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
-
+import { useModalStore } from '@/stores/modalStore';
+import { ExerciseDayService } from '@/services/ExerciseDayService';
+import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository';
 interface Props {
-    isOpen: boolean
     exerciseDays: ExerciseDay[]
     trainingPlanName: string
 }
 
 const props = defineProps<Props>()
 
-const emit = defineEmits<{
-    close: []
-    save: [days: ExerciseDay[]]
-}>()
 
-// Use the sortable composable
-const { localItems: localDays } = useSortable({
-    sourceData: () => props.exerciseDays,
-    onReorder: (reorderedDays) => {
-        // For modal, we don't emit immediately - wait for save
-        console.log('Exercise days reordered in modal')
-    }
-})
+const modalStore = useModalStore()
+// Local copy of exercise days for dragging
+const localDays = ref<ExerciseDay[]>([])
 
-// Watch for modal open state to reset local copy
-watch(() => props.isOpen, (isOpen) => {
-    if (isOpen) {
-        localDays.value = props.exerciseDays.map(day => ({ ...day }))
-    }
-})
+// Watch for changes in props and update local copy
+watch(() => props.exerciseDays, (newDays) => {
+    localDays.value = [...newDays]
+}, { immediate: true })
+
 
 const handleSave = () => {
     // Update order property based on new positions
@@ -98,9 +88,12 @@ const handleSave = () => {
         ...day,
         order: index
     }))
-
-    console.log('Saving exercise days:', updatedDays)
-    emit('save', updatedDays)
+    const exerciseDayService = new ExerciseDayService(new DexieExerciseDayRepository())
+    exerciseDayService.update(updatedDays).then(() => {
+        modalStore.close('edit-exercise-days')
+    }).catch(error => {
+        console.error('Failed to save exercise days:', error)
+    })
 }
 </script>
 

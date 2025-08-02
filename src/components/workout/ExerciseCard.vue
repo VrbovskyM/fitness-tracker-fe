@@ -97,16 +97,13 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
 import type { WorkoutExercise } from '@/models/WorkoutExerciseModel';
-import type { ProgressTrack as ProgressTrackType } from '@/models/ProgressTrackModel';
 import ProgressTrack from '@/components/exercise/ProgressTrack.vue'
 import PopupMenu from '@/components/ui/PopupMenu.vue'
 import PopupItem from '@/components/ui/PopupItem.vue'
 import PopupDivider from '@/components/ui/PopupDivider.vue'
 import ColorPickerModal from '@/components/ui/ColorPickerModal.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
-import { useWorkoutStore } from '@/stores/workout'
 
 defineOptions({
     inheritAttrs: false
@@ -127,17 +124,15 @@ const emit = defineEmits<{
     'toggle-reorder': []
 }>()
 
-const router = useRouter()
-const workoutStore = useWorkoutStore()
 const showMenu = ref(false)
 const showColorPicker = ref(false)
 const menuButton = ref(null)
 
 // Default colors for fallback when no custom color is set
-const defaultColors = [
+/* const defaultColors = [
     '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899',
     '#06B6D4', '#F97316', '#6366F1', '#EF4444', '#14B8A6'
-]
+] */
 
 const exerciseGradientBg = computed(() => {
     // Use exercise's custom color or fallback to default
@@ -149,12 +144,7 @@ const exerciseGradientBg = computed(() => {
 
 // Methods
 const handleEditExercise = () => {
-    // Store the workout exercise in Pinia before navigation
-    workoutStore.setCurrentWorkoutExercise(props.workoutExercise)
-
-    // Navigate to edit view with simplified route
-    router.push({ name: 'ExerciseEdit' })
-
+    emit('edit')
     showMenu.value = false
 }
 

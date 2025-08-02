@@ -10,6 +10,9 @@
 
         <!-- Bottom Navigation -->
         <BottomNavigator />
+
+        <!-- Flash Messages -->
+        <FlashMessage />
     </div>
 </template>
 
@@ -18,6 +21,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import BottomNavigator from '@/components/layout/BottomNavigator.vue'
+import FlashMessage from '@/components/ui/FlashMessage.vue'
 
 const route = useRoute()
 const router = useRouter()

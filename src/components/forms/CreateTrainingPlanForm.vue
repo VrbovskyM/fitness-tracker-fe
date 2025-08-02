@@ -1,12 +1,12 @@
 <template>
-    <Modal :is-open="show" @close="$emit('close')" modal-class="w-full max-w-md mx-4">
+    <Modal :modal-id="'create-training-plan'" modal-class="w-full max-w-md mx-4">
         <div class="space-y-6">
             <div>
                 <h2 class="text-xl font-semibold text-white mb-2">Create Training Plan</h2>
                 <p class="text-gray-400 text-sm">Add a new training plan to organize your workouts</p>
             </div>
 
-            <form @submit.prevent="handleSubmit" class="space-y-4">
+            <form class="space-y-4">
                 <!-- Name Input -->
                 <div>
                     <label for="planName" class="block text-sm font-medium text-gray-300 mb-2">
@@ -29,11 +29,11 @@
 
                 <!-- Form Actions -->
                 <div class="flex gap-3 pt-4">
-                    <button type="button" @click="$emit('close')"
+                    <button type="button" @click="modalStore.close('create-training-plan')"
                         class="flex-1 px-4 py-2 text-gray-400 bg-gray-700 hover:bg-gray-600 border border-gray-600 rounded-lg transition-colors">
                         Cancel
                     </button>
-                    <button type="submit" :disabled="!formData.name.trim()"
+                    <button type="button" :disabled="!formData.name.trim()" @click="saveTrainingPlan()"
                         class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-lg transition-colors">
                         Create Plan
                     </button>
@@ -44,58 +44,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, inject } from 'vue'
+import { ref, inject } from 'vue'
 import Modal from '@/components/ui/Modal.vue'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
-
-interface Props {
-    show: boolean
-}
-
+import { useModalStore } from '@/stores/modalStore'
+import { useFlashStore } from '@/stores/flashStore';
 interface FormData {
     name: string
     note: string
 }
 
-interface Emits {
-    close: []
-    created: [trainingPlan: TrainingPlan & { exerciseDays: ExerciseDay[] }]
-}
 
-const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
+const emit = defineEmits<{
+    add: [trainingPlan: TrainingPlan]
+}>()
 
+const modalStore = useModalStore()
+const flashStore = useFlashStore()
 const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
 // Form state
 const formData = ref<FormData>({
     name: '',
     note: ''
 })
-const pushNewTrainingPlan = inject('pushNewTrainingPlan') as (newTrainingPlan: TrainingPlan) => void
 
-// Reset form when modal is opened
-watch(() => props.show, (newShow) => {
-    if (newShow) {
-        formData.value = {
-            name: '',
-            note: ''
-        }
-    }
-})
+const trainingPlans = inject<TrainingPlan[]>('trainingPlans') as TrainingPlan[]
 
-const handleSubmit = async () => {
+
+const saveTrainingPlan = async () => {
     if (!formData.value.name.trim()) return
 
     try {
-        const trainingPlan = await trainingPlanService.create(formData.value)
+        const data: Partial<TrainingPlan> = {
+            name: formData.value.name.trim(),
+            note: formData.value.note.trim(),
+            order: trainingPlans.length + 1
+        }
+        const trainingPlan = await trainingPlanService.create(data)
+        formData.value = { name: '', note: '' }
 
-        pushNewTrainingPlan(trainingPlan)
+        emit('add', trainingPlan)
+        modalStore.close('create-training-plan')
+        flashStore.success('Training plan created successfully')
     } catch (error) {
         console.error('Error creating training plan:', error)
-        // You might want to show an error message to the user here
+        flashStore.error('Failed to create training plan')
     }
 }
 </script>

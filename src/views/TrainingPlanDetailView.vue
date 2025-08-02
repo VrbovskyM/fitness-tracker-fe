@@ -41,7 +41,7 @@
 
             <!-- Add Exercise Button-->
             <div v-if="activeDay" class="mt-6">
-                <button @click="handleAddExercise" :class="[
+                <button @click="showEditExerciseModal.value = true" :class="[
                     'w-full px-4 py-3 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2',
                     getSecondaryButtonColors('purple')
                 ]">
@@ -62,28 +62,32 @@
             </div>
         </div>
     </div>
+
+    <!-- Exercise Edit Modal -->
+    <CreateEditWorkoutExerciseForm 
+        :show="showEditExerciseModal" 
+        :workout-exercise="editingExercise"
+        :exercise-day-id="activeDayId || undefined"
+        @close="showEditExerciseModal = false"
+        @saved="handleExerciseSaved" />
 </template>
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import draggable from 'vuedraggable'
 import DaysNavigation from '@/components/workout/DaysNavigation.vue'
 import ExerciseCard from '@/components/workout/ExerciseCard.vue'
 import ReorderHeader from '@/components/ui/ReorderHeader.vue'
+import CreateEditWorkoutExerciseForm from '@/components/forms/CreateEditWorkoutExerciseForm.vue'
 import { useTheme } from '@/composables/useTheme'
 import { useSortable } from '@/composables/useSortable'
 import { useWorkoutStore } from '@/stores/workout'
 import type { WorkoutExercise } from '@/models/WorkoutExerciseModel';
-import type { ExerciseDay } from '@/models/ExerciseDayModel';
-import mockData from '@/mocks'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
-import { ExerciseDayService } from '@/services/ExerciseDayService'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
 
 const route = useRoute()
-const router = useRouter()
 const workoutStore = useWorkoutStore()
 const { getSecondaryButtonColors } = useTheme()
 
@@ -94,6 +98,10 @@ const isReorderMode = ref<boolean>(false)
 const trainingPlan = ref<TrainingPlan | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
+
+// Modal state for exercise editing
+const showEditExerciseModal = ref(false)
+const editingExercise = ref<WorkoutExercise | null>(null)
 
 // Computed
 const trainingPlanId = computed(() => Number(route.params.id))
@@ -181,29 +189,13 @@ const handleAddDay = (name: string) => {
 }
 
 const handleAddExercise = () => {
-    workoutStore.clearCurrentWorkoutExercise()
-
-    if (activeDayId.value) {
-        workoutStore.setActiveDayId(trainingPlanId.value!, activeDayId.value)
-    }
-
-    router.push({
-        name: 'ExerciseEdit',
-        query: {
-            trainingPlanId: trainingPlan.value!.id.toString(),
-            dayId: activeDayId.value?.toString()
-        }
-    })
+    editingExercise.value = null
+    showEditExerciseModal.value = true
 }
 
 const handleEditExercise = (exercise: WorkoutExercise) => {
-    workoutStore.setCurrentWorkoutExercise(exercise)
-
-    if (activeDayId.value) {
-        workoutStore.setActiveDayId(trainingPlanId.value!, activeDayId.value)
-    }
-
-    router.push({ name: 'ExerciseEdit' })
+    editingExercise.value = exercise
+    showEditExerciseModal.value = true
 }
 
 const handleDeleteExercise = (exerciseId: number) => {
@@ -241,8 +233,6 @@ const fetchTrainingPlan = async () => {
         loading.value = true
         error.value = null
 
-        const idk = new ExerciseDayService(new DexieExerciseDayRepository())
-        const idk2 = idk.getAll()
         const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
         const planId = trainingPlanId.value!
         const plan = await trainingPlanService.get(planId)
@@ -282,27 +272,25 @@ onMounted(async () => {
     }
 
     await fetchTrainingPlan()
-    checkForExerciseUpdate()
 })
 
-watch(() => route.fullPath, () => {
-    checkForExerciseUpdate()
-})
+// Handle saved exercise from modal
+const handleExerciseSaved = (workoutExercise: WorkoutExercise) => {
+    if (!activeDay.value || !activeDay.value.exercises) return
 
-/* 
-* Check for updates to the current workout exercise
-* This is used to update the exercise in the active day if it was edited
-*/
-const checkForExerciseUpdate = () => {
-    const updatedExercise = workoutStore.currentWorkoutExercise
-    if (!updatedExercise || !activeDay.value || !activeDay.value.exercises) return
-
-    const existingIndex = activeDay.value.exercises.findIndex((ex: WorkoutExercise) => ex.id === updatedExercise.id)
-
-    if (existingIndex >= 0) {
-        activeDay.value.exercises[existingIndex] = updatedExercise
-        workoutStore.clearCurrentWorkoutExercise()
+    if (editingExercise.value) {
+        // Update existing exercise
+        const existingIndex = activeDay.value.exercises.findIndex((ex: WorkoutExercise) => ex.id === editingExercise.value!.id)
+        if (existingIndex >= 0) {
+            activeDay.value.exercises[existingIndex] = workoutExercise
+        }
+    } else {
+        // Add new exercise
+        activeDay.value.exercises.push(workoutExercise)
     }
+    
+    showEditExerciseModal.value = false
+    editingExercise.value = null
 }
 </script>
 

@@ -11,5 +11,5 @@ export interface TrainingPlan {
 export interface TrainingPlanInput {
   name: string
   note: string
-  order?: number
+  order: number
 }

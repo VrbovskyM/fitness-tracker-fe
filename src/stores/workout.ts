@@ -1,33 +1,11 @@
 
 import { defineStore } from 'pinia'
-import { ref, reactive } from 'vue'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel';
-
+import { reactive } from 'vue'
 
 export const useWorkoutStore = defineStore('workout', () => {
   // State
-  const currentWorkoutExercise = ref<WorkoutExercise | null>(null)
   // Map of trainingPlanId -> activeDayId
   const activeDayIds = reactive<Record<number, number | null>>({})
-
-
-  // Actions
-  const setCurrentWorkoutExercise = (workoutExercise: WorkoutExercise) => {
-    currentWorkoutExercise.value = { ...workoutExercise }
-  }
-
-  const updateCurrentWorkoutExercise = (updates: Partial<WorkoutExercise>) => {
-    if (currentWorkoutExercise.value) {
-      currentWorkoutExercise.value = {
-        ...currentWorkoutExercise.value,
-        ...updates
-      }
-    }
-  }
-
-  const clearCurrentWorkoutExercise = () => {
-    currentWorkoutExercise.value = null
-  }
 
   // Per-training-plan active day logic
   const getActiveDayId = (trainingPlanId: number): number | null => {
@@ -44,13 +22,9 @@ export const useWorkoutStore = defineStore('workout', () => {
 
   return {
     // State
-    currentWorkoutExercise,
     activeDayIds,
 
     // Actions
-    setCurrentWorkoutExercise,
-    updateCurrentWorkoutExercise,
-    clearCurrentWorkoutExercise,
     getActiveDayId,
     setActiveDayId,
     clearActiveDayId

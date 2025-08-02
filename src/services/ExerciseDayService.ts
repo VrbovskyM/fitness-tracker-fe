@@ -1,20 +1,19 @@
-import type { ExerciseDay, ExerciseDayInput } from '@/models/ExerciseDayModel'
+import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import type { IExerciseDayRepository } from '@/repositories/interfaces/IExerciseDayRepository'
 
 export class ExerciseDayService {
   constructor(private repository: IExerciseDayRepository) {}
 
-  async create(data: any): Promise<ExerciseDay> {
+  async create(data: Partial<ExerciseDay>): Promise<ExerciseDay> {
     this.validateInput(data)
 
-    const exerciseDayInput = await this.buildExerciseDayInput(data)
-    const id = await this.repository.add(exerciseDayInput)
+    const id = await this.repository.add(data)
 
     return {
       id: Number(id),
-      trainingPlanId: exerciseDayInput.trainingPlanId,
-      name: exerciseDayInput.name,
-      order: exerciseDayInput.order,
+      trainingPlanId: data.trainingPlanId!,
+      name: data.name!,
+      order: data.order!,
       exercises: [],
     }
   }
@@ -35,35 +34,39 @@ export class ExerciseDayService {
     return await this.repository.getAllByTrainingPlanIdWithExercises(trainingPlanId)
   }
 
-  async update(id: number, data: Partial<ExerciseDay>): Promise<number> {
-    return await this.repository.update(id, data)
+  async update(data: Partial<ExerciseDay>): Promise<number | number[]> {
+    if (!data.id) {
+      throw new Error('Invalid exercise day ID')
+    }
+    this.validateInput(data)
+    return await this.repository.update(data)
+  }
+  
+  async bulkUpdate(items: Partial<ExerciseDay>[]): Promise<number> {
+    if (!items || items.length === 0) {
+      throw new Error('No items to update')
+    }
+
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error('All items must have an ID for bulk update')
+      }
+    }
+
+    return await this.repository.bulkUpdate(items)
   }
 
   async delete(id: number): Promise<boolean> {
+    if (!id) {
+      throw new Error('Invalid exercise day ID')
+    }
     return await this.repository.delete(id)
   }
 
-  validateInput(data: any): boolean {
+  validateInput(data: Partial<ExerciseDay>): boolean {
     if (!data.name || typeof data.name !== 'string') {
       throw new Error('Invalid name')
     }
     return true
-  }
-
-  async buildExerciseDayInput(data: any): Promise<ExerciseDayInput> {
-    const order = await this.getNextOrderNumber()
-
-    const exerciseDayInput: ExerciseDayInput = {
-      trainingPlanId: data.trainingPlanId,
-      name: data.name,
-      order: data.order || order,
-    }
-
-    return exerciseDayInput
-  }
-
-  async getNextOrderNumber(): Promise<number> {
-    const allDays = await this.repository.getAll()
-    return allDays.length + 1
   }
 }

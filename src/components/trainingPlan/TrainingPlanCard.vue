@@ -18,10 +18,10 @@
             <div class="flex-1">
                 <!-- Training Plan Name - Editable -->
                 <input v-if="isEditing" v-model="editName" @click.stop @keydown.enter="handleSave"
-                    @keydown.escape="handleCancel"
+                    @keydown.escape="isEditing = false"
                     class="w-full text-lg font-semibold text-white bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="Training plan name" />
-                <h3 v-else class="text-lg font-semibold text-white mb-1">{{ trainingPlan.name }}</h3>
+                <h3 v-else class="text-lg font-semibold text-white mb-1">{{ trainingPlan.name }} order {{ trainingPlan.order }}</h3>
             </div>
 
             <!-- Menu Button (only show when not editing) -->
@@ -36,7 +36,7 @@
                     class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors">
                     Save
                 </button>
-                <button @click.stop="handleCancel"
+                <button @click.stop="isEditing = false"
                     class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white text-sm rounded-lg transition-colors">
                     Cancel
                 </button>
@@ -53,7 +53,7 @@
                     </template>
                 </PopupItem>
 
-                <PopupItem label="Reorder" @click="handleReorderPlans">
+                <PopupItem label="Reorder" @click="reorderPlans">
                     <template #icon>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -62,7 +62,7 @@
                     </template>
                 </PopupItem>
 
-                <PopupItem label="Edit Exercise Days" @click="handleEditDays">
+                <PopupItem label="Edit Exercise Days" @click="modalStore.open('edit-exercise-days'); showMenu = false">
                     <template #icon>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -73,7 +73,7 @@
 
                 <PopupDivider />
 
-                <PopupItem label="Delete Training Plan" variant="danger" @click="handleDeleteTrainingPlan(); showMenu = false">
+                <PopupItem label="Delete Training Plan" variant="danger" @click="removeTrainingPlan(); showMenu = false">
                     <template #icon>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -85,7 +85,7 @@
         </div>
 
         <!-- Note - Editable -->
-        <textarea v-if="isEditing" v-model="editNote" @click.stop @keydown.escape="handleCancel"
+        <textarea v-if="isEditing" v-model="editNote" @click.stop @keydown.escape="isEditing = false"
             class="w-full text-gray-400 text-sm bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 mb-4 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Training plan description..." rows="3"></textarea>
         <p v-else class="text-gray-400 text-sm mb-4 leading-relaxed">
@@ -106,133 +106,123 @@
     </div>
 
     <!-- Edit Exercise Days Modal -->
-    <EditExerciseDaysModal :is-open="showEditDaysModal" :exercise-days="trainingPlan.exerciseDays || []"
-        :training-plan-name="trainingPlan.name" @close="showEditDaysModal = false" @save="handleSaveDays" />
+    <EditExerciseDaysModal :exercise-days="trainingPlan.exerciseDays || []"
+        :training-plan-name="trainingPlan.name"/>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import {  ref } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel';
-import type { ExerciseDay } from '@/models/ExerciseDayModel';
 import PopupMenu from '@/components/ui/PopupMenu.vue'
 import PopupItem from '@/components/ui/PopupItem.vue'
 import PopupDivider from '@/components/ui/PopupDivider.vue'
-import EditExerciseDaysModal from './EditExerciseDaysModal.vue'
+import EditExerciseDaysModal from '@/components/forms/EditExerciseDaysModal.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
 import { TrainingPlanService } from '@/services/TrainingPlanService';
 import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository';
+import { useModalStore } from '@/stores/modalStore';
+import { useFlashStore } from '@/stores/flashStore';
 
-// Disable automatic attribute inheritance
+// ===== COMPONENT OPTIONS =====
 defineOptions({
     inheritAttrs: false
 })
 
+// ===== TYPES & INTERFACES =====
 interface Props {
-    trainingPlan: TrainingPlan & { exerciseDays?: ExerciseDay[] }
     isReorderMode?: boolean
     class?: string
 }
 
+// ===== PROPS & MODELS =====
+const trainingPlan = defineModel('trainingPlan', {
+    type: Object as () => TrainingPlan,
+    required: true
+})
 const props = defineProps<Props>()
 
+// ===== EMITS =====
 const emit = defineEmits<{
     click: []
     edit: []
-    delete: []
+    remove: [trainingPlanId: string | number]
     save: [updatedPlan: Partial<TrainingPlan>]
     'reorder-mode': [enable: boolean]
     'edit-days': [trainingPlan: TrainingPlan]
 }>()
 
-// State
-const showMenu = ref(false)
-const menuButton = ref(null)
-const isEditing = ref(false)
-const editName = ref('')
-const editNote = ref('')
-const showEditDaysModal = ref(false)
+// ===== COMPOSABLES & SERVICES =====
+const modalStore = useModalStore()
+const flashStore = useFlashStore()
 const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
 
-// Methods
+// ===== REACTIVE STATE =====
+// UI State
+const showMenu = ref<boolean>(false)
+const isEditing = ref<boolean>(false)
+
+// Form State
+const editName = ref<string>('')
+const editNote = ref<string>('')
+
+// Template Refs
+const menuButton = ref<HTMLElement | null>(null)
+
+// ===== EDIT METHODS =====
 const handleEditTrainingPlan = () => {
     // Initialize edit state with current values
-    editName.value = props.trainingPlan.name
-    editNote.value = props.trainingPlan.note || ''
+    editName.value = trainingPlan.value.name
+    editNote.value = trainingPlan.value.note || ''
 
     // Enter edit mode
     isEditing.value = true
     showMenu.value = false
-
-    console.log('Entering edit mode for training plan:', props.trainingPlan.name)
 }
 
-const handleSave = () => {
-    // Validate inputs
-    if (!editName.value.trim()) {
-        alert('Training plan name is required')
-        return
+const handleSave = async () => {
+    try {
+        // Validate inputs
+        if (!editName.value.trim()) {
+            flashStore.error('Training plan name is required')
+            return
+        }
+
+        await trainingPlanService.update({
+            id: trainingPlan.value.id,
+            name: editName.value.trim(),
+            note: editNote.value.trim()
+        })
+        
+        trainingPlan.value.name = editName.value.trim()
+        trainingPlan.value.note = editNote.value.trim()
+        isEditing.value = false
+        
+        flashStore.success('Training plan updated successfully')
+    } catch (error) {
+        console.error('Failed to update training plan:', error)
+        flashStore.error('Failed to update training plan')
     }
-
-    // Emit the updated plan data
-    emit('save', {
-        id: props.trainingPlan.id,
-        name: editName.value.trim(),
-        note: editNote.value.trim()
-    })
-
-    // Exit edit mode
-    isEditing.value = false
-
-    console.log('Saved training plan:', {
-        name: editName.value,
-        note: editNote.value
-    })
 }
 
-const handleCancel = () => {
-    // Reset edit values
-    editName.value = ''
-    editNote.value = ''
-
-    // Exit edit mode
-    isEditing.value = false
-
-    console.log('Cancelled editing training plan')
-}
-
-const handleReorderPlans = () => {
-    console.log('Enable reorder mode for training plans')
+// ===== ACTION METHODS =====
+const reorderPlans = () => {
     emit('reorder-mode', true)
     showMenu.value = false
 }
 
-const handleEditDays = () => {
-    console.log('Opening edit days modal for:', props.trainingPlan.name)
-    showEditDaysModal.value = true
-    showMenu.value = false
-}
-
-const handleSaveDays = (updatedDays: ExerciseDay[]) => {
-    console.log('Saving exercise days:', updatedDays)
-
-    // Emit the updated training plan with new exercise days
-    emit('save', {
-        id: props.trainingPlan.id,
-        exerciseDays: updatedDays
-    })
-
-    showEditDaysModal.value = false
-}
-
-const handleDeleteTrainingPlan = async () => {
-    if (props.trainingPlan.id === undefined) {
+const removeTrainingPlan = async () => {
+    if (trainingPlan.value.id === undefined) {
         return
     }
 
-    const result = await trainingPlanService.delete(props.trainingPlan.id)
-    /* if (result) {
-        emit('delete', props.trainingPlan.id)
-    } */
+    try {
+        await trainingPlanService.delete(trainingPlan.value.id)
+        emit('remove', trainingPlan.value.id)
+        flashStore.success('Training plan deleted successfully')
+    } catch (error) {
+        console.error('Failed to delete training plan:', error)
+        flashStore.error('Failed to delete training plan')
+    }
 }
 
 </script>

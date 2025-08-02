@@ -1,13 +1,13 @@
 // Dexie repository for ExerciseDay
-import type { ExerciseDay, ExerciseDayInput } from '@/models/ExerciseDayModel'
+import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
 import type { IExerciseDayRepository } from '@/repositories/interfaces/IExerciseDayRepository'
 import { db } from '@/db/dexie'
 
 export class DexieExerciseDayRepository implements IExerciseDayRepository {
-  async add(item: ExerciseDayInput): Promise<number | undefined> {
-    return await db.exerciseDays.add(item as any)
+  async add(item: Partial<ExerciseDay>): Promise<number | undefined> {
+    return await db.exerciseDays.add(item as ExerciseDay)
   }
   
   async get(id: number): Promise<ExerciseDay | undefined> {
@@ -29,11 +29,36 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
     // Add empty exercises array for each item as it will be populated separately
     return results;
   }
-  
-  async update(id: number, item: Partial<ExerciseDay>): Promise<number> {
-    // Remove exercises array before updating in DB
-    const { exercises, ...dbItem } = item
-    return await db.exerciseDays.update(id, dbItem)
+
+  async update(item: Partial<ExerciseDay>): Promise<number> {
+    if (item.id === undefined) {
+      throw new Error('Invalid exercise day ID - item must have an ID')
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const {id,  exercises, ...dbItem } = item
+    return await db.exerciseDays.update(item.id, dbItem)
+  }
+
+  async bulkUpdate(items: Partial<ExerciseDay>[]): Promise<number> {
+    // Validate that all items have IDs for updating
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error('All items must have an ID for bulk update')
+      }
+    }
+
+    // Transform items to Dexie's bulkUpdate format
+    const bulkUpdateItems = items.map(item => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { id, exercises, ...changes } = item
+      return {
+        key: id!,
+        changes: changes
+      }
+    })
+
+    const result = await db.exerciseDays.bulkUpdate(bulkUpdateItems)
+    return result
   }
   
   async delete(id: number): Promise<boolean> {

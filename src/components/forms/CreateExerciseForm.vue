@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, watch } from 'vue'
 import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
 import type { Exercise } from '@/models/ExerciseModel';
 import type { MuscleGroup } from '@/models/MuscleGroupModel';
@@ -95,7 +95,6 @@ const props = withDefaults(defineProps<Props>(), {
     isEdit: false
 })
 
-const emit = defineEmits<Emits>()
 
 // Form state
 const form = ref({
@@ -134,12 +133,25 @@ const uploadImage = () => {
     console.log('Upload image clicked')
 }
 
-const handleSave = () => {
-    if (!form.value.name.trim()) return
+const handleSave = (newExercise: Partial<Exercise>) => {
+    // Create a proper exercise object with an ID
+    /* const exercise: Exercise = {
+        id: Date.now(), // Generate unique ID
+        userId: mockData.users[0],
+        name: newExercise.name || 'New Exercise',
+        description: newExercise.description,
+        imageUrl: newExercise.imageUrl,
+        muscleGroups: newExercise.muscleGroups || [],
+        ...newExercise
+    } as Exercise
 
-    emit('save', {
-        ...form.value,
-        id: props.exercise?.id || Date.now() // Generate ID for new exercises
-    })
+    // Add the new exercise to the system exercises list
+    systemExercises.value.unshift(exercise)
+
+    // Automatically select the newly created exercise
+    selectExercise(exercise)
+
+    console.log('New exercise created and selected:', exercise.name)
+    showCreateExerciseModal.value = false */
 }
 </script>
