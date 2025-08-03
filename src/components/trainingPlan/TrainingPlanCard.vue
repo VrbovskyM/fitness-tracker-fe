@@ -4,7 +4,7 @@
         props.class,
         {
             '!border-blue-500 !shadow-blue-500/20': isEditing,
-            'cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10': !isReorderMode,
+            'cursor-pointer hover:shadow-md hover:shadow-blue-900/10': !isReorderMode,
             'cursor-grab': isReorderMode && !isEditing,
             'cursor-grabbing': isReorderMode && !isEditing
         }

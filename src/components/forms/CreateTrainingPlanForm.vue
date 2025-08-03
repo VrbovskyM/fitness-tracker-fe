@@ -80,7 +80,7 @@ const saveTrainingPlan = async () => {
         const data: Partial<TrainingPlan> = {
             name: formData.value.name.trim(),
             note: formData.value.note.trim(),
-            order: trainingPlans.length + 1
+            order: Number(trainingPlans.length + 1)
         }
         const trainingPlan = await trainingPlanService.create(data)
         formData.value = { name: '', note: '' }

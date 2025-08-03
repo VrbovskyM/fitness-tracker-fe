@@ -2,7 +2,7 @@
     <div class="h-full flex flex-col bg-gray-900">
 
         <!-- Search and Filters -->
-        <div class="px-5 py-4 space-y-4">
+        <div class=" py-4 space-y-4">
             <!-- Search Bar -->
             <div class="relative">
                 <input v-model="searchQuery"
@@ -45,7 +45,7 @@
         </div>
 
         <!-- Content -->
-        <div class="flex-1 px-5 pb-6">
+        <div class="flex-1 pb-6">
             <!-- Exercise Grid -->
             <div class="grid grid-cols-1 gap-4">
                 <div v-for="exercise in filteredExercises" :key="exercise.id"

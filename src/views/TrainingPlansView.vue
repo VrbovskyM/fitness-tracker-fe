@@ -1,7 +1,7 @@
 <template>
   <div class="h-full flex flex-col">
     <!-- Main Content -->
-    <div class="flex-1 flex flex-col overflow-y-auto px-5 py-6">
+    <div class="flex-1 flex flex-col overflow-y-auto">
       <!-- Loading Skeletons -->
       <div v-if="isLoading">
         <div v-for="i in 3" :key="i" class="bg-gray-800 rounded-2xl h-36 animate-pulse mb-6" />

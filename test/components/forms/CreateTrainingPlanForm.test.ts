@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import CreateTrainingPlanForm from '../../../src/components/forms/CreateTrainingPlanForm.vue'
-import TrainingPlansView from '../../../src/views/TrainingPlansView.vue'
 import { db } from '../../../src/db/dexie'
 import { waitForAsync } from '../../utils/test-utils'
+import { useModalStore } from '../../../src/stores/modalStore'
+import { ref } from 'vue'
 
 // Helper to clear DB before each test
 beforeEach(async () => {
@@ -11,42 +13,58 @@ beforeEach(async () => {
 })
 
 describe('CreateTrainingPlanForm', () => {
-  it('creates a new training plan and verifies it in Dexie and TrainingPlansView', async () => {
-    // Mount the form
-    const formWrapper = mount(CreateTrainingPlanForm)
+  it('creates a new training plan and verifies it in database and emits add event', async () => {
+    // Create Pinia instance
+    const pinia = createPinia()
 
-    // Fill in form fields (adjust selectors as needed)
-    const nameInput = formWrapper.find('#planName')
-    await nameInput.setValue('Test Plan')
-
-    // Click the Create Plan button
-    const createButton = formWrapper.find('button[type="button"]:not(:first-child)')
-    // If there are multiple buttons, select the one with text 'Create Plan'
-    const createPlanBtn = formWrapper
-      .findAll('button[type="button"]')
-      .find((btn) => btn.text().includes('Create Plan'))
-    await (createPlanBtn || createButton).trigger('click')
-    await flushPromises()
-
-    // Check Dexie DB for new plan
-    const plans = await db.trainingPlans.toArray()
-    expect(plans.some((plan: any) => plan.name === 'Test Plan')).toBe(true)
-
-    // Mount the TrainingPlansView to check if card appears
-    const viewWrapper = mount(TrainingPlansView, {
+    // Mount the form with proper setup
+    const formWrapper = mount(CreateTrainingPlanForm, {
       global: {
-        stubs: {
-          TrainingPlanCard: false, // Render real card
-          ReorderHeader: true,
-          PlusIcon: true,
-          draggable: true,
+        plugins: [pinia],
+        provide: {
+          trainingPlans: ref([]),
         },
       },
     })
-    await waitForAsync()
-    await flushPromises()
 
-    // Check if the new card is rendered
-    expect(viewWrapper.text()).toContain('Test Plan')
+    // Open the modal so the form is visible
+    const modalStore = useModalStore()
+    modalStore.open('create-training-plan')
+    await waitForAsync()
+
+    // Fill in form fields
+    const nameInput = formWrapper.find('#planName')
+    await nameInput.setValue('Test Plan')
+
+    // Optional: Fill in description
+    const noteInput = formWrapper.find('#planNote')
+    await noteInput.setValue('Test description')
+
+    // Click the Create Plan button
+    const createPlanBtn = formWrapper
+      .findAll('button[type="button"]')
+      .find((btn) => btn.text().includes('Create Plan'))
+
+    expect(createPlanBtn?.exists()).toBe(true)
+    await createPlanBtn!.trigger('click')
+    await flushPromises()
+    await waitForAsync()
+
+    // Check Dexie DB for new plan
+    const plans = await db.trainingPlans.toArray()
+    expect(plans.length).toBe(1)
+    expect(plans[0].name).toBe('Test Plan')
+    expect(plans[0].note).toBe('Test description')
+
+    // Check that the add event was emitted with the correct data
+    const addEvents = formWrapper.emitted('add')
+    expect(addEvents).toBeTruthy()
+    expect(addEvents![0][0]).toMatchObject({
+      name: 'Test Plan',
+      note: 'Test description',
+    })
+
+    // Check that the modal was closed
+    expect(modalStore.modals['create-training-plan']).toBe(false)
   })
 })

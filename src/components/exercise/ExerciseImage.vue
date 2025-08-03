@@ -3,8 +3,7 @@
         'bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0',
         sizeClasses
     ]">
-        <img v-if="imageUrl" :src="imageUrl" :alt="name" class="w-full h-full object-cover rounded-lg" />
-        <ExerciseIcon v-else :class-name="`text-gray-400 ${iconSizeClasses}`" />
+        <img :src="imageUrl ?? '/default-exercise-image.png'" :alt="name" class="w-full h-full object-cover rounded-lg" />
     </div>
 </template>
 

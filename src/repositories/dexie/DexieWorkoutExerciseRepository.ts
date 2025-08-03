@@ -1,10 +1,10 @@
 // Dexie repository for WorkoutExercise
-import type { WorkoutExercise, WorkoutExerciseInput } from '@/models/WorkoutExerciseModel'
+import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
 import { db } from '@/db/dexie'
 
 export class DexieWorkoutExerciseRepository implements IWorkoutExerciseRepository {
-  async add(item: WorkoutExerciseInput): Promise<string | number | undefined> {
+  async add(item: WorkoutExercise): Promise<string | number | undefined> {
     // Remove nested arrays/objects before storing in DB
     const { progressTracks, ...dbItem } = item
     return await db.workoutExercises.add(dbItem as any)
@@ -45,11 +45,35 @@ export class DexieWorkoutExerciseRepository implements IWorkoutExerciseRepositor
       })) as WorkoutExercise[]
   }
 
-  async update(id: string | number, item: Partial<WorkoutExercise>): Promise<number> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    // Remove nested arrays/objects before updating in DB
-    const { progressTracks, ...dbItem } = item
-    return await db.workoutExercises.update(numericId, dbItem)
+  async update( item: Partial<WorkoutExercise>): Promise<number> {
+    const {id, progressTracks, ...dbItem } = item
+    const result = await db.workoutExercises.update(id!, dbItem)
+    if(progressTracks && progressTracks.length > 0) {
+      for (const track of progressTracks) {
+        if (track.id) {
+          const { workoutExerciseId, ...trackData } = track
+          await db.progressTracks.update(track.id, {
+            ...trackData,
+            workoutExerciseId: id
+          })
+        } else {
+          // Add new progress track if no ID exists
+          await db.progressTracks.add({
+            ...track,
+            workoutExerciseId: id
+          })
+        }
+      }
+    }
+    return result
+  }
+
+  async bulkUpdate(items: Partial<WorkoutExercise>[]): Promise<number> {
+    const updates = items.map((item) => {
+      const { progressTracks, ...dbItem } = item
+      return [item.id, dbItem] as [number, Partial<WorkoutExercise>]
+    })
+    return await db.workoutExercises.bulkPut(updates)
   }
 
   async delete(id: string | number): Promise<boolean> {

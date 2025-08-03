@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 export const useModalStore = defineStore('modal', {
   state: () => ({
-    modals: {} as Record<string, boolean>
+    modals: {} as Record<string, boolean>,
   }),
   actions: {
     open(id: string) {
@@ -12,7 +12,10 @@ export const useModalStore = defineStore('modal', {
       this.modals[id] = false
     },
     closeAll() {
-      Object.keys(this.modals).forEach(id => this.modals[id] = false)
-    }
-  }
+      Object.keys(this.modals).forEach((id) => (this.modals[id] = false))
+    },
+    isOpen(id: string): boolean {
+      return !!this.modals[id]
+    },
+  },
 })

@@ -14,7 +14,7 @@ export class TrainingPlanService {
       id: Number(id),
       name: data.name!,
       note: data.note!,
-      order: data.order!,
+      order: Number(data.order!),
       exerciseDays: [],
     }
   }

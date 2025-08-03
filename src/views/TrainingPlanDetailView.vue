@@ -4,7 +4,7 @@
     <DaysNavigation :days="exerciseDays" />
 
     <!-- Exercises List -->
-    <div class="px-5 py-6 overflow-y-auto flex-1">
+    <div class="overflow-y-auto flex-1">
       <div v-if="activeDay && activeDayId" class="space-y-3">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />
@@ -54,7 +54,7 @@
       <!-- Add Exercise Button-->
       <div v-if="activeDay" class="mt-6">
         <button
-          @click="showEditExerciseModal = true"
+          @click="modalStore.open('create-edit-workout-exercise')"
           :class="[
             'w-full px-4 py-3 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2',
             getSecondaryButtonColors('purple'),
@@ -85,14 +85,9 @@
   </div>
 
   <!-- Exercise Edit Modal -->
-  <CreateEditWorkoutExerciseForm
-    :show="showEditExerciseModal"
-    :workout-exercise="editingExercise"
-    :exercise-day-id="activeDayId || undefined"
-    @close="showEditExerciseModal = false"
-    @saved="handleExerciseSaved"
-  />
+  <CreateEditWorkoutExerciseForm :workout-exercise="editingExercise" />
 </template>
+
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
@@ -108,7 +103,8 @@ import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
-
+import { useModalStore } from '@/stores/modalStore'
+import { useFlashStore } from '@/stores/flashStore'
 // Define props to handle router params
 defineProps<{
   id?: string | number
@@ -127,9 +123,9 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 // Modal state for exercise editing
-const showEditExerciseModal = ref(false)
 const editingExercise = ref<WorkoutExercise | null>(null)
-
+const modalStore = useModalStore()
+const flashStore = useFlashStore()
 // Computed
 const trainingPlanId = computed(() => Number(route.params.id))
 const exerciseDays = computed(() => trainingPlan.value?.exerciseDays ?? [])
@@ -212,12 +208,12 @@ const getShowProgress = () => {
 
 const handleAddExercise = () => {
   editingExercise.value = null
-  showEditExerciseModal.value = true
+  modalStore.open('create-edit-workout-exercise')
 }
 
 const handleEditExercise = (exercise: WorkoutExercise) => {
   editingExercise.value = exercise
-  showEditExerciseModal.value = true
+  modalStore.open('create-edit-workout-exercise')
 }
 
 const handleDeleteExercise = (exerciseId: number) => {
