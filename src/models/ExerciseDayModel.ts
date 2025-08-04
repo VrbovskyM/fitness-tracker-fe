@@ -4,6 +4,6 @@ export interface ExerciseDay {
   id: number
   trainingPlanId: number
   name: string
-  order?: number
+  order: number
   exercises?: WorkoutExercise[]
 }

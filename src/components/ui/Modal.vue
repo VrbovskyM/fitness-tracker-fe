@@ -4,7 +4,7 @@
       <!-- Modal Background -->
       <div
         v-if="isOpen"
-        class="fixed inset-0 flex items-center justify-center z-50 w-full h-full overflow-hidden backdrop-blur-sm"
+        class="fixed inset-0 flex items-center justify-center z-40 w-full h-full overflow-hidden backdrop-blur-sm"
         style="background: rgba(0, 0, 0, 0.5)"
         @click.self="close"
       >

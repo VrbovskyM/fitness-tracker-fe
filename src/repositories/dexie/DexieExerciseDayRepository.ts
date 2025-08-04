@@ -72,7 +72,7 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
     const results = await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).toArray()
 
     return results.filter(item => item.id).map((item) => ({
-      id: item.id!,
+      id: item.id,
       trainingPlanId: item.trainingPlanId,
       name: item.name,
       order: item.order,

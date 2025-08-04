@@ -1,6 +1,6 @@
 <template>
   <div class="bg-gray-900 border-b border-gray-700 shadow-sm">
-    <div class=" py-5">
+    <div class="pb-5">
       <!-- Horizontal scrollable days -->
       <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
         <DayPill v-for="day in days" :key="day.id" :day="day" />

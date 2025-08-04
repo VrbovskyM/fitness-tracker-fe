@@ -7,7 +7,16 @@ export class DexieWorkoutExerciseRepository implements IWorkoutExerciseRepositor
   async add(item: WorkoutExercise): Promise<string | number | undefined> {
     // Remove nested arrays/objects before storing in DB
     const { progressTracks, ...dbItem } = item
-    return await db.workoutExercises.add(dbItem as any)
+    const exerciseId = await db.workoutExercises.add(dbItem as any)
+    if (progressTracks && progressTracks.length > 0) {
+      for (const track of progressTracks) {
+        await db.progressTracks.add({
+          ...track,
+          workoutExerciseId: exerciseId,
+        })
+      }
+    }
+    return exerciseId
   }
 
   async get(id: string | number): Promise<WorkoutExercise | undefined> {
@@ -45,22 +54,22 @@ export class DexieWorkoutExerciseRepository implements IWorkoutExerciseRepositor
       })) as WorkoutExercise[]
   }
 
-  async update( item: Partial<WorkoutExercise>): Promise<number> {
-    const {id, progressTracks, ...dbItem } = item
+  async update(item: Partial<WorkoutExercise>): Promise<number> {
+    const { id, progressTracks, ...dbItem } = item
     const result = await db.workoutExercises.update(id!, dbItem)
-    if(progressTracks && progressTracks.length > 0) {
+    if (progressTracks && progressTracks.length > 0) {
       for (const track of progressTracks) {
         if (track.id) {
           const { workoutExerciseId, ...trackData } = track
           await db.progressTracks.update(track.id, {
             ...trackData,
-            workoutExerciseId: id
+            workoutExerciseId: id,
           })
         } else {
           // Add new progress track if no ID exists
           await db.progressTracks.add({
             ...track,
-            workoutExerciseId: id
+            workoutExerciseId: id,
           })
         }
       }
@@ -83,6 +92,10 @@ export class DexieWorkoutExerciseRepository implements IWorkoutExerciseRepositor
 
     await db.workoutExercises.delete(numericId)
     return true
+  }
+
+  async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {
+    return await db.workoutExercises.where('exerciseDayId').equals(exerciseDayId).count()
   }
   // Implement methods using Dexie here
 }

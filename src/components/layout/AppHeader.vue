@@ -1,6 +1,6 @@
 <template>
   <header
-    class="bg-gray-950/90 backdrop-blur-md text-white border-b border-gray-600/30 sticky top-0 z-50 transition-all duration-300"
+    class="bg-gray-950/90 backdrop-blur-md text-white border-b border-gray-600/30 sticky top-0 z-20 transition-all duration-300"
     :class="[{ 'shadow-xl shadow-black/20': isScrolled }, isScrolled ? 'mb-2' : 'mb-5']"
   >
     <div class="px-5 transition-all duration-300" :class="isScrolled ? 'pt-4 pb-4' : 'pt-8 pb-6'">

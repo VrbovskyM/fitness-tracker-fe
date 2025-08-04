@@ -6,6 +6,9 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useWorkoutStore } from '@/stores/workout'
+import Dexie from 'dexie'
+import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
+import { ExerciseDayService } from '@/services/ExerciseDayService'
 
 export function useDaySelection() {
   const route = useRoute()
@@ -39,11 +42,25 @@ export function useDaySelection() {
     return workoutStore.getActiveDayId(trainingPlanId.value) === dayId
   }
 
+  const selectFirstDay = async () => {
+    const exerciseDayService = new ExerciseDayService(new DexieExerciseDayRepository())
+    const days = await exerciseDayService.getAllByTrainingPlanId(trainingPlanId.value)
+
+    if (days.length > 0) {
+      const firstDay = days.sort((a, b) => a.order - b.order)[0]
+      workoutStore.setActiveDayId(trainingPlanId.value, firstDay.id)
+    } else {
+      workoutStore.clearActiveDayId(trainingPlanId.value)
+    }
+
+  }
+
   return {
     trainingPlanId: trainingPlanId.value,
     activeDayId,
     selectDay,
     clearActiveDay,
     isActiveDay,
+    selectFirstDay,
   }
 }

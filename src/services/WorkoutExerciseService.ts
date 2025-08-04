@@ -6,7 +6,6 @@ export class WorkoutExerciseService {
 
   async create(data: Partial<WorkoutExercise>): Promise<WorkoutExercise> {
     this.validateInput(data)
-
     const id = await this.repository.add(data)
 
     return {
@@ -25,6 +24,14 @@ export class WorkoutExerciseService {
     this.validateInput(data)
 
     return await this.repository.update(data)
+  }
+
+  async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {
+    if (!exerciseDayId || exerciseDayId < 0) {
+      throw new Error('exerciseDayId must be a positive number')
+    }
+
+    return await this.repository.getCountByExerciseDayId(exerciseDayId)
   }
 
   validateInput(data: any): boolean {

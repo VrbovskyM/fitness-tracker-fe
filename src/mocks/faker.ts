@@ -12,6 +12,20 @@ import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
 
+// List of actual working Unsplash photo IDs for fitness/exercise images
+const validUnsplashPhotoIds = [
+  '1571019613454-1cb2f99b2d8b', // gym equipment
+  '1534438327276-14e5300c3a48', // workout
+  '1571019613894-5e5a68f6f45d', // weights
+  '1574680096145-d05b474e2155', // fitness
+  '1583454110551-21f2fa2afe61', // exercise
+  '1549060279-7e168fcee0c2', // gym
+  '1571019374336-1b10fa35e2e4', // training
+  '1606889464198-629268e7b7e7', // kettlebell
+  '1517963879433-559d1fe5caca', // dumbbells
+  '1581009146014-6e7f09bfc76e', // barbell
+]
+
 // Seed faker for consistent results during development
 faker.seed(12345)
 
@@ -84,8 +98,10 @@ export const generateExercise = (
     name: exerciseName,
     description: faker.lorem.sentence({ min: 5, max: 15 }),
     imageUrl: faker.helpers.maybe(
-      () =>
-        `https://images.unsplash.com/photo-${faker.number.int({ min: 1500000000000, max: 1700000000000 })}?w=300&h=200&fit=crop`,
+      () => {
+        const photoId = faker.helpers.arrayElement(validUnsplashPhotoIds)
+        return `https://images.unsplash.com/photo-${photoId}?w=300&h=200&fit=crop`
+      },
       { probability: 0.7 },
     ),
     muscleGroups: faker.helpers.arrayElements(muscleGroups, { min: 1, max: 3 }),
