@@ -1,38 +1,42 @@
 // Dexie repository for ProgressTrack
-import type { ProgressTrack, ProgressTrackInput } from '@/models/ProgressTrackModel'
+import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
 import type { IProgressTrackRepository } from '@/repositories/interfaces/IProgressTrackRepository'
 import { db } from '@/db/dexie'
 
 export class DexieProgressTrackRepository implements IProgressTrackRepository {
-  async add(item: ProgressTrackInput): Promise<string | number | undefined> {
-    const dbItem = {
-      ...item,
-      note: item.note || '', // Ensure note is not undefined
-    }
-    return await db.progressTracks.add(dbItem as any)
+  async add(item: Partial<ProgressTrack>): Promise<string | number | undefined> {
+    return 
+  }
+
+  async addData(progressData: Partial<ProgressData>): Promise<void> {
+    // Add the progress data to the progressData table
+    await db.progressData.add({
+      progressTrackId: progressData.progressTrackId!,
+      weight: progressData.weight!,
+      reps: progressData.reps!,
+      note: progressData.note,
+      createdAt: progressData.createdAt || new Date(),
+      updatedAt: progressData.updatedAt || new Date(),
+    })
   }
 
   async get(id: string | number): Promise<ProgressTrack | undefined> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    return await db.progressTracks.get(numericId)
+    return 
   }
 
   async getAll(): Promise<ProgressTrack[]> {
-    return await db.progressTracks.toArray()
+    return []
   }
 
-  async update(id: string | number, item: Partial<ProgressTrack>): Promise<number> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    return await db.progressTracks.update(numericId, item)
+  async update(item: Partial<ProgressTrack>): Promise<number> {
+    return 1
+  }
+
+  async bulkUpdate(items: Partial<ProgressTrack>[]): Promise<number> {
+    return 1;
   }
 
   async delete(id: string | number): Promise<boolean> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    const exists = await db.progressTracks.get(numericId)
-    if (!exists) return false
-
-    await db.progressTracks.delete(numericId)
     return true
   }
-  // Implement methods using Dexie here
 }

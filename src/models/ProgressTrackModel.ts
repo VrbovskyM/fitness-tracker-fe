@@ -3,7 +3,16 @@ export interface ProgressTrack {
   workoutExerciseId?: number
   name: string
   order: number
+  progressData?: ProgressData[]
+
+}
+
+export interface ProgressData {
+  id: number
+  progressTrackId: number
+  weight: number
+  reps: number
   note?: string
-  weight?: number
-  reps?: number
+  createdAt: Date
+  updatedAt: Date
 }

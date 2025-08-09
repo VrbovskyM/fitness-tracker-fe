@@ -1,18 +1,18 @@
 // API repository for WorkoutExercise
-import type { WorkoutExerciseDb } from '@/models/WorkoutExerciseModel'
+import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
 
 export class WorkoutExerciseRepository implements IWorkoutExerciseRepository {
-  add(item: WorkoutExerciseDb): Promise<string | number> {
+  add(item: WorkoutExercise): Promise<string | number> {
     throw new Error('Method not implemented.')
   }
-  get(id: string | number): Promise<WorkoutExerciseDb | undefined> {
+  get(id: string | number): Promise<WorkoutExercise | undefined> {
     throw new Error('Method not implemented.')
   }
-  getAll(): Promise<WorkoutExerciseDb[]> {
+  getAll(): Promise<WorkoutExercise[]> {
     throw new Error('Method not implemented.')
   }
-  update(id: string | number, item: Partial<WorkoutExerciseDb>): Promise<void> {
+  update(id: string | number, item: Partial<WorkoutExercise>): Promise<void> {
     throw new Error('Method not implemented.')
   }
   delete(id: string | number): Promise<void> {

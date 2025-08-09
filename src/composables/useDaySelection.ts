@@ -52,7 +52,10 @@ export function useDaySelection() {
     } else {
       workoutStore.clearActiveDayId(trainingPlanId.value)
     }
+  }
 
+  const cleanupTrainingPlan = () => {
+    workoutStore.cleanupTrainingPlan(trainingPlanId.value)
   }
 
   return {
@@ -62,5 +65,6 @@ export function useDaySelection() {
     clearActiveDay,
     isActiveDay,
     selectFirstDay,
+    cleanupTrainingPlan,
   }
 }

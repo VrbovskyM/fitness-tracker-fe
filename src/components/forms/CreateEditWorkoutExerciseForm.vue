@@ -3,7 +3,7 @@
     :modal-id="'create-edit-workout-exercise'"
     :fullScreen="true"
     :title="props.exercise ? 'Edit Exercise' : 'Create Exercise'"
-    :subtitle="props.exercise ? `Editing: ${props.exercise?.exercise?.name}` : ''"
+    :subtitle="props.exercise ? `Editing: ${props.exercise?.exercise?.name ?? 'No name'}` : ''"
     modal-class="w-screen h-screen max-w-none max-h-none m-0 rounded-none"
   >
     <div class="h-screen flex flex-col bg-gray-900">
@@ -82,7 +82,7 @@
                   </button>
                 </div>
                 <div class="flex flex-wrap gap-1">
-                  <button
+                  <!--  <button
                     v-for="muscle in availableMuscles"
                     :key="muscle.id"
                     @click="toggleMuscleGroup(muscle.id)"
@@ -94,7 +94,7 @@
                     "
                   >
                     {{ muscle.name }}
-                  </button>
+                  </button> -->
                 </div>
               </div>
             </div>
@@ -134,6 +134,7 @@
               <div
                 v-for="displayItem in filteredSystemExercises"
                 :key="displayItem.id"
+                :id="`form-exercise-item${displayItem.id}`"
                 @click="selectExercise(displayItem.originalItem)"
                 class="flex items-center gap-3 p-2 hover:bg-gray-700/50 rounded-lg cursor-pointer transition-colors"
                 :class="{ 'bg-blue-900/30': isItemSelected(displayItem) }"
@@ -194,11 +195,9 @@
         </AppButton>
       </div>
 
-      <!-- Content -->
+      <!-- Exercise content -->
       <div class="px-5 mt-6 overflow-y-auto flex-1 space-y-6">
-        <!-- Exercise Info Section -->
         <div class="space-y-6">
-          <!-- Current Exercise Display -->
           <div class="bg-gray-800/40 rounded-lg border border-gray-700/50 p-4">
             <div class="flex gap-4 mb-4">
               <!-- Exercise Image -->
@@ -208,14 +207,13 @@
                 size="large"
               />
 
-              <!-- Exercise Info -->
               <div class="flex-1 relative">
-                <!-- Gradient background that fades to transparent -->
                 <div
                   class="absolute inset-0 bg-gradient-to-r from-purple-900/20 to-transparent rounded-lg"
                 ></div>
 
                 <div class="relative px-3 py-2">
+                  <!-- Exercise Name -->
                   <h3 class="text-lg font-semibold text-white mb-1">
                     {{ currentExercise?.exercise?.name }}
                   </h3>
@@ -251,6 +249,7 @@
                     />
 
                     <button
+                      id="form-delete-set-button"
                       @click="removeTrack(index)"
                       class="p-1.5 hover:bg-red-900/50 text-red-400 hover:text-red-300 rounded-lg transition-colors"
                     >
@@ -262,8 +261,9 @@
                   <div class="w-48 flex gap-3 items-center mb-3">
                     <div class="flex items-center gap-2">
                       <input
+                        id="form-weight-input"
                         type="number"
-                        v-model="track.weight"
+                        v-model="track.progressData![0].weight"
                         class="w-28 bg-gray-700 text-white text-sm px-2 py-2 rounded-lg border border-gray-600 focus:border-blue-500 focus:outline-none text-center"
                         placeholder="0"
                       />
@@ -274,8 +274,9 @@
 
                     <div class="flex items-center gap-2">
                       <input
+                        id="form-reps-input"
                         type="number"
-                        v-model="track.reps"
+                        v-model="track.progressData![0].reps"
                         class="w-22 bg-gray-700 text-white text-sm px-2 py-2 rounded-lg border border-gray-600 focus:border-blue-500 focus:outline-none text-center"
                         placeholder="0"
                       />
@@ -286,8 +287,9 @@
                   <!-- Notes -->
                   <div>
                     <input
+                      id="form-progress-note-input"
                       type="text"
-                      v-model="track.note"
+                      v-model="track.progressData![0].note"
                       class="w-full bg-gray-700 text-white text-sm px-3 py-2 rounded-lg border border-gray-600 focus:border-blue-500 focus:outline-none"
                       placeholder="Add note (RPE, form notes, etc.)"
                     />
@@ -328,7 +330,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
@@ -347,6 +349,11 @@ import AppButton from '../ui/AppButton.vue'
 import { useDaySelection } from '@/composables/useDaySelection'
 import FlashMessage from '../ui/FlashMessage.vue'
 import { useFlashStore } from '@/stores/flashStore'
+import { ExerciseService } from '@/services/ExerciseService'
+import { DexieExerciseRepository } from '@/repositories/dexie/DexieExerciseRepository'
+import { MuscleGroupService } from '@/services/MuscleGroupService'
+const exerciseService = new ExerciseService()
+const muscleGroupService = new MuscleGroupService()
 interface Props {
   exercise?: WorkoutExercise | null
 }
@@ -383,8 +390,12 @@ onClickOutside(dropdownRef, () => {
 })
 
 // Mock system exercises (replace with API call)
-const exerciseTemplates = ref<Exercise[]>(mockData.exercises)
-const availableMuscles = muscleGroups
+const exerciseTemplates = ref<Exercise[]>([])
+const availableMuscles = muscleGroupService.getAll()
+onMounted(async () => {
+  exerciseTemplates.value = await exerciseService.getAll()
+  const fd = 5
+})
 
 // Helper functions to extract exercise data from different types
 const getExerciseData = (item: Exercise | WorkoutExercise): Exercise | null => {
@@ -445,22 +456,23 @@ const filteredSystemExercises = computed(() => {
 })
 
 const handleSave = async (): Promise<void> => {
+
   try {
     if (!currentExercise.value?.exercise) {
       flashStore.error('Please select an exercise first.')
       return
     }
 
-    const workoutExerciseService = new WorkoutExerciseService(new DexieWorkoutExerciseRepository())
+    const workoutExerciseService = new WorkoutExerciseService()
     let savedExercise: WorkoutExercise
 
     if (!props.exercise) {
       const currentExerciseCount = activeDayId.value
         ? await workoutExerciseService.getCountByExerciseDayId(activeDayId.value)
         : 0
-
       let newExercise = {
         exerciseId: currentExercise.value.exercise.id,
+        exercise: currentExercise.value.exercise,
         exerciseDayId: activeDayId.value ?? undefined,
         order: currentExerciseCount + 1,
         color: undefined,
@@ -487,14 +499,22 @@ const addNewTrack = () => {
   }
 
   const order = currentExercise.value.progressTracks?.length + 1
-  const newTrack: ProgressTrack = {
-    id: Date.now(),
+  const newTrack = {
+    id: -1,
     workoutExerciseId: currentExercise.value.id || 0,
     name: `Set ${order}`,
     order: order,
-    weight: 0,
-    reps: 0,
-    note: '',
+    progressData: [
+      {
+        id: -1,
+        progressTrackId: -1,
+        weight: 0,
+        reps: 0,
+        note: '',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ],
   }
   currentExercise.value.progressTracks.push(newTrack)
 }
@@ -507,10 +527,14 @@ const selectExercise = (exercise: Exercise | WorkoutExercise) => {
   if (searchType.value === 'exerciseLibrary') {
     const exerciseTemplate = exercise as Exercise
     currentExercise.value.exercise = exerciseTemplate
+    currentExercise.value.exerciseId = exerciseTemplate.id
   } else {
     const workoutExercise = exercise as WorkoutExercise
     currentExercise.value.exercise = workoutExercise.exercise
+    currentExercise.value.progressTracks = workoutExercise.progressTracks
+    currentExercise.value.note = workoutExercise.note || ''
   }
+
   showSearchMenu.value = false
 }
 

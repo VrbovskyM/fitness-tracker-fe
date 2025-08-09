@@ -10,11 +10,6 @@ export const testUsers = [
     name: 'Test User',
     email: 'test@example.com',
   },
-  {
-    id: 2,
-    name: 'Another User',
-    email: 'user2@example.com',
-  },
 ]
 
 // Sample muscle groups
@@ -40,20 +35,29 @@ export const testExercises = [
     userId: 1,
     name: 'Push ups',
     imageUrl: 'default_img.png',
+    description: 'Classic bodyweight exercise for chest, shoulders, and triceps',
+    muscleGroups: [{ id: 1, name: 'Chest' }],
   },
   {
     id: 2,
     userId: 1,
     name: 'Pull ups',
     imageUrl: 'default_img.png',
+    description: 'Upper body pulling exercise for back and biceps',
+    muscleGroups: [{ id: 2, name: 'Back' }],
   },
   {
     id: 3,
     userId: 1,
     name: 'Squats',
     imageUrl: 'default_img.png',
+    description: 'Fundamental lower body exercise for legs and glutes',
+    muscleGroups: [{ id: 3, name: 'Legs' }],
   },
 ]
+
+// Keep the old export for backward compatibility
+export const testExerciseTemplates = testExercises
 
 // Sample training plans
 export const testTrainingPlans = [
@@ -62,10 +66,48 @@ export const testTrainingPlans = [
     userId: 1,
     name: 'Upper Body Workout',
   },
+]
+
+// Sample workout exercises
+export const testWorkoutExercises = [
+  {
+    id: 1,
+    exerciseId: 1,
+    exerciseDayId: 1,
+    order: 1,
+    note: 'Focus on form',
+    color: undefined,
+  },
+]
+
+// Sample progress tracks (sets)
+export const testProgressTracks = [
+  {
+    id: 1,
+    workoutExerciseId: 1,
+    name: 'Warm-up Set',
+    order: 1,
+  },
+]
+
+export const testProgressData = [
+  {
+    id: 1,
+    progressTrackId: 1,
+    weight: 0, 
+    reps: 0,
+    note: '',
+    createdAt: new Date('2025-01-01'),
+    updatedAt: new Date('2025-01-01'),
+  },
   {
     id: 2,
-    userId: 1,
-    name: 'Full Body Routine',
+    progressTrackId: 1,
+    weight: 20,
+    reps: 8,
+    note: 'Challenging set',
+    createdAt: new Date('2025-01-01'),
+    updatedAt: new Date('2025-01-01'),
   },
 ]
 
@@ -74,17 +116,7 @@ export const testExerciseDays = [
   {
     id: 1,
     trainingPlanId: 1,
-    name: 'Day 1 - Chest',
-  },
-  {
-    id: 2,
-    trainingPlanId: 1,
-    name: 'Day 2 - Back',
-  },
-  {
-    id: 3,
-    trainingPlanId: 2,
-    name: 'Full Body Day',
+    name: 'Day 1 - Upper Body',
   },
 ]
 
@@ -95,4 +127,7 @@ export const fullTestData = {
   exercises: testExercises,
   trainingPlans: testTrainingPlans,
   exerciseDays: testExerciseDays,
+  workoutExercises: testWorkoutExercises,
+  progressTracks: testProgressTracks,
+  progressData: testProgressData,
 }

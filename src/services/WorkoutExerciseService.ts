@@ -1,8 +1,9 @@
 import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
+import { ServiceContainer } from './ServiceContainer'
 
 export class WorkoutExerciseService {
-  constructor(private repository: IWorkoutExerciseRepository) {}
+  private repository = ServiceContainer.getWorkoutExerciseRepository()
 
   async create(data: Partial<WorkoutExercise>): Promise<WorkoutExercise> {
     this.validateInput(data)
@@ -11,6 +12,7 @@ export class WorkoutExerciseService {
     return {
       id: Number(id),
       exerciseId: data.exerciseId,
+      exercise: data.exercise,
       exerciseDayId: data.exerciseDayId,
       order: Number(data.order!),
       color: data.color,
@@ -24,6 +26,25 @@ export class WorkoutExerciseService {
     this.validateInput(data)
 
     return await this.repository.update(data)
+  }
+
+  async bulkUpdate(items: Partial<WorkoutExercise>[]): Promise<number> {
+    if (!items || items.length === 0) {
+      throw new Error('No items to update')
+    }
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error('All items must have an ID for bulk update')
+      }
+    }
+    return await this.repository.bulkUpdate(items)
+  }
+
+  async deleteFullCascade(id: string | number): Promise<boolean> {
+    if (!id) {
+      throw new Error('Invalid workout exercise ID')
+    }
+    return await this.repository.deleteFullCascade(id)
   }
 
   async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {

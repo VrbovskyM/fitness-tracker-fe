@@ -33,7 +33,6 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
 
   async bulkUpdate(items: Partial<TrainingPlan>[]): Promise<number> {
     const bulkUpdateItems = items.map((item) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id, exerciseDays, ...changes } = item
       return {
         key: item.id!,
@@ -60,8 +59,11 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
       // Fetch exercise days for this training plan
       const exerciseDays = await db.exerciseDays.where('trainingPlanId').equals(plan.id).toArray()
 
+      // Initialize empty array if no exercise days found to ensure reactivity
+      plan.exerciseDays = exerciseDays.length > 0 ? exerciseDays : []
+
       // For each exercise day, fetch its exercises
-      for (const exerciseDay of exerciseDays) {
+      for (const exerciseDay of plan.exerciseDays) {
         const exercises = await db.workoutExercises
           .where('exerciseDayId')
           .equals(exerciseDay.id!)
@@ -82,14 +84,15 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
         exerciseDay.exercises = exercises.sort((a, b) => (a.order || 0) - (b.order || 0))
       }
 
-      // Sort exercise days by order
-      plan.exerciseDays = exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
+      // Sort exercise days by order (they're already assigned to plan.exerciseDays)
+      plan.exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
     }
 
     return plans
   }
 
-  async getWithAll(id: number): Promise<TrainingPlan | undefined> {
+  async getCascade(id: number): Promise<TrainingPlan | undefined> {
+    const exerciseTemplate = await db.exercises.toArray()
     const plan: TrainingPlan | undefined = await db.trainingPlans.get(id)
     if (!plan) return undefined
 
@@ -99,20 +102,54 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
       .equals(plan.id)
       .toArray()
 
+    // Initialize empty array if no exercise days found to ensure reactivity
+    plan.exerciseDays = exerciseDays.length > 0 ? exerciseDays : []
+
     // For each exercise day, fetch its exercises
-    for (const exerciseDay of exerciseDays) {
+    for (const exerciseDay of plan.exerciseDays) {
       const exercises: WorkoutExercise[] = await db.workoutExercises
         .where('exerciseDayId')
         .equals(exerciseDay.id!)
         .toArray()
 
-      // For each exercise, fetch its progress tracks
       for (const exercise of exercises) {
+        // Fetch exercise template
+        if (exercise.exerciseId) {
+          const exerciseTemplate = await db.exercises.get(exercise.exerciseId)
+
+          if (exerciseTemplate) {
+            const exerciseMuscleGroups = await db.exerciseMuscleGroups
+              .where('exerciseId')
+              .equals(exerciseTemplate.id)
+              .toArray()
+
+            exerciseTemplate.muscleGroups = []
+            for (const muscleGroup of exerciseMuscleGroups) {
+              const muscleGroupData = await db.muscleGroups.get(muscleGroup.muscleGroupId)
+              if (muscleGroupData) {
+                exerciseTemplate.muscleGroups.push(muscleGroupData)
+              }
+            }
+            exercise.exercise = exerciseTemplate
+          }
+        }
+
+        // Fetch progress tracks for this exercise
         const progressTracks: ProgressTrack[] = await db.progressTracks
           .where('workoutExerciseId')
           .equals(exercise.id!)
           .toArray()
 
+        for (const track of progressTracks) {
+          const latestProgressData = await db.progressData
+            .where('progressTrackId')
+            .equals(track.id!)
+            .reverse()
+            .sortBy('createdAt')
+            .then((records) => records[0])
+
+          track.progressData = latestProgressData ? [latestProgressData] : []
+        }
         // Sort progress tracks by order
         exercise.progressTracks = progressTracks.sort((a, b) => (a.order || 0) - (b.order || 0))
       }
@@ -121,8 +158,9 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
       exerciseDay.exercises = exercises.sort((a, b) => (a.order || 0) - (b.order || 0))
     }
 
+    
     // Sort exercise days by order
-    plan.exerciseDays = exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
+    plan.exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
     return plan
   }
 }

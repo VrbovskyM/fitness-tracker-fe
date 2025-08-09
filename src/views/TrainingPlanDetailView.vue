@@ -5,12 +5,12 @@
 
     <!-- Exercises List -->
     <div class="overflow-y-auto flex-1 mt-5">
-      <div v-if="activeDay && activeDayId" class="space-y-3">
+      <div v-if="exercises.length > 0 && activeDayId" class="space-y-3">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />
 
         <draggable
-          v-model="localExercises"
+          v-model="exercises"
           item-key="id"
           :disabled="!isReorderMode"
           tag="div"
@@ -23,11 +23,12 @@
             <div class="relative">
               <ExerciseCard
                 :workoutExercise="element"
+                :key="`${element.id}-${element.progressTracks?.[0]?.progressData?.[0]?.createdAt}`"
                 :show-progress="getShowProgress()"
                 :show-sets="getExerciseSetVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
                 @edit="!isReorderMode && handleEditExercise(element)"
-                @delete="!isReorderMode && handleDeleteExercise(element.id)"
+                @remove="!isReorderMode && handleDeleteExercise(element.id)"
                 @toggle-sets="!isReorderMode && handleToggleExerciseSets(element.id)"
                 @change-color="!isReorderMode && handleChangeExerciseColor(element.id, $event)"
                 @toggle-reorder="handleToggleReorder"
@@ -35,7 +36,7 @@
 
               <!-- Modern divider between exercises -->
               <div
-                v-if="index < localExercises.length - 1"
+                v-if="index < exercises.length - 1"
                 class="flex items-center justify-center my-6"
               >
                 <div
@@ -52,7 +53,7 @@
       </div>
 
       <!-- Add Exercise Button-->
-      <div v-if="activeDay" class="mt-6">
+      <div v-if="activeDayId" class="mt-6">
         <button
           @click="handleCreateExercise"
           :class="[
@@ -73,10 +74,7 @@
       </div>
 
       <!-- Empty State - No Exercises -->
-      <div
-        v-if="activeDay && (!activeDay.exercises || activeDay.exercises.length === 0)"
-        class="text-center py-16"
-      >
+      <div v-if="activeDayId && exercises.length === 0" class="text-center py-16">
         <div class="text-6xl mb-4 opacity-50">💪</div>
         <h3 class="text-lg font-semibold text-gray-400 mb-2">No exercises yet</h3>
         <p class="text-gray-500 text-sm">Add your first exercise to get started</p>
@@ -85,11 +83,15 @@
   </div>
 
   <!-- Exercise Edit Modal -->
-  <CreateEditWorkoutExerciseForm :exercise="editingExercise" @add-exercise="addExercise" />
+  <CreateEditWorkoutExerciseForm
+    :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
+    :exercise="editingExercise"
+    @add-exercise="addExercise"
+  />
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import draggable from 'vuedraggable'
 import DaysNavigation from '@/components/workout/DaysNavigation.vue'
@@ -100,11 +102,14 @@ import { useTheme } from '@/composables/useTheme'
 import { useWorkoutStore } from '@/stores/workout'
 import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
+import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
 import { useDaySelection } from '@/composables/useDaySelection'
+import { WorkoutExerciseService } from '@/services/WorkoutExerciseService'
+import { DexieWorkoutExerciseRepository } from '@/repositories/dexie/DexieWorkoutExerciseRepository'
 // Define props to handle router params
 defineProps<{
   id?: string | number
@@ -127,48 +132,17 @@ const editingExercise = ref<WorkoutExercise | null>(null)
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
 // Computed
-const exerciseDays = computed(() => trainingPlan.value?.exerciseDays ?? [])
-const activeDay = computed(() => {
-  if (!activeDayId.value) return null
-  return trainingPlan.value?.exerciseDays?.find((day) => day.id === activeDayId.value) || null
-})
-
-// Local exercises for draggable v-model
-const localExercises = computed({
-  get: () => activeDay.value?.exercises || [],
+const exerciseDays = computed(() => trainingPlan.value?.exerciseDays || [])
+const workoutExerciseService = new WorkoutExerciseService()
+// Minimal exercises proxy for vuedraggable
+const exercises = computed({
+  get: () =>
+    trainingPlan.value?.exerciseDays?.find((day) => day.id === activeDayId.value)?.exercises || [],
   set: (newExercises: WorkoutExercise[]) => {
-    if (activeDay.value) {
-      activeDay.value.exercises = newExercises
-    }
-  }
+    const day = trainingPlan.value?.exerciseDays?.find((d) => d.id === activeDayId.value)
+    if (day) day.exercises = newExercises
+  },
 })
-
-// Methods
-const handleDaySelect = (dayId: number) => {
-  if (activeDayId.value === dayId) {
-    // Toggle day progress visibility if clicking the same day
-    const currentDayProgress = showDayProgress.value[dayId] ?? true
-    showDayProgress.value[dayId] = !currentDayProgress
-
-    if (showDayProgress.value[dayId]) {
-      // If we're showing the day again, reset exercise visibility for this day's exercises
-      if (activeDay.value?.exercises) {
-        activeDay.value.exercises.forEach((exercise: WorkoutExercise) => {
-          delete exerciseVisibility.value[exercise.id]
-        })
-      }
-    } else {
-      // If we're hiding the day, explicitly set all exercises to false for this day
-      if (activeDay.value?.exercises) {
-        activeDay.value.exercises.forEach((exercise: WorkoutExercise) => {
-          exerciseVisibility.value[exercise.id] = false
-        })
-      }
-    }
-  } else {
-    activeDayId.value = dayId
-  }
-}
 
 const handleToggleExerciseSets = (exerciseId: number) => {
   const currentState = exerciseVisibility.value[exerciseId] ?? true
@@ -210,36 +184,24 @@ const handleEditExercise = (exercise: WorkoutExercise) => {
 }
 
 const handleDeleteExercise = (exerciseId: number) => {
-  console.log('Delete exercise:', exerciseId)
-  // TODO: Show confirmation dialog
+  trainingPlan.value?.exerciseDays?.forEach((day) => {
+    day.exercises = day.exercises?.filter((ex) => ex.id !== exerciseId)
+  })
 }
 
 const handleChangeExerciseColor = (exerciseId: number, color: string) => {
   console.log('TrainingPlanDetailView: Changing color for exercise:', exerciseId, 'to:', color)
-  // Find and update the exercise color in the current trainingPlan data
-  if (activeDay.value?.exercises) {
-    const exercise = activeDay.value.exercises.find((ex: WorkoutExercise) => ex.id === exerciseId)
-    if (exercise) {
-      console.log(
-        'TrainingPlanDetailView: Found exercise, updating color from:',
-        exercise.color,
-        'to:',
-        color,
-      )
-      exercise.color = color
-      console.log(`Updated exercise ${exerciseId} color to ${color}`)
-      // TODO: Save to API when connected
-    } else {
-      console.error('TrainingPlanDetailView: Exercise not found with ID:', exerciseId)
-    }
-  } else {
-    console.error('TrainingPlanDetailView: No active day or exercises found')
-  }
-}
-
-const handleReorderExercises = (reorderedExercises: WorkoutExercise[]) => {
-  if (activeDay.value) {
-    activeDay.value.exercises = reorderedExercises
+  // Find and update the exercise color in the current exercises
+  const exercise = exercises.value.find((ex: WorkoutExercise) => ex.id === exerciseId)
+  if (exercise) {
+    console.log(
+      'TrainingPlanDetailView: Found exercise, updating color from:',
+      exercise.color,
+      'to:',
+      color,
+    )
+    exercise.color = color
+    // TODO: Save to API when connected
   }
 }
 
@@ -247,7 +209,6 @@ const handleReorderExercises = (reorderedExercises: WorkoutExercise[]) => {
 const fetchTrainingPlan = async () => {
   try {
     loading.value = true
-    error.value = null
 
     const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
     const planId = trainingPlanId
@@ -263,8 +224,7 @@ const fetchTrainingPlan = async () => {
       selectFirstDay()
     }
   } catch (err) {
-    error.value = 'Failed to load training plan'
-    console.error('Error fetching training plan:', err)
+    flashStore.error('Failed to load training plan')
   } finally {
     loading.value = false
   }
@@ -279,28 +239,44 @@ onMounted(async () => {
   await fetchTrainingPlan()
 })
 
-// Handle saved exercise from modal
+// Update UI
 const addExercise = (exercise: WorkoutExercise) => {
   if (!trainingPlan.value) return
-  console.log('Adding exercise:', exercise)
-  const currentDay = trainingPlan.value.exerciseDays?.find((day) => day.id === activeDayId.value)
-  if (!currentDay) return
+
+  const selectedDay = trainingPlan.value.exerciseDays?.find((day) => day.id === activeDayId.value)
+  if (!selectedDay) return
 
   if (editingExercise.value) {
-    const exerciseIndex = currentDay.exercises!.findIndex(
+    const exerciseIndex = selectedDay.exercises!.findIndex(
       (ex) => ex.id === editingExercise.value!.id,
     )
-    currentDay.exercises![exerciseIndex] = exercise
+    selectedDay.exercises![exerciseIndex] = exercise
     editingExercise.value = null
     flashStore.success('Exercise updated successfully')
   } else {
-    if (!currentDay.exercises) {
-      currentDay.exercises = []
+    if (!selectedDay.exercises) {
+      selectedDay.exercises = []
     }
-    currentDay.exercises.push(exercise)
+    selectedDay.exercises.push(exercise)
     flashStore.success('Exercise added successfully')
   }
 }
+
+watch(isReorderMode, async (newValue, oldValue) => {
+  if (oldValue && !newValue) {
+    try {
+      exercises.value.forEach((exercise: WorkoutExercise, index: number) => {
+        const newOrder = index + 1
+        exercise.order = newOrder
+      })
+
+      await workoutExerciseService.bulkUpdate(exercises.value)
+      flashStore.success('Order saved successfully!')
+    } catch (error) {
+      flashStore.error('Failed to save order')
+    }
+  }
+})
 </script>
 
 <style scoped>

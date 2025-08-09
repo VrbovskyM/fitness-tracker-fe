@@ -53,13 +53,13 @@ import { useFlashStore } from '@/stores/flashStore'
 import { ExerciseDayService } from '@/services/ExerciseDayService'
 import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-
+import { useDaySelection } from '@/composables/useDaySelection'
 // ===== COMPOSABLES & SERVICES =====
 const route = useRoute()
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
 const exerciseDayService = new ExerciseDayService(new DexieExerciseDayRepository())
-
+const { selectDay, isActiveDay } = useDaySelection()
 // ===== PROPS & EMITS =====
 interface Props {
   exerciseDays: ExerciseDay[]
@@ -88,6 +88,7 @@ const createDay = async () => {
     })
 
     dayName.value = ''
+    selectDay(day.id) // Select the newly created day
     flashStore.success('Day added successfully!')
     emit('add-day', day)
   } catch (error) {

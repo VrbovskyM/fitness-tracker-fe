@@ -20,7 +20,7 @@ export class TrainingPlanService {
   }
 
   async get(id: ID): Promise<TrainingPlan | undefined> {
-    return await this.repository.getWithAll(Number(id))
+    return await this.repository.getCascade(Number(id))
   }
 
   async getAll(): Promise<TrainingPlan[]> {

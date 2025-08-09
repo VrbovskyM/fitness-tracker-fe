@@ -20,7 +20,7 @@
                 <div class="absolute inset-0 rounded-lg" :style="exerciseGradientBg"></div>
 
                 <div class="relative px-3 py-2">
-                    <h3 class="text-lg font-semibold text-white mb-1">{{ workoutExercise.exercise?.name || "No name" }}</h3>
+                    <h3 class="text-lg font-semibold text-white mb-1">{{ workoutExercise.exercise?.name || "No name"}}</h3>
                     <p class="text-gray-400 text-sm leading-relaxed">{{ workoutExercise.note }}</p>
                 </div>
             </div>
@@ -42,7 +42,10 @@
             <div v-if="showSets && workoutExercise.progressTracks && workoutExercise.progressTracks.length > 0"
                 class="bg-gray-900/50 rounded-lg overflow-hidden">
                 <div class="space-y-2">
-                    <ProgressTrack v-for="track in workoutExercise.progressTracks" :key="track.id" :track="track" />
+                    <ProgressTrack v-for="track in workoutExercise.progressTracks" 
+                        :key="`${track.id}-${track.progressData?.[0]?.createdAt}`"
+                        :track="track" 
+                    />
                 </div>
             </div>
         </Transition>
@@ -58,7 +61,7 @@
                 </template>
             </PopupItem>
 
-            <PopupItem label="Change Color" @click="handleColorChange">
+            <PopupItem label="Change Color" @click="modalStore.open('color-picker'), showMenu = false">
                 <template #icon>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -78,7 +81,7 @@
 
             <PopupDivider />
 
-            <PopupItem label="Delete Exercise" variant="danger" @click="$emit('delete'); showMenu = false">
+            <PopupItem label="Delete Exercise" variant="danger" @click="handleDeleteExercise">
                 <template #icon>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -89,9 +92,7 @@
         </PopupMenu>
 
         <!-- Color Picker Modal -->
-        <ColorPickerModal :is-open="showColorPicker" :exercise-name="workoutExercise.exercise?.name || 'Exercise'"
-            :current-color="workoutExercise.color" @close="showColorPicker = false"
-            @color-selected="handleColorSelected" />
+        <ColorPickerModal :exercise="workoutExercise" />
     </div>
 </template>
 
@@ -104,21 +105,22 @@ import PopupItem from '@/components/ui/PopupItem.vue'
 import PopupDivider from '@/components/ui/PopupDivider.vue'
 import ColorPickerModal from '@/components/ui/ColorPickerModal.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
-
+import { WorkoutExerciseService } from '@/services/WorkoutExerciseService';
+import { useFlashStore } from '@/stores/flashStore'
+import { useModalStore } from '@/stores/modalStore'
 defineOptions({
     inheritAttrs: false
 })
 
 const props = defineProps<{
     workoutExercise: WorkoutExercise
-    showProgress?: boolean
     showSets?: boolean
     isReorderMode?: boolean
 }>()
 
 const emit = defineEmits<{
     edit: []
-    delete: []
+    remove: []
     'change-color': [color: string] // Just emit the hex color
     'toggle-sets': []
     'toggle-reorder': []
@@ -127,13 +129,8 @@ const emit = defineEmits<{
 const showMenu = ref(false)
 const showColorPicker = ref(false)
 const menuButton = ref(null)
-
-// Default colors for fallback when no custom color is set
-/* const defaultColors = [
-    '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899',
-    '#06B6D4', '#F97316', '#6366F1', '#EF4444', '#14B8A6'
-] */
-
+const flashStore = useFlashStore()
+const modalStore = useModalStore()
 const exerciseGradientBg = computed(() => {
     // Use exercise's custom color or fallback to default
     const color = props.workoutExercise.color
@@ -159,6 +156,19 @@ const handleToggleReorder = () => {
 }
 
 const handleColorSelected = (color: string) => {
-    emit('change-color', color)
+
+}
+const handleDeleteExercise = async () => {
+    const workoutExerciseService = new WorkoutExerciseService()
+    try {
+        await workoutExerciseService.deleteFullCascade(props.workoutExercise.id)
+        emit('remove')
+        // Show success message
+        flashStore.success('Exercise deleted successfully.')
+    } catch (error) {
+        // Show error message
+        flashStore.error('Failed to delete exercise.')
+    }
+    showMenu.value = false
 }
 </script>

@@ -1,11 +1,14 @@
 // Dexie repository for MuscleGroup
-import type { MuscleGroup, MuscleGroupInput } from '@/models/MuscleGroupModel'
+import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import type { IMuscleGroupRepository } from '@/repositories/interfaces/IMuscleGroupRepository'
 import { db } from '@/db/dexie'
 
 export class DexieMuscleGroupRepository implements IMuscleGroupRepository {
-  async add(item: MuscleGroupInput): Promise<string | number | undefined> {
-    return await db.muscleGroups.add(item)
+  async add(item: Partial<MuscleGroup>): Promise<string | number | undefined> {
+    const newItem = {
+      name: item.name!,
+    }
+    return await db.muscleGroups.add(newItem)
   }
 
   async get(id: string | number): Promise<MuscleGroup | undefined> {

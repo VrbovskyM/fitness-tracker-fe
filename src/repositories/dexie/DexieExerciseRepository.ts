@@ -1,13 +1,39 @@
 // Dexie repository for Exercise
-import type { Exercise, ExerciseInput } from '@/models/ExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel'
 import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
 import { db } from '@/db/dexie'
+import { DexieMuscleGroupRepository } from './DexieMuscleGroupRepository'
 
 export class DexieExerciseRepository implements IExerciseRepository {
-  async add(item: ExerciseInput): Promise<string | number | undefined> {
-    // Remove muscleGroupIds and muscleGroups before storing in DB, as they're handled separately
-    const { muscleGroupIds, ...dbItem } = item
-    return await db.exercises.add(dbItem as any)
+  async add(item: Partial<Exercise>): Promise<string | number | undefined> {
+    // Extract muscle groups and muscleGroupIds
+    const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
+
+    // Add the exercise
+    const exerciseId = await db.exercises.add(dbItem as any)
+
+    // Handle muscle group relationships
+    let groupIds: number[] = []
+
+    // If muscleGroupIds is provided, use that
+    if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
+      groupIds = muscleGroupIds
+    }
+    // Otherwise, if muscleGroups is provided, extract IDs
+    else if (muscleGroups && Array.isArray(muscleGroups)) {
+      groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
+    }
+
+    // Create relationships if we have muscle group IDs
+    if (groupIds.length > 0 && exerciseId) {
+      const relationships = groupIds.map((muscleGroupId) => ({
+        exerciseId: exerciseId as number,
+        muscleGroupId,
+      }))
+      await db.exerciseMuscleGroups.bulkAdd(relationships)
+    }
+
+    return exerciseId
   }
 
   async get(id: string | number): Promise<Exercise | undefined> {
@@ -15,37 +41,111 @@ export class DexieExerciseRepository implements IExerciseRepository {
     const result = await db.exercises.get(numericId)
     if (!result || !result.id) return undefined
 
-    // Add empty muscleGroups array as it will be populated separately
+    // Get related muscle groups through junction table
+    const exerciseMuscleGroups = await db.exerciseMuscleGroups
+      .where('exerciseId')
+      .equals(result.id)
+      .toArray()
+
+    const muscleGroupIds = exerciseMuscleGroups.map((emg) => emg.muscleGroupId)
+    const muscleGroups = await db.muscleGroups.where('id').anyOf(muscleGroupIds).toArray()
+
     return {
       id: result.id,
       userId: result.userId,
       imageUrl: result.imageUrl,
       name: result.name,
       description: result.description,
-      muscleGroups: [],
+      muscleGroups: muscleGroups,
     } as Exercise
   }
 
   async getAll(): Promise<Exercise[]> {
     const results = await db.exercises.toArray()
-    // Add empty muscleGroups array for each item as it will be populated separately
+
+    // Get all exercise-muscle group relationships
+    const exerciseMuscleGroups = await db.exerciseMuscleGroups.toArray()
+    const allMuscleGroups = await db.muscleGroups.toArray()
+
+    // Create a map for quick lookup
+    const muscleGroupMap = new Map(allMuscleGroups.map((mg) => [mg.id, mg]))
+    const exerciseMuscleGroupMap = new Map<number, number[]>()
+
+    // Group muscle group IDs by exercise ID
+    exerciseMuscleGroups.forEach((emg) => {
+      if (!exerciseMuscleGroupMap.has(emg.exerciseId)) {
+        exerciseMuscleGroupMap.set(emg.exerciseId, [])
+      }
+      exerciseMuscleGroupMap.get(emg.exerciseId)!.push(emg.muscleGroupId)
+    })
+
     return results
       .filter((item) => item.id)
-      .map((item) => ({
-        id: item.id!,
-        userId: item.userId,
-        imageUrl: item.imageUrl,
-        name: item.name,
-        description: item.description,
-        muscleGroups: [],
-      })) as Exercise[]
+      .map((item) => {
+        const muscleGroupIds = exerciseMuscleGroupMap.get(item.id!) || []
+        const muscleGroups = muscleGroupIds
+          .map((id) => muscleGroupMap.get(id))
+          .filter((mg) => mg !== undefined)
+
+        return {
+          id: item.id!,
+          userId: item.userId,
+          imageUrl: item.imageUrl,
+          name: item.name,
+          description: item.description,
+          muscleGroups: muscleGroups,
+        }
+      }) as Exercise[]
   }
 
-  async update(id: string | number, item: Partial<Exercise>): Promise<number> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    // Remove muscleGroups before updating in DB
-    const { muscleGroups, ...dbItem } = item
-    return await db.exercises.update(numericId, dbItem)
+  async update(item: Partial<Exercise>): Promise<number> {
+    if (!item.id) throw new Error('Item id is required for update')
+    const numericId = typeof item.id === 'string' ? parseInt(item.id as string) : item.id
+
+    // Extract muscle groups and muscleGroupIds
+    const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
+
+    // Update the exercise
+    const updateCount = await db.exercises.update(numericId, dbItem)
+
+    // Handle muscle group relationships if provided
+    let groupIds: number[] = []
+
+    // If muscleGroupIds is provided, use that
+    if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
+      groupIds = muscleGroupIds
+    }
+    // Otherwise, if muscleGroups is provided, extract IDs
+    else if (muscleGroups && Array.isArray(muscleGroups)) {
+      groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
+    }
+
+    // Update muscle group relationships if provided
+    if (groupIds.length >= 0) {
+      // >= 0 to allow clearing relationships
+      // Delete existing relationships
+      await db.exerciseMuscleGroups.where('exerciseId').equals(numericId).delete()
+
+      // Add new relationships
+      if (groupIds.length > 0) {
+        const relationships = groupIds.map((muscleGroupId) => ({
+          exerciseId: numericId,
+          muscleGroupId,
+        }))
+        await db.exerciseMuscleGroups.bulkAdd(relationships)
+      }
+    }
+
+    return updateCount
+  }
+
+  async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {
+    let updateCount = 0
+    for (const item of items) {
+      const result = await this.update(item)
+      updateCount += result
+    }
+    return updateCount
   }
 
   async delete(id: string | number): Promise<boolean> {
@@ -53,8 +153,179 @@ export class DexieExerciseRepository implements IExerciseRepository {
     const exists = await db.exercises.get(numericId)
     if (!exists) return false
 
+    // Delete related muscle group relationships first
+    await db.exerciseMuscleGroups.where('exerciseId').equals(numericId).delete()
+
+    // Delete the exercise
     await db.exercises.delete(numericId)
     return true
   }
+
+  // Temporary method to add sample exercise templates and muscle groups
+  async bulkAddTempData(): Promise<void> {
+    // Check if data already exists in the database
+    const existingExercises = await db.exercises.toArray()
+    const existingMuscleGroups = await db.muscleGroups.toArray()
+
+    if (existingExercises.length > 0 && existingMuscleGroups.length > 0) {
+      console.log(
+        'Exercise templates and muscle groups already exist in database, skipping bulk add',
+      )
+      return
+    }
+
+    // Add muscle groups first if they don't exist
+    if (existingMuscleGroups.length === 0) {
+      const tempMuscleGroups = [
+        { name: 'Chest' },
+        { name: 'Back' },
+        { name: 'Shoulders' },
+        { name: 'Biceps' },
+        { name: 'Triceps' },
+        { name: 'Forearms' },
+        { name: 'Abs' },
+        { name: 'Quadriceps' },
+        { name: 'Hamstrings' },
+        { name: 'Calves' },
+        { name: 'Glutes' },
+        { name: 'Traps' },
+        { name: 'Lats' },
+        { name: 'Lower Back' },
+        { name: 'Obliques' },
+      ]
+
+      await db.muscleGroups.bulkAdd(tempMuscleGroups)
+      console.log(`Added ${tempMuscleGroups.length} muscle groups to database`)
+    }
+
+    // Add exercises if they don't exist
+    if (existingExercises.length === 0) {
+      const tempExercises = [
+        {
+          name: 'Bench Press',
+          description:
+            'Classic chest exercise performed lying on a bench, pressing weight from chest level.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Squat',
+          description:
+            'Fundamental lower body exercise targeting quadriceps, glutes, and hamstrings.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1566241134968-1f9e71fc6dc3?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Deadlift',
+          description: 'Full-body compound movement lifting weight from floor to hip level.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Pull-ups',
+          description: 'Upper body exercise pulling your body weight up to a bar.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1598266663439-2056d7b81a1b?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Overhead Press',
+          description: 'Standing shoulder exercise pressing weight overhead from shoulder level.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Barbell Row',
+          description: 'Back exercise rowing weight from arms extended to chest level.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1599058917727-1523b5ad63ee?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Dumbbell Curls',
+          description:
+            'Bicep isolation exercise curling dumbbells from extended to flexed position.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Tricep Dips',
+          description:
+            'Tricep exercise lowering and raising body weight using parallel bars or bench.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Lunges',
+          description: 'Single-leg exercise stepping forward and lowering back knee toward ground.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1566241134968-1f9e71fc6dc3?w=400&h=300&fit=crop',
+        },
+        {
+          name: 'Plank',
+          description: 'Core stability exercise holding body in straight line from head to heels.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=300&fit=crop',
+        },
+      ]
+
+      // Add exercises and get their IDs
+      const exerciseIds = (await db.exercises.bulkAdd(tempExercises, { allKeys: true })) as number[]
+      console.log(`Added ${tempExercises.length} temporary exercise templates to database`)
+
+      // Create exercise-muscle group relationships
+      const exerciseMuscleGroups = [
+        // Bench Press -> Chest, Triceps, Shoulders
+        { exerciseId: exerciseIds[0], muscleGroupId: 1 }, // Chest
+        { exerciseId: exerciseIds[0], muscleGroupId: 5 }, // Triceps
+        { exerciseId: exerciseIds[0], muscleGroupId: 3 }, // Shoulders
+
+        // Squat -> Quadriceps, Glutes, Hamstrings
+        { exerciseId: exerciseIds[1], muscleGroupId: 8 }, // Quadriceps
+        { exerciseId: exerciseIds[1], muscleGroupId: 11 }, // Glutes
+        { exerciseId: exerciseIds[1], muscleGroupId: 9 }, // Hamstrings
+
+        // Deadlift -> Back, Hamstrings, Glutes, Traps
+        { exerciseId: exerciseIds[2], muscleGroupId: 2 }, // Back
+        { exerciseId: exerciseIds[2], muscleGroupId: 9 }, // Hamstrings
+        { exerciseId: exerciseIds[2], muscleGroupId: 11 }, // Glutes
+        { exerciseId: exerciseIds[2], muscleGroupId: 12 }, // Traps
+
+        // Pull-ups -> Back, Lats, Biceps
+        { exerciseId: exerciseIds[3], muscleGroupId: 2 }, // Back
+        { exerciseId: exerciseIds[3], muscleGroupId: 13 }, // Lats
+        { exerciseId: exerciseIds[3], muscleGroupId: 4 }, // Biceps
+
+        // Overhead Press -> Shoulders, Triceps
+        { exerciseId: exerciseIds[4], muscleGroupId: 3 }, // Shoulders
+        { exerciseId: exerciseIds[4], muscleGroupId: 5 }, // Triceps
+
+        // Barbell Row -> Back, Lats, Biceps
+        { exerciseId: exerciseIds[5], muscleGroupId: 2 }, // Back
+        { exerciseId: exerciseIds[5], muscleGroupId: 13 }, // Lats
+        { exerciseId: exerciseIds[5], muscleGroupId: 4 }, // Biceps
+
+        // Dumbbell Curls -> Biceps, Forearms
+        { exerciseId: exerciseIds[6], muscleGroupId: 4 }, // Biceps
+        { exerciseId: exerciseIds[6], muscleGroupId: 6 }, // Forearms
+
+        // Tricep Dips -> Triceps, Chest, Shoulders
+        { exerciseId: exerciseIds[7], muscleGroupId: 5 }, // Triceps
+        { exerciseId: exerciseIds[7], muscleGroupId: 1 }, // Chest
+        { exerciseId: exerciseIds[7], muscleGroupId: 3 }, // Shoulders
+
+        // Lunges -> Quadriceps, Glutes, Hamstrings
+        { exerciseId: exerciseIds[8], muscleGroupId: 8 }, // Quadriceps
+        { exerciseId: exerciseIds[8], muscleGroupId: 11 }, // Glutes
+        { exerciseId: exerciseIds[8], muscleGroupId: 9 }, // Hamstrings
+
+        // Plank -> Abs, Obliques
+        { exerciseId: exerciseIds[9], muscleGroupId: 7 }, // Abs
+        { exerciseId: exerciseIds[9], muscleGroupId: 15 }, // Obliques
+      ]
+
+      await db.exerciseMuscleGroups.bulkAdd(exerciseMuscleGroups)
+      console.log(`Added ${exerciseMuscleGroups.length} exercise-muscle group relationships`)
+    }
+  }
+
   // Implement methods using Dexie here
 }
