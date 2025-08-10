@@ -1,12 +1,16 @@
-import type { MuscleGroup } from './MuscleGroupModel.ts';
+import type { Exercise } from './ExerciseTemplateModel.ts';
+import type { ProgressTrack } from './ProgressTrackModel.ts';
 import type { User } from './UserModel.ts';
 
-export interface Exercise {
-  id: number
-  userId?: number
-  imageUrl?: string
-  name: string
-  description?: string
-  muscleGroups?: MuscleGroup[],
-  user?: User
+export interface WorkoutExercise {
+  id: number;
+  userId?: number;
+  exerciseId?: number;
+  exerciseDayId?: number;
+  order: number;
+  note?: string;
+  color?: string;
+  exercise?: Exercise;
+  progressTracks?: ProgressTrack[];
+  user?: User;
 }

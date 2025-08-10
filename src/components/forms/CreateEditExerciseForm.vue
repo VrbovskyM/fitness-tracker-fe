@@ -1,9 +1,9 @@
 <template>
   <Modal
-    :modal-id="'create-edit-workout-exercise'"
+    :modal-id="'create-edit-exercise'"
     :fullScreen="true"
     :title="props.exercise ? 'Edit Exercise' : 'Create Exercise'"
-    :subtitle="props.exercise ? `Editing: ${props.exercise?.exercise?.name ?? 'No name'}` : ''"
+    :subtitle="props.exercise ? `Editing: ${props.exercise?.exerciseTemplate?.name ?? 'No name'}` : ''"
     modal-class="w-screen h-screen max-w-none max-h-none m-0 rounded-none"
   >
     <div class="h-screen flex flex-col bg-gray-900">
@@ -18,7 +18,7 @@
             class="w-full bg-gray-700 text-white rounded-lg px-4 py-2 pl-12 border border-gray-600 focus:border-blue-500 focus:outline-none"
             :placeholder="
               props.exercise
-                ? `Current: ${props.exercise?.exercise?.name}`
+                ? `Current: ${props.exercise?.exerciseTemplate?.name}`
                 : 'Search for exercise...'
             "
           />
@@ -26,12 +26,12 @@
             class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
           />
 
-          <!-- Exercise Dropdown -->
+          <!-- ExerciseTemplate Dropdown -->
           <div
             v-if="showSearchMenu"
             class="absolute top-full left-0 right-0 mt-1 bg-gray-800 rounded-lg border border-gray-700/50 shadow-xl h-115 overflow-y-auto z-50 w-80"
           >
-            <!-- Exercise Type Toggle -->
+            <!-- ExerciseTemplate Type Toggle -->
             <div class="flex flex-col xs:flex-row border-b border-gray-700/30">
               <div class="flex bg-gray-700/50 rounded-t-lg">
                 <button
@@ -43,7 +43,7 @@
                   "
                   @click="showExerciseTemplates"
                 >
-                  Exercise Library
+                  ExerciseTemplate Library
                 </button>
                 <button
                   class="flex-1 px-3 py-1.5 text-sm font-medium transition-colors rounded-tr-lg"
@@ -101,7 +101,7 @@
 
             <!-- Create Own Exercise Option -->
             <button
-              @click="modalStore.open('create-exercise')"
+              @click="modalStore.open('create-exerciseTemplate')"
               :class="[
                 'flex items-center gap-3 p-3 cursor-pointer transition-colors border-b border-gray-700/30 w-full',
               ]"
@@ -149,10 +149,10 @@
                 <div class="flex-1 min-w-0">
                   <h4 class="font-medium text-white text-sm truncate">{{ displayItem.name }}</h4>
                   <p class="text-xs text-gray-400 mb-1">
-                    {{ searchType === 'exerciseLibrary' ? 'Exercise Library' : 'My Workouts' }}
+                    {{ searchType === 'exerciseLibrary' ? 'ExerciseTemplate Library' : 'My Workouts' }}
                   </p>
 
-                  <!-- Show exercise note for My Workouts or description for Exercise Library -->
+                  <!-- Show exercise note for My Workouts or description for ExerciseTemplate Library -->
                   <p v-if="displayItem.description" class="text-xs text-gray-500 mb-1 line-clamp-2">
                     {{ displayItem.description }}
                   </p>
@@ -202,8 +202,8 @@
             <div class="flex gap-4 mb-4">
               <!-- Exercise Image -->
               <ExerciseImage
-                :image-url="currentExercise?.exercise?.imageUrl"
-                :name="currentExercise?.exercise?.name || 'Placeholder Exercise'"
+                :image-url="currentExercise?.exerciseTemplate?.imageUrl"
+                :name="currentExercise?.exerciseTemplate?.name || 'Placeholder Exercise'"
                 size="large"
               />
 
@@ -215,9 +215,9 @@
                 <div class="relative px-3 py-2">
                   <!-- Exercise Name -->
                   <h3 class="text-lg font-semibold text-white mb-1">
-                    {{ currentExercise?.exercise?.name }}
+                    {{ currentExercise?.exerciseTemplate?.name }}
                   </h3>
-                  <p class="text-gray-400 text-sm">System Exercise</p>
+                  <p class="text-gray-400 text-sm">System ExerciseTemplate</p>
                 </div>
               </div>
             </div>
@@ -332,9 +332,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { onClickOutside } from '@vueuse/core'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
-import type { Exercise } from '@/models/ExerciseModel'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import SaveButton from '@/components/ui/SaveButton.vue'
 import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
 import CreateExerciseForm from '@/components/forms/CreateExerciseForm.vue'
@@ -343,23 +343,23 @@ import { SearchIcon, PlusIcon, TrashIcon, CheckIcon, CloseIcon } from '@/compone
 import { useTheme } from '@/composables/useTheme'
 import { useModalStore } from '@/stores/modalStore'
 import { mockData, muscleGroups } from '@/mocks'
-import { WorkoutExerciseService } from '@/services/WorkoutExerciseService'
-import { DexieWorkoutExerciseRepository } from '@/repositories/dexie/DexieWorkoutExerciseRepository'
+import { ExerciseService } from '@/services/ExerciseService'
+import { DexieExerciseRepository } from '@/repositories/dexie/DexieExerciseRepository.ts'
 import AppButton from '../ui/AppButton.vue'
 import { useDaySelection } from '@/composables/useDaySelection'
 import FlashMessage from '../ui/FlashMessage.vue'
 import { useFlashStore } from '@/stores/flashStore'
-import { ExerciseService } from '@/services/ExerciseService'
-import { DexieExerciseRepository } from '@/repositories/dexie/DexieExerciseRepository'
+import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
+import { DexieExerciseTemplateRepository } from '@/repositories/dexie/DexieExerciseTemplateRepository.ts'
 import { MuscleGroupService } from '@/services/MuscleGroupService'
-const exerciseService = new ExerciseService()
+const exerciseService = new ExerciseTemplateService()
 const muscleGroupService = new MuscleGroupService()
 interface Props {
-  exercise?: WorkoutExercise | null
+  exercise?: Exercise | null
 }
 const props = defineProps<Props>()
 interface Emits {
-  'add-exercise': [workoutExercise: WorkoutExercise]
+  'add-exercise': [exercise: Exercise]
 }
 const emit = defineEmits<Emits>()
 const { getSecondaryButtonColors, getPrimaryButtonColors } = useTheme()
@@ -367,7 +367,7 @@ const modalStore = useModalStore()
 const flashStore = useFlashStore()
 const { activeDayId } = useDaySelection()
 // State
-const currentExercise = ref<Partial<WorkoutExercise>>(
+const currentExercise = ref<Partial<Exercise>>(
   props.exercise || {
     note: '',
     order: 0,
@@ -381,7 +381,7 @@ const showSearchMenu = ref(false)
 const searchString = ref('')
 const searchType = ref<'exerciseLibrary' | 'myWorkouts'>('exerciseLibrary')
 const selectedMuscleGroups = ref<number[]>([])
-const userExercises = ref<WorkoutExercise[]>([])
+const userExercises = ref<Exercise[]>([])
 
 // VueUse onClickOutside - like Alpine.js @click.outside
 const dropdownRef = ref<HTMLElement>()
@@ -390,7 +390,7 @@ onClickOutside(dropdownRef, () => {
 })
 
 // Mock system exercises (replace with API call)
-const exerciseTemplates = ref<Exercise[]>([])
+const exerciseTemplates = ref<ExerciseTemplate[]>([])
 const availableMuscles = muscleGroupService.getAll()
 onMounted(async () => {
   exerciseTemplates.value = await exerciseService.getAll()
@@ -398,15 +398,15 @@ onMounted(async () => {
 })
 
 // Helper functions to extract exercise data from different types
-const getExerciseData = (item: Exercise | WorkoutExercise): Exercise | null => {
+const getExerciseData = (item: ExerciseTemplate | Exercise): ExerciseTemplate | null => {
   if (searchType.value === 'exerciseLibrary') {
-    return item as Exercise
+    return item as ExerciseTemplate
   } else {
-    return (item as WorkoutExercise).exercise || null
+    return (item as Exercise).exercise || null
   }
 }
 
-const getDisplayItem = (item: Exercise | WorkoutExercise) => {
+const getDisplayItem = (item: ExerciseTemplate | Exercise) => {
   const exerciseData = getExerciseData(item)
   if (!exerciseData) return null
 
@@ -414,8 +414,8 @@ const getDisplayItem = (item: Exercise | WorkoutExercise) => {
   let description = exerciseData.description
   if (searchType.value === 'myWorkouts') {
     // For my workouts, show the workout exercise note instead of template description
-    const workoutExercise = item as WorkoutExercise
-    description = workoutExercise.note || exerciseData.description
+    const exercise = item as Exercise
+    description = exercise.note || exerciseData.description
   }
 
   return {
@@ -430,7 +430,7 @@ const getDisplayItem = (item: Exercise | WorkoutExercise) => {
 }
 
 const filteredSystemExercises = computed(() => {
-  let exercises: (Exercise | WorkoutExercise)[] =
+  let exercises: (ExerciseTemplate | Exercise)[] =
     searchType.value === 'exerciseLibrary' ? exerciseTemplates.value : userExercises.value
 
   // Apply search filter
@@ -463,12 +463,12 @@ const handleSave = async (): Promise<void> => {
       return
     }
 
-    const workoutExerciseService = new WorkoutExerciseService()
-    let savedExercise: WorkoutExercise
+    const exerciseService = new ExerciseService()
+    let savedExercise: Exercise
 
     if (!props.exercise) {
       const currentExerciseCount = activeDayId.value
-        ? await workoutExerciseService.getCountByExerciseDayId(activeDayId.value)
+        ? await exerciseService.getCountByExerciseDayId(activeDayId.value)
         : 0
       let newExercise = {
         exerciseId: currentExercise.value.exercise.id,
@@ -480,14 +480,14 @@ const handleSave = async (): Promise<void> => {
         progressTracks: currentExercise.value.progressTracks || [],
       }
 
-      savedExercise = await workoutExerciseService.create(newExercise)
+      savedExercise = await exerciseService.create(newExercise)
     } else {
-      await workoutExerciseService.update(currentExercise.value)
-      savedExercise = currentExercise.value as WorkoutExercise
+      await exerciseService.update(currentExercise.value)
+      savedExercise = currentExercise.value as Exercise
     }
 
     emit('add-exercise', savedExercise)
-    modalStore.close('create-edit-workout-exercise')
+    modalStore.close('create-edit-exercise')
   } catch (error) {
     flashStore.error('Failed to save exercise. Please try again.' + error)
   }
@@ -501,7 +501,7 @@ const addNewTrack = () => {
   const order = currentExercise.value.progressTracks?.length + 1
   const newTrack = {
     id: -1,
-    workoutExerciseId: currentExercise.value.id || 0,
+    exerciseId: currentExercise.value.id || 0,
     name: `Set ${order}`,
     order: order,
     progressData: [
@@ -523,16 +523,16 @@ const removeTrack = (index: number) => {
   currentExercise.value.progressTracks?.splice(index, 1)
 }
 
-const selectExercise = (exercise: Exercise | WorkoutExercise) => {
+const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
   if (searchType.value === 'exerciseLibrary') {
-    const exerciseTemplate = exercise as Exercise
+    const exerciseTemplate = exercise as ExerciseTemplate
     currentExercise.value.exercise = exerciseTemplate
     currentExercise.value.exerciseId = exerciseTemplate.id
   } else {
-    const workoutExercise = exercise as WorkoutExercise
-    currentExercise.value.exercise = workoutExercise.exercise
-    currentExercise.value.progressTracks = workoutExercise.progressTracks
-    currentExercise.value.note = workoutExercise.note || ''
+    const exercise = exercise as Exercise
+    currentExercise.value.exercise = exercise.exercise
+    currentExercise.value.progressTracks = exercise.progressTracks
+    currentExercise.value.note = exercise.note || ''
   }
 
   showSearchMenu.value = false
@@ -572,8 +572,8 @@ const isItemSelected = (displayItem: any) => {
     return displayItem.originalItem.id === currentExercise.value?.id
   } else {
     // For my workouts, compare the exercise template IDs
-    const workoutExercise = displayItem.originalItem as WorkoutExercise
-    return workoutExercise.exercise?.id === currentExercise.value?.id
+    const exercise = displayItem.originalItem as Exercise
+    return exercise.exercise?.id === currentExercise.value?.id
   }
 }
 

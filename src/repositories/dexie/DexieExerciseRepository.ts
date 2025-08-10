@@ -1,331 +1,185 @@
-// Dexie repository for Exercise
-import type { Exercise } from '@/models/ExerciseModel'
-import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
+// Dexie repository for WorkoutExercise
+import type { WorkoutExercise } from '@/models/ExerciseModel.ts'
+import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
 import { db } from '@/db/dexie'
-import { DexieMuscleGroupRepository } from './DexieMuscleGroupRepository'
+import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
 
-export class DexieExerciseRepository implements IExerciseRepository {
-  async add(item: Partial<Exercise>): Promise<string | number | undefined> {
-    // Extract muscle groups and muscleGroupIds
-    const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
+export class DexieExerciseRepository implements IWorkoutExerciseRepository {
+  async add(item: WorkoutExercise): Promise<string | number | undefined> {
+    const { exerciseTemplate, progressTracks, ...dbItem } = item
+    const exerciseId = await db.workoutExercises.add(dbItem as any)
 
-    // Add the exercise
-    const exerciseId = await db.exercises.add(dbItem as any)
+    if (progressTracks && progressTracks.length > 0) {
+      for (const track of progressTracks) {
+        const { progressData, id: tempId, ...newTrack } = track
 
-    // Handle muscle group relationships
-    let groupIds: number[] = []
+        // Add the progress track (without progressData array)
+        const trackId = await db.progressTracks.add({
+          ...newTrack,
+          workoutExerciseId: exerciseId,
+          progressData: [], // Empty array for the model requirement
+        })
 
-    // If muscleGroupIds is provided, use that
-    if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
-      groupIds = muscleGroupIds
-    }
-    // Otherwise, if muscleGroups is provided, extract IDs
-    else if (muscleGroups && Array.isArray(muscleGroups)) {
-      groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
-    }
-
-    // Create relationships if we have muscle group IDs
-    if (groupIds.length > 0 && exerciseId) {
-      const relationships = groupIds.map((muscleGroupId) => ({
-        exerciseId: exerciseId as number,
-        muscleGroupId,
-      }))
-      await db.exerciseMuscleGroups.bulkAdd(relationships)
+        // Add each progressData record to the progressData table
+        if (progressData && progressData.length > 0) {
+          for (const data of progressData) {
+            const { id: dataId, ...dataWithoutId } = data
+            await db.progressData.add({
+              ...dataWithoutId,
+              progressTrackId: trackId,
+              createdAt: data.createdAt || new Date(),
+              updatedAt: data.updatedAt || new Date(),
+            })
+          }
+        }
+      }
     }
 
     return exerciseId
   }
 
-  async get(id: string | number): Promise<Exercise | undefined> {
+  async get(id: string | number): Promise<WorkoutExercise | undefined> {
     const numericId = typeof id === 'string' ? parseInt(id) : id
-    const result = await db.exercises.get(numericId)
+    const result = await db.workoutExercises.get(numericId)
     if (!result || !result.id) return undefined
 
-    // Get related muscle groups through junction table
-    const exerciseMuscleGroups = await db.exerciseMuscleGroups
-      .where('exerciseId')
-      .equals(result.id)
-      .toArray()
-
-    const muscleGroupIds = exerciseMuscleGroups.map((emg) => emg.muscleGroupId)
-    const muscleGroups = await db.muscleGroups.where('id').anyOf(muscleGroupIds).toArray()
-
+    // Add empty progressTracks array as it will be populated separately
     return {
       id: result.id,
       userId: result.userId,
-      imageUrl: result.imageUrl,
-      name: result.name,
-      description: result.description,
-      muscleGroups: muscleGroups,
-    } as Exercise
+      exerciseId: result.exerciseId,
+      exerciseDayId: result.exerciseDayId,
+      order: result.order,
+      note: result.note,
+      color: result.color,
+      progressTracks: [],
+    } as WorkoutExercise
   }
 
-  async getAll(): Promise<Exercise[]> {
-    const results = await db.exercises.toArray()
+  async getAll(): Promise<WorkoutExercise[]> {
+    const results = await db.workoutExercises.toArray()
 
-    // Get all exercise-muscle group relationships
-    const exerciseMuscleGroups = await db.exerciseMuscleGroups.toArray()
-    const allMuscleGroups = await db.muscleGroups.toArray()
-
-    // Create a map for quick lookup
-    const muscleGroupMap = new Map(allMuscleGroups.map((mg) => [mg.id, mg]))
-    const exerciseMuscleGroupMap = new Map<number, number[]>()
-
-    // Group muscle group IDs by exercise ID
-    exerciseMuscleGroups.forEach((emg) => {
-      if (!exerciseMuscleGroupMap.has(emg.exerciseId)) {
-        exerciseMuscleGroupMap.set(emg.exerciseId, [])
-      }
-      exerciseMuscleGroupMap.get(emg.exerciseId)!.push(emg.muscleGroupId)
-    })
-
-    return results
-      .filter((item) => item.id)
-      .map((item) => {
-        const muscleGroupIds = exerciseMuscleGroupMap.get(item.id!) || []
-        const muscleGroups = muscleGroupIds
-          .map((id) => muscleGroupMap.get(id))
-          .filter((mg) => mg !== undefined)
-
-        return {
-          id: item.id!,
-          userId: item.userId,
-          imageUrl: item.imageUrl,
-          name: item.name,
-          description: item.description,
-          muscleGroups: muscleGroups,
-        }
-      }) as Exercise[]
+    return results.map((item) => ({
+      id: item.id!,
+      userId: item.userId,
+      exerciseId: item.exerciseId,
+      exerciseDayId: item.exerciseDayId,
+      order: item.order,
+      note: item.note,
+      color: item.color,
+      progressTracks: [],
+    })) as WorkoutExercise[]
   }
 
-  async update(item: Partial<Exercise>): Promise<number> {
-    if (!item.id) throw new Error('Item id is required for update')
-    const numericId = typeof item.id === 'string' ? parseInt(item.id as string) : item.id
+  async update(item: Partial<WorkoutExercise>): Promise<number> {
+    const { id, exerciseTemplate, progressTracks, ...dbItem } = item
+    const result = await db.workoutExercises.update(id!, dbItem)
 
-    // Extract muscle groups and muscleGroupIds
-    const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
-
-    // Update the exercise
-    const updateCount = await db.exercises.update(numericId, dbItem)
-
-    // Handle muscle group relationships if provided
-    let groupIds: number[] = []
-
-    // If muscleGroupIds is provided, use that
-    if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
-      groupIds = muscleGroupIds
-    }
-    // Otherwise, if muscleGroups is provided, extract IDs
-    else if (muscleGroups && Array.isArray(muscleGroups)) {
-      groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
+    if (progressTracks !== undefined) {
+      await this.updateProgressTracks(id!, progressTracks)
     }
 
-    // Update muscle group relationships if provided
-    if (groupIds.length >= 0) {
-      // >= 0 to allow clearing relationships
-      // Delete existing relationships
-      await db.exerciseMuscleGroups.where('exerciseId').equals(numericId).delete()
-
-      // Add new relationships
-      if (groupIds.length > 0) {
-        const relationships = groupIds.map((muscleGroupId) => ({
-          exerciseId: numericId,
-          muscleGroupId,
-        }))
-        await db.exerciseMuscleGroups.bulkAdd(relationships)
-      }
-    }
-
-    return updateCount
+    return result
   }
 
-  async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {
-    let updateCount = 0
-    for (const item of items) {
-      const result = await this.update(item)
-      updateCount += result
-    }
-    return updateCount
+  async bulkUpdate(items: Partial<WorkoutExercise>[]): Promise<number> {
+    return 1
   }
 
   async delete(id: string | number): Promise<boolean> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    const exists = await db.exercises.get(numericId)
-    if (!exists) return false
-
-    // Delete related muscle group relationships first
-    await db.exerciseMuscleGroups.where('exerciseId').equals(numericId).delete()
-
-    // Delete the exercise
-    await db.exercises.delete(numericId)
     return true
   }
 
-  // Temporary method to add sample exercise templates and muscle groups
-  async bulkAddTempData(): Promise<void> {
-    // Check if data already exists in the database
-    const existingExercises = await db.exercises.toArray()
-    const existingMuscleGroups = await db.muscleGroups.toArray()
+  async deleteFullCascade(id: string | number): Promise<boolean> {
+    let success = false
+    await db.transaction('rw', db.workoutExercises, db.progressTracks, async () => {
+      await db.workoutExercises.delete(Number(id))
+      await db.progressTracks.where('workoutExerciseId').equals(Number(id)).delete()
+      await db.progressData.where('workoutExerciseId').equals(Number(id)).delete()
+      success = true
+    })
+    return success
+  }
 
-    if (existingExercises.length > 0 && existingMuscleGroups.length > 0) {
-      console.log(
-        'Exercise templates and muscle groups already exist in database, skipping bulk add',
-      )
-      return
-    }
+  /*
+    Helper methods
+  */
+  private async updateProgressTracks(
+    workoutExerciseId: number,
+    progressTracks: ProgressTrack[],
+  ): Promise<void> {
+    await this.deleteRemovedTracks(progressTracks, workoutExerciseId)
 
-    // Add muscle groups first if they don't exist
-    if (existingMuscleGroups.length === 0) {
-      const tempMuscleGroups = [
-        { name: 'Chest' },
-        { name: 'Back' },
-        { name: 'Shoulders' },
-        { name: 'Biceps' },
-        { name: 'Triceps' },
-        { name: 'Forearms' },
-        { name: 'Abs' },
-        { name: 'Quadriceps' },
-        { name: 'Hamstrings' },
-        { name: 'Calves' },
-        { name: 'Glutes' },
-        { name: 'Traps' },
-        { name: 'Lats' },
-        { name: 'Lower Back' },
-        { name: 'Obliques' },
-      ]
+    for (const track of progressTracks) {
+      const trackId = await this.upsertProgressTrack(track, workoutExerciseId)
 
-      await db.muscleGroups.bulkAdd(tempMuscleGroups)
-      console.log(`Added ${tempMuscleGroups.length} muscle groups to database`)
-    }
-
-    // Add exercises if they don't exist
-    if (existingExercises.length === 0) {
-      const tempExercises = [
-        {
-          name: 'Bench Press',
-          description:
-            'Classic chest exercise performed lying on a bench, pressing weight from chest level.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Squat',
-          description:
-            'Fundamental lower body exercise targeting quadriceps, glutes, and hamstrings.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1566241134968-1f9e71fc6dc3?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Deadlift',
-          description: 'Full-body compound movement lifting weight from floor to hip level.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Pull-ups',
-          description: 'Upper body exercise pulling your body weight up to a bar.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1598266663439-2056d7b81a1b?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Overhead Press',
-          description: 'Standing shoulder exercise pressing weight overhead from shoulder level.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Barbell Row',
-          description: 'Back exercise rowing weight from arms extended to chest level.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1599058917727-1523b5ad63ee?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Dumbbell Curls',
-          description:
-            'Bicep isolation exercise curling dumbbells from extended to flexed position.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Tricep Dips',
-          description:
-            'Tricep exercise lowering and raising body weight using parallel bars or bench.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Lunges',
-          description: 'Single-leg exercise stepping forward and lowering back knee toward ground.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1566241134968-1f9e71fc6dc3?w=400&h=300&fit=crop',
-        },
-        {
-          name: 'Plank',
-          description: 'Core stability exercise holding body in straight line from head to heels.',
-          imageUrl:
-            'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=300&fit=crop',
-        },
-      ]
-
-      // Add exercises and get their IDs
-      const exerciseIds = (await db.exercises.bulkAdd(tempExercises, { allKeys: true })) as number[]
-      console.log(`Added ${tempExercises.length} temporary exercise templates to database`)
-
-      // Create exercise-muscle group relationships
-      const exerciseMuscleGroups = [
-        // Bench Press -> Chest, Triceps, Shoulders
-        { exerciseId: exerciseIds[0], muscleGroupId: 1 }, // Chest
-        { exerciseId: exerciseIds[0], muscleGroupId: 5 }, // Triceps
-        { exerciseId: exerciseIds[0], muscleGroupId: 3 }, // Shoulders
-
-        // Squat -> Quadriceps, Glutes, Hamstrings
-        { exerciseId: exerciseIds[1], muscleGroupId: 8 }, // Quadriceps
-        { exerciseId: exerciseIds[1], muscleGroupId: 11 }, // Glutes
-        { exerciseId: exerciseIds[1], muscleGroupId: 9 }, // Hamstrings
-
-        // Deadlift -> Back, Hamstrings, Glutes, Traps
-        { exerciseId: exerciseIds[2], muscleGroupId: 2 }, // Back
-        { exerciseId: exerciseIds[2], muscleGroupId: 9 }, // Hamstrings
-        { exerciseId: exerciseIds[2], muscleGroupId: 11 }, // Glutes
-        { exerciseId: exerciseIds[2], muscleGroupId: 12 }, // Traps
-
-        // Pull-ups -> Back, Lats, Biceps
-        { exerciseId: exerciseIds[3], muscleGroupId: 2 }, // Back
-        { exerciseId: exerciseIds[3], muscleGroupId: 13 }, // Lats
-        { exerciseId: exerciseIds[3], muscleGroupId: 4 }, // Biceps
-
-        // Overhead Press -> Shoulders, Triceps
-        { exerciseId: exerciseIds[4], muscleGroupId: 3 }, // Shoulders
-        { exerciseId: exerciseIds[4], muscleGroupId: 5 }, // Triceps
-
-        // Barbell Row -> Back, Lats, Biceps
-        { exerciseId: exerciseIds[5], muscleGroupId: 2 }, // Back
-        { exerciseId: exerciseIds[5], muscleGroupId: 13 }, // Lats
-        { exerciseId: exerciseIds[5], muscleGroupId: 4 }, // Biceps
-
-        // Dumbbell Curls -> Biceps, Forearms
-        { exerciseId: exerciseIds[6], muscleGroupId: 4 }, // Biceps
-        { exerciseId: exerciseIds[6], muscleGroupId: 6 }, // Forearms
-
-        // Tricep Dips -> Triceps, Chest, Shoulders
-        { exerciseId: exerciseIds[7], muscleGroupId: 5 }, // Triceps
-        { exerciseId: exerciseIds[7], muscleGroupId: 1 }, // Chest
-        { exerciseId: exerciseIds[7], muscleGroupId: 3 }, // Shoulders
-
-        // Lunges -> Quadriceps, Glutes, Hamstrings
-        { exerciseId: exerciseIds[8], muscleGroupId: 8 }, // Quadriceps
-        { exerciseId: exerciseIds[8], muscleGroupId: 11 }, // Glutes
-        { exerciseId: exerciseIds[8], muscleGroupId: 9 }, // Hamstrings
-
-        // Plank -> Abs, Obliques
-        { exerciseId: exerciseIds[9], muscleGroupId: 7 }, // Abs
-        { exerciseId: exerciseIds[9], muscleGroupId: 15 }, // Obliques
-      ]
-
-      await db.exerciseMuscleGroups.bulkAdd(exerciseMuscleGroups)
-      console.log(`Added ${exerciseMuscleGroups.length} exercise-muscle group relationships`)
+      if (track.progressData?.[0]) {
+        await this.addProgressData(track.progressData[0], trackId)
+      }
     }
   }
 
-  // Implement methods using Dexie here
+  private async upsertProgressTrack(
+    track: ProgressTrack,
+    workoutExerciseId: number,
+  ): Promise<number> {
+    const { progressData, ...trackData } = track
+
+    if (this.isExistingTrack(track)) {
+      await db.progressTracks.update(track.id, trackData)
+      return track.id
+    } else {
+      const { id: tempId, ...newTrackData } = trackData
+      return await db.progressTracks.add({
+        ...newTrackData,
+        workoutExerciseId,
+      })
+    }
+  }
+
+  private isExistingTrack(track: ProgressTrack): track is ProgressTrack & { id: number } {
+    return track.id > 0
+  }
+
+  private async addProgressData(progressData: ProgressData, trackId: number): Promise<void> {
+    if (!progressData) return
+
+    const { id: dataId, progressTrackId: oldTrackId, ...dataWithoutId } = progressData
+    console.log('Adding progress data:', dataWithoutId, 'to trackId:', trackId)
+    await db.progressData.add({
+      ...dataWithoutId,
+      progressTrackId: trackId, // Use the actual trackId, not the one from progressData
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+  }
+
+  private async deleteRemovedTracks(
+    progressTracks: any[],
+    workoutExerciseId: number,
+  ): Promise<ProgressTrack[]> {
+    const existingTracks = await db.progressTracks
+      .where('workoutExerciseId')
+      .equals(workoutExerciseId)
+      .toArray()
+
+    const tracksToKeep = progressTracks.filter((track) => track.id && track.id > 0)
+    const tracksToDelete = existingTracks.filter(
+      (existingTrack) => !tracksToKeep.some((track) => track.id === existingTrack.id),
+    )
+
+    for (const trackToDelete of tracksToDelete) {
+      // First delete all progress data associated with this track
+      await db.progressData.where('progressTrackId').equals(trackToDelete.id!).delete()
+      // Then delete the progress track itself
+      await db.progressTracks.delete(trackToDelete.id!)
+      console.log('Deleted track:', trackToDelete.id, )
+    }
+
+    return tracksToKeep
+  }
+
+  async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {
+    return await db.workoutExercises.where('exerciseDayId').equals(exerciseDayId).count()
+  }
 }

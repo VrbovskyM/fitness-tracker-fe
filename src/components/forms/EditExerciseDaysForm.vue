@@ -93,7 +93,7 @@ import TrashIcon from '../icons/TrashIcon.vue'
 import { useFlashStore } from '@/stores/flashStore'
 // ===== COMPOSABLES & SERVICES =====
 const modalStore = useModalStore()
-const exerciseDayService = new ExerciseDayService(new DexieExerciseDayRepository())
+const exerciseDayService = new ExerciseDayService()
 
 // ===== PROPS =====
 interface Props {
@@ -136,6 +136,7 @@ const handleSave = async () => {
     modalStore.close('edit-exercise-days')
     flashStore.success('Exercise days updated successfully!')
   } catch (error) {
+    console.log(error)
     flashStore.error('Failed to save exercise days. Please try again.')
   }
 }

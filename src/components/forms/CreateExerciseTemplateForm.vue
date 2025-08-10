@@ -108,17 +108,17 @@
 import { ref, watch } from 'vue'
 import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/Modal.vue'
-import type { Exercise } from '@/models/ExerciseModel'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import { muscleGroups } from '@/mocks'
 import { useModalStore } from '@/stores/modalStore'
 interface Props {
-  exercise?: Exercise | null
+  exercise?: ExerciseTemplate | null
   isEdit?: boolean
 }
 
 interface Emits {
-  (e: 'save', exercise: Partial<Exercise>): void
+  (e: 'save', exercise: Partial<ExerciseTemplate>): void
   (e: 'cancel'): void
 }
 
@@ -172,17 +172,17 @@ const uploadImage = () => {
   console.log('Upload image clicked')
 }
 
-const handleSave = (newExercise: Partial<Exercise>) => {
+const handleSave = (newExercise: Partial<ExerciseTemplate>) => {
   // Create a proper exercise object with an ID
-  /* const exercise: Exercise = {
+  /* const exercise: ExerciseTemplate = {
         id: Date.now(), // Generate unique ID
         userId: mockData.users[0],
-        name: newExercise.name || 'New Exercise',
+        name: newExercise.name || 'New ExerciseTemplate',
         description: newExercise.description,
         imageUrl: newExercise.imageUrl,
         muscleGroups: newExercise.muscleGroups || [],
         ...newExercise
-    } as Exercise
+    } as ExerciseTemplate
 
     // Add the new exercise to the system exercises list
     systemExercises.value.unshift(exercise)

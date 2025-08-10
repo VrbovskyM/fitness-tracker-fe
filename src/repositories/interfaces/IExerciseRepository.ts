@@ -1,6 +1,7 @@
-import type { Exercise } from '@/models/ExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { IBaseRepository } from './IBaseRepository'
 
 export interface IExerciseRepository extends IBaseRepository<Exercise> {
-  bulkAddTempData(): Promise<void>
+  getCountByExerciseDayId(exerciseDayId: number): Promise<number>
+  deleteFullCascade(id: string | number): Promise<boolean>
 }

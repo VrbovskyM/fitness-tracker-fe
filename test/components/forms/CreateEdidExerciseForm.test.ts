@@ -1,25 +1,21 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
-import CreateEditWorkoutExerciseForm from '../../../src/components/forms/CreateEditWorkoutExerciseForm.vue'
+import CreateEditExerciseForm from '../../../src/components/forms/CreateEditExerciseForm.vue'
 import { db } from '../../../src/db/dexie'
 import { waitForAsync } from '../../utils/test-utils'
 import { useModalStore } from '../../../src/stores/modalStore'
-import { useWorkoutStore } from '../../../src/stores/workout'
+import { useDaySelectionStore } from '../../../src/stores/daySelectionStore'
 import {
-  testExercises,
+  testExerciseTemplates,
   testMuscleGroups,
   testTrainingPlans,
   testExerciseDays,
-  testWorkoutExercises,
+  testExercises,
   testProgressTracks,
   testProgressData,
-  fullTestData,
 } from '../../mocks/db-test-data'
-import type { Exercise } from '../../../src/models/ExerciseModel'
-import type { WorkoutExercise } from '../../../src/models/WorkoutExerciseModel'
-import type { ProgressTrack } from '../../../src/models/ProgressTrackModel'
 // Create router instance for testing
 const router = createRouter({
   history: createWebHistory(),
@@ -28,7 +24,7 @@ const router = createRouter({
 
 // Helper to clear DB before each test
 beforeEach(async () => {
-  await db.workoutExercises.clear()
+  await db.exercises.clear()
   await db.exerciseDays.clear()
   await db.trainingPlans.clear()
   await db.exercises.clear()
@@ -37,14 +33,14 @@ beforeEach(async () => {
   await db.progressData.clear()
 })
 
-describe('CreateEditWorkoutExerciseForm', () => {
+describe('CreateEditExerciseForm', () => {
   const setupTestData = async () => {
     // Add all test data to database
     await db.muscleGroups.bulkAdd(testMuscleGroups)
-    await db.exercises.bulkAdd(testExercises)
+    await db.exerciseTemplates.bulkAdd(testExerciseTemplates)
     await db.trainingPlans.bulkAdd(testTrainingPlans)
     await db.exerciseDays.bulkAdd(testExerciseDays)
-    await db.workoutExercises.bulkAdd(testWorkoutExercises)
+    await db.exercises.bulkAdd(testExercises)
     await db.progressTracks.bulkAdd(testProgressTracks)
     await db.progressData.bulkAdd(testProgressData)
 
@@ -58,7 +54,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
   const setupCleanTestData = async () => {
     // Add only the minimal data needed for creating new exercises (no existing workout exercises)
     await db.muscleGroups.bulkAdd(testMuscleGroups)
-    await db.exercises.bulkAdd(testExercises)
+    await db.exerciseTemplates.bulkAdd(testExerciseTemplates)
     await db.trainingPlans.bulkAdd(testTrainingPlans)
     await db.exerciseDays.bulkAdd(testExerciseDays)
     // Don't add workout exercises, progress tracks, or progress data
@@ -91,8 +87,8 @@ describe('CreateEditWorkoutExerciseForm', () => {
     })
 
     // Set active day in workout store AFTER mounting the component
-    const workoutStore = useWorkoutStore(pinia)
-    workoutStore.setActiveDayId(Number(trainingPlanId), Number(exerciseDayId))
+    const daySelectionStore = useDaySelectionStore(pinia)
+    daySelectionStore.setActiveDayId(Number(trainingPlanId), Number(exerciseDayId))
 
     // If props are provided (for editing tests), we need to open the modal with the exercise
     if (props.exercise) {
@@ -101,7 +97,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
       modalStore.open('create-edit-workout-exercise')
 
       // Find the form component and set the exercise prop
-      const formComponent = wrapper.findComponent(CreateEditWorkoutExerciseForm)
+      const formComponent = wrapper.findComponent(CreateEditExerciseForm)
       if (formComponent.exists()) {
         await formComponent.setProps(props)
       }
@@ -115,7 +111,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
       const wrapper = await mountComponent({}, true) // Use clean data setup
 
       // Verify initial state - should have NO workout exercises
-      const initialWorkoutExercises = await db.workoutExercises.toArray()
+      const initialWorkoutExercises = await db.exercises.toArray()
       expect(initialWorkoutExercises.length).toBe(0)
 
       const initialProgressTracks = await db.progressTracks.toArray()
@@ -145,10 +141,10 @@ describe('CreateEditWorkoutExerciseForm', () => {
       await waitForAsync()
 
       // The modal should now be open
-      expect(modalStore.modals['create-edit-workout-exercise']).toBe(true)
+      expect(modalStore.modals['create-edit-exercise']).toBe(true)
 
       // Find the form component within the view
-      const formComponent = wrapper.findComponent(CreateEditWorkoutExerciseForm)
+      const formComponent = wrapper.findComponent(CreateEditExerciseForm)
       expect(formComponent.exists()).toBe(true)
 
       // Open the exercise search dropdown within the form
@@ -156,9 +152,35 @@ describe('CreateEditWorkoutExerciseForm', () => {
       expect(searchInput.exists()).toBe(true)
       await searchInput.trigger('click')
       await waitForAsync()
+      await flushPromises()
 
-      const exerciseItems = formComponent.findAll('div.cursor-pointer')
-      console.log('Exercise items:', exerciseItems.map(item => item.text()))
+      // Wait for dropdown items to render
+      let exerciseItems
+      let attempts = 0
+      const maxAttempts = 10
+
+      while (attempts < maxAttempts) {
+        exerciseItems = formComponent.findAll('div.cursor-pointer')
+        if (exerciseItems.length > 0) {
+          const validItems = exerciseItems.filter((item) => {
+            const text = item.text()
+            return (
+              text.includes(testExercises[0].name) && !text.includes('Create Own Exercise Template')
+            )
+          })
+          if (validItems.length > 0) {
+            break
+          }
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        await waitForAsync()
+        attempts++
+      }
+
+      console.log(
+        'Exercise items:',
+        exerciseItems.map((item) => item.text()),
+      )
       const firstExerciseItem = exerciseItems.find((item) => {
         const text = item.text()
         // Make sure it contains an actual exercise name and is not the create button
@@ -171,9 +193,6 @@ describe('CreateEditWorkoutExerciseForm', () => {
       expect(selectedItem?.exists()).toBe(true)
       await selectedItem!.trigger('click')
       await waitForAsync()
-
-      // Get access to the form component's internal data
-      const vm = formComponent.vm as any
 
       // Verify exercise is selected in UI - look for the exercise name in the form component
       await waitForAsync()
@@ -226,7 +245,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
       await waitForAsync()
 
       // Verify data was saved to database - should now have exactly 1 exercise
-      const savedWorkoutExercises = await db.workoutExercises.toArray()
+      const savedWorkoutExercises = await db.exercises.toArray()
       expect(savedWorkoutExercises.length).toBe(1)
 
       const savedExercise = savedWorkoutExercises[0] // First (and only) exercise
@@ -304,7 +323,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
       const wrapper = await mountComponent({}, false)
 
       // Verify initial state - should have 1 existing workout exercise
-      const initialWorkoutExercises = await db.workoutExercises.toArray()
+      const initialWorkoutExercises = await db.exercises.toArray()
       expect(initialWorkoutExercises.length).toBe(1)
       expect(initialWorkoutExercises[0]).toMatchObject({
         id: 1,
@@ -362,11 +381,10 @@ describe('CreateEditWorkoutExerciseForm', () => {
       await menuButton!.trigger('click')
       await waitForAsync()
 
-      // Now find and click the "Edit Exercise" option in the popup
-      // Look more specifically for the PopupItem component with the Edit Exercise label
-
       // find button which includes text Edit Exercise in some nested elements of this button
-      const editExerciseBtns = initialExerciseCard.findAll('button').filter((btn) => btn.text().includes('Edit Exercise'))
+      const editExerciseBtns = initialExerciseCard
+        .findAll('button')
+        .filter((btn) => btn.text().includes('Edit Exercise'))
 
       expect(editExerciseBtns.length).toBe(1)
       await editExerciseBtns[0].trigger('click')
@@ -376,7 +394,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
       const modalStore = useModalStore()
       expect(modalStore.modals['create-edit-workout-exercise']).toBe(true)
       // Find the form component within the view
-      const formComponent = wrapper.findComponent(CreateEditWorkoutExerciseForm)
+      const formComponent = wrapper.findComponent(CreateEditExerciseForm)
       expect(formComponent.exists()).toBe(true)
 
       // Verify the form shows current exercise (Push ups)
@@ -395,8 +413,11 @@ describe('CreateEditWorkoutExerciseForm', () => {
       expect(searchInput.exists()).toBe(true)
       await searchInput.trigger('click')
       await waitForAsync()
+      await flushPromises()
 
-      // Select a different exercise based on id :id="`form-exercise-item${displayItem.id}`"
+      // Wait for dropdown items to render and find the exercise item
+      await new Promise((resolve) => setTimeout(resolve, 100))
+
       const newExerciseItem = formComponent.find(`#form-exercise-item${testExercises[1].id}`)
       expect(newExerciseItem?.exists()).toBe(true)
       await newExerciseItem!.trigger('click')
@@ -451,13 +472,18 @@ describe('CreateEditWorkoutExerciseForm', () => {
       const saveBtn = buttons.find((btn) => btn.text().includes('Save'))
       expect(saveBtn?.exists()).toBe(true)
 
+      // ////////////////////////////////////////////////////////////////////////////
+      //                SAVE BUTTON CLICK
+      //////////////////////////////////////////////////////////////////////////////
       await saveBtn!.trigger('click')
 
+      // Wait for all async operations to complete
       await flushPromises()
       await waitForAsync()
+      await new Promise((resolve) => setTimeout(resolve, 100)) // Give DB operations time to complete
 
       // Verify data was updated in database
-      const updatedWorkoutExercises = await db.workoutExercises.toArray()
+      const updatedWorkoutExercises = await db.exercises.toArray()
       expect(updatedWorkoutExercises.length).toBe(1) // Should still have 1 exercise
 
       const updatedExercise = updatedWorkoutExercises[0]
@@ -482,6 +508,7 @@ describe('CreateEditWorkoutExerciseForm', () => {
       // Verify progress data was updated
       const updatedProgressData = await db.progressData.toArray()
       console.log('Updated progress data:', updatedProgressData)
+
       expect(updatedProgressData.length).toBe(1) // Should have 1 new entry
       const newProgressData = updatedProgressData[0]
       expect(newProgressData).toMatchObject({

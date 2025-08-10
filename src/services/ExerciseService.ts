@@ -1,98 +1,93 @@
-import type { Exercise } from '@/models/ExerciseModel'
+import type { WorkoutExercise } from '@/models/ExerciseModel.ts'
+import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
 import { ServiceContainer } from './ServiceContainer'
 
 export class ExerciseService {
-  private repository = ServiceContainer.getExerciseRepository()
+  private repository = ServiceContainer.getWorkoutExerciseRepository()
 
-  async get(id: number): Promise<Exercise | undefined> {
-    if (!this.isValidId(id)) {
-      throw new Error('Invalid exercise ID')
-    }
-    return await this.repository.get(id)
-  }
+  async create(data: Partial<WorkoutExercise>): Promise<WorkoutExercise> {
+    this.validateInput(data)
+    const id = await this.repository.add(data)
 
-  async getAll(): Promise<Exercise[]> {
-    return await this.repository.getAll()
-  }
-
-  async create(exerciseData: Omit<Exercise, 'id'>): Promise<string | number | undefined> {
-    this.validateExerciseData(exerciseData)
-    return await this.repository.add(exerciseData)
-  }
-
-  async update(exercise: Partial<Exercise>): Promise<number> {
-    if (!exercise.id) {
-      throw new Error('Exercise ID is required for update')
-    }
-    if (!this.isValidId(exercise.id)) {
-      throw new Error('Invalid exercise ID')
-    }
-    if (exercise.name) {
-      this.validateName(exercise.name)
-    }
-    if (exercise.description) {
-      this.validateDescription(exercise.description)
-    }
-    if (exercise.imageUrl) {
-      this.validateImageUrl(exercise.imageUrl)
-    }
-    return await this.repository.update(exercise)
-  }
-
-  async delete(id: number): Promise<boolean> {
-    if (!this.isValidId(id)) {
-      throw new Error('Invalid exercise ID')
-    }
-    return await this.repository.delete(id)
-  }
-
-  // Validation methods
-  private isValidId(id: number): boolean {
-    return id > 0 && Number.isInteger(id)
-  }
-
-  private validateName(name: string): void {
-    if (!name || name.trim().length === 0) {
-      throw new Error('Exercise name is required')
-    }
-    if (name.trim().length < 2) {
-      throw new Error('Exercise name must be at least 2 characters long')
-    }
-    if (name.trim().length > 100) {
-      throw new Error('Exercise name must be less than 100 characters')
+    return {
+      id: Number(id),
+      exerciseId: data.exerciseId,
+      exercise: data.exercise,
+      exerciseDayId: data.exerciseDayId,
+      order: Number(data.order!),
+      color: data.color,
+      note: data.note,
+      progressTracks: data.progressTracks,
+      userId: data.userId,
     }
   }
 
-  private validateDescription(description: string): void {
-    if (description && description.length > 500) {
-      throw new Error('Exercise description must be less than 500 characters')
-    }
+  async update(data: Partial<WorkoutExercise>): Promise<number> {
+    this.validateInput(data)
+
+    return await this.repository.update(data)
   }
 
-  private validateImageUrl(imageUrl: string): void {
-    if (imageUrl && !this.isValidUrl(imageUrl)) {
-      throw new Error('Invalid image URL format')
+  async bulkUpdate(items: Partial<WorkoutExercise>[]): Promise<number> {
+    if (!items || items.length === 0) {
+      throw new Error('No items to update')
     }
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error('All items must have an ID for bulk update')
+      }
+    }
+    return await this.repository.bulkUpdate(items)
   }
 
-  private isValidUrl(url: string): boolean {
-    try {
-      new URL(url)
-      return true
-    } catch {
-      return false
+  async deleteFullCascade(id: string | number): Promise<boolean> {
+    if (!id) {
+      throw new Error('Invalid workout exercise ID')
     }
+    return await this.repository.deleteFullCascade(id)
   }
 
-  private validateExerciseData(data: Omit<Exercise, 'id'>): void {
-    this.validateName(data.name)
-
-    if (data.description) {
-      this.validateDescription(data.description)
+  async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {
+    if (!exerciseDayId || exerciseDayId < 0) {
+      throw new Error('exerciseDayId must be a positive number')
     }
 
-    if (data.imageUrl) {
-      this.validateImageUrl(data.imageUrl)
+    return await this.repository.getCountByExerciseDayId(exerciseDayId)
+  }
+
+  validateInput(data: any): boolean {
+    if (!data) {
+      throw new Error('Input data is required')
     }
+
+    if (!data.exerciseDayId || data.exerciseDayId < 0) {
+      throw new Error('exerciseDayId must be a positive number')
+    }
+
+    if (!data.order || data.order < 0) {
+      throw new Error('order must be a positive number')
+    }
+
+    if (data.userId !== undefined && data.userId < 0) {
+      throw new Error('userId must be a non-negative number')
+    }
+
+    if (data.exerciseId !== undefined && data.exerciseId < 0) {
+      throw new Error('exerciseId must be a non-negative number')
+    }
+
+    if (data.note !== undefined && typeof data.note !== 'string') {
+      throw new Error('note must be a string')
+    }
+
+    if (data.color !== undefined && typeof data.color !== 'string') {
+      throw new Error('color must be a string')
+    }
+
+    if (data.progressTracks !== undefined && !Array.isArray(data.progressTracks)) {
+      throw new Error('progressTracks must be an array')
+    }
+
+    return true
   }
 }
