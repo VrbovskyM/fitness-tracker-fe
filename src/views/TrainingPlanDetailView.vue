@@ -22,7 +22,7 @@
           <template #item="{ element, index }">
             <div class="relative">
               <ExerciseCard
-                :workoutExercise="element"
+                :exercise="element"
                 :key="`${element.id}-${element.progressTracks?.[0]?.progressData?.[0]?.createdAt}`"
                 :show-progress="getShowProgress()"
                 :show-sets="getExerciseSetVisibility(element.id)"
@@ -83,7 +83,7 @@
   </div>
 
   <!-- Exercise Edit Modal -->
-  <CreateEditWorkoutExerciseForm
+  <CreateEditExerciseForm
     :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
     :exercise="editingExercise"
     @add-exercise="addExercise"
@@ -91,32 +91,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import draggable from 'vuedraggable'
 import DaysNavigation from '@/components/workout/DaysNavigation.vue'
 import ExerciseCard from '@/components/workout/ExerciseCard.vue'
 import ReorderHeader from '@/components/ui/ReorderHeader.vue'
-import CreateEditWorkoutExerciseForm from '@/components/forms/CreateEditWorkoutExerciseForm.vue'
+import CreateEditExerciseForm from '@/components/forms/CreateEditExerciseForm.vue'
 import { useTheme } from '@/composables/useTheme'
-import { useWorkoutStore } from '@/stores/workout'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
-import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
 import { useDaySelection } from '@/composables/useDaySelection'
-import { WorkoutExerciseService } from '@/services/WorkoutExerciseService'
-import { DexieWorkoutExerciseRepository } from '@/repositories/dexie/DexieWorkoutExerciseRepository'
+import { ExerciseService } from '@/services/ExerciseService.ts'
 // Define props to handle router params
 defineProps<{
   id?: string | number
 }>()
 
 const route = useRoute()
-const workoutStore = useWorkoutStore()
 const { getSecondaryButtonColors } = useTheme()
 
 // Reactive
@@ -128,17 +123,17 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
 // Modal state for exercise editing
-const editingExercise = ref<WorkoutExercise | null>(null)
+const editingExercise = ref<Exercise | null>(null)
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
 // Computed
 const exerciseDays = computed(() => trainingPlan.value?.exerciseDays || [])
-const workoutExerciseService = new WorkoutExerciseService()
+const exerciseService = new ExerciseService()
 // Minimal exercises proxy for vuedraggable
 const exercises = computed({
   get: () =>
     trainingPlan.value?.exerciseDays?.find((day) => day.id === activeDayId.value)?.exercises || [],
-  set: (newExercises: WorkoutExercise[]) => {
+  set: (newExercises: Exercise[]) => {
     const day = trainingPlan.value?.exerciseDays?.find((d) => d.id === activeDayId.value)
     if (day) day.exercises = newExercises
   },
@@ -175,12 +170,12 @@ const getShowProgress = () => {
 
 const handleCreateExercise = () => {
   editingExercise.value = null
-  modalStore.open('create-edit-workout-exercise')
+  modalStore.open('create-edit-exercise')
 }
 
-const handleEditExercise = (exercise: WorkoutExercise) => {
+const handleEditExercise = (exercise: Exercise) => {
   editingExercise.value = exercise
-  modalStore.open('create-edit-workout-exercise')
+  modalStore.open('create-edit-exercise')
 }
 
 const handleDeleteExercise = (exerciseId: number) => {
@@ -192,7 +187,7 @@ const handleDeleteExercise = (exerciseId: number) => {
 const handleChangeExerciseColor = (exerciseId: number, color: string) => {
   console.log('TrainingPlanDetailView: Changing color for exercise:', exerciseId, 'to:', color)
   // Find and update the exercise color in the current exercises
-  const exercise = exercises.value.find((ex: WorkoutExercise) => ex.id === exerciseId)
+  const exercise = exercises.value.find((ex: Exercise) => ex.id === exerciseId)
   if (exercise) {
     console.log(
       'TrainingPlanDetailView: Found exercise, updating color from:',
@@ -210,9 +205,8 @@ const fetchTrainingPlan = async () => {
   try {
     loading.value = true
 
-    const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
-    const planId = trainingPlanId
-    const plan = await trainingPlanService.get(planId)
+    const trainingPlanService = new TrainingPlanService()
+    const plan = await trainingPlanService.getCascade(trainingPlanId)
 
     if (!plan) {
       error.value = 'Training plan not found'
@@ -224,6 +218,7 @@ const fetchTrainingPlan = async () => {
       selectFirstDay()
     }
   } catch (err) {
+    console.log(err)
     flashStore.error('Failed to load training plan')
   } finally {
     loading.value = false
@@ -240,7 +235,7 @@ onMounted(async () => {
 })
 
 // Update UI
-const addExercise = (exercise: WorkoutExercise) => {
+const addExercise = (exercise: Exercise) => {
   if (!trainingPlan.value) return
 
   const selectedDay = trainingPlan.value.exerciseDays?.find((day) => day.id === activeDayId.value)
@@ -265,14 +260,14 @@ const addExercise = (exercise: WorkoutExercise) => {
 watch(isReorderMode, async (newValue, oldValue) => {
   if (oldValue && !newValue) {
     try {
-      exercises.value.forEach((exercise: WorkoutExercise, index: number) => {
-        const newOrder = index + 1
-        exercise.order = newOrder
+      exercises.value.forEach((exercise: Exercise, index: number) => {
+        exercise.order = index + 1
       })
 
-      await workoutExerciseService.bulkUpdate(exercises.value)
+      await exerciseService.bulkUpdate(exercises.value)
       flashStore.success('Order saved successfully!')
     } catch (error) {
+      console.log('Failed to save order:', error)
       flashStore.error('Failed to save order')
     }
   }

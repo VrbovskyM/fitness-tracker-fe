@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
 
-export const useWorkoutStore = defineStore(
+export const useDaySelectionStore = defineStore(
   'workout',
   () => {
     // State

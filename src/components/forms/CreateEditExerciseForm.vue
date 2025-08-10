@@ -214,7 +214,7 @@
 
                 <div class="relative px-3 py-2">
                   <!-- Exercise Name -->
-                  <h3 class="text-lg font-semibold text-white mb-1">
+                  <h3 id="exercise-name" class="text-lg font-semibold text-white mb-1">
                     {{ currentExercise?.exerciseTemplate?.name }}
                   </h3>
                   <p class="text-gray-400 text-sm">System ExerciseTemplate</p>
@@ -324,7 +324,7 @@
       </div>
 
       <!-- Create Exercise Modal -->
-      <CreateExerciseForm />
+      <CreateExerciseTemplateForm />
     </div>
   </Modal>
 </template>
@@ -333,24 +333,18 @@
 import { ref, computed, onMounted } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import type { Exercise } from '@/models/ExerciseModel.ts'
-import type { ProgressTrack } from '@/models/ProgressTrackModel'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
-import SaveButton from '@/components/ui/SaveButton.vue'
 import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
-import CreateExerciseForm from '@/components/forms/CreateExerciseForm.vue'
+import CreateExerciseTemplateForm from '@/components/forms/CreateExerciseTemplateForm.vue'
 import Modal from '@/components/ui/Modal.vue'
-import { SearchIcon, PlusIcon, TrashIcon, CheckIcon, CloseIcon } from '@/components/icons'
+import { SearchIcon, PlusIcon, TrashIcon, CheckIcon } from '@/components/icons'
 import { useTheme } from '@/composables/useTheme'
 import { useModalStore } from '@/stores/modalStore'
-import { mockData, muscleGroups } from '@/mocks'
 import { ExerciseService } from '@/services/ExerciseService'
-import { DexieExerciseRepository } from '@/repositories/dexie/DexieExerciseRepository.ts'
 import AppButton from '../ui/AppButton.vue'
 import { useDaySelection } from '@/composables/useDaySelection'
-import FlashMessage from '../ui/FlashMessage.vue'
 import { useFlashStore } from '@/stores/flashStore'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
-import { DexieExerciseTemplateRepository } from '@/repositories/dexie/DexieExerciseTemplateRepository.ts'
 import { MuscleGroupService } from '@/services/MuscleGroupService'
 const exerciseService = new ExerciseTemplateService()
 const muscleGroupService = new MuscleGroupService()
@@ -362,7 +356,7 @@ interface Emits {
   'add-exercise': [exercise: Exercise]
 }
 const emit = defineEmits<Emits>()
-const { getSecondaryButtonColors, getPrimaryButtonColors } = useTheme()
+const { getSecondaryButtonColors } = useTheme()
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
 const { activeDayId } = useDaySelection()
@@ -371,7 +365,7 @@ const currentExercise = ref<Partial<Exercise>>(
   props.exercise || {
     note: '',
     order: 0,
-    exercise: undefined,
+    exerciseTemplate: undefined,
     progressTracks: [],
   },
 )
@@ -394,7 +388,6 @@ const exerciseTemplates = ref<ExerciseTemplate[]>([])
 const availableMuscles = muscleGroupService.getAll()
 onMounted(async () => {
   exerciseTemplates.value = await exerciseService.getAll()
-  const fd = 5
 })
 
 // Helper functions to extract exercise data from different types
@@ -402,7 +395,7 @@ const getExerciseData = (item: ExerciseTemplate | Exercise): ExerciseTemplate | 
   if (searchType.value === 'exerciseLibrary') {
     return item as ExerciseTemplate
   } else {
-    return (item as Exercise).exercise || null
+    return (item as Exercise).exerciseTemplate || null
   }
 }
 
@@ -458,7 +451,7 @@ const filteredSystemExercises = computed(() => {
 const handleSave = async (): Promise<void> => {
 
   try {
-    if (!currentExercise.value?.exercise) {
+    if (!currentExercise.value?.exerciseTemplate) {
       flashStore.error('Please select an exercise first.')
       return
     }
@@ -470,9 +463,9 @@ const handleSave = async (): Promise<void> => {
       const currentExerciseCount = activeDayId.value
         ? await exerciseService.getCountByExerciseDayId(activeDayId.value)
         : 0
-      let newExercise = {
-        exerciseId: currentExercise.value.exercise.id,
-        exercise: currentExercise.value.exercise,
+      const newExercise = {
+        exerciseTemplateId: currentExercise.value.exerciseTemplate.id,
+        exerciseTemplate: currentExercise.value.exerciseTemplate,
         exerciseDayId: activeDayId.value ?? undefined,
         order: currentExerciseCount + 1,
         color: undefined,
@@ -526,13 +519,13 @@ const removeTrack = (index: number) => {
 const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
   if (searchType.value === 'exerciseLibrary') {
     const exerciseTemplate = exercise as ExerciseTemplate
-    currentExercise.value.exercise = exerciseTemplate
-    currentExercise.value.exerciseId = exerciseTemplate.id
+    currentExercise.value.exerciseTemplate = exerciseTemplate
+    currentExercise.value.exerciseTemplateId = exerciseTemplate.id
   } else {
-    const exercise = exercise as Exercise
-    currentExercise.value.exercise = exercise.exercise
-    currentExercise.value.progressTracks = exercise.progressTracks
-    currentExercise.value.note = exercise.note || ''
+    const userExercise = exercise as Exercise
+    currentExercise.value.exerciseTemplate = userExercise.exerciseTemplate
+    currentExercise.value.progressTracks = userExercise.progressTracks
+    currentExercise.value.note = userExercise.note || ''
   }
 
   showSearchMenu.value = false
@@ -573,7 +566,7 @@ const isItemSelected = (displayItem: any) => {
   } else {
     // For my workouts, compare the exercise template IDs
     const exercise = displayItem.originalItem as Exercise
-    return exercise.exercise?.id === currentExercise.value?.id
+    return exercise.exerciseTemplate?.id === currentExercise.value?.id
   }
 }
 

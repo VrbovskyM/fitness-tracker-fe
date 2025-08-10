@@ -1,9 +1,9 @@
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainingPlanRepository'
 import type { ID } from '@/repositories/interfaces/IBaseRepository'
+import { ServiceContainer } from './ServiceContainer'
 
 export class TrainingPlanService {
-  constructor(private repository: ITrainingPlanRepository) {}
+  private repository = ServiceContainer.getTrainingPlanRepository()
 
   async create(data: Partial<TrainingPlan>): Promise<TrainingPlan> {
     this.validateInput(data)
@@ -20,6 +20,13 @@ export class TrainingPlanService {
   }
 
   async get(id: ID): Promise<TrainingPlan | undefined> {
+    return await this.repository.getCascade(Number(id))
+  }
+
+  async getCascade(id: ID): Promise<TrainingPlan | undefined> {
+    if (!id || isNaN(Number(id))) {
+      throw new Error('Invalid ID provided')
+    }
     return await this.repository.getCascade(Number(id))
   }
 

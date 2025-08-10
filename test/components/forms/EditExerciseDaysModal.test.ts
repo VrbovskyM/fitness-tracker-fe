@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import EditExerciseDaysModal from '../../../src/components/forms/EditExerciseDaysModal.vue'
+import EditExerciseDaysForm from '../../../src/components/forms/EditExerciseDaysForm.vue'
 import { db } from '../../../src/db/dexie'
 import { waitForAsync } from '../../utils/test-utils'
 import { useModalStore } from '../../../src/stores/modalStore'
@@ -13,7 +13,7 @@ beforeEach(async () => {
   await db.trainingPlans.clear()
 })
 
-describe('EditExerciseDaysModal', () => {
+describe('EditExerciseDaysForm', () => {
   const createTestExerciseDays = async (trainingPlanId: string): Promise<ExerciseDay[]> => {
     const day1Id = await db.exerciseDays.add({
       name: 'Push Day',
@@ -75,7 +75,7 @@ describe('EditExerciseDaysModal', () => {
     const exerciseDays = await createTestExerciseDays(testPlanId)
 
     // Mount the modal
-    const modalWrapper = mount(EditExerciseDaysModal, {
+    const modalWrapper = mount(EditExerciseDaysForm, {
       props: {
         exerciseDays,
         trainingPlanName: 'Test Plan',
@@ -141,7 +141,7 @@ describe('EditExerciseDaysModal', () => {
     const exerciseDays = await createTestExerciseDays(testPlanId)
 
     // Mount the modal
-    const modalWrapper = mount(EditExerciseDaysModal, {
+    const modalWrapper = mount(EditExerciseDaysForm, {
       props: {
         exerciseDays,
         trainingPlanName: 'Test Plan',
@@ -202,7 +202,7 @@ describe('EditExerciseDaysModal', () => {
     const pinia = createPinia()
 
     // Mount the modal with no exercise days
-    const modalWrapper = mount(EditExerciseDaysModal, {
+    const modalWrapper = mount(EditExerciseDaysForm, {
       props: {
         exerciseDays: [],
         trainingPlanName: 'Test Plan',

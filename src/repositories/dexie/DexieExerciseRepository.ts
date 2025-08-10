@@ -1,28 +1,32 @@
-// Dexie repository for WorkoutExercise
-import type { WorkoutExercise } from '@/models/ExerciseModel.ts'
-import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
+// Dexie repository for Exercise
+import type { Exercise } from '@/models/ExerciseModel.ts'
+import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
 import { db } from '@/db/dexie'
 import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
 
-export class DexieExerciseRepository implements IWorkoutExerciseRepository {
-  async add(item: WorkoutExercise): Promise<string | number | undefined> {
+export class DexieExerciseRepository implements IExerciseRepository {
+  async add(item: Exercise): Promise<string | number | undefined> {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { exerciseTemplate, progressTracks, ...dbItem } = item
-    const exerciseId = await db.workoutExercises.add(dbItem as any)
+    const idk = dbItem
+    const exerciseId = await db.exercises.add(dbItem)
 
     if (progressTracks && progressTracks.length > 0) {
       for (const track of progressTracks) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { progressData, id: tempId, ...newTrack } = track
 
         // Add the progress track (without progressData array)
         const trackId = await db.progressTracks.add({
           ...newTrack,
-          workoutExerciseId: exerciseId,
+          exerciseId: exerciseId,
           progressData: [], // Empty array for the model requirement
         })
 
         // Add each progressData record to the progressData table
         if (progressData && progressData.length > 0) {
           for (const data of progressData) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const { id: dataId, ...dataWithoutId } = data
             await db.progressData.add({
               ...dataWithoutId,
@@ -38,42 +42,43 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
     return exerciseId
   }
 
-  async get(id: string | number): Promise<WorkoutExercise | undefined> {
+  async get(id: string | number): Promise<Exercise | undefined> {
     const numericId = typeof id === 'string' ? parseInt(id) : id
-    const result = await db.workoutExercises.get(numericId)
+    const result = await db.exercises.get(numericId)
     if (!result || !result.id) return undefined
 
     // Add empty progressTracks array as it will be populated separately
     return {
       id: result.id,
       userId: result.userId,
-      exerciseId: result.exerciseId,
+      exerciseTemplateId: result.exerciseTemplateId,
       exerciseDayId: result.exerciseDayId,
       order: result.order,
       note: result.note,
       color: result.color,
       progressTracks: [],
-    } as WorkoutExercise
+    } as Exercise
   }
 
-  async getAll(): Promise<WorkoutExercise[]> {
-    const results = await db.workoutExercises.toArray()
+  async getAll(): Promise<Exercise[]> {
+    const results = await db.exercises.toArray()
 
     return results.map((item) => ({
       id: item.id!,
       userId: item.userId,
-      exerciseId: item.exerciseId,
+      exerciseId: item.exerciseTemplateId,
       exerciseDayId: item.exerciseDayId,
       order: item.order,
       note: item.note,
       color: item.color,
       progressTracks: [],
-    })) as WorkoutExercise[]
+    })) as Exercise[]
   }
 
-  async update(item: Partial<WorkoutExercise>): Promise<number> {
+  async update(item: Partial<Exercise>): Promise<number> {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id, exerciseTemplate, progressTracks, ...dbItem } = item
-    const result = await db.workoutExercises.update(id!, dbItem)
+    const result = await db.exercises.update(id!, dbItem)
 
     if (progressTracks !== undefined) {
       await this.updateProgressTracks(id!, progressTracks)
@@ -82,7 +87,7 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
     return result
   }
 
-  async bulkUpdate(items: Partial<WorkoutExercise>[]): Promise<number> {
+  async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {
     return 1
   }
 
@@ -92,10 +97,10 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
 
   async deleteFullCascade(id: string | number): Promise<boolean> {
     let success = false
-    await db.transaction('rw', db.workoutExercises, db.progressTracks, async () => {
-      await db.workoutExercises.delete(Number(id))
-      await db.progressTracks.where('workoutExerciseId').equals(Number(id)).delete()
-      await db.progressData.where('workoutExerciseId').equals(Number(id)).delete()
+    await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
+      await db.progressData.where('progressTrackId').equals(Number(id)).delete()
+      await db.progressTracks.where('exerciseId').equals(Number(id)).delete()
+      await db.exercises.delete(Number(id))
       success = true
     })
     return success
@@ -105,13 +110,13 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
     Helper methods
   */
   private async updateProgressTracks(
-    workoutExerciseId: number,
+    exerciseId: number,
     progressTracks: ProgressTrack[],
   ): Promise<void> {
-    await this.deleteRemovedTracks(progressTracks, workoutExerciseId)
+    await this.deleteRemovedTracks(progressTracks, exerciseId)
 
     for (const track of progressTracks) {
-      const trackId = await this.upsertProgressTrack(track, workoutExerciseId)
+      const trackId = await this.upsertProgressTrack(track, exerciseId)
 
       if (track.progressData?.[0]) {
         await this.addProgressData(track.progressData[0], trackId)
@@ -119,20 +124,19 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
     }
   }
 
-  private async upsertProgressTrack(
-    track: ProgressTrack,
-    workoutExerciseId: number,
-  ): Promise<number> {
+  private async upsertProgressTrack(track: ProgressTrack, exerciseId: number): Promise<number> {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { progressData, ...trackData } = track
 
     if (this.isExistingTrack(track)) {
       await db.progressTracks.update(track.id, trackData)
       return track.id
     } else {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id: tempId, ...newTrackData } = trackData
       return await db.progressTracks.add({
         ...newTrackData,
-        workoutExerciseId,
+        exerciseId,
       })
     }
   }
@@ -144,6 +148,7 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
   private async addProgressData(progressData: ProgressData, trackId: number): Promise<void> {
     if (!progressData) return
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id: dataId, progressTrackId: oldTrackId, ...dataWithoutId } = progressData
     console.log('Adding progress data:', dataWithoutId, 'to trackId:', trackId)
     await db.progressData.add({
@@ -156,12 +161,9 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
 
   private async deleteRemovedTracks(
     progressTracks: any[],
-    workoutExerciseId: number,
+    exerciseId: number,
   ): Promise<ProgressTrack[]> {
-    const existingTracks = await db.progressTracks
-      .where('workoutExerciseId')
-      .equals(workoutExerciseId)
-      .toArray()
+    const existingTracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
 
     const tracksToKeep = progressTracks.filter((track) => track.id && track.id > 0)
     const tracksToDelete = existingTracks.filter(
@@ -173,13 +175,13 @@ export class DexieExerciseRepository implements IWorkoutExerciseRepository {
       await db.progressData.where('progressTrackId').equals(trackToDelete.id!).delete()
       // Then delete the progress track itself
       await db.progressTracks.delete(trackToDelete.id!)
-      console.log('Deleted track:', trackToDelete.id, )
+      console.log('Deleted track:', trackToDelete.id)
     }
 
     return tracksToKeep
   }
 
   async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {
-    return await db.workoutExercises.where('exerciseDayId').equals(exerciseDayId).count()
+    return await db.exercises.where('exerciseDayId').equals(exerciseDayId).count()
   }
 }

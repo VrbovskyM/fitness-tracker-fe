@@ -1,47 +1,47 @@
-import type { Exercise } from '@/models/ExerciseTemplateModel.ts'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { ServiceContainer } from './ServiceContainer'
 
 export class ExerciseTemplateService {
-  private repository = ServiceContainer.getExerciseRepository()
+  private repository = ServiceContainer.getExerciseTemplateRepository()
 
-  async get(id: number): Promise<Exercise | undefined> {
+  async get(id: number): Promise<ExerciseTemplate | undefined> {
     if (!this.isValidId(id)) {
-      throw new Error('Invalid exercise ID')
+      throw new Error('Invalid exerciseTemplate ID')
     }
     return await this.repository.get(id)
   }
 
-  async getAll(): Promise<Exercise[]> {
+  async getAll(): Promise<ExerciseTemplate[]> {
     return await this.repository.getAll()
   }
 
-  async create(exerciseData: Omit<Exercise, 'id'>): Promise<string | number | undefined> {
+  async create(exerciseData: Omit<ExerciseTemplate, 'id'>): Promise<string | number | undefined> {
     this.validateExerciseData(exerciseData)
     return await this.repository.add(exerciseData)
   }
 
-  async update(exercise: Partial<Exercise>): Promise<number> {
-    if (!exercise.id) {
-      throw new Error('Exercise ID is required for update')
+  async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<number> {
+    if (!exerciseTemplate.id) {
+      throw new Error('ExerciseTemplate ID is required for update')
     }
-    if (!this.isValidId(exercise.id)) {
-      throw new Error('Invalid exercise ID')
+    if (!this.isValidId(exerciseTemplate.id)) {
+      throw new Error('Invalid exerciseTemplate ID')
     }
-    if (exercise.name) {
-      this.validateName(exercise.name)
+    if (exerciseTemplate.name) {
+      this.validateName(exerciseTemplate.name)
     }
-    if (exercise.description) {
-      this.validateDescription(exercise.description)
+    if (exerciseTemplate.description) {
+      this.validateDescription(exerciseTemplate.description)
     }
-    if (exercise.imageUrl) {
-      this.validateImageUrl(exercise.imageUrl)
+    if (exerciseTemplate.imageUrl) {
+      this.validateImageUrl(exerciseTemplate.imageUrl)
     }
-    return await this.repository.update(exercise)
+    return await this.repository.update(exerciseTemplate)
   }
 
   async delete(id: number): Promise<boolean> {
     if (!this.isValidId(id)) {
-      throw new Error('Invalid exercise ID')
+      throw new Error('Invalid exerciseTemplate ID')
     }
     return await this.repository.delete(id)
   }
@@ -53,19 +53,19 @@ export class ExerciseTemplateService {
 
   private validateName(name: string): void {
     if (!name || name.trim().length === 0) {
-      throw new Error('Exercise name is required')
+      throw new Error('ExerciseTemplate name is required')
     }
     if (name.trim().length < 2) {
-      throw new Error('Exercise name must be at least 2 characters long')
+      throw new Error('ExerciseTemplate name must be at least 2 characters long')
     }
     if (name.trim().length > 100) {
-      throw new Error('Exercise name must be less than 100 characters')
+      throw new Error('ExerciseTemplate name must be less than 100 characters')
     }
   }
 
   private validateDescription(description: string): void {
     if (description && description.length > 500) {
-      throw new Error('Exercise description must be less than 500 characters')
+      throw new Error('ExerciseTemplate description must be less than 500 characters')
     }
   }
 
@@ -84,7 +84,7 @@ export class ExerciseTemplateService {
     }
   }
 
-  private validateExerciseData(data: Omit<Exercise, 'id'>): void {
+  private validateExerciseData(data: Omit<ExerciseTemplate, 'id'>): void {
     this.validateName(data.name)
 
     if (data.description) {

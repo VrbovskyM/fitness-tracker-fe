@@ -9,8 +9,8 @@
 
             <!-- Exercise Image -->
             <div class="w-16 h-16 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
-                <img :src="workoutExercise.exercise?.imageUrl || '/default-exercise.png'"
-                    :alt="workoutExercise.exercise?.name || 'No name'" class="w-full h-full object-cover rounded-lg">
+                <img :src="exercise.exerciseTemplate?.imageUrl || '/default-exercise.png'"
+                    :alt="exercise.exerciseTemplate?.name || 'No name'" class="w-full h-full object-cover rounded-lg">
             </div>
 
             <!-- Exercise Info -->
@@ -20,8 +20,8 @@
                 <div class="absolute inset-0 rounded-lg" :style="exerciseGradientBg"></div>
 
                 <div class="relative px-3 py-2">
-                    <h3 class="text-lg font-semibold text-white mb-1">{{ workoutExercise.exercise?.name || "No name"}}</h3>
-                    <p class="text-gray-400 text-sm leading-relaxed">{{ workoutExercise.note }}</p>
+                    <h3 class="text-lg font-semibold text-white mb-1">{{ exercise.exerciseTemplate?.name || "No name"}}</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">{{ exercise.note }}</p>
                 </div>
             </div>
 
@@ -39,12 +39,12 @@
             enter-to-class="opacity-100 max-h-96 transform translate-y-0"
             leave-from-class="opacity-100 max-h-96 transform translate-y-0"
             leave-to-class="opacity-0 max-h-0 transform -translate-y-2">
-            <div v-if="showSets && workoutExercise.progressTracks && workoutExercise.progressTracks.length > 0"
+            <div v-if="showSets && exercise.progressTracks && exercise.progressTracks.length > 0"
                 class="bg-gray-900/50 rounded-lg overflow-hidden">
                 <div class="space-y-2">
-                    <ProgressTrack v-for="track in workoutExercise.progressTracks" 
+                    <ProgressTrack v-for="track in exercise.progressTracks"
                         :key="`${track.id}-${track.progressData?.[0]?.createdAt}`"
-                        :track="track" 
+                        :track="track"
                     />
                 </div>
             </div>
@@ -92,20 +92,20 @@
         </PopupMenu>
 
         <!-- Color Picker Modal -->
-        <ColorPickerModal :exercise="workoutExercise" />
+        <ColorPickerModal :exercise="exercise" />
     </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel';
+import type { Exercise } from '@/models/ExerciseModel.ts';
 import ProgressTrack from '@/components/exercise/ProgressTrack.vue'
 import PopupMenu from '@/components/ui/PopupMenu.vue'
 import PopupItem from '@/components/ui/PopupItem.vue'
 import PopupDivider from '@/components/ui/PopupDivider.vue'
 import ColorPickerModal from '@/components/ui/ColorPickerModal.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
-import { WorkoutExerciseService } from '@/services/WorkoutExerciseService';
+import { ExerciseService } from '@/services/ExerciseService.ts';
 import { useFlashStore } from '@/stores/flashStore'
 import { useModalStore } from '@/stores/modalStore'
 defineOptions({
@@ -113,7 +113,7 @@ defineOptions({
 })
 
 const props = defineProps<{
-    workoutExercise: WorkoutExercise
+    exercise: Exercise
     showSets?: boolean
     isReorderMode?: boolean
 }>()
@@ -127,13 +127,13 @@ const emit = defineEmits<{
 }>()
 
 const showMenu = ref(false)
-const showColorPicker = ref(false)
+//const showColorPicker = ref(false)
 const menuButton = ref(null)
 const flashStore = useFlashStore()
 const modalStore = useModalStore()
 const exerciseGradientBg = computed(() => {
     // Use exercise's custom color or fallback to default
-    const color = props.workoutExercise.color
+    const color = props.exercise.color
     return {
         background: `linear-gradient(to right, ${color}99 0%, ${color}40 50%, transparent 100%)`
     }
@@ -145,28 +145,20 @@ const handleEditExercise = () => {
     showMenu.value = false
 }
 
-const handleColorChange = () => {
-    showColorPicker.value = true
-    showMenu.value = false
-}
-
 const handleToggleReorder = () => {
     emit('toggle-reorder')
     showMenu.value = false
 }
 
-const handleColorSelected = (color: string) => {
-
-}
 const handleDeleteExercise = async () => {
-    const workoutExerciseService = new WorkoutExerciseService()
+    const exerciseService = new ExerciseService()
     try {
-        await workoutExerciseService.deleteFullCascade(props.workoutExercise.id)
+        await exerciseService.deleteFullCascade(props.exercise.id)
         emit('remove')
         // Show success message
         flashStore.success('Exercise deleted successfully.')
     } catch (error) {
-        // Show error message
+        console.log(error)
         flashStore.error('Failed to delete exercise.')
     }
     showMenu.value = false

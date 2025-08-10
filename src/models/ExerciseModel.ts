@@ -1,16 +1,16 @@
-import type { Exercise } from './ExerciseTemplateModel.ts';
+import type { ExerciseTemplate } from './ExerciseTemplateModel.ts';
 import type { ProgressTrack } from './ProgressTrackModel.ts';
 import type { User } from './UserModel.ts';
 
-export interface WorkoutExercise {
+export interface Exercise {
   id: number;
   userId?: number;
-  exerciseId?: number;
+  exerciseTemplateId?: number;
   exerciseDayId?: number;
   order: number;
   note?: string;
   color?: string;
-  exercise?: Exercise;
+  exerciseTemplate?: ExerciseTemplate;
   progressTracks?: ProgressTrack[];
   user?: User;
 }

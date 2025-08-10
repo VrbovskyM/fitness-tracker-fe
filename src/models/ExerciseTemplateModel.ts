@@ -1,7 +1,7 @@
 import type { MuscleGroup } from './MuscleGroupModel.ts';
 import type { User } from './UserModel.ts';
 
-export interface Exercise {
+export interface ExerciseTemplate {
   id: number
   userId?: number
   imageUrl?: string

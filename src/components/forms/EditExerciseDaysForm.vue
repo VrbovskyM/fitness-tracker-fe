@@ -87,10 +87,10 @@ import Modal from '@/components/ui/Modal.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
 import { useModalStore } from '@/stores/modalStore'
 import { ExerciseDayService } from '@/services/ExerciseDayService'
-import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import TrashIcon from '../icons/TrashIcon.vue'
 import { useFlashStore } from '@/stores/flashStore'
+
 // ===== COMPOSABLES & SERVICES =====
 const modalStore = useModalStore()
 const exerciseDayService = new ExerciseDayService()

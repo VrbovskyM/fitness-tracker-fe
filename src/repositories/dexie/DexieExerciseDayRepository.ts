@@ -1,6 +1,6 @@
 // Dexie repository for ExerciseDay
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
 import type { IExerciseDayRepository } from '@/repositories/interfaces/IExerciseDayRepository'
 import { db } from '@/db/dexie'
@@ -9,7 +9,7 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
   async add(item: Partial<ExerciseDay>): Promise<number | undefined> {
     return await db.exerciseDays.add(item as ExerciseDay)
   }
-  
+
   async get(id: number): Promise<ExerciseDay | undefined> {
     const result = await db.exerciseDays.get(id)
     if (!result || !result.id) return undefined
@@ -23,7 +23,7 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
       exercises: [],
     } as ExerciseDay
   }
-  
+
   async getAll(): Promise<ExerciseDay[]> {
     const results: ExerciseDay[] = await db.exerciseDays.toArray()
     // Add empty exercises array for each item as it will be populated separately
@@ -60,7 +60,7 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
     const result = await db.exerciseDays.bulkUpdate(bulkUpdateItems)
     return result
   }
-  
+
   async delete(id: number): Promise<boolean> {
     const exists = await db.exerciseDays.get(id)
     if (!exists) return false
@@ -88,7 +88,7 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
 
     // For each exercise day, fetch its exercises
     for (const exerciseDay of exerciseDays) {
-      const exercises: WorkoutExercise[] = await db.workoutExercises
+      const exercises: Exercise[] = await db.exercises
         .where('exerciseDayId')
         .equals(exerciseDay.id!)
         .toArray()
@@ -96,7 +96,7 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
       // For each exercise, fetch its progress tracks
       for (const exercise of exercises) {
         const progressTracks: ProgressTrack[] = await db.progressTracks
-          .where('workoutExerciseId')
+          .where('exerciseId')
           .equals(exercise.id!)
           .toArray()
         exercise.progressTracks = progressTracks

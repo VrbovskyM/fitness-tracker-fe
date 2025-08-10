@@ -15,7 +15,7 @@ import {
   testExercises,
   testProgressTracks,
   testProgressData,
-} from '../../mocks/db-test-data'
+} from '../../mocks'
 // Create router instance for testing
 const router = createRouter({
   history: createWebHistory(),
@@ -24,7 +24,7 @@ const router = createRouter({
 
 // Helper to clear DB before each test
 beforeEach(async () => {
-  await db.exercises.clear()
+  await db.exerciseTemplates.clear()
   await db.exerciseDays.clear()
   await db.trainingPlans.clear()
   await db.exercises.clear()
@@ -52,12 +52,12 @@ describe('CreateEditExerciseForm', () => {
   }
 
   const setupCleanTestData = async () => {
-    // Add only the minimal data needed for creating new exercises (no existing workout exercises)
+    // Add only the minimal data needed for creating new exercises (no existing exercises)
     await db.muscleGroups.bulkAdd(testMuscleGroups)
     await db.exerciseTemplates.bulkAdd(testExerciseTemplates)
     await db.trainingPlans.bulkAdd(testTrainingPlans)
     await db.exerciseDays.bulkAdd(testExerciseDays)
-    // Don't add workout exercises, progress tracks, or progress data
+    // Don't add exercises, progress tracks, or progress data
 
     // Return the IDs from test data
     return {
@@ -86,7 +86,7 @@ describe('CreateEditExerciseForm', () => {
       },
     })
 
-    // Set active day in workout store AFTER mounting the component
+    // Set active day in store AFTER mounting the component
     const daySelectionStore = useDaySelectionStore(pinia)
     daySelectionStore.setActiveDayId(Number(trainingPlanId), Number(exerciseDayId))
 
@@ -94,7 +94,7 @@ describe('CreateEditExerciseForm', () => {
     if (props.exercise) {
       await waitForAsync()
       const modalStore = useModalStore()
-      modalStore.open('create-edit-workout-exercise')
+      modalStore.open('create-edit-exercise')
 
       // Find the form component and set the exercise prop
       const formComponent = wrapper.findComponent(CreateEditExerciseForm)
@@ -107,12 +107,12 @@ describe('CreateEditExerciseForm', () => {
   }
 
   describe('Creating New Exercise', () => {
-    it('creates a new workout exercise and verifies it in database and UI', async () => {
+    it('creates a new exercise and verifies it in database and UI', async () => {
       const wrapper = await mountComponent({}, true) // Use clean data setup
 
-      // Verify initial state - should have NO workout exercises
-      const initialWorkoutExercises = await db.exercises.toArray()
-      expect(initialWorkoutExercises.length).toBe(0)
+      // Verify initial state - should have NO exercises
+      const initialExercises = await db.exercises.toArray()
+      expect(initialExercises.length).toBe(0)
 
       const initialProgressTracks = await db.progressTracks.toArray()
       expect(initialProgressTracks.length).toBe(0)
@@ -154,42 +154,15 @@ describe('CreateEditExerciseForm', () => {
       await waitForAsync()
       await flushPromises()
 
-      // Wait for dropdown items to render
-      let exerciseItems
-      let attempts = 0
-      const maxAttempts = 10
+      // Wait for dropdown items to render and find the exercise item
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
-      while (attempts < maxAttempts) {
-        exerciseItems = formComponent.findAll('div.cursor-pointer')
-        if (exerciseItems.length > 0) {
-          const validItems = exerciseItems.filter((item) => {
-            const text = item.text()
-            return (
-              text.includes(testExercises[0].name) && !text.includes('Create Own Exercise Template')
-            )
-          })
-          if (validItems.length > 0) {
-            break
-          }
-        }
-        await new Promise((resolve) => setTimeout(resolve, 50))
-        await waitForAsync()
-        attempts++
-      }
+      const newExerciseItem = formComponent.find(`#form-exercise-item${testExerciseTemplates[0].id}`)
+      expect(newExerciseItem?.exists()).toBe(true)
+      await newExerciseItem!.trigger('click')
+      await waitForAsync()
 
-      console.log(
-        'Exercise items:',
-        exerciseItems.map((item) => item.text()),
-      )
-      const firstExerciseItem = exerciseItems.find((item) => {
-        const text = item.text()
-        // Make sure it contains an actual exercise name and is not the create button
-        return (
-          text.includes(testExercises[0].name) && !text.includes('Create Own Exercise Template')
-        )
-      })
-
-      const selectedItem = firstExerciseItem
+      const selectedItem = newExerciseItem
       expect(selectedItem?.exists()).toBe(true)
       await selectedItem!.trigger('click')
       await waitForAsync()
@@ -197,11 +170,9 @@ describe('CreateEditExerciseForm', () => {
       // Verify exercise is selected in UI - look for the exercise name in the form component
       await waitForAsync()
 
-      const selectedExerciseName = formComponent.find('h3[class*="font-semibold"]')
+      const selectedExerciseName = formComponent.find('#exercise-name')
       expect(selectedExerciseName.exists()).toBe(true)
-      // The exercise name should be displayed somewhere in the form component
-      const componentText = formComponent.text()
-      expect(componentText).toContain(testExercises[0].name)
+      expect(formComponent.text()).toContain(testExerciseTemplates[0].name)
 
       // Add a note
       const noteTextarea = formComponent.find('textarea')
@@ -245,12 +216,13 @@ describe('CreateEditExerciseForm', () => {
       await waitForAsync()
 
       // Verify data was saved to database - should now have exactly 1 exercise
-      const savedWorkoutExercises = await db.exercises.toArray()
-      expect(savedWorkoutExercises.length).toBe(1)
+      const savedExercises = await db.exercises.toArray()
+      await waitForAsync()
+      expect(savedExercises.length).toBe(1)
 
-      const savedExercise = savedWorkoutExercises[0] // First (and only) exercise
+      const savedExercise = savedExercises[0] // First (and only) exercise
       expect(savedExercise).toMatchObject({
-        exerciseId: testExercises[0].id,
+        exerciseTemplateId: testExerciseTemplates[0].id,
         note: 'Test exercise note',
         order: expect.any(Number),
       })
@@ -260,7 +232,7 @@ describe('CreateEditExerciseForm', () => {
       expect(savedProgressTracks.length).toBe(1)
       const newProgressTrack = savedProgressTracks[0] // First (and only) progress track
       expect(newProgressTrack).toMatchObject({
-        workoutExerciseId: savedExercise.id,
+        exerciseId: savedExercise.id,
         name: expect.stringContaining('Set'),
         order: 1,
       })
@@ -276,7 +248,7 @@ describe('CreateEditExerciseForm', () => {
       })
 
       // Check that the modal was closed
-      expect(modalStore.modals['create-edit-workout-exercise']).toBe(false)
+      expect(modalStore.modals['create-edit-exercise']).toBe(false)
 
       // Verify the new exercise appears in the TrainingPlanDetailView HTML
       await wrapper.vm.$nextTick()
@@ -288,11 +260,11 @@ describe('CreateEditExerciseForm', () => {
       // Should now have exactly 1 exercise card (started with 0)
       expect(updatedExerciseCards.length).toBe(1)
 
-      // Verify the exercise name in the single ExerciseCard
-      const exerciseCard = updatedExerciseCards[0] // Only one exercise card
+      // Verify the exercise name in the ExerciseCard
+      const exerciseCard = updatedExerciseCards[0]
       const exerciseNameElement = exerciseCard.find('h3.text-lg.font-semibold.text-white')
       expect(exerciseNameElement.exists()).toBe(true)
-      expect(exerciseNameElement.text()).toBe(testExercises[0].name)
+      expect(exerciseNameElement.text()).toBe(testExerciseTemplates[0].name)
 
       // Verify the exercise note appears in the ExerciseCard (not in ProgressTrack)
       // The exercise note should be displayed somewhere in the ExerciseCard component
@@ -319,15 +291,15 @@ describe('CreateEditExerciseForm', () => {
 
   describe('Editing Existing Exercise', () => {
     it('edits existing exercise', async () => {
-      // Use setup data that includes existing workout exercises
+      // Use setup data that includes existing exercises
       const wrapper = await mountComponent({}, false)
 
-      // Verify initial state - should have 1 existing workout exercise
-      const initialWorkoutExercises = await db.exercises.toArray()
-      expect(initialWorkoutExercises.length).toBe(1)
-      expect(initialWorkoutExercises[0]).toMatchObject({
+      // Verify initial state - should have 1 existing exercise
+      const initialExercises = await db.exercises.toArray()
+      expect(initialExercises.length).toBe(1)
+      expect(initialExercises[0]).toMatchObject({
         id: 1,
-        exerciseId: 1,
+        exerciseTemplateId: 1,
         exerciseDayId: 1,
         order: 1,
         note: 'Focus on form',
@@ -337,7 +309,7 @@ describe('CreateEditExerciseForm', () => {
       expect(initialProgressTracks.length).toBe(1)
       expect(initialProgressTracks[0]).toMatchObject({
         id: 1,
-        workoutExerciseId: 1,
+        exerciseId: 1,
         name: 'Warm-up Set',
         order: 1,
       })
@@ -369,7 +341,7 @@ describe('CreateEditExerciseForm', () => {
         'h3.text-lg.font-semibold.text-white',
       )
       expect(initialExerciseNameElement.exists()).toBe(true)
-      expect(initialExerciseNameElement.text()).toBe(testExercises[0].name) // 'Push ups'
+      expect(initialExerciseNameElement.text()).toBe(testExerciseTemplates[0].name) // 'Push ups'
 
       // Find and click the edit button on the ExerciseCard
       // First open the menu by clicking the menu button (⋯)
@@ -392,14 +364,14 @@ describe('CreateEditExerciseForm', () => {
 
       // Verify modal is open and form is loaded with existing exercise data
       const modalStore = useModalStore()
-      expect(modalStore.modals['create-edit-workout-exercise']).toBe(true)
+      expect(modalStore.modals['create-edit-exercise']).toBe(true)
       // Find the form component within the view
       const formComponent = wrapper.findComponent(CreateEditExerciseForm)
       expect(formComponent.exists()).toBe(true)
 
       // Verify the form shows current exercise (Push ups)
       const formText = formComponent.text()
-      expect(formText).toContain(testExercises[0].name) // 'Push ups'
+      expect(formText).toContain(testExerciseTemplates[0].name) // 'Push ups'
 
       // Verify the existing note is displayed
       const noteTextarea = formComponent.find('textarea')
@@ -418,14 +390,14 @@ describe('CreateEditExerciseForm', () => {
       // Wait for dropdown items to render and find the exercise item
       await new Promise((resolve) => setTimeout(resolve, 100))
 
-      const newExerciseItem = formComponent.find(`#form-exercise-item${testExercises[1].id}`)
+      const newExerciseItem = formComponent.find(`#form-exercise-item${testExerciseTemplates[1].id}`)
       expect(newExerciseItem?.exists()).toBe(true)
       await newExerciseItem!.trigger('click')
       await waitForAsync()
 
       // Verify the new exercise is selected (Pull ups)
       const updatedFormText = formComponent.text()
-      expect(updatedFormText).toContain(testExercises[1].name) // 'Pull ups'
+      expect(updatedFormText).toContain(testExerciseTemplates[1].name) // 'Pull ups'
 
       // Change the exercise note
       await noteTextarea.setValue('Updated exercise note for Pull ups')
@@ -489,7 +461,7 @@ describe('CreateEditExerciseForm', () => {
       const updatedExercise = updatedWorkoutExercises[0]
       expect(updatedExercise).toMatchObject({
         id: 1, // Same ID
-        exerciseId: testExercises[1].id, // Changed from Push ups to Pull ups
+        exerciseTemplateId: testExerciseTemplates[1].id, // Changed from Push ups to Pull ups
         exerciseDayId: testExerciseDays[0].id,
         note: 'Updated exercise note for Pull ups', // Updated note
       })
@@ -500,14 +472,13 @@ describe('CreateEditExerciseForm', () => {
       expect(updatedProgressTracks.length).toBe(1)
       const newProgressTrack = updatedProgressTracks[0]
       expect(newProgressTrack).toMatchObject({
-        workoutExerciseId: updatedExercise.id,
+        exerciseId: updatedExercise.id,
         name: expect.stringContaining('Set'),
         order: 1,
       })
 
       // Verify progress data was updated
       const updatedProgressData = await db.progressData.toArray()
-      console.log('Updated progress data:', updatedProgressData)
 
       expect(updatedProgressData.length).toBe(1) // Should have 1 new entry
       const newProgressData = updatedProgressData[0]
@@ -519,7 +490,7 @@ describe('CreateEditExerciseForm', () => {
       })
 
       // Check that the modal was closed
-      expect(modalStore.modals['create-edit-workout-exercise']).toBe(false)
+      expect(modalStore.modals['create-edit-exercise']).toBe(false)
 
       // Verify the updated exercise appears in the TrainingPlanDetailView
       await wrapper.vm.$nextTick()
@@ -533,7 +504,7 @@ describe('CreateEditExerciseForm', () => {
       const finalExerciseCard = finalExerciseCards[0]
       const finalExerciseNameElement = finalExerciseCard.find('h3.text-lg.font-semibold.text-white')
       expect(finalExerciseNameElement.exists()).toBe(true)
-      expect(finalExerciseNameElement.text()).toBe(testExercises[1].name) // 'Pull ups'
+      expect(finalExerciseNameElement.text()).toBe(testExerciseTemplates[1].name) // 'Pull ups'
 
       // Verify the updated exercise note appears in the ExerciseCard
       const finalExerciseCardText = finalExerciseCard.text()

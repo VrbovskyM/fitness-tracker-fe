@@ -1,4 +1,4 @@
-import type { MuscleGroup, MuscleGroupInput } from '@/models/MuscleGroupModel'
+import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import type { IBaseRepository } from './IBaseRepository'
 
-export interface IMuscleGroupRepository extends IBaseRepository<MuscleGroup, MuscleGroupInput> {}
+export interface IMuscleGroupRepository extends IBaseRepository<MuscleGroup> {}

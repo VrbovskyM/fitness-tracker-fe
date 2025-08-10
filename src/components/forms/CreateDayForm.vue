@@ -58,7 +58,7 @@ import { useDaySelection } from '@/composables/useDaySelection'
 const route = useRoute()
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
-const exerciseDayService = new ExerciseDayService(new DexieExerciseDayRepository())
+const exerciseDayService = new ExerciseDayService()
 const { selectDay, isActiveDay } = useDaySelection()
 // ===== PROPS & EMITS =====
 interface Props {

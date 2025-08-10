@@ -73,14 +73,13 @@ import { useTheme } from '@/composables/useTheme'
 import { useModalStore } from '@/stores/modalStore'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
-import { DexieTrainingPlanRepository } from '@/repositories/dexie/DexieTrainingPlanRepository'
 
 // ===== COMPOSABLES & SERVICES =====
 const router = useRouter()
 const route = useRoute()
 const { getSecondaryButtonColors } = useTheme()
 const modalStore = useModalStore()
-const trainingPlanService = new TrainingPlanService(new DexieTrainingPlanRepository())
+const trainingPlanService = new TrainingPlanService()
 
 // ===== REACTIVE STATE =====
 // Use ref() for arrays that will be manipulated by external libraries like draggable
@@ -122,7 +121,6 @@ function removeTrainingPlan(trainingPlanId: number) {
 
 // ===== WATCHERS =====
 watch(() => route.params.id, fetchData, { immediate: true })
-
 
 watch(isReorderMode, async (newValue, oldValue) => {
   if (oldValue && !newValue) {

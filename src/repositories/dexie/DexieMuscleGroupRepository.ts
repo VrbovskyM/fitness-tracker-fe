@@ -20,9 +20,21 @@ export class DexieMuscleGroupRepository implements IMuscleGroupRepository {
     return await db.muscleGroups.toArray()
   }
 
-  async update(id: string | number, item: Partial<MuscleGroup>): Promise<number> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
+  async update(item: Partial<MuscleGroup>): Promise<number> {
+    const numericId = typeof item.id === 'string' ? parseInt(item.id) : item.id!
     return await db.muscleGroups.update(numericId, item)
+  }
+
+  async bulkUpdate(items: Partial<MuscleGroup>[]): Promise<number> {
+    let updatedCount = 0
+    for (const item of items) {
+      if (item.id) {
+        const numericId = typeof item.id === 'string' ? parseInt(item.id) : item.id
+        const result = await db.muscleGroups.update(numericId, item)
+        if (result > 0) updatedCount++
+      }
+    }
+    return updatedCount
   }
 
   async delete(id: string | number): Promise<boolean> {

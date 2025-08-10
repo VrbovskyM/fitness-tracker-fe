@@ -1,4 +1,4 @@
-import type { User, UserInput } from '@/models/UserModel'
+import type { User } from '@/models/UserModel'
 import type { IBaseRepository } from './IBaseRepository'
 
-export interface IUserRepository extends IBaseRepository<User, UserInput> {}
+export interface IUserRepository extends IBaseRepository<User> {}

@@ -34,29 +34,29 @@
                 </div>
             </div>
 
-            <!-- Create Exercise Button -->
+            <!-- Create ExerciseTemplate Button -->
             <button @click="showCreateModal = true" :class="[
                 'w-full px-4 py-3 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2',
                 getSecondaryButtonColors('purple')
             ]">
                 <PlusIcon class-name="w-4 h-4" />
-                Create Custom Exercise
+                Create Custom ExerciseTemplate
             </button>
         </div>
 
         <!-- Content -->
         <div class="flex-1 pb-6">
-            <!-- Exercise Grid -->
+            <!-- ExerciseTemplate Grid -->
             <div class="grid grid-cols-1 gap-4">
-                <div v-for="exercise in filteredExercises" :key="exercise.id"
+                <div v-for="exerciseTemplate in filteredExercises" :key="exerciseTemplate.id"
                     class="bg-gray-800/40 rounded-lg border border-gray-700/50 p-4 hover:bg-gray-800/60 transition-colors">
                     <div class="flex items-center gap-4">
-                        <ExerciseImage :image-url="exercise.imageUrl" :name="exercise.name" size="medium" />
+                        <ExerciseImage :image-url="exerciseTemplate.imageUrl" :name="exerciseTemplate.name" size="medium" />
                         <div class="flex-1">
-                            <h3 class="text-white font-medium">{{ exercise.name }}</h3>
-                            <p class="text-gray-400 text-sm">{{ exercise.description || 'System Exercise' }}</p>
-                            <div v-if="exercise.muscleGroups?.length" class="flex flex-wrap gap-1 mt-2">
-                                <span v-for="muscle in exercise.muscleGroups" :key="muscle.id"
+                            <h3 class="text-white font-medium">{{ exerciseTemplate.name }}</h3>
+                            <p class="text-gray-400 text-sm">{{ exerciseTemplate.description || 'System Exercise' }}</p>
+                            <div v-if="exerciseTemplate.muscleGroups?.length" class="flex flex-wrap gap-1 mt-2">
+                                <span v-for="muscle in exerciseTemplate.muscleGroups" :key="muscle.id"
                                     class="px-2 py-1 bg-blue-900/30 text-blue-300 rounded-full text-xs">
                                     {{ muscle.name }}
                                 </span>
@@ -76,7 +76,7 @@
 
         <!-- Create Exercise Modal -->
         <Modal :is-open="showCreateModal" @close="showCreateModal = false" modal-class="max-w-lg w-full mx-4">
-            <CreateExerciseForm @save="handleCreateExercise" @cancel="showCreateModal = false" />
+            <CreateExerciseTemplateForm @save="handleCreateExercise" @cancel="showCreateModal = false" />
         </Modal>
     </div>
 </template>
@@ -84,13 +84,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
-import CreateExerciseForm from '@/components/forms/CreateExerciseForm.vue'
+import CreateExerciseTemplateForm from '@/components/forms/CreateExerciseTemplateForm.vue'
 import Modal from '@/components/ui/Modal.vue'
 import { SearchIcon, DiscoverIcon, PlusIcon } from '@/components/icons'
 import { useTheme } from '@/composables/useTheme'
-import type { Exercise } from '@/models/ExerciseModel';
-import { mockData, muscleGroups } from '@/mocks'
-
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';
 const searchQuery = ref('')
 const selectedMuscles = ref<string[]>([])
 const showCreateModal = ref(false)
@@ -100,17 +98,17 @@ const { getPrimaryButtonColors, getSecondaryButtonColors } = useTheme()
 const availableMuscles = muscleGroups.map(mg => mg.name)
 
 // Mock exercises data
-const exercises = ref<Exercise[]>(mockData.exercises)
+const exercises = ref<ExerciseTemplate[]>(mockData.exercises)
 
 const filteredExercises = computed(() => {
     let filtered = exercises.value
 
     // Filter by search query
     if (searchQuery.value) {
-        filtered = filtered.filter(exercise =>
-            exercise.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-            exercise.description?.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-            exercise.muscleGroups?.some(muscle =>
+        filtered = filtered.filter(exerciseTemplate =>
+          exerciseTemplate.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+          exerciseTemplate.description?.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+          exerciseTemplate.muscleGroups?.some(muscle =>
                 muscle.name.toLowerCase().includes(searchQuery.value.toLowerCase())
             )
         )
@@ -118,8 +116,8 @@ const filteredExercises = computed(() => {
 
     // Filter by selected muscle groups
     if (selectedMuscles.value.length > 0) {
-        filtered = filtered.filter(exercise =>
-            exercise.muscleGroups?.some(muscle =>
+        filtered = filtered.filter(exerciseTemplate =>
+          exerciseTemplate.muscleGroups?.some(muscle =>
                 selectedMuscles.value.includes(muscle.name)
             )
         )
@@ -141,15 +139,15 @@ const clearFilters = () => {
     selectedMuscles.value = []
 }
 
-const handleCreateExercise = (newExercise: Partial<Exercise>) => {
-    // Add the new exercise to the exercises list
+const handleCreateExercise = (newExercise: Partial<ExerciseTemplate>) => {
+    // Add the new exerciseTemplate to the exercises list
     exercises.value.unshift({
         ...newExercise,
         id: Date.now(),
         user: mockData.users[0] // Use first mock user
-    } as Exercise)
+    } as ExerciseTemplate)
 
-    console.log('New exercise created:', newExercise)
+    console.log('New Exercise Template created:', newExercise)
     showCreateModal.value = false
 }
 </script>

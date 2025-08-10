@@ -1,6 +1,6 @@
 // Junction table model for Exercise <-> MuscleGroup many-to-many relationship
-export interface ExerciseMuscleGroup {
+export interface ExerciseTemplateMuscleGroup {
   id: number
-  exerciseId: number
+  exerciseTemplateId: number
   muscleGroupId: number
 }

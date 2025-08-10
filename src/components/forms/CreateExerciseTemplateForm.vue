@@ -1,5 +1,5 @@
 <template>
-  <Modal :modal-id="'create-exercise'" modal-class="max-w-2xl mx-5">
+  <Modal :modal-id="'create-exerciseTemplate'" modal-class="max-w-2xl mx-5">
     <div class="space-y-6">
       <!-- Header -->
       <div class="text-center">
@@ -86,7 +86,7 @@
       <div class="flex gap-3 pt-4">
         <button
           type="button"
-          @click="modalStore.close('create-exercise')"
+          @click="modalStore.close('create-exerciseTemplate')"
           class="flex-1 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
         >
           Cancel
@@ -105,27 +105,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/Modal.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
-import { muscleGroups } from '@/mocks'
 import { useModalStore } from '@/stores/modalStore'
+import { MuscleGroupService } from '@/services/MuscleGroupService'
 interface Props {
   exercise?: ExerciseTemplate | null
   isEdit?: boolean
-}
-
-interface Emits {
-  (e: 'save', exercise: Partial<ExerciseTemplate>): void
-  (e: 'cancel'): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
   exercise: null,
   isEdit: false,
 })
+
+const emit = defineEmits<{
+  save: [exercise: Partial<ExerciseTemplate>]
+  cancel: []
+}>()
+
 const modalStore = useModalStore()
 
 // Form state
@@ -137,7 +138,16 @@ const form = ref({
 })
 
 // Available muscle groups
-const availableMuscles = muscleGroups
+const availableMuscles = ref<MuscleGroup[]>([])
+
+// Load muscle groups on component mount
+onMounted(async () => {
+  try {
+    availableMuscles.value = await new MuscleGroupService().getAll()
+  } catch (error) {
+    console.error('Error loading muscle groups:', error)
+  }
+})
 
 // Initialize form with existing exercise data
 watch(
@@ -172,25 +182,16 @@ const uploadImage = () => {
   console.log('Upload image clicked')
 }
 
-const handleSave = (newExercise: Partial<ExerciseTemplate>) => {
-  // Create a proper exercise object with an ID
-  /* const exercise: ExerciseTemplate = {
-        id: Date.now(), // Generate unique ID
-        userId: mockData.users[0],
-        name: newExercise.name || 'New ExerciseTemplate',
-        description: newExercise.description,
-        imageUrl: newExercise.imageUrl,
-        muscleGroups: newExercise.muscleGroups || [],
-        ...newExercise
-    } as ExerciseTemplate
-
-    // Add the new exercise to the system exercises list
-    systemExercises.value.unshift(exercise)
-
-    // Automatically select the newly created exercise
-    selectExercise(exercise)
-
-    console.log('New exercise created and selected:', exercise.name)
-    showCreateExerciseModal.value = false */
+const handleSave = () => {
+  // Emit the form data to parent component
+  emit('save', {
+    name: form.value.name,
+    description: form.value.description,
+    imageUrl: form.value.imageUrl,
+    muscleGroups: form.value.muscleGroups,
+  })
+  
+  // Close the modal
+  modalStore.close('create-exerciseTemplate')
 }
 </script>

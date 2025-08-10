@@ -1,5 +1,6 @@
-import type { User } from '@/models/UserModel';
+
+import { ServiceContainer } from './ServiceContainer';
 
 export class UserService {
-  // Add business logic and validation here
+  private repository = ServiceContainer.getUserRepository()
 }

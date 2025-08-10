@@ -29,7 +29,7 @@ export const testMuscleGroups = [
 ]
 
 // Sample exercises
-export const testExercises = [
+export const testExerciseTemplates = [
   {
     id: 1,
     userId: 1,
@@ -56,9 +56,6 @@ export const testExercises = [
   },
 ]
 
-// Keep the old export for backward compatibility
-export const testExerciseTemplates = testExercises
-
 // Sample training plans
 export const testTrainingPlans = [
   {
@@ -69,10 +66,10 @@ export const testTrainingPlans = [
 ]
 
 // Sample workout exercises
-export const testWorkoutExercises = [
+export const testExercises = [
   {
     id: 1,
-    exerciseId: 1,
+    exerciseTemplateId: 1,
     exerciseDayId: 1,
     order: 1,
     note: 'Focus on form',
@@ -84,7 +81,7 @@ export const testWorkoutExercises = [
 export const testProgressTracks = [
   {
     id: 1,
-    workoutExerciseId: 1,
+    exerciseId: 1,
     name: 'Warm-up Set',
     order: 1,
   },
@@ -94,7 +91,7 @@ export const testProgressData = [
   {
     id: 1,
     progressTrackId: 1,
-    weight: 0, 
+    weight: 0,
     reps: 0,
     note: '',
     createdAt: new Date('2025-01-01'),
@@ -124,10 +121,10 @@ export const testExerciseDays = [
 export const fullTestData = {
   users: testUsers,
   muscleGroups: testMuscleGroups,
-  exercises: testExercises,
+  exerciseTemplates: testExerciseTemplates,
   trainingPlans: testTrainingPlans,
   exerciseDays: testExerciseDays,
-  workoutExercises: testWorkoutExercises,
+  exercises: testExercises,
   progressTracks: testProgressTracks,
   progressData: testProgressData,
 }

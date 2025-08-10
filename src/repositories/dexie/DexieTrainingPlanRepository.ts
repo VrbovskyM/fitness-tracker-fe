@@ -3,7 +3,7 @@ import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainingPlanRepository'
 import { db } from '@/db/dexie'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
 
 export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
@@ -33,6 +33,7 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
 
   async bulkUpdate(items: Partial<TrainingPlan>[]): Promise<number> {
     const bulkUpdateItems = items.map((item) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id, exerciseDays, ...changes } = item
       return {
         key: item.id!,
@@ -64,7 +65,7 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
 
       // For each exercise day, fetch its exercises
       for (const exerciseDay of plan.exerciseDays) {
-        const exercises = await db.workoutExercises
+        const exercises = await db.exercises
           .where('exerciseDayId')
           .equals(exerciseDay.id!)
           .toArray()
@@ -72,7 +73,7 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
         // For each exercise, fetch its progress tracks
         for (const exercise of exercises) {
           const progressTracks = await db.progressTracks
-            .where('workoutExerciseId')
+            .where('exerciseId')
             .equals(exercise.id!)
             .toArray()
 
@@ -92,7 +93,6 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
   }
 
   async getCascade(id: number): Promise<TrainingPlan | undefined> {
-    const exerciseTemplate = await db.exercises.toArray()
     const plan: TrainingPlan | undefined = await db.trainingPlans.get(id)
     if (!plan) return undefined
 
@@ -107,19 +107,19 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
 
     // For each exercise day, fetch its exercises
     for (const exerciseDay of plan.exerciseDays) {
-      const exercises: WorkoutExercise[] = await db.workoutExercises
+      const exercises: Exercise[] = await db.exercises
         .where('exerciseDayId')
         .equals(exerciseDay.id!)
         .toArray()
 
       for (const exercise of exercises) {
         // Fetch exercise template
-        if (exercise.exerciseId) {
-          const exerciseTemplate = await db.exercises.get(exercise.exerciseId)
+        if (exercise.exerciseTemplateId) {
+          const exerciseTemplate = await db.exerciseTemplates.get(exercise.exerciseTemplateId)
 
           if (exerciseTemplate) {
-            const exerciseMuscleGroups = await db.exerciseMuscleGroups
-              .where('exerciseId')
+            const exerciseMuscleGroups = await db.exerciseTemplateMuscleGroups
+              .where('exerciseTemplateId')
               .equals(exerciseTemplate.id)
               .toArray()
 
@@ -130,13 +130,13 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
                 exerciseTemplate.muscleGroups.push(muscleGroupData)
               }
             }
-            exercise.exercise = exerciseTemplate
+            exercise.exerciseTemplate = exerciseTemplate
           }
         }
 
         // Fetch progress tracks for this exercise
         const progressTracks: ProgressTrack[] = await db.progressTracks
-          .where('workoutExerciseId')
+          .where('exerciseId')
           .equals(exercise.id!)
           .toArray()
 
@@ -158,7 +158,6 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
       exerciseDay.exercises = exercises.sort((a, b) => (a.order || 0) - (b.order || 0))
     }
 
-    
     // Sort exercise days by order
     plan.exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
     return plan

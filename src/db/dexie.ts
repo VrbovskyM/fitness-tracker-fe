@@ -5,22 +5,22 @@ import Dexie, { type EntityTable } from 'dexie'
 import type { User } from '@/models/UserModel'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel'
-import type { Exercise } from '@/models/ExerciseModel'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
-import type { ExerciseMuscleGroup } from '@/models/ExerciseMuscleGroupModel'
+import type { ExerciseTemplateMuscleGroup } from '@/models/ExerciseTemplateMuscleGroupModel.ts'
 
 export class AppDB extends Dexie {
   users!: EntityTable<User, 'id'>
   trainingPlans!: EntityTable<TrainingPlan, 'id'>
   exerciseDays!: EntityTable<ExerciseDay, 'id'>
-  workoutExercises!: EntityTable<WorkoutExercise, 'id'>
+  exercises!: EntityTable<Exercise, 'id'>
   progressTracks!: EntityTable<ProgressTrack, 'id'>
   progressData!: EntityTable<ProgressData, 'id'>
-  exercises!: EntityTable<Exercise, 'id'>
+  exerciseTemplates!: EntityTable<ExerciseTemplate, 'id'>
   muscleGroups!: EntityTable<MuscleGroup, 'id'>
-  exerciseMuscleGroups!: EntityTable<ExerciseMuscleGroup, 'id'>
+  exerciseTemplateMuscleGroups!: EntityTable<ExerciseTemplateMuscleGroup, 'id'>
 
   constructor() {
     super('AppDB')
@@ -29,12 +29,13 @@ export class AppDB extends Dexie {
       users: '++id, name, email',
       trainingPlans: '++id, userId, name',
       exerciseDays: '++id, trainingPlanId, name',
-      workoutExercises: '++id, exerciseId, userId, exerciseDayId',
-      progressTracks: '++id, workoutExerciseId',
-      progressData: '++id, progressTrackId, [workoutExerciseId+createdAt]',
-      exercises: '++id, userId, imageUrl, name',
+      exercises: '++id, exerciseId, userId, exerciseDayId',
+      progressTracks: '++id, exerciseId',
+      progressData: '++id, progressTrackId, [exerciseId+createdAt]',
+      exerciseTemplates: '++id, userId, imageUrl, name',
       muscleGroups: '++id, name',
-      exerciseMuscleGroups: '++id, exerciseId, muscleGroupId, [exerciseId+muscleGroupId]',
+      exerciseTemplateMuscleGroups:
+        '++id, exerciseTemplateId, muscleGroupId, [exerciseTemplateId+muscleGroupId]',
     })
   }
 }

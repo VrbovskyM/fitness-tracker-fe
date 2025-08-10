@@ -1,18 +1,17 @@
-import type { WorkoutExercise } from '@/models/ExerciseModel.ts'
-import type { IWorkoutExerciseRepository } from '@/repositories/interfaces/IWorkoutExerciseRepository'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import { ServiceContainer } from './ServiceContainer'
 
 export class ExerciseService {
-  private repository = ServiceContainer.getWorkoutExerciseRepository()
+  private repository = ServiceContainer.getExerciseRepository()
 
-  async create(data: Partial<WorkoutExercise>): Promise<WorkoutExercise> {
+  async create(data: Partial<Exercise>): Promise<Exercise> {
     this.validateInput(data)
     const id = await this.repository.add(data)
 
     return {
       id: Number(id),
-      exerciseId: data.exerciseId,
-      exercise: data.exercise,
+      exerciseTemplateId: data.exerciseTemplateId,
+      exerciseTemplate: data.exerciseTemplate,
       exerciseDayId: data.exerciseDayId,
       order: Number(data.order!),
       color: data.color,
@@ -22,13 +21,13 @@ export class ExerciseService {
     }
   }
 
-  async update(data: Partial<WorkoutExercise>): Promise<number> {
+  async update(data: Partial<Exercise>): Promise<number> {
     this.validateInput(data)
 
     return await this.repository.update(data)
   }
 
-  async bulkUpdate(items: Partial<WorkoutExercise>[]): Promise<number> {
+  async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {
     if (!items || items.length === 0) {
       throw new Error('No items to update')
     }

@@ -111,12 +111,12 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import Modal from './Modal.vue'
-import type { WorkoutExercise } from '@/models/WorkoutExerciseModel'
-import { WorkoutExerciseService } from '@/services/WorkoutExerciseService'
+import type { Exercise } from '@/models/ExerciseModel.ts'
+import { ExerciseService } from '@/services/ExerciseService.ts'
 import { useModalStore } from '@/stores/modalStore'
 const modalStore = useModalStore()
 interface Props {
-  exercise: WorkoutExercise
+  exercise: Exercise
 }
 
 
@@ -162,11 +162,11 @@ const selectCustomColor = () => {
 }
 
 const applyColor = () => {
-  const workoutExerciseService = new WorkoutExerciseService()
+  const exerciseService = new ExerciseService()
   const localExercise = props.exercise
 
   localExercise.color = selectedColor.value
-  workoutExerciseService.update(localExercise)
+  exerciseService.update(localExercise)
   modalStore.close('color-picker')
 }
 

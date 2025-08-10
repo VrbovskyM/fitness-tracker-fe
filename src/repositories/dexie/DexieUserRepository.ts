@@ -17,9 +17,13 @@ export class DexieUserRepository implements IUserRepository {
     return await db.users.toArray()
   }
 
-  async update(id: string | number, item: Partial<User>): Promise<number> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    return await db.users.update(numericId, item)
+  async update(item: Partial<User>): Promise<number> {
+
+    return 1
+  }
+
+  async bulkUpdate(items: Partial<User>[]): Promise<number> {
+    return 1
   }
 
   async delete(id: string | number): Promise<boolean> {
@@ -30,5 +34,4 @@ export class DexieUserRepository implements IUserRepository {
     await db.users.delete(numericId)
     return true
   }
-  // Implement methods using Dexie here
 }

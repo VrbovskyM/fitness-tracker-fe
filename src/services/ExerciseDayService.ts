@@ -1,8 +1,8 @@
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { IExerciseDayRepository } from '@/repositories/interfaces/IExerciseDayRepository'
+import { ServiceContainer } from '@/services/ServiceContainer.ts'
 
 export class ExerciseDayService {
-  constructor(private repository: IExerciseDayRepository) {}
+  private repository = ServiceContainer.getExerciseDayRepository()
 
   async create(data: Partial<ExerciseDay>): Promise<ExerciseDay> {
     this.validateInput(data)
@@ -41,10 +41,10 @@ export class ExerciseDayService {
     this.validateInput(data)
     return await this.repository.update(data)
   }
-  
+
   async bulkUpdate(items: Partial<ExerciseDay>[]): Promise<number> {
     if (!items || items.length === 0) {
-      throw new Error('No items to update')
+      return 0
     }
 
     for (const item of items) {
@@ -52,7 +52,7 @@ export class ExerciseDayService {
         throw new Error('All items must have an ID for bulk update')
       }
     }
-
+    
     return await this.repository.bulkUpdate(items)
   }
 
