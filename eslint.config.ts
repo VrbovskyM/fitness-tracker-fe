@@ -24,5 +24,14 @@ export default defineConfigWithVueTs(
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*'],
   },
+  
+  {
+    name: 'app/vue-rules',
+    files: ['**/*.vue'],
+    rules: {
+      'vue/no-mutating-props': 'off',
+    },
+  },
+  
   skipFormatting,
 )

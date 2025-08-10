@@ -3,7 +3,7 @@
     <div class="pb-5">
       <!-- Horizontal scrollable days -->
       <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
-        <DayPill v-for="day in days" :key="day.id" :day="day" />
+        <DayPill v-for="day in props.days" :key="day.id" :day="day" />
 
         <!-- Add Day Button - Different design -->
         <button
@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <CreateDayForm :exerciseDays="days" @add-day="addDay" />
+    <CreateDayForm :exerciseDays="props.days" />
   </div>
 </template>
 
@@ -39,16 +39,6 @@ const modalStore = useModalStore()
 const props = defineProps<{
   days: ExerciseDay[]
 }>()
-
-const emit = defineEmits<{
-  'add-day': [day: ExerciseDay]
-}>()
-
-// ===== DAY MANAGEMENT =====
-const addDay = (day: ExerciseDay) => {
-  props.days.push(day)
-  modalStore.close('create-day')
-}
 </script>
 
 <style scoped>

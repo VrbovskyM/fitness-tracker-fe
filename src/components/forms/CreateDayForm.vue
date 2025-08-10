@@ -51,7 +51,6 @@ import Modal from '@/components/ui/Modal.vue'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
 import { ExerciseDayService } from '@/services/ExerciseDayService'
-import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import { useDaySelection } from '@/composables/useDaySelection'
 // ===== COMPOSABLES & SERVICES =====
@@ -59,20 +58,13 @@ const route = useRoute()
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
 const exerciseDayService = new ExerciseDayService()
-const { selectDay, isActiveDay } = useDaySelection()
+const { selectDay } = useDaySelection()
 // ===== PROPS & EMITS =====
 interface Props {
   exerciseDays: ExerciseDay[]
 }
 
-interface Emits {
-  close: []
-  'add-day': [day: ExerciseDay]
-}
-
 const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
-
 // ===== REACTIVE STATE =====
 const dayName = ref('')
 
@@ -86,12 +78,13 @@ const createDay = async () => {
       order: props.exerciseDays.length + 1,
       trainingPlanId: Number(route.params.id),
     })
-
     dayName.value = ''
     selectDay(day.id) // Select the newly created day
     flashStore.success('Day added successfully!')
-    emit('add-day', day)
+    props.exerciseDays.push(day)
+    modalStore.close('create-day')
   } catch (error) {
+    console.error('Failed to create day:', error)
     flashStore.error('Failed to add day.')
   }
 }

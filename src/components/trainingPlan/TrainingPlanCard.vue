@@ -174,14 +174,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import PopupMenu from '@/components/ui/PopupMenu.vue'
 import PopupItem from '@/components/ui/PopupItem.vue'
 import PopupDivider from '@/components/ui/PopupDivider.vue'
 import EditExerciseDaysForm from '@/components/forms/EditExerciseDaysForm.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
-import { MuscleGroupService } from '@/services/MuscleGroupService'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
 
