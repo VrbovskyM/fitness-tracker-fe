@@ -106,12 +106,12 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
-import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
-import Modal from '@/components/ui/Modal.vue'
+import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
+import Modal from '@/components/ui/interaction/Modal.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
-import { useModalStore } from '@/stores/modalStore'
-import { MuscleGroupService } from '@/services/MuscleGroupService'
+import type { MuscleGroup } from '@/models/MuscleGroupModel.ts'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { MuscleGroupService } from '@/services/MuscleGroupService.ts'
 interface Props {
   exercise?: ExerciseTemplate | null
   isEdit?: boolean
@@ -190,7 +190,7 @@ const handleSave = () => {
     imageUrl: form.value.imageUrl,
     muscleGroups: form.value.muscleGroups,
   })
-  
+
   // Close the modal
   modalStore.close('create-exerciseTemplate')
 }

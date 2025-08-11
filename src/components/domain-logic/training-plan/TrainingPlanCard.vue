@@ -173,15 +173,15 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import PopupMenu from '@/components/ui/PopupMenu.vue'
-import PopupItem from '@/components/ui/PopupItem.vue'
-import PopupDivider from '@/components/ui/PopupDivider.vue'
-import EditExerciseDaysForm from '@/components/forms/EditExerciseDaysForm.vue'
-import DragHandle from '@/components/ui/DragHandle.vue'
-import { TrainingPlanService } from '@/services/TrainingPlanService'
-import { useModalStore } from '@/stores/modalStore'
-import { useFlashStore } from '@/stores/flashStore'
+import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
+import PopupMenu from '@/components/ui/interaction/PopupMenu.vue'
+import PopupItem from '@/components/ui/interaction/PopupItem.vue'
+import PopupDivider from '@/components/ui/interaction/PopupDivider.vue'
+import EditExerciseDaysForm from '@/components/forms/exercise-day/EditExerciseDaysForm.vue'
+import DragHandle from '@/components/ui/base/DragHandle.vue'
+import { TrainingPlanService } from '@/services/TrainingPlanService.ts'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { useFlashStore } from '@/stores/flashStore.ts'
 
 // ===== COMPONENT OPTIONS =====
 defineOptions({

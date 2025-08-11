@@ -56,13 +56,13 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel'
-import { progressApi } from '@/api/progressTrack'
+import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
+import { progressApi } from '@/api/progressTrack.ts'
 import SaveButton from '@/components/ui/SaveButton.vue'
-import AppButton from '../ui/AppButton.vue'
-import CheckIcon from '@/components/icons/CheckIcon.vue'
-import { ProgressTrackService } from '@/services/ProgressTrackService'
-import { useFlashStore } from '@/stores/flashStore'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import CheckIcon from '../../icons/CheckIcon.vue'
+import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
+import { useFlashStore } from '@/stores/flashStore.ts'
 const props = defineProps<{
   track: ProgressTrack
 }>()

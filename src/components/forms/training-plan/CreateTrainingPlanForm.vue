@@ -61,11 +61,11 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue'
-import Modal from '@/components/ui/Modal.vue'
-import { TrainingPlanService } from '@/services/TrainingPlanService'
-import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import { useModalStore } from '@/stores/modalStore'
-import { useFlashStore } from '@/stores/flashStore'
+import Modal from '@/components/ui/interaction/Modal.vue'
+import { TrainingPlanService } from '@/services/TrainingPlanService.ts'
+import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { useFlashStore } from '@/stores/flashStore.ts'
 interface FormData {
   name: string
   note: string

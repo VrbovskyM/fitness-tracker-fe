@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { useFlashStore } from '@/stores/flashStore'
+import { useFlashStore } from '@/stores/flashStore.ts'
 
 const flashStore = useFlashStore()
 

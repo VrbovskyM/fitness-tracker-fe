@@ -19,9 +19,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppHeader from '@/components/layout/AppHeader.vue'
-import BottomNavigator from '@/components/layout/BottomNavigator.vue'
-import FlashMessage from '@/components/ui/FlashMessage.vue'
+import AppHeader from '@/components/ui/layout/AppHeader.vue'
+import BottomNavigator from '@/components/ui/layout/BottomNavigator.vue'
+import FlashMessage from '@/components/ui/feedback/FlashMessage.vue'
 
 const route = useRoute()
 const router = useRouter()

@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import ExerciseIcon from '@/components/icons/ExerciseIcon.vue'
+import ExerciseIcon from '../../../icons/ExerciseIcon.vue'
 
 interface Props {
   imageUrl?: string

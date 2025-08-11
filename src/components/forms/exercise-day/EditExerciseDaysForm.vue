@@ -83,13 +83,13 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import draggable from 'vuedraggable'
-import Modal from '@/components/ui/Modal.vue'
-import DragHandle from '@/components/ui/DragHandle.vue'
-import { useModalStore } from '@/stores/modalStore'
-import { ExerciseDayService } from '@/services/ExerciseDayService'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import TrashIcon from '../icons/TrashIcon.vue'
-import { useFlashStore } from '@/stores/flashStore'
+import Modal from '@/components/ui/interaction/Modal.vue'
+import DragHandle from '@/components/ui/base/DragHandle.vue'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
+import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
+import TrashIcon from '../../icons/TrashIcon.vue'
+import { useFlashStore } from '@/stores/flashStore.ts'
 
 // ===== COMPOSABLES & SERVICES =====
 const modalStore = useModalStore()

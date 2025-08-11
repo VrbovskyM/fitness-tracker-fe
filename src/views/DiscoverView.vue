@@ -83,9 +83,9 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import ExerciseImage from '@/components/exercise/ExerciseImage.vue'
-import CreateExerciseTemplateForm from '@/components/forms/CreateExerciseTemplateForm.vue'
-import Modal from '@/components/ui/Modal.vue'
+import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
+import CreateExerciseTemplateForm from '@/components/forms/exercise/CreateExerciseTemplateForm.vue'
+import Modal from '@/components/ui/interaction/Modal.vue'
 import { SearchIcon, DiscoverIcon, PlusIcon } from '@/components/icons'
 import { useTheme } from '@/composables/useTheme'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';

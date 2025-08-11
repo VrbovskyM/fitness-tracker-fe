@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, computed } from 'vue'
-import { useModalStore } from '@/stores/modalStore'
+import { useModalStore } from '@/stores/modalStore.ts'
 import { BackIcon, CloseIcon } from '@/components/icons'
 
 const props = defineProps<{

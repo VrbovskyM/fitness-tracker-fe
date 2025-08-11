@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { computed, useAttrs } from 'vue'
-import { useTheme, type ButtonColorVariant } from '@/composables/useTheme'
+import { useTheme, type ButtonColorVariant } from '@/composables/useTheme.ts'
 import type { Component } from 'vue'
 
 interface Props {

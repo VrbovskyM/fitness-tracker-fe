@@ -47,12 +47,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import Modal from '@/components/ui/Modal.vue'
-import { useModalStore } from '@/stores/modalStore'
-import { useFlashStore } from '@/stores/flashStore'
-import { ExerciseDayService } from '@/services/ExerciseDayService'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import { useDaySelection } from '@/composables/useDaySelection'
+import Modal from '@/components/ui/interaction/Modal.vue'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { useFlashStore } from '@/stores/flashStore.ts'
+import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
+import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
+import { useDaySelection } from '@/composables/useDaySelection.ts'
 // ===== COMPOSABLES & SERVICES =====
 const route = useRoute()
 const modalStore = useModalStore()

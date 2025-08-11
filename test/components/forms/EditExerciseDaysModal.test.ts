@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import EditExerciseDaysForm from '../../../src/components/forms/EditExerciseDaysForm.vue'
+import EditExerciseDaysForm from '../../../src/components/forms/exercise-day/EditExerciseDaysForm.vue'
 import { db } from '../../../src/db/dexie'
 import { waitForAsync } from '../../utils/test-utils'
 import { useModalStore } from '../../../src/stores/modalStore'

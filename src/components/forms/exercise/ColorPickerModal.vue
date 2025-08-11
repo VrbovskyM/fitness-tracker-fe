@@ -110,10 +110,10 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import Modal from './Modal.vue'
+import Modal from '@/components/ui/interaction/Modal.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { ExerciseService } from '@/services/ExerciseService.ts'
-import { useModalStore } from '@/stores/modalStore'
+import { useModalStore } from '@/stores/modalStore.ts'
 const modalStore = useModalStore()
 interface Props {
   exercise: Exercise

@@ -25,11 +25,11 @@
 
 <script setup lang="ts">
 import DayPill from './DayPill.vue'
-import CreateDayForm from '@/components/forms/CreateDayForm.vue'
+import CreateDayForm from '@/components/forms/exercise-day/CreateDayForm.vue'
 import { PlusIcon } from '@/components/icons'
-import { useTheme } from '@/composables/useTheme'
-import { useModalStore } from '@/stores/modalStore'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
+import { useTheme } from '@/composables/useTheme.ts'
+import { useModalStore } from '@/stores/modalStore.ts'
+import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 
 // ===== COMPOSABLES & SERVICES =====
 const { getSecondaryButtonColors } = useTheme()
