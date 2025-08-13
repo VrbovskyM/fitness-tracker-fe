@@ -13,13 +13,16 @@
           <div
             class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0"
           >
-            <span class="text-gray-500 text-xs">IMG</span>
+            <ExerciseImage
+              :image-url="props.exercise?.exerciseTemplate?.imageUrl"
+              :name="props.exercise?.exerciseTemplate?.name || 'Exercise Image'"
+            />
           </div>
           <div class="flex-1 relative rounded-lg overflow-hidden">
             <div class="absolute inset-0" :style="previewGradient"></div>
             <div class="relative px-3 py-2">
               <h3 class="text-sm font-semibold text-white">
-                {{ exercise?.exercise?.name || 'Exercise Name' }}
+                {{ exercise?.exerciseTemplate?.name || 'Exercise Name' }}
               </h3>
               <p class="text-gray-400 text-xs">Preview of selected color</p>
             </div>
@@ -114,14 +117,15 @@ import Modal from '@/components/ui/interaction/Modal.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
+import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
+
+import { handleAsync } from '@/utils/handleAsync'
 const modalStore = useModalStore()
 interface Props {
-  exercise: Exercise
+  exercise: Exercise | null
 }
 
-
 const props = defineProps<Props>()
-
 
 const presetColors = [
   '#3B82F6', // Blue
@@ -139,7 +143,7 @@ const presetColors = [
 ]
 
 // State
-const selectedColor = ref<string>(
+const selectedColor = ref<string | null>(
   props.exercise?.color === undefined ? '#3B82F6' : props.exercise.color,
 )
 const customColor = ref('#FF5722')
@@ -161,20 +165,29 @@ const selectCustomColor = () => {
   selectedColor.value = customColor.value
 }
 
-const applyColor = () => {
+
+const applyColor = async () => {
   const exerciseService = new ExerciseService()
   const localExercise = props.exercise
 
-  localExercise.color = selectedColor.value
-  exerciseService.update(localExercise)
-  modalStore.close('color-picker')
+  localExercise!.color = selectedColor.value ?? undefined
+  await handleAsync(
+    async () => {
+      await exerciseService.update(localExercise!)
+      modalStore.close('color-picker')
+    },
+    {
+      successMessage: 'Color updated successfully!',
+      errorMessage: 'Failed to update color',
+    },
+  )
 }
 
 // Watch for prop changes
 watch(
   () => props.exercise?.color,
-  (newColor: any) => {
-    selectedColor.value = newColor
+  (newColor: string | undefined) => {
+    selectedColor.value = newColor ?? null
   },
   { immediate: true },
 )

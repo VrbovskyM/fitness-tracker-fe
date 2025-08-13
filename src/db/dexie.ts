@@ -21,6 +21,7 @@ export class AppDB extends Dexie {
   exerciseTemplates!: EntityTable<ExerciseTemplate, 'id'>
   muscleGroups!: EntityTable<MuscleGroup, 'id'>
   exerciseTemplateMuscleGroups!: EntityTable<ExerciseTemplateMuscleGroup, 'id'>
+  logs!: EntityTable<{ id?: number; data: string }, 'id'>
 
   constructor() {
     super('AppDB')
@@ -36,6 +37,7 @@ export class AppDB extends Dexie {
       muscleGroups: '++id, name',
       exerciseTemplateMuscleGroups:
         '++id, exerciseTemplateId, muscleGroupId, [exerciseTemplateId+muscleGroupId]',
+      logs: '++id',
     })
   }
 }

@@ -1,20 +1,15 @@
 <template>
-  <button
-    :class="buttonClasses"
-    :disabled="disabled"
-    @click="emit('click', $event)"
-    v-bind="nonEventAttrs"
-  >
-    <component v-if="icon && iconPosition === 'left'" :is="icon" :className="iconClasses" />
+  <button :class="buttonClasses" :disabled="disabled" @click="handleClick">
+    <component v-if="icon && iconPosition === 'left'" :is="icon" :class="iconClasses" />
     <span v-if="$slots.default" :class="textClasses">
       <slot />
     </span>
-    <component v-if="icon && iconPosition === 'right'" :is="icon" :className="iconClasses" />
+    <component v-if="icon && iconPosition === 'right'" :is="icon" :class="iconClasses" />
   </button>
 </template>
 
 <script setup lang="ts">
-import { computed, useAttrs } from 'vue'
+import { computed } from 'vue'
 import { useTheme, type ButtonColorVariant } from '@/composables/useTheme.ts'
 import type { Component } from 'vue'
 
@@ -40,34 +35,15 @@ const emit = defineEmits<{
   click: [event: Event]
 }>()
 
-// Inherit all attributes (like class, @click, etc.) from parent
-defineOptions({
-  inheritAttrs: false,
-})
 
-const attrs = useAttrs()
 const { getPrimaryButtonColors, getSecondaryButtonColors } = useTheme()
 
 // Handle click events explicitly
 const handleClick = (event: Event) => {
   if (props.disabled) return
   // Emit the click event to parent
-  if (attrs.onClick) {
-    ;(attrs.onClick as Function)(event)
-  }
+  emit('click', event)
 }
-
-// Filter out event handlers from attrs to avoid duplicate binding
-const filteredAttrs = computed(() => {
-  const { onClick, class: className, ...otherAttrs } = attrs
-  return otherAttrs
-})
-
-// Non-event attributes for v-bind
-const nonEventAttrs = computed(() => {
-  const { onClick, onClickCapture, onMousedown, onMouseup, class: className, ...otherAttrs } = attrs
-  return otherAttrs
-})
 
 const buttonClasses = computed(() => {
   const baseClasses = 'font-medium rounded-lg transition-colors flex items-center justify-center'
@@ -89,10 +65,7 @@ const buttonClasses = computed(() => {
     spacingClasses = 'px-4 py-2' // Text-only button
   }
 
-  // Merge with any additional classes passed from parent
-  const additionalClasses = (attrs.class as string) || ''
-
-  return `${baseClasses} ${colorClasses} ${spacingClasses} ${additionalClasses}`.trim()
+  return `${baseClasses} ${colorClasses} ${spacingClasses}`.trim()
 })
 
 const iconClasses = computed(() => {
@@ -108,4 +81,5 @@ const textClasses = computed(() => {
   }
   return ''
 })
+
 </script>

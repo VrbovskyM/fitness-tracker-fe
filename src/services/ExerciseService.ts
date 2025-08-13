@@ -21,6 +21,10 @@ export class ExerciseService {
     }
   }
 
+  async getAll(): Promise<Exercise[]> {
+    return await this.repository.getAll()
+  }
+
   async update(data: Partial<Exercise>): Promise<number> {
     this.validateInput(data)
 

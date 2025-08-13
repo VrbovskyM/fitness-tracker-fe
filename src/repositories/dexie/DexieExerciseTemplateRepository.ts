@@ -5,34 +5,36 @@ import { db } from '@/db/dexie'
 
 export class DexieExerciseTemplateRepository implements IExerciseTemplateRepository {
   async add(item: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
-    // Extract muscle groups and muscleGroupIds
-    const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
+    return await db.transaction(
+      'rw',
+      db.exerciseTemplates,
+      db.exerciseTemplateMuscleGroups,
+      async () => {
+        // Extract muscle groups and muscleGroupIds
+        const { muscleGroups, ...dbItem } = item as ExerciseTemplate
 
-    // Add the exercise
-    const exerciseId = await db.exerciseTemplates.add(dbItem as any)
+        // Add the exerciseTemplate
+        const exerciseTemplateId = await db.exerciseTemplates.add(dbItem)
 
-    // Handle muscle group relationships
-    let groupIds: number[] = []
+        // Handle muscle group relationships
+        let groupIds: number[] = []
+        // Extract muscle group IDs
+        if (muscleGroups && Array.isArray(muscleGroups)) {
+          groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
+        }
 
-    // If muscleGroupIds is provided, use that
-    if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
-      groupIds = muscleGroupIds
-    }
-    // Otherwise, if muscleGroups is provided, extract IDs
-    else if (muscleGroups && Array.isArray(muscleGroups)) {
-      groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
-    }
+        // Create relationships if we have muscle group IDs
+        if (groupIds.length > 0 && exerciseTemplateId) {
+          const relationships = groupIds.map((muscleGroupId) => ({
+            exerciseTemplateId: exerciseTemplateId as number,
+            muscleGroupId,
+          }))
+          await db.exerciseTemplateMuscleGroups.bulkAdd(relationships)
+        }
 
-    // Create relationships if we have muscle group IDs
-    if (groupIds.length > 0 && exerciseId) {
-      const relationships = groupIds.map((muscleGroupId) => ({
-        exerciseTemplateId: exerciseId as number,
-        muscleGroupId,
-      }))
-      await db.exerciseTemplateMuscleGroups.bulkAdd(relationships)
-    }
-
-    return exerciseId
+        return exerciseTemplateId
+      },
+    )
   }
 
   async get(id: string | number): Promise<ExerciseTemplate | undefined> {
@@ -98,66 +100,87 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
   }
 
   async update(item: Partial<ExerciseTemplate>): Promise<number> {
-    if (!item.id) throw new Error('Item id is required for update')
-    const numericId = typeof item.id === 'string' ? parseInt(item.id as string) : item.id
+    return await db.transaction(
+      'rw',
+      db.exerciseTemplates,
+      db.exerciseTemplateMuscleGroups,
+      async () => {
+        if (!item.id) throw new Error('Item id is required for update')
+        const numericId = typeof item.id === 'string' ? parseInt(item.id as string) : item.id
 
-    // Extract muscle groups and muscleGroupIds
-    const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
+        // Extract muscle groups and muscleGroupIds
+        const { muscleGroups, muscleGroupIds, ...dbItem } = item as any
 
-    // Update the exercise
-    const updateCount = await db.exerciseTemplates.update(numericId, dbItem)
+        // Update the exercise
+        const updateCount = await db.exerciseTemplates.update(numericId, dbItem)
 
-    // Handle muscle group relationships if provided
-    let groupIds: number[] = []
+        // Handle muscle group relationships if provided
+        let groupIds: number[] = []
 
-    // If muscleGroupIds is provided, use that
-    if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
-      groupIds = muscleGroupIds
-    }
-    // Otherwise, if muscleGroups is provided, extract IDs
-    else if (muscleGroups && Array.isArray(muscleGroups)) {
-      groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
-    }
+        // If muscleGroupIds is provided, use that
+        if (muscleGroupIds && Array.isArray(muscleGroupIds)) {
+          groupIds = muscleGroupIds
+        }
+        // Otherwise, if muscleGroups is provided, extract IDs
+        else if (muscleGroups && Array.isArray(muscleGroups)) {
+          groupIds = muscleGroups.filter((mg) => mg && mg.id).map((mg) => mg.id)
+        }
 
-    // Update muscle group relationships if provided
-    if (groupIds.length >= 0) {
-      // >= 0 to allow clearing relationships
-      // Delete existing relationships
-      await db.exerciseTemplateMuscleGroups.where('exerciseId').equals(numericId).delete()
+        // Update muscle group relationships if provided
+        if (groupIds.length >= 0) {
+          // >= 0 to allow clearing relationships
+          // Delete existing relationships
+          await db.exerciseTemplateMuscleGroups.where('exerciseId').equals(numericId).delete()
 
-      // Add new relationships
-      if (groupIds.length > 0) {
-        const relationships = groupIds.map((muscleGroupId) => ({
-          exerciseTemplateId: numericId,
-          muscleGroupId,
-        }))
-        await db.exerciseTemplateMuscleGroups.bulkAdd(relationships)
-      }
-    }
+          // Add new relationships
+          if (groupIds.length > 0) {
+            const relationships = groupIds.map((muscleGroupId) => ({
+              exerciseTemplateId: numericId,
+              muscleGroupId,
+            }))
+            await db.exerciseTemplateMuscleGroups.bulkAdd(relationships)
+          }
+        }
 
-    return updateCount
+        return updateCount
+      },
+    )
   }
 
   async bulkUpdate(items: Partial<ExerciseTemplate>[]): Promise<number> {
-    let updateCount = 0
-    for (const item of items) {
-      const result = await this.update(item)
-      updateCount += result
-    }
-    return updateCount
+    return await db.transaction(
+      'rw',
+      db.exerciseTemplates,
+      db.exerciseTemplateMuscleGroups,
+      async () => {
+        let updateCount = 0
+        for (const item of items) {
+          const result = await this.update(item)
+          updateCount += result
+        }
+        return updateCount
+      },
+    )
   }
 
   async delete(id: string | number): Promise<boolean> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    const exists = await db.exerciseTemplates.get(numericId)
-    if (!exists) return false
+    return await db.transaction(
+      'rw',
+      db.exerciseTemplates,
+      db.exerciseTemplateMuscleGroups,
+      async () => {
+        const numericId = typeof id === 'string' ? parseInt(id) : id
+        const exists = await db.exerciseTemplates.get(numericId)
+        if (!exists) return false
 
-    // Delete related muscle group relationships first
-    await db.exerciseTemplateMuscleGroups.where('exerciseId').equals(numericId).delete()
+        // Delete related muscle group relationships first
+        await db.exerciseTemplateMuscleGroups.where('exerciseId').equals(numericId).delete()
 
-    // Delete the exercise
-    await db.exerciseTemplates.delete(numericId)
-    return true
+        // Delete the exercise
+        await db.exerciseTemplates.delete(numericId)
+        return true
+      },
+    )
   }
 
   // Temporary method to add sample exercise templates and muscle groups
@@ -267,7 +290,9 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
       ]
 
       // Add exercises and get their IDs
-      const exerciseIds = (await db.exerciseTemplates.bulkAdd(tempExercises, { allKeys: true })) as number[]
+      const exerciseIds = (await db.exerciseTemplates.bulkAdd(tempExercises, {
+        allKeys: true,
+      })) as number[]
       console.log(`Added ${tempExercises.length} temporary exercise templates to database`)
 
       // Create exercise-muscle group relationships
@@ -322,7 +347,9 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
       ]
 
       await db.exerciseTemplateMuscleGroups.bulkAdd(exerciseTemplateMuscleGroups)
-      console.log(`Added ${exerciseTemplateMuscleGroups.length} exercise-muscle group relationships`)
+      console.log(
+        `Added ${exerciseTemplateMuscleGroups.length} exercise-muscle group relationships`,
+      )
     }
   }
 

@@ -57,12 +57,9 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
-import { progressApi } from '@/api/progressTrack.ts'
-import SaveButton from '@/components/ui/SaveButton.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import CheckIcon from '../../icons/CheckIcon.vue'
 import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
-import { useFlashStore } from '@/stores/flashStore.ts'
 const props = defineProps<{
   track: ProgressTrack
 }>()
@@ -70,7 +67,6 @@ const props = defineProps<{
 const emits = defineEmits<{
   update: [progressData: ProgressData]
 }>()
-const flashStore = useFlashStore()
 // Local reactive state for form inputs
 // Get the latest progress data or default values
 const localWeight = ref(0)
@@ -97,6 +93,8 @@ watch(
   { deep: true },
 )
 
+import { handleAsync } from '@/utils/handleAsync'
+
 const handleUpdate = async (): Promise<void> => {
   const progressTrackService = new ProgressTrackService()
   const progressData: ProgressData = {
@@ -108,13 +106,15 @@ const handleUpdate = async (): Promise<void> => {
     createdAt: new Date(),
     updatedAt: new Date(),
   }
-  try {
-    // Update the progress track with the new data
-    await progressTrackService.addData(progressData)
-    flashStore.success('Progress updated successfully!')
-    emits('update', progressData)
-  } catch (error) {
-    flashStore.error('Failed to update progress track')
-  }
+  await handleAsync(
+    async () => {
+      await progressTrackService.addData(progressData)
+      emits('update', progressData)
+    },
+    {
+      successMessage: 'Progress updated successfully!',
+      errorMessage: 'Failed to update progress track',
+    },
+  )
 }
 </script>

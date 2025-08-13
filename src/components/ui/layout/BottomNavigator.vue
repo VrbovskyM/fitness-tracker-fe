@@ -12,6 +12,11 @@
                 :class="isActiveRoute('/discover') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'">
                 <DiscoverIcon :class-name="'w-6 h-6'" />
             </router-link>
+
+            <router-link to="/logs" class="p-2 rounded-lg transition-colors"
+                :class="isActiveRoute('/logs') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'">
+                <DiscoverIcon :class-name="'w-6 h-6'" />
+            </router-link>
         </div>
     </div>
 </template>

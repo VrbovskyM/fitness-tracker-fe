@@ -3,6 +3,7 @@ import MainLayout from '@/components/ui/layout/MainLayout.vue'
 import TrainingPlanDetailView from '@/views/TrainingPlanDetailView.vue'
 import TrainingPlansView from '@/views/TrainingPlansView.vue'
 import DiscoverView from '@/views/DiscoverView.vue'
+import LogsView from '@/views/LogsView.vue'
 
 const routes = [
   {
@@ -30,6 +31,16 @@ const routes = [
         meta: {
           title: 'Discover Exercises',
           subtitle: 'Explore new exercises',
+          showBottomNav: true
+        }
+      },
+      {
+        path: 'logs',
+        name: 'Logs',
+        component: LogsView,
+        meta: {
+          title: 'Exercise Logs',
+          subtitle: 'View your exercise logs',
           showBottomNav: true
         }
       },

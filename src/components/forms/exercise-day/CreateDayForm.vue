@@ -46,17 +46,16 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { handleAsync } from '@/utils/handleAsync'
 import { useRoute } from 'vue-router'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import { useModalStore } from '@/stores/modalStore.ts'
-import { useFlashStore } from '@/stores/flashStore.ts'
 import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import { useDaySelection } from '@/composables/useDaySelection.ts'
 // ===== COMPOSABLES & SERVICES =====
 const route = useRoute()
 const modalStore = useModalStore()
-const flashStore = useFlashStore()
 const exerciseDayService = new ExerciseDayService()
 const { selectDay } = useDaySelection()
 // ===== PROPS & EMITS =====
@@ -72,20 +71,22 @@ const dayName = ref('')
 const createDay = async () => {
   if (!dayName.value.trim()) return
 
-  try {
-    const day: ExerciseDay = await exerciseDayService.create({
-      name: dayName.value.trim(),
-      order: props.exerciseDays.length + 1,
-      trainingPlanId: Number(route.params.id),
-    })
-    dayName.value = ''
-    selectDay(day.id) // Select the newly created day
-    flashStore.success('Day added successfully!')
-    props.exerciseDays.push(day)
-    modalStore.close('create-day')
-  } catch (error) {
-    console.error('Failed to create day:', error)
-    flashStore.error('Failed to add day.')
-  }
+  await handleAsync(
+    async () => {
+      const day: ExerciseDay = await exerciseDayService.create({
+        name: dayName.value.trim(),
+        order: props.exerciseDays.length + 1,
+        trainingPlanId: Number(route.params.id),
+      })
+      dayName.value = ''
+      selectDay(day.id) // Select the newly created day
+      props.exerciseDays.push(day)
+      modalStore.close('create-day')
+    },
+    {
+      successMessage: 'Day added successfully!',
+      errorMessage: 'Failed to add day.',
+    },
+  )
 }
 </script>

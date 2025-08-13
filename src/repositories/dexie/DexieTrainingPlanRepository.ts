@@ -8,12 +8,14 @@ import type { ProgressTrack } from '@/models/ProgressTrackModel'
 
 export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
   async add(item: Partial<TrainingPlan>): Promise<string | number | undefined> {
-    const newItem = {
-      name: item.name!,
-      note: item.note,
-      order: item.order!,
-    }
-    return await db.trainingPlans.add(newItem)
+    return await db.transaction('rw', db.trainingPlans, async () => {
+      const newItem = {
+        name: item.name!,
+        note: item.note,
+        order: item.order!,
+      }
+      return await db.trainingPlans.add(newItem)
+    })
   }
 
   async get(id: number): Promise<TrainingPlan | undefined> {
@@ -25,31 +27,36 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
   }
 
   async update(item: Partial<TrainingPlan>): Promise<number> {
-    if (!item.id) {
-      throw new Error('Invalid training plan ID')
-    }
-    return await db.trainingPlans.update(item.id, item)
+    return await db.transaction('rw', db.trainingPlans, async () => {
+      if (!item.id) {
+        throw new Error('Invalid training plan ID')
+      }
+      return await db.trainingPlans.update(item.id, item)
+    })
   }
 
   async bulkUpdate(items: Partial<TrainingPlan>[]): Promise<number> {
-    const bulkUpdateItems = items.map((item) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { id, exerciseDays, ...changes } = item
-      return {
-        key: item.id!,
-        changes: changes,
-      }
+    return await db.transaction('rw', db.trainingPlans, async () => {
+      const bulkUpdateItems = items.map((item) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id, exerciseDays, ...changes } = item
+        return {
+          key: item.id!,
+          changes: changes,
+        }
+      })
+      return await db.trainingPlans.bulkUpdate(bulkUpdateItems)
     })
-
-    return await db.trainingPlans.bulkUpdate(bulkUpdateItems)
   }
 
   async delete(id: number): Promise<boolean> {
-    const exists = await db.trainingPlans.get(id)
-    if (!exists) return false
+    return await db.transaction('rw', db.trainingPlans, async () => {
+      const exists = await db.trainingPlans.get(id)
+      if (!exists) return false
 
-    await db.trainingPlans.delete(id)
-    return true
+      await db.trainingPlans.delete(id)
+      return true
+    })
   }
 
   // Aggregate methods that handle nested data fetching

@@ -5,7 +5,7 @@ import type { User } from './UserModel.ts';
 export interface Exercise {
   id: number;
   userId?: number;
-  exerciseTemplateId?: number;
+  exerciseTemplateId: number;
   exerciseDayId?: number;
   order: number;
   note?: string;

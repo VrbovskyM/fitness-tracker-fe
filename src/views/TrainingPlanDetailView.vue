@@ -5,7 +5,7 @@
 
     <!-- Exercises List -->
     <div class="overflow-y-auto flex-1 mt-5">
-      <div v-if="exercises.length > 0 && activeDayId" class="space-y-3">
+      <div v-if="exercises.length > 0 && activeDayId" class="space-y-5">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />
 
@@ -14,12 +14,12 @@
           item-key="id"
           :disabled="!isReorderMode"
           tag="div"
-          class="space-y-3"
+          class="space-y-5"
           ghost-class="ghost-exercise"
           chosen-class="chosen-exercise"
           drag-class="drag-exercise"
         >
-          <template #item="{ element, index }">
+          <template #item="{ element }">
             <div class="relative">
               <ExerciseCard
                 :exercise="element"
@@ -30,55 +30,35 @@
                 @edit="!isReorderMode && handleEditExercise(element)"
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
                 @toggle-sets="!isReorderMode && handleToggleExerciseSets(element.id)"
-                @change-color="!isReorderMode && handleChangeExerciseColor(element.id, $event)"
+                @change-color="!isReorderMode && openColorPicker(element)"
                 @toggle-reorder="handleToggleReorder"
               />
-
-              <!-- Modern divider between exercises -->
-              <div
-                v-if="index < exercises.length - 1"
-                class="flex items-center justify-center my-6"
-              >
-                <div
-                  class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700/50 to-transparent"
-                ></div>
-                <div class="mx-4 w-2 h-2 rounded-full bg-gray-700/60"></div>
-                <div
-                  class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700/50 to-transparent"
-                ></div>
-              </div>
             </div>
           </template>
         </draggable>
       </div>
 
       <!-- Add Exercise Button-->
-      <div v-if="activeDayId" class="mt-6">
-        <button
+      <div v-if="activeDayId">
+        <AppButton
+          variant="secondary"
+          color="purple"
+          :icon="PlusIcon"
+          icon-position="left"
           @click="handleCreateExercise"
-          :class="[
-            'w-full px-4 py-3 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2',
-            getSecondaryButtonColors('purple'),
-          ]"
+          class="w-full text-sm mt-6"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-            />
-          </svg>
           Add Exercise
-        </button>
+        </AppButton>
       </div>
 
-      <!-- Empty State - No Exercises -->
-      <div v-if="activeDayId && exercises.length === 0" class="text-center py-16">
-        <div class="text-6xl mb-4 opacity-50">💪</div>
-        <h3 class="text-lg font-semibold text-gray-400 mb-2">No exercises yet</h3>
-        <p class="text-gray-500 text-sm">Add your first exercise to get started</p>
-      </div>
+      <EmptyState
+        v-if="activeDayId && exercises.length === 0"
+        title="No exercises yet"
+        description="Add your first exercise to get started"
+        size="sm"
+        variant="default"
+      />
     </div>
   </div>
 
@@ -86,8 +66,10 @@
   <CreateEditExerciseForm
     :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
     :exercise="editingExercise"
-    @add-exercise="addExercise"
+    @push-exercise="pushExercise"
   />
+
+  <ColorPickerModal :exercise="colorPickerExercise" />
 </template>
 
 <script setup lang="ts">
@@ -98,21 +80,22 @@ import DaysNavigation from '@/components/domain-logic/exercise-day/DaysNavigatio
 import ExerciseCard from '@/components/domain-logic/exercise/ExerciseCard.vue'
 import ReorderHeader from '@/components/ui/interaction/ReorderHeader.vue'
 import CreateEditExerciseForm from '@/components/forms/exercise/CreateEditExerciseForm.vue'
-import { useTheme } from '@/composables/useTheme'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
 import { useDaySelection } from '@/composables/useDaySelection'
+import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { ExerciseService } from '@/services/ExerciseService.ts'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import { handleAsync } from '@/utils/handleAsync'
 // Define props to handle router params
 defineProps<{
   id?: string | number
 }>()
 
 const route = useRoute()
-const { getSecondaryButtonColors } = useTheme()
 
 // Reactive
 const showDayProgress = ref<Record<number, boolean>>({})
@@ -184,45 +167,32 @@ const handleDeleteExercise = (exerciseId: number) => {
   })
 }
 
-const handleChangeExerciseColor = (exerciseId: number, color: string) => {
-  console.log('TrainingPlanDetailView: Changing color for exercise:', exerciseId, 'to:', color)
-  // Find and update the exercise color in the current exercises
-  const exercise = exercises.value.find((ex: Exercise) => ex.id === exerciseId)
-  if (exercise) {
-    console.log(
-      'TrainingPlanDetailView: Found exercise, updating color from:',
-      exercise.color,
-      'to:',
-      color,
-    )
-    exercise.color = color
-    // TODO: Save to API when connected
-  }
+import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
+import EmptyState from '@/components/ui/feedback/EmptyState.vue'
+const colorPickerExercise = ref<Exercise | null>(null)
+
+function openColorPicker(exercise: Exercise) {
+  colorPickerExercise.value = exercise
+  modalStore.open('color-picker')
 }
 
-// Fetch training plan data
+// Expose to template
+defineExpose({ colorPickerExercise, openColorPicker })
+
 const fetchTrainingPlan = async () => {
-  try {
-    loading.value = true
-
-    const trainingPlanService = new TrainingPlanService()
-    const plan = await trainingPlanService.getCascade(trainingPlanId)
-
-    if (!plan) {
-      error.value = 'Training plan not found'
-      return
+  await handleAsync(
+    async () => {
+      const trainingPlanService = new TrainingPlanService()
+      const plan = await trainingPlanService.getCascade(trainingPlanId)
+      if (!plan) throw new Error('Training plan not found')
+      trainingPlan.value = plan
+      if (activeDayId.value === null) selectFirstDay()
+    },
+    {
+      loading,
+      errorMessage: 'Failed to load training plan',
     }
-
-    trainingPlan.value = plan
-    if (activeDayId.value === null) {
-      selectFirstDay()
-    }
-  } catch (err) {
-    console.log(err)
-    flashStore.error('Failed to load training plan')
-  } finally {
-    loading.value = false
-  }
+  )
 }
 
 onMounted(async () => {
@@ -235,7 +205,7 @@ onMounted(async () => {
 })
 
 // Update UI
-const addExercise = (exercise: Exercise) => {
+const pushExercise = (exercise: Exercise) => {
   if (!trainingPlan.value) return
 
   const selectedDay = trainingPlan.value.exerciseDays?.find((day) => day.id === activeDayId.value)
@@ -247,13 +217,11 @@ const addExercise = (exercise: Exercise) => {
     )
     selectedDay.exercises![exerciseIndex] = exercise
     editingExercise.value = null
-    flashStore.success('Exercise updated successfully')
   } else {
     if (!selectedDay.exercises) {
       selectedDay.exercises = []
     }
     selectedDay.exercises.push(exercise)
-    flashStore.success('Exercise added successfully')
   }
 }
 

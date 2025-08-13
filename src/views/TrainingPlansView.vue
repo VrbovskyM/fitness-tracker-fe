@@ -29,6 +29,7 @@
                 :is-reorder-mode="isReorderMode"
                 @click="!isReorderMode && handleOpenTrainingPlan(element.id)"
                 @reorder-mode="(enable: boolean) => (isReorderMode = enable)"
+                @edit-days="setTrainingPlanToEdit(element.id)"
                 @remove="removeTrainingPlan(element.id)"
               />
             </div>
@@ -37,28 +38,31 @@
       </div>
 
       <!-- Add Training Plan Button -->
-      <button
+      <AppButton
+        variant="secondary"
+        color="purple"
+        :icon="PlusIcon"
+        icon-position="left"
         @click="modalStore.open('create-training-plan')"
-        :class="[
-          'w-full px-4 py-3 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 mt-6',
-          getSecondaryButtonColors('purple'),
-        ]"
+        class="w-full text-sm mt-6"
       >
-        <PlusIcon class-name="w-4 h-4" />
         Add Training Plan
-      </button>
+      </AppButton>
 
-      <!-- Empty State -->
-      <div v-if="!isLoading && trainingPlans.length === 0" class="text-center py-16">
-        <div class="text-6xl mb-4 opacity-50">💪</div>
-        <h3 class="text-lg font-semibold text-gray-400 mb-2">No trainingPlans yet</h3>
-        <p class="text-gray-500 text-sm">Create your first workout to get started</p>
-      </div>
+      <EmptyState
+        v-if="!isLoading && trainingPlans.length === 0"
+        title="No training plans yet"
+        description="Add your first training plan to get started"
+        size="sm"
+        variant="default"
+      />
     </div>
   </div>
 
   <!-- Create Training Plan Modal -->
-  <CreateTrainingPlanForm @add="addTrainingPlan" />
+  <CreateTrainingPlanForm @push-training-plan="pushTrainingPlan" />
+
+  <EditExerciseDaysForm :training-plan="trainingPlanToEdit" />
 </template>
 
 <script setup lang="ts">
@@ -69,15 +73,15 @@ import TrainingPlanCard from '@/components/domain-logic/training-plan/TrainingPl
 import ReorderHeader from '@/components/ui/interaction/ReorderHeader.vue'
 import CreateTrainingPlanForm from '@/components/forms/training-plan/CreateTrainingPlanForm.vue'
 import { PlusIcon } from '@/components/icons'
-import { useTheme } from '@/composables/useTheme'
 import { useModalStore } from '@/stores/modalStore'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
-
+import EditExerciseDaysForm from '@/components/forms/exercise-day/EditExerciseDaysForm.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 // ===== COMPOSABLES & SERVICES =====
 const router = useRouter()
 const route = useRoute()
-const { getSecondaryButtonColors } = useTheme()
 const modalStore = useModalStore()
 const trainingPlanService = new TrainingPlanService()
 
@@ -86,7 +90,7 @@ const trainingPlanService = new TrainingPlanService()
 const trainingPlans = ref<TrainingPlan[]>([])
 const isLoading = ref<boolean>(false)
 const isReorderMode = ref<boolean>(false)
-
+const trainingPlanToEdit = ref<TrainingPlan | null>(null)
 // ===== PROVIDE/INJECT =====
 provide('trainingPlans', trainingPlans)
 
@@ -108,7 +112,7 @@ async function fetchData() {
 }
 
 // ===== TRAINING PLAN MANAGEMENT =====
-function addTrainingPlan(newTrainingPlan: TrainingPlan) {
+function pushTrainingPlan(newTrainingPlan: TrainingPlan) {
   trainingPlans.value.push(newTrainingPlan)
 }
 
@@ -119,6 +123,13 @@ function removeTrainingPlan(trainingPlanId: number) {
   }
 }
 
+function setTrainingPlanToEdit(trainingPlanId: number) {
+  const trainingPlan = trainingPlans.value.find((plan) => plan.id === trainingPlanId)
+  if (trainingPlan) {
+    trainingPlanToEdit.value = trainingPlan
+    modalStore.open('edit-exercise-days')
+  }
+}
 // ===== WATCHERS =====
 watch(() => route.params.id, fetchData, { immediate: true })
 
@@ -134,16 +145,9 @@ watch(isReorderMode, async (newValue, oldValue) => {
     try {
       trainingPlans.value.forEach((plan: TrainingPlan, index: number) => {
         const newOrder = index + 1
-        console.log(`Updating plan ${plan.name}: order ${plan.order} -> ${newOrder}`)
         plan.order = newOrder
       })
-
-      console.log(
-        'Calling updateBulk with:',
-        trainingPlans.value.map((p: TrainingPlan) => ({ id: p.id, name: p.name, order: p.order })),
-      )
       await trainingPlanService.updateBulk(trainingPlans.value)
-      console.log('Order saved successfully!')
     } catch (error) {
       console.error('Failed to save training plan order:', error)
     }

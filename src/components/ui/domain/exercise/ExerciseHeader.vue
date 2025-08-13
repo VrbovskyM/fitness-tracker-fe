@@ -5,7 +5,7 @@
     @click="handleClick"
   >
     <!-- Exercise Image -->
-    <div class="w-16 h-16 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
+    <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
       <img
         :src="imageUrl || '/default_img.png'"
         :alt="name || 'Exercise'"
@@ -15,25 +15,28 @@
     </div>
 
     <!-- Exercise Info -->
-    <div class="flex-1 relative">
-      <!-- Gradient background -->
+    <div class="flex-1 relative h-12">
+      <!-- Gradient background (Exercise) -->
       <div
         v-if="color"
         class="absolute inset-0 rounded-lg"
         :style="`background: linear-gradient(to right, ${color}99 0%, ${color}40 50%, transparent 100%)`"
       />
 
-      <div class="relative px-3 py-2">
-        <h3 class="text-lg font-semibold text-white mb-1">
+      <div class="relative px-3 py-1.5">
+        <!-- Name (Both) -->
+        <h3 class="text-sm font-semibold text-white">
           {{ name || 'No name' }}
         </h3>
-        <p v-if="note" class="text-gray-400 text-sm leading-relaxed">
+        <!-- Note (Exercise) -->
+        <p v-if="note" class="text-gray-400 text-xs">
           {{ note }}
         </p>
-        <p v-if="description" class="text-gray-500 text-xs mt-1 leading-relaxed">
+        <!-- Description (ExerciseTemplate) -->
+        <p v-if="description" class="text-gray-500 text-xs mt-1">
           {{ description }}
         </p>
-        <!-- Muscle groups for exercise templates -->
+        <!-- Muscle groups (ExerciseTemplate) -->
         <div v-if="muscleGroups && muscleGroups.length" class="flex flex-wrap gap-1 mt-2">
           <span
             v-for="muscle in muscleGroups"

@@ -61,22 +61,21 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue'
+import { handleAsync } from '@/utils/handleAsync'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import { TrainingPlanService } from '@/services/TrainingPlanService.ts'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
-import { useFlashStore } from '@/stores/flashStore.ts'
 interface FormData {
   name: string
   note: string
 }
 
 const emit = defineEmits<{
-  add: [trainingPlan: TrainingPlan]
+  "push-training-plan": [trainingPlan: TrainingPlan]
 }>()
 
 const modalStore = useModalStore()
-const flashStore = useFlashStore()
 const trainingPlanService = new TrainingPlanService()
 // Form state
 const formData = ref<FormData>({
@@ -89,21 +88,23 @@ const trainingPlans = inject<TrainingPlan[]>('trainingPlans') as TrainingPlan[]
 const saveTrainingPlan = async () => {
   if (!formData.value.name.trim()) return
 
-  try {
-    const data: Partial<TrainingPlan> = {
-      name: formData.value.name.trim(),
-      note: formData.value.note.trim(),
-      order: Number(trainingPlans.length + 1),
-    }
-    const trainingPlan = await trainingPlanService.create(data)
-    formData.value = { name: '', note: '' }
+  await handleAsync(
+    async () => {
+      const data: Partial<TrainingPlan> = {
+        name: formData.value.name.trim(),
+        note: formData.value.note.trim(),
+        order: Number(trainingPlans.length + 1),
+      }
+      const trainingPlan = await trainingPlanService.create(data)
+      formData.value = { name: '', note: '' }
 
-    emit('add', trainingPlan)
-    modalStore.close('create-training-plan')
-    flashStore.success('Training plan created successfully')
-  } catch (error) {
-    console.error('Error creating training plan:', error)
-    flashStore.error('Failed to create training plan')
-  }
+      emit('push-training-plan', trainingPlan)
+      modalStore.close('create-training-plan')
+    },
+    {
+      successMessage: 'Training plan created successfully',
+      errorMessage: 'Failed to create training plan',
+    },
+  )
 }
 </script>

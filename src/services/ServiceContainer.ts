@@ -12,13 +12,6 @@ import type { IExerciseDayRepository } from '@/repositories/interfaces/IExercise
 import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
 import type { IProgressTrackRepository } from '@/repositories/interfaces/IProgressTrackRepository'
 import type { IUserRepository } from '@/repositories/interfaces/IUserRepository'
-import { ExerciseTemplateService } from './ExerciseTemplateService.ts'
-import { MuscleGroupService } from './MuscleGroupService'
-import { TrainingPlanService } from './TrainingPlanService'
-import { ExerciseDayService } from './ExerciseDayService'
-import { ExerciseService } from './ExerciseService.ts'
-import { ProgressTrackService } from './ProgressTrackService'
-import { UserService } from './UserService'
 
 export class ServiceContainer {
   // Repository instances

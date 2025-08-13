@@ -4,6 +4,11 @@ import { ServiceContainer } from './ServiceContainer'
 export class ExerciseTemplateService {
   private repository = ServiceContainer.getExerciseTemplateRepository()
 
+  async add(exerciseData: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
+    this.validateExerciseData(exerciseData)
+    return await this.repository.add(exerciseData)
+  }
+
   async get(id: number): Promise<ExerciseTemplate | undefined> {
     if (!this.isValidId(id)) {
       throw new Error('Invalid exerciseTemplate ID')
@@ -15,10 +20,6 @@ export class ExerciseTemplateService {
     return await this.repository.getAll()
   }
 
-  async create(exerciseData: Omit<ExerciseTemplate, 'id'>): Promise<string | number | undefined> {
-    this.validateExerciseData(exerciseData)
-    return await this.repository.add(exerciseData)
-  }
 
   async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<number> {
     if (!exerciseTemplate.id) {
@@ -84,7 +85,10 @@ export class ExerciseTemplateService {
     }
   }
 
-  private validateExerciseData(data: Omit<ExerciseTemplate, 'id'>): void {
+  private validateExerciseData(data: Partial<ExerciseTemplate>): void {
+    if (!data.name) {
+      throw new Error('ExerciseTemplate name is required')
+    }
     this.validateName(data.name)
 
     if (data.description) {

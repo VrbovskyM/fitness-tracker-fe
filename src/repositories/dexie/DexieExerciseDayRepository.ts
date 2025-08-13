@@ -7,7 +7,9 @@ import { db } from '@/db/dexie'
 
 export class DexieExerciseDayRepository implements IExerciseDayRepository {
   async add(item: Partial<ExerciseDay>): Promise<number | undefined> {
-    return await db.exerciseDays.add(item as ExerciseDay)
+    return await db.transaction('rw', db.exerciseDays, async () => {
+      return await db.exerciseDays.add(item as ExerciseDay)
+    })
   }
 
   async get(id: number): Promise<ExerciseDay | undefined> {
@@ -36,7 +38,9 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
     }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const {id,  exercises, ...dbItem } = item
-    return await db.exerciseDays.update(item.id, dbItem)
+    return await db.transaction('rw', db.exerciseDays, async () => {
+      return await db.exerciseDays.update(item.id!, dbItem)
+    })
   }
 
   async bulkUpdate(items: Partial<ExerciseDay>[]): Promise<number> {
@@ -57,16 +61,18 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
       }
     })
 
-    const result = await db.exerciseDays.bulkUpdate(bulkUpdateItems)
-    return result
+    return await db.transaction('rw', db.exerciseDays, async () => {
+      return await db.exerciseDays.bulkUpdate(bulkUpdateItems)
+    })
   }
 
   async delete(id: number): Promise<boolean> {
-    const exists = await db.exerciseDays.get(id)
-    if (!exists) return false
-
-    await db.exerciseDays.delete(id)
-    return true
+    return await db.transaction('rw', db.exerciseDays, async () => {
+      const exists = await db.exerciseDays.get(id)
+      if (!exists) return false
+      await db.exerciseDays.delete(id)
+      return true
+    })
   }
   async getAllByTrainingPlanId(trainingPlanId: number): Promise<ExerciseDay[]> {
     const results = await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).toArray()

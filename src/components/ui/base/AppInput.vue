@@ -6,7 +6,7 @@
     :disabled="disabled"
     :readonly="readonly"
     :required="required"
-    :class="inputClasses"
+    :class="[inputClasses, props.class]"
     :value="modelValue"
     @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     @focus="$emit('focus', $event)"
@@ -19,7 +19,7 @@ import { computed } from 'vue'
 
 interface Props {
   id?: string
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search'
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search' | 'file'
   modelValue?: string | number
   placeholder?: string
   disabled?: boolean
@@ -28,6 +28,7 @@ interface Props {
   error?: boolean
   size?: 'sm' | 'md' | 'lg'
   variant?: 'default' | 'outline' | 'ghost'
+  class?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {

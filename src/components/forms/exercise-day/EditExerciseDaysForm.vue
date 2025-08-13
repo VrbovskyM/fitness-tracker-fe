@@ -4,7 +4,9 @@
       <!-- Header -->
       <div class="text-center">
         <h2 class="text-xl font-semibold text-white mb-2">Edit Exercise Days</h2>
-        <p class="text-gray-400 text-sm">Reorder and rename days for "{{ trainingPlanName }}"</p>
+        <p class="text-gray-400 text-sm">
+          Reorder and rename days for "{{ props.trainingPlan?.name ?? 'Unnamed Plan' }}"
+        </p>
       </div>
 
       <!-- Days List -->
@@ -45,7 +47,7 @@
 
               <!-- Trash Icon - Fixed Size -->
               <button
-                @click="removeDay(element.id)"
+                @click="popDay(element.id)"
                 class="flex-shrink-0 w-8 h-8 flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded-lg transition-colors"
               >
                 <TrashIcon class-name="w-5 h-5" />
@@ -89,62 +91,62 @@ import { useModalStore } from '@/stores/modalStore.ts'
 import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import TrashIcon from '../../icons/TrashIcon.vue'
-import { useFlashStore } from '@/stores/flashStore.ts'
-
+import type { TrainingPlan } from '@/models/TrainingPlanModel'
+import { handleAsync } from '@/utils/handleAsync'
 // ===== COMPOSABLES & SERVICES =====
 const modalStore = useModalStore()
 const exerciseDayService = new ExerciseDayService()
 
 // ===== PROPS =====
 interface Props {
-  exerciseDays: ExerciseDay[]
-  trainingPlanName: string
+  trainingPlan: TrainingPlan | null
 }
 
 const props = defineProps<Props>()
-const flashStore = useFlashStore()
 // ===== REACTIVE STATE =====
 const localDays = ref<ExerciseDay[]>([])
 
 // ===== WATCHERS =====
 watch(
-  () => props.exerciseDays,
+  () => props.trainingPlan?.exerciseDays ?? [],
   (newDays) => {
-    localDays.value = [...newDays]
+    if (newDays) localDays.value = [...newDays]
   },
   { immediate: true },
 )
 // ===== METHODS =====
+
 const handleSave = async () => {
-  try {
-    // Update order property based on new positions
-    const updatedDays = localDays.value.map((day, index) => ({
-      ...day,
-      order: index + 1, // Order should start from 1, not 0
-    }))
+  await handleAsync(
+    async () => {
+      // Update order property based on new positions
+      const updatedDays = localDays.value.map((day, index) => ({
+        ...day,
+        order: index + 1, // Order should start from 1, not 0
+      }))
 
-    await exerciseDayService.bulkUpdate(updatedDays)
+      await exerciseDayService.bulkUpdate(updatedDays)
 
-    // Delete removed days
-    const deletedDays = props.exerciseDays.filter(
-      (day) => !localDays.value.find((d) => d.id === day.id),
-    )
-    if (deletedDays.length > 0) {
-      await Promise.all(deletedDays.map((day) => exerciseDayService.delete(day.id)))
-    }
+      // Delete removed days
+      const deletedDays = props.trainingPlan!.exerciseDays!.filter(
+        (day) => !localDays.value.find((d) => d.id === day.id),
+      )
+      if (deletedDays.length > 0) {
+        await Promise.all(deletedDays.map((day) => exerciseDayService.delete(day.id)))
+      }
 
-    modalStore.close('edit-exercise-days')
-    flashStore.success('Exercise days updated successfully!')
-  } catch (error) {
-    console.log(error)
-    flashStore.error('Failed to save exercise days. Please try again.')
-  }
+      modalStore.close('edit-exercise-days')
+    },
+    {
+      successMessage: 'Exercise days updated successfully!',
+      errorMessage: 'Failed to save exercise days. Please try again.',
+    },
+  )
 }
 
-const removeDay = (id: number) => {
+const popDay = (id: number) => {
   localDays.value = localDays.value.filter((day) => day.id !== id)
 }
-
 </script>
 
 <style scoped>
