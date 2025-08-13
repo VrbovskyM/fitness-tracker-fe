@@ -27,11 +27,34 @@ export class DexieProgressTrackRepository implements IProgressTrackRepository {
   }
 
   async get(id: string | number): Promise<ProgressTrack | undefined> {
-    return
+    const numericId = typeof id === 'string' ? parseInt(id) : id
+
+    const progressTrack = await db.progressTracks.get(numericId)
+    if (!progressTrack) return undefined
+
+    progressTrack.progressData = await this.getLatestProgressData(progressTrack.id!)
+
+    return progressTrack
   }
 
   async getAll(): Promise<ProgressTrack[]> {
-    return []
+    const progressTracks = await db.progressTracks.toArray()
+
+    for (const track of progressTracks) {
+      track.progressData = await this.getLatestProgressData(track.id!)
+    }
+
+    return progressTracks
+  }
+
+  async getAllByExerciseId(exerciseId: number): Promise<ProgressTrack[]> {
+    const progressTracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
+    for (const track of progressTracks) {
+      track.progressData = await this.getLatestProgressData(track.id!)
+    }
+
+    progressTracks.sort((a, b) => a.order - b.order)
+    return progressTracks
   }
 
   async update(item: Partial<ProgressTrack>): Promise<number> {
@@ -56,5 +79,15 @@ export class DexieProgressTrackRepository implements IProgressTrackRepository {
       // For now, just return true for compatibility
       return true
     })
+  }
+
+  private async getLatestProgressData(trackId: number): Promise<ProgressData[]> {
+    const latestProgressData = await db.progressData
+      .where('progressTrackId')
+      .equals(trackId)
+      .reverse()
+      .sortBy('createdAt')
+      .then((records) => records[0])
+    return latestProgressData ? [latestProgressData] : []
   }
 }

@@ -3,8 +3,7 @@ import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainingPlanRepository'
 import { db } from '@/db/dexie'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { Exercise } from '@/models/ExerciseModel.ts'
-import type { ProgressTrack } from '@/models/ProgressTrackModel'
+import { DexieExerciseRepository } from './DexieExerciseRepository'
 
 export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
   async add(item: Partial<TrainingPlan>): Promise<string | number | undefined> {
@@ -100,6 +99,7 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
   }
 
   async getCascade(id: number): Promise<TrainingPlan | undefined> {
+    const exerciseRepo = new DexieExerciseRepository()
     const plan: TrainingPlan | undefined = await db.trainingPlans.get(id)
     if (!plan) return undefined
 
@@ -114,55 +114,7 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
 
     // For each exercise day, fetch its exercises
     for (const exerciseDay of plan.exerciseDays) {
-      const exercises: Exercise[] = await db.exercises
-        .where('exerciseDayId')
-        .equals(exerciseDay.id!)
-        .toArray()
-
-      for (const exercise of exercises) {
-        // Fetch exercise template
-        if (exercise.exerciseTemplateId) {
-          const exerciseTemplate = await db.exerciseTemplates.get(exercise.exerciseTemplateId)
-
-          if (exerciseTemplate) {
-            const exerciseMuscleGroups = await db.exerciseTemplateMuscleGroups
-              .where('exerciseTemplateId')
-              .equals(exerciseTemplate.id)
-              .toArray()
-
-            exerciseTemplate.muscleGroups = []
-            for (const muscleGroup of exerciseMuscleGroups) {
-              const muscleGroupData = await db.muscleGroups.get(muscleGroup.muscleGroupId)
-              if (muscleGroupData) {
-                exerciseTemplate.muscleGroups.push(muscleGroupData)
-              }
-            }
-            exercise.exerciseTemplate = exerciseTemplate
-          }
-        }
-
-        // Fetch progress tracks for this exercise
-        const progressTracks: ProgressTrack[] = await db.progressTracks
-          .where('exerciseId')
-          .equals(exercise.id!)
-          .toArray()
-
-        for (const track of progressTracks) {
-          const latestProgressData = await db.progressData
-            .where('progressTrackId')
-            .equals(track.id!)
-            .reverse()
-            .sortBy('createdAt')
-            .then((records) => records[0])
-
-          track.progressData = latestProgressData ? [latestProgressData] : []
-        }
-        // Sort progress tracks by order
-        exercise.progressTracks = progressTracks.sort((a, b) => (a.order || 0) - (b.order || 0))
-      }
-
-      // Sort exercises by order
-      exerciseDay.exercises = exercises.sort((a, b) => (a.order || 0) - (b.order || 0))
+      exerciseDay.exercises = await exerciseRepo.getAllByExerciseDayId(exerciseDay.id!)
     }
 
     // Sort exercise days by order

@@ -44,7 +44,7 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
 
     // Get related muscle groups through junction table
     const exerciseTemplateMuscleGroups = await db.exerciseTemplateMuscleGroups
-      .where('exerciseId')
+      .where('exerciseTemplateId')
       .equals(result.id)
       .toArray()
 

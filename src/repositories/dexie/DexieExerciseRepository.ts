@@ -3,97 +3,117 @@ import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
 import { db } from '@/db/dexie'
 import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
+import Dexie from 'dexie'
+import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateRepository'
+import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 
 export class DexieExerciseRepository implements IExerciseRepository {
   async add(item: Exercise): Promise<string | number | undefined> {
-    return await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { exerciseTemplate, progressTracks, ...dbItem } = item
-      const exerciseId = await db.exercises.add(dbItem)
+    return await db.transaction(
+      'rw',
+      db.exercises,
+      db.progressTracks,
+      db.progressData,
+      async () => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { exerciseTemplate, progressTracks, ...dbItem } = item
+        const exerciseId = await db.exercises.add(dbItem)
 
-      if (progressTracks && progressTracks.length > 0) {
-        for (const track of progressTracks) {
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { progressData, id: tempId, ...newTrack } = track
+        if (progressTracks && progressTracks.length > 0) {
+          for (const track of progressTracks) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { progressData, id: tempId, ...newTrack } = track
 
-          // Add the progress track (without progressData array)
-          const trackId = await db.progressTracks.add({
-            ...newTrack,
-            exerciseId: exerciseId,
-            progressData: [], // Empty array for the model requirement
-          })
+            // Add the progress track (without progressData array)
+            const trackId = await db.progressTracks.add({
+              ...newTrack,
+              exerciseId: exerciseId,
+              progressData: [], // Empty array for the model requirement
+            })
 
-          // Add each progressData record to the progressData table
-          if (progressData && progressData.length > 0) {
-            for (const data of progressData) {
-              // eslint-disable-next-line @typescript-eslint/no-unused-vars
-              const { id: dataId, ...dataWithoutId } = data
-              await db.progressData.add({
-                ...dataWithoutId,
-                progressTrackId: trackId,
-                createdAt: data.createdAt || new Date(),
-                updatedAt: data.updatedAt || new Date(),
-              })
+            // Add each progressData record to the progressData table
+            if (progressData && progressData.length > 0) {
+              for (const data of progressData) {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { id: dataId, ...dataWithoutId } = data
+                await db.progressData.add({
+                  ...dataWithoutId,
+                  progressTrackId: trackId,
+                  createdAt: data.createdAt || new Date(),
+                  updatedAt: data.updatedAt || new Date(),
+                })
+              }
             }
           }
         }
-      }
 
-      return exerciseId
-    })
+        return exerciseId
+      },
+    )
   }
 
   async get(id: string | number): Promise<Exercise | undefined> {
-    const numericId = typeof id === 'string' ? parseInt(id) : id
-    const result = await db.exercises.get(numericId)
-    if (!result || !result.id) return undefined
+    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const progressTrackRepository = new DexieProgressTrackRepository()
 
-    // Add empty progressTracks array as it will be populated separately
-    return {
-      id: result.id,
-      userId: result.userId,
-      exerciseTemplateId: result.exerciseTemplateId,
-      exerciseDayId: result.exerciseDayId,
-      order: result.order,
-      note: result.note,
-      color: result.color,
-      progressTracks: [],
-    } as Exercise
+    const exercise = await db.exercises.get(Number(id))
+    if (!exercise) return undefined
+
+    exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
+    exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
+
+    return exercise
   }
 
   async getAll(): Promise<Exercise[]> {
+    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const progressTrackRepository = new DexieProgressTrackRepository()
+
     const exercises = await db.exercises.toArray()
 
     for (const exercise of exercises) {
-      exercise.exerciseTemplate = await db.exerciseTemplates.get(exercise.exerciseTemplateId)
-      exercise.progressTracks = await db.progressTracks.where('exerciseId').equals(exercise.id).toArray()
-
-      for (const track of exercise.progressTracks) {
-        const latestProgressData = await db.progressData
-          .where('progressTrackId')
-          .equals(track.id!)
-          .reverse()
-          .sortBy('createdAt')
-          .then(arr => arr[0])
-
-        track.progressData = latestProgressData ? [latestProgressData] : []
-      }
+      exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
+      exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     }
     return exercises
   }
 
+  async getAllByExerciseDayId(exerciseDayId: number): Promise<Exercise[]> {
+    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const progressTrackRepository = new DexieProgressTrackRepository()
+
+    const exercises = await db.exercises
+      .where('exerciseDayId')
+      .equals(exerciseDayId)
+      .toArray()
+
+    for (const exercise of exercises) {
+      exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
+      exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
+    }
+    
+    exercises.sort((a, b) => (a.order || 0) - (b.order || 0))
+    return exercises
+  }
+
   async update(item: Partial<Exercise>): Promise<number> {
-    return await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { id, exerciseTemplate, progressTracks, ...dbItem } = item
-      const result = await db.exercises.update(id!, dbItem)
+    return await db.transaction(
+      'rw',
+      db.exercises,
+      db.progressTracks,
+      db.progressData,
+      async () => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id, exerciseTemplate, progressTracks, ...dbItem } = item
+        const result = await db.exercises.update(id!, dbItem)
 
-      if (progressTracks !== undefined) {
-        await this.updateProgressTracks(id!, progressTracks)
-      }
+        if (progressTracks !== undefined) {
+          await this.updateProgressTracks(id!, progressTracks)
+        }
 
-      return result
-    })
+        return result
+      },
+    )
   }
 
   async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {

@@ -10,7 +10,7 @@ export class ExerciseService {
 
     return {
       id: Number(id),
-      exerciseTemplateId: data.exerciseTemplateId,
+      exerciseTemplateId: data.exerciseTemplateId!,
       exerciseTemplate: data.exerciseTemplate,
       exerciseDayId: data.exerciseDayId,
       order: Number(data.order!),

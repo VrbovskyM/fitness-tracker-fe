@@ -30,7 +30,7 @@ export class AppDB extends Dexie {
       users: '++id, name, email',
       trainingPlans: '++id, userId, name',
       exerciseDays: '++id, trainingPlanId, name',
-      exercises: '++id, exerciseId, userId, exerciseDayId',
+      exercises: '++id, exerciseTemplateId, userId, exerciseDayId',
       progressTracks: '++id, exerciseId',
       progressData: '++id, progressTrackId, [exerciseId+createdAt]',
       exerciseTemplates: '++id, userId, imageUrl, name',
