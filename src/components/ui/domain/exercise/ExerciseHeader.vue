@@ -18,9 +18,12 @@
     <div class="flex-1 relative h-12">
       <!-- Gradient background (Exercise) -->
       <div
-        v-if="color"
         class="absolute inset-0 rounded-lg"
-        :style="`background: linear-gradient(to right, ${color}99 0%, ${color}40 50%, transparent 100%)`"
+        :style="
+          color
+            ? `background: linear-gradient(to right, ${color}99 0%, ${color}40 50%, transparent 100%)`
+            : `background: linear-gradient(to right, #0f172a 0%, #1e293b 50%, transparent 100%)`
+        "
       />
 
       <div class="relative px-3 py-1.5">
@@ -63,12 +66,12 @@ import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import { ref, onMounted, watch } from 'vue'
 
 const props = defineProps<{
-  exercise: Exercise | ExerciseTemplate
+  exercise: Omit<Exercise, 'id'> | Omit<ExerciseTemplate, 'id'>
   clickable?: boolean
 }>()
 
 const emit = defineEmits<{
-  click: [exercise: Exercise | ExerciseTemplate]
+  click: [exercise: Omit<Exercise, 'id'> | Omit<ExerciseTemplate, 'id'>]
 }>()
 
 // Reactive display variables
@@ -83,10 +86,10 @@ const init = () => {
   const ex = props.exercise
 
   // Check if this is an Exercise (has exerciseTemplate) or ExerciseTemplate
-  if ('exerciseTemplate' in ex && ex.exerciseTemplate) {
+  if ('exerciseTemplate' in ex) {
     // Exercise - get data from nested exerciseTemplate
-    name.value = ex.exerciseTemplate.name || ''
-    imageUrl.value = ex.exerciseTemplate.imageUrl || ''
+    name.value = ex.exerciseTemplate?.name || ''
+    imageUrl.value = ex.exerciseTemplate?.imageUrl || ''
     note.value = ex.note || ''
     color.value = ex.color || ''
   } else {

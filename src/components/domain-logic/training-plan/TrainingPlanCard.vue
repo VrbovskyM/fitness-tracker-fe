@@ -1,59 +1,90 @@
 <template>
   <div
     v-bind="$attrs"
-    style="margin-bottom: 0.75rem"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200"
     :class="[
-      'transition-all duration-200 touch-auto select-none px-4 py-3 rounded-2xl border border-gray-800 bg-slate-900',
       props.class,
       {
-        'bg-gray-800/30 ring-1 ring-blue-500/50': isEditing,
-        'cursor-pointer hover:bg-gray-800/20 active:bg-gray-800/30': !isReorderMode,
+        'border-blue-400/50 bg-gray-800/80': isEditing,
+        'cursor-pointer hover:border-gray-600/50': !isReorderMode && !isEditing,
         'cursor-grab active:cursor-grabbing': isReorderMode && !isEditing,
       },
     ]"
     @click="!isEditing && !isReorderMode && $emit('click')"
   >
-    <!-- Header Section -->
-    <div class="flex items-start gap-3 mb-2">
+    <!-- Main Content Row -->
+    <div class="flex items-center gap-2.5 mb-1.5">
       <!-- Drag Handle -->
       <div
         v-if="isReorderMode"
-        class="drag-handle text-gray-500 hover:text-gray-400 transition-colors cursor-grab active:cursor-grabbing pt-1"
+        class="drag-handle text-gray-500 hover:text-gray-400 transition-colors cursor-grab active:cursor-grabbing flex-shrink-0"
       >
         <DragHandle />
       </div>
 
       <!-- Content -->
       <div class="flex-1 min-w-0">
-        <!-- Training Plan Name -->
-        <div v-if="isEditing" class="mb-2">
-          <input
-            v-model="editName"
-            @click.stop
-            @keydown.enter="handleSave"
-            @keydown.escape="isEditing = false"
-            class="w-full text-lg font-semibold text-white bg-gray-800/50 border border-gray-600/50 rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all placeholder:text-gray-500"
-            placeholder="Training plan name"
-          />
-        </div>
-        <h3 v-else class="text-lg font-semibold text-white mb-1 leading-snug">
-          {{ trainingPlan.name }}
-        </h3>
+        <div class="flex flex-col ml-3.5">
+          <!-- Training Plan Name -->
+          <div class="flex items-center gap-1.5 mb-1">
+            <div v-if="isEditing" class="flex-1">
+              <input
+                v-model="editName"
+                @click.stop
+                @keydown.enter="handleSave"
+                @keydown.escape="isEditing = false"
+                class="w-full text-base font-medium text-white bg-gray-900/50 border border-gray-600/50 rounded px-2 py-1.5 focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+                placeholder="Training plan name"
+              />
+            </div>
+            <h3 v-else class="text-base font-medium text-white truncate">
+              {{ trainingPlan.name }}
+            </h3>
+          </div>
 
-        <!-- Note/Description -->
-        <div v-if="isEditing" class="mb-3">
-          <textarea
-            v-model="editNote"
-            @click.stop
-            @keydown.escape="isEditing = false"
-            class="w-full text-gray-300 text-sm bg-gray-800/50 border border-gray-600/50 rounded-xl px-3 py-1 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all placeholder:text-gray-500"
-            placeholder="Add a description..."
-            rows="2"
-          ></textarea>
+          <!-- Note/Description -->
+          <div v-if="isEditing" class="mt-1">
+            <textarea
+              v-model="editNote"
+              @click.stop
+              @keydown.escape="isEditing = false"
+              class="w-full text-sm text-gray-300 bg-gray-900/50 border border-gray-600/50 rounded px-2 py-1.5 resize-none focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+              placeholder="Add description..."
+              rows="2"
+            ></textarea>
+          </div>
+          <p v-else class="text-gray-400 text-sm truncate">
+            {{ trainingPlan.note || 'No description' }}
+          </p>
         </div>
-        <p v-else class="text-gray-400 text-sm mb-1 leading-relaxed line-clamp-2">
-          {{ trainingPlan.note || 'No description added yet' }}
-        </p>
+        <!-- Stats Row -->
+        <div class="flex items-center gap-4 mt-2 ml-3.5">
+          <!-- Days Count -->
+          <div class="flex items-center gap-1">
+            <div class="w-1 h-1 bg-purple-400 rounded-full"></div>
+            <span class="text-sm font-medium text-purple-400">
+              {{ (trainingPlan.exerciseDays || []).length }}
+            </span>
+            <span class="text-xs text-gray-500">
+              {{ (trainingPlan.exerciseDays || []).length === 1 ? 'day' : 'days' }}
+            </span>
+          </div>
+
+          <!-- Exercises Count -->
+          <div class="flex items-center gap-1">
+            <div class="w-1 h-1 bg-blue-400 rounded-full"></div>
+            <span class="text-sm font-medium text-blue-400">
+              {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length }}
+            </span>
+            <span class="text-xs text-gray-500">
+              {{
+                (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length === 1
+                  ? 'exercise'
+                  : 'exercises'
+              }}
+            </span>
+          </div>
+        </div>
       </div>
 
       <!-- Action Button -->
@@ -63,10 +94,12 @@
           v-if="!isEditing"
           ref="menuButton"
           @click.stop="popupStore.toggle(popupId)"
-          class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-xl transition-all duration-200 active:scale-95"
+          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded transition-all duration-200"
         >
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+            />
           </svg>
         </button>
 
@@ -74,13 +107,13 @@
         <div v-if="isEditing" class="flex gap-2">
           <button
             @click.stop="handleSave"
-            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition-all duration-200 active:scale-95"
+            class="px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded transition-all duration-200"
           >
             Save
           </button>
           <button
             @click.stop="isEditing = false"
-            class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm font-medium rounded-xl transition-all duration-200 active:scale-95"
+            class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm font-medium rounded transition-all duration-200"
           >
             Cancel
           </button>
@@ -88,31 +121,12 @@
       </div>
     </div>
 
-    <!-- Stats Section -->
-    <div class="flex items-center justify-between pt-2 border-t border-gray-700/30">
-      <div class="flex items-center gap-4">
-        <!-- Days Count -->
-        <div class="flex items-center gap-1.5">
-          <div class="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-          <span class="text-sm font-medium text-purple-400">
-            {{ (trainingPlan.exerciseDays || []).length }}
-          </span>
-          <span class="text-xs text-gray-500">
-            {{ (trainingPlan.exerciseDays || []).length === 1 ? 'Day' : 'Days' }}
-          </span>
-        </div>
-
-        <!-- Exercises Count -->
-        <div class="flex items-center gap-1.5">
-          <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-          <span class="text-sm font-medium text-blue-400">
-            {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length }}
-          </span>
-          <span class="text-xs text-gray-500">
-            {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length === 1 ? 'Exercise' : 'Exercises' }}
-          </span>
-        </div>
-      </div>
+    <!-- Progress bar -->
+    <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
+      <div
+        class="h-full bg-gradient-to-r from-purple-400 to-purple-500 transition-all duration-500"
+        :style="{ width: Math.min((trainingPlan.exerciseDays || []).length * 20, 100) + '%' }"
+      ></div>
     </div>
   </div>
 

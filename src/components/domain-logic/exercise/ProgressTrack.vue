@@ -1,55 +1,110 @@
 <template>
-  <div class="bg-gray-800/40 rounded p-1.5 mb-1 border border-gray-700/50">
-    <!-- First Row: Set name and main inputs -->
-    <div class="flex gap-2 items-center mb-1.5">
-      <div class="font-medium text-white text-xs flex-1 truncate">{{ track.name }}</div>
+  <div
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50"
+  >
+    <!-- Main content in single row -->
+    <div class="flex items-center gap-2 mb-1.5">
+      <!-- Set name - editable or display -->
+      <div class="flex items-center gap-1.5 flex-1 min-w-0">
+        <div
+          class="w-1.5 h-1.5 rounded-full"
+          :class="editSet ? 'bg-purple-400' : 'bg-blue-400'"
+        ></div>
 
-      <div class="flex gap-1.5 items-center">
-        <div class="w-14">
-          <input
-            id="weight-input"
-            type="number"
-            v-model="localWeight"
-            class="w-full bg-gray-700 text-white text-xs font-normal px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none text-center"
-            placeholder="0"
-          />
-        </div>
-        <span class="text-gray-400 text-xs">kg</span>
+        <!-- Editable set name -->
+        <input
+          v-if="editSet"
+          v-model="localSetName"
+          class="flex-1 bg-gray-900/50 text-white text-xs font-medium px-2 py-1 rounded border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
+          :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+          placeholder="Set name"
+        />
 
-        <span class="text-gray-400 text-xs">×</span>
+        <!-- Display set name -->
+        <span v-else class="font-medium text-white text-xs truncate">{{ track.name }}</span>
+      </div>
 
-        <div class="w-12">
-          <input
-            id="reps-input"
-            type="number"
-            v-model="localReps"
-            class="w-full bg-gray-700 text-white text-xs font-normal px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none text-center"
-            placeholder="0"
-          />
-        </div>
-        <span class="text-gray-400 text-xs">reps</span>
-        <AppButton
-          class="ml-2 !px-3 !py-0.5"
-          variant="primary"
-          color="blue"
-          :icon="CheckIcon"
-          iconOnly
-          @click="handleUpdate"
+      <!-- Weight input -->
+      <div class="relative">
+        <input
+          type="number"
+          v-model="localWeight"
+          class="w-16 bg-gray-900/50 text-white text-xs font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all"
+          :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+          placeholder="0"
+          step="0.5"
+        />
+        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-[10px]"
+          >Weight</label
         >
-          Save
-        </AppButton>
+        <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-500"
+          >kg</span
+        >
+      </div>
+
+      <!-- Multiplication dot -->
+      <div class="w-0.5 h-0.5 bg-gray-500 rounded-full"></div>
+
+      <!-- Reps input -->
+      <div class="relative">
+        <input
+          type="number"
+          v-model="localReps"
+          class="w-14 bg-gray-900/50 text-white text-xs font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all"
+          :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+          placeholder="0"
+        />
+        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-[10px]"
+          >Reps</label
+        >
+      </div>
+
+      <!-- Action button - Save or Delete -->
+      <button
+        @click="handleAction"
+        class="px-3 py-1.5 rounded transition-all duration-200 hover:shadow-md"
+        :class="
+          editSet
+            ? 'bg-red-600/80 hover:bg-red-600 text-red-100'
+            : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
+        "
+      >
+        <TrashIcon v-if="editSet" class="w-3 h-3" />
+        <CheckIcon v-else class="w-3 h-3" />
+      </button>
+    </div>
+
+    <!-- Notes section -->
+    <div class="relative">
+      <input
+        type="text"
+        v-model="localNote"
+        class="w-full bg-gray-900/30 text-white text-xs px-2 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500"
+        :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
+        placeholder="Add note..."
+      />
+      <div class="absolute right-2 top-1/2 -translate-y-1/2">
+        <svg class="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+          ></path>
+        </svg>
       </div>
     </div>
 
-    <!-- Second Row: Note and action -->
-    <div class="flex gap-2 items-center">
-      <input
-        id="progress-note-input"
-        type="text"
-        v-model="localNote"
-        class="flex-1 bg-gray-700 text-white text-xs font-normal px-2 py-1 rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
-        placeholder="Add note..."
-      />
+    <!-- Progress indicator bar -->
+    <div class="mt-1.5 h-0.5 bg-gray-700 rounded-full overflow-hidden">
+      <div
+        class="h-full transition-all duration-500"
+        :class="
+          editSet
+            ? 'bg-gradient-to-r from-purple-400 to-purple-500'
+            : 'bg-gradient-to-r from-blue-400 to-blue-500'
+        "
+      ></div>
     </div>
   </div>
 </template>
@@ -57,18 +112,22 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
-import AppButton from '@/components/ui/base/AppButton.vue'
-import CheckIcon from '../../icons/CheckIcon.vue'
+import { CheckIcon, TrashIcon } from '../../icons'
 import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
+import { handleAsync } from '@/utils/handleAsync'
 const props = defineProps<{
   track: ProgressTrack
+  editSet?: boolean
 }>()
 
 const emits = defineEmits<{
   update: [progressData: ProgressData]
+  'update-progress-track': [track: ProgressTrack]
+  'pop-progress-track': [id: number]
 }>()
 // Local reactive state for form inputs
 // Get the latest progress data or default values
+const localSetName = ref(props.track.name || '')
 const localWeight = ref(0)
 const localReps = ref(0)
 const localNote = ref('')
@@ -93,7 +152,22 @@ watch(
   { deep: true },
 )
 
-import { handleAsync } from '@/utils/handleAsync'
+watch([localSetName, localWeight, localReps, localNote], ([name, weight, reps, note]) => {
+  props.track.name = name
+  if (props.track.progressData && props.track.progressData[0]) {
+    props.track.progressData[0].weight = weight
+    props.track.progressData[0].reps = reps
+    props.track.progressData[0].note = note
+  }
+})
+
+function handleAction() {
+  if (props.editSet) {
+    emits('pop-progress-track', props.track.id)
+  } else {
+    handleUpdate()
+  }
+}
 
 const handleUpdate = async (): Promise<void> => {
   const progressTrackService = new ProgressTrackService()

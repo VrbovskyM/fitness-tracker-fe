@@ -4,7 +4,7 @@
       <!-- Modal Background -->
       <div
         v-if="isOpen"
-        class="fixed inset-0 flex items-center justify-center z-40 w-full h-full overflow-hidden backdrop-blur-sm"
+        class="fixed inset-0 flex items-center justify-center z-20 w-full h-full overflow-hidden backdrop-blur-sm"
         style="background: rgba(0, 0, 0, 0.5)"
         @click.self="close"
       >
@@ -14,34 +14,57 @@
           :class="[modalClass, fullScreen ? 'bg-gray-900' : 'bg-gray-800']"
           @click.stop
         >
-          <!-- Header with close button -->
+          <!-- Header - Modern design for fullscreen, simple for regular -->
           <div
-            class="flex"
-            :class="
-              fullScreen
-                ? 'px-5 py-4 border-b border-gray-700/50 items-center gap-4'
-                : 'p-2 justify-end'
-            "
+            v-if="fullScreen"
+            class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md border-b border-gray-700/30 sticky top-0 z-20"
+          >
+            <div class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <!-- Back button -->
+                <button
+                  @click="close"
+                  class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-all duration-200 flex-shrink-0 border border-gray-600/30 hover:border-gray-500/50"
+                  :aria-label="closeButtonAriaLabel"
+                >
+                  <BackIcon class="w-4 h-4" />
+                </button>
+
+                <!-- Title section -->
+                <div class="min-w-0 flex-1">
+                  <!-- Title -->
+                  <div v-if="props.title" class="flex items-center gap-2">
+                    <h2 class="font-semibold text-white ml-3.5 text-lg truncate">
+                      {{ props.title }}
+                    </h2>
+                  </div>
+                  
+                  <!-- Subtitle -->
+                  <p v-if="props.subtitle" class="text-gray-400 text-sm mt-0.5 ml-3.5 truncate">
+                    {{ props.subtitle }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress bar accent -->
+            <div class="h-0.5 bg-gray-700 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-400 to-blue-500 w-full"></div>
+            </div>
+          </div>
+
+          <!-- Simple header for regular modals -->
+          <div
+            v-else
+            class="flex p-2 justify-end"
           >
             <button
               @click="close"
-              class="text-gray-400 hover:text-white transition-colors rounded-lg flex-shrink-0"
-              :class="fullScreen ? 'p-2 hover:bg-gray-800/60' : 'p-1 hover:bg-gray-700/50'"
+              class="text-gray-400 hover:text-white transition-colors rounded-lg p-1 hover:bg-gray-700/50"
               :aria-label="closeButtonAriaLabel"
             >
-              <BackIcon v-if="fullScreen" class-name="w-5 h-5"></BackIcon>
-              <CloseIcon v-else class-name="w-6 h-6"></CloseIcon>
+              <CloseIcon class="w-6 h-6" />
             </button>
-
-            <!-- Title section for fullscreen -->
-            <div v-if="fullScreen && (props.title || props.subtitle)" class="flex-1 min-w-0">
-              <h2 v-if="props.title" class="text-lg font-semibold text-white truncate">
-                {{ props.title }}
-              </h2>
-              <p v-if="props.subtitle" class="text-sm text-gray-400 truncate">
-                {{ props.subtitle }}
-              </p>
-            </div>
           </div>
 
           <!-- Modal Content -->

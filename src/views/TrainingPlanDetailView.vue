@@ -105,10 +105,12 @@ const trainingPlan = ref<TrainingPlan | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
+
 // Modal state for exercise editing
 const editingExercise = ref<Exercise | null>(null)
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
+
 // Computed
 const exerciseDays = computed(() => trainingPlan.value?.exerciseDays || [])
 const exerciseService = new ExerciseService()

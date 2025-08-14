@@ -13,3 +13,5 @@ export { default as IconDocumentation } from './IconDocumentation.vue'
 export { default as IconEcosystem } from './IconEcosystem.vue'
 export { default as IconSupport } from './IconSupport.vue'
 export { default as IconTooling } from './IconTooling.vue'
+export { default as PencilIcon } from './PencilIcon.vue'
+
