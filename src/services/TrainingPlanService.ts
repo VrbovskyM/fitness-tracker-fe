@@ -55,6 +55,20 @@ export class TrainingPlanService {
     return await this.repository.delete(id)
   }
 
+  async deleteFullCascade(id: number): Promise<boolean> {
+    if (!id || isNaN(Number(id))) {
+      throw new Error('Invalid ID provided')
+    }
+    return await this.repository.deleteFullCascade(id)
+  }
+
+  async deleteTillExerciseDayCascade(id: number): Promise<boolean> {
+    if (!id || isNaN(Number(id))) {
+      throw new Error('Invalid ID provided')
+    }
+    return await this.repository.deleteTillExerciseDayCascade(id)
+  }
+
   validateInput(data: Partial<TrainingPlan>): boolean {
     if (!data.name || typeof data.name !== 'string') {
       throw new Error('Invalid name')

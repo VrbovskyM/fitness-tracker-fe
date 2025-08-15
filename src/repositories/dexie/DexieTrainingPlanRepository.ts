@@ -4,6 +4,7 @@ import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainin
 import { db } from '@/db/dexie'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import { DexieExerciseRepository } from './DexieExerciseRepository'
+import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
 
 export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
   async add(item: Partial<TrainingPlan>): Promise<string | number | undefined> {
@@ -120,5 +121,32 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
     // Sort exercise days by order
     plan.exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
     return plan
+  }
+
+  async deleteFullCascade(id: number): Promise<boolean> {
+    const exerciseDaysRepo = new DexieExerciseDayRepository()
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return await (db.transaction as any)('rw', db.trainingPlans, db.exerciseDays, db.exercises, db.progressTracks, db.progressData, async () => {
+      const exists = await db.trainingPlans.get(id)
+      if (!exists) return false
+
+      await db.trainingPlans.delete(id)
+      await exerciseDaysRepo.deleteFullCascadeByTrainingPlanId(id)
+      return true
+    })
+  }
+
+  async deleteTillExerciseDayCascade(id: number): Promise<boolean> {
+    const exerciseDaysRepo = new DexieExerciseDayRepository()
+    return await db.transaction('rw', db.trainingPlans, db.exerciseDays, async () => {
+      const exists = await db.trainingPlans.get(id)
+      if (!exists) return false
+
+      await db.trainingPlans.delete(id)
+      await exerciseDaysRepo.deleteByTrainingPlanId(id)
+
+      return true
+    })
   }
 }

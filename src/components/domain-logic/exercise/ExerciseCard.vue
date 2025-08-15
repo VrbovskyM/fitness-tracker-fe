@@ -104,6 +104,7 @@ const handleDeleteExercise = async () => {
     },
     {
       errorMessage: 'Failed to delete exercise',
+      successMessage: 'Exercise deleted successfully',
     }
   )
   popupStore.close(popupId.value)

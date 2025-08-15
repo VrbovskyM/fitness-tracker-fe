@@ -192,7 +192,7 @@ interface DisplayItem {
   muscleGroups?: { id: number; name: string }[]
   description?: string
   originalItem: ExerciseTemplate | Exercise
-  exerciseData: ExerciseTemplate
+  exerciseTemplateData: ExerciseTemplate
 }
 
 const modalStore = useModalStore()
@@ -228,16 +228,16 @@ const filteredSystemExercises = computed(() => {
   // Apply search filter
   if (searchString.value) {
     searchedExercises = searchedExercises.filter((item) => {
-      const exerciseData = getExerciseData(item)
-      return exerciseData?.name.toLowerCase().includes(searchString.value.toLowerCase())
+      const exerciseTemplateData = getExerciseTemplateData(item)
+      return exerciseTemplateData?.name.toLowerCase().includes(searchString.value.toLowerCase())
     })
   }
 
   // Apply muscle group filter
   if (selectedMuscleGroups.value.length > 0) {
     searchedExercises = searchedExercises.filter((item) => {
-      const exerciseData = getExerciseData(item)
-      return exerciseData?.muscleGroups?.some((muscle) =>
+      const exerciseTemplateData = getExerciseTemplateData(item)
+      return exerciseTemplateData?.muscleGroups?.some((muscle) =>
         selectedMuscleGroups.value.includes(muscle.id),
       )
     })
@@ -248,30 +248,30 @@ const filteredSystemExercises = computed(() => {
 })
 
 const getDisplayItem = (item: ExerciseTemplate | Exercise): DisplayItem | null => {
-  const exerciseData = getExerciseData(item)
-  if (!exerciseData) return null
+  const exerciseTemplateData = getExerciseTemplateData(item)
+  if (!exerciseTemplateData) return null
 
   // Get the appropriate description based on the search type
-  let description = exerciseData.description
+  let description = exerciseTemplateData.description
   if (searchType.value === 'myWorkouts') {
     // For my workouts, show the workout exercise note instead of template description
     const exercise = item as Exercise
-    description = exercise.note || exerciseData.description
+    description = exercise.note || exerciseTemplateData.description
   }
 
   return {
     id: item.id,
-    name: exerciseData.name,
-    imageUrl: exerciseData.imageUrl,
-    muscleGroups: exerciseData.muscleGroups,
+    name: exerciseTemplateData.name,
+    imageUrl: exerciseTemplateData.imageUrl,
+    muscleGroups: exerciseTemplateData.muscleGroups,
     description: description,
     originalItem: item,
-    exerciseData: exerciseData,
+    exerciseTemplateData: exerciseTemplateData,
   }
 }
 
 // Helper functions to extract exercise data from different types
-const getExerciseData = (item: ExerciseTemplate | Exercise): ExerciseTemplate | null => {
+const getExerciseTemplateData = (item: ExerciseTemplate | Exercise): ExerciseTemplate | null => {
   if (searchType.value === 'exerciseLibrary') {
     return item as ExerciseTemplate
   } else {
@@ -309,12 +309,12 @@ const isMuscleGroupSelected = (muscleId: number) => {
 // Helper to check if an item is currently selected
 const isItemSelected = (displayItem: DisplayItem) => {
   if (searchType.value === 'exerciseLibrary') {
+    return displayItem.originalItem.id === props.editingExercise?.exerciseTemplate?.id
     // For exercise library, compare exercise IDs directly
-    return displayItem.originalItem.id === props.editingExercise?.id
   } else {
     // For my workouts, compare the exercise template IDs
     const exercise = displayItem.originalItem as Exercise
-    return exercise.exerciseTemplate?.id === props.editingExercise?.id
+    return exercise?.id === props.editingExercise?.id
   }
 }
 

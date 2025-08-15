@@ -30,7 +30,7 @@
                 @click="!isReorderMode && handleOpenTrainingPlan(element.id)"
                 @reorder-mode="(enable: boolean) => (isReorderMode = enable)"
                 @edit-days="setTrainingPlanToEdit(element.id)"
-                @remove="removeTrainingPlan(element.id)"
+                @delete-training-plan="deleteTrainingPlan(element.id)"
               />
             </div>
           </template>
@@ -62,7 +62,12 @@
   <!-- Create Training Plan Modal -->
   <CreateTrainingPlanForm @push-training-plan="pushTrainingPlan" />
 
-  <EditExerciseDaysForm :training-plan="trainingPlanToEdit" />
+  <EditExerciseDaysForm :training-plan="trainingPlanToEdit" @exercise-days-updated="updateTrainingPlan" />
+
+  <TrainingPlanDelete
+    :training-plan-to-edit="trainingPlanToEdit"
+    @pop-training-plan="popTrainingPlan"
+  />
 </template>
 
 <script setup lang="ts">
@@ -79,6 +84,8 @@ import { TrainingPlanService } from '@/services/TrainingPlanService'
 import EditExerciseDaysForm from '@/components/forms/exercise-day/EditExerciseDaysForm.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
+import TrainingPlanDelete from '@/components/domain-logic/training-plan/TrainingPlanDelete.vue'
+import type { ExerciseDay } from '@/models/ExerciseDayModel'
 // ===== COMPOSABLES & SERVICES =====
 const router = useRouter()
 const route = useRoute()
@@ -112,15 +119,30 @@ async function fetchData() {
 }
 
 // ===== TRAINING PLAN MANAGEMENT =====
+function updateTrainingPlan(trainingPlanId: number, days: ExerciseDay[]) {
+  console.log('Forcing training plans update...', JSON.stringify(days, null, 2))
+  const trainingPlan = trainingPlans.value.find(plan => plan.id === trainingPlanId)
+  if (trainingPlan) {
+    trainingPlan.exerciseDays = days
+  }
+}
+
+
 function pushTrainingPlan(newTrainingPlan: TrainingPlan) {
   trainingPlans.value.push(newTrainingPlan)
 }
 
-function removeTrainingPlan(trainingPlanId: number) {
+function popTrainingPlan(trainingPlanId: number) {
   const index = trainingPlans.value.findIndex((plan: TrainingPlan) => plan.id === trainingPlanId)
   if (index !== -1) {
     trainingPlans.value.splice(index, 1)
   }
+  trainingPlanToEdit.value = null
+}
+
+function deleteTrainingPlan(trainingPlanId: number) {
+  trainingPlanToEdit.value = trainingPlans.value.find(plan => plan.id === trainingPlanId) || null
+  modalStore.open('delete-training-plan')
 }
 
 function setTrainingPlanToEdit(trainingPlanId: number) {

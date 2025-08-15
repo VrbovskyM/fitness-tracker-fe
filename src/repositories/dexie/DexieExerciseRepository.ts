@@ -132,15 +132,16 @@ export class DexieExerciseRepository implements IExerciseRepository {
     })
   }
 
-  async deleteFullCascade(id: string | number): Promise<boolean> {
-    let success = false
-    await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      await db.progressData.where('progressTrackId').equals(Number(id)).delete()
-      await db.progressTracks.where('exerciseId').equals(Number(id)).delete()
-      await db.exercises.delete(Number(id))
-      success = true
+  async deleteFullCascadeByExerciseDayId(exerciseDayId: number): Promise<boolean> {
+    const trackRepo = new DexieProgressTrackRepository()
+    return await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
+      const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
+      for (const exercise of exercises) {
+        await trackRepo.deleteFullCascadeByExerciseId(exercise.id!)
+      }
+      await db.exercises.where('exerciseDayId').equals(exerciseDayId).delete()
+      return true
     })
-    return success
   }
 
   /*

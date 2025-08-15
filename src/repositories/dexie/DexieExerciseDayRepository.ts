@@ -4,6 +4,7 @@ import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
 import type { IExerciseDayRepository } from '@/repositories/interfaces/IExerciseDayRepository'
 import { db } from '@/db/dexie'
+import { DexieExerciseRepository } from './DexieExerciseRepository'
 
 export class DexieExerciseDayRepository implements IExerciseDayRepository {
   async add(item: Partial<ExerciseDay>): Promise<number | undefined> {
@@ -112,5 +113,37 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
     }
 
     return exerciseDays
+  }
+
+  async deleteFullCascadeByTrainingPlanId(trainingPlanId: number): Promise<boolean> {
+    const exerciseRepo = new DexieExerciseRepository()
+    return await db.transaction('rw', db.exerciseDays, db.exercises, db.progressTracks, db.progressData, async () => {
+      const exerciseDays = await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).toArray()
+      for (const exerciseDay of exerciseDays) {
+        await exerciseRepo.deleteFullCascadeByExerciseDayId(exerciseDay.id)
+      }
+      await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).delete()
+      return true
+    })
+  }
+
+  async deleteByTrainingPlanId(trainingPlanId: number): Promise<boolean> {
+    return await db.transaction('rw', db.exerciseDays, async () => {
+      await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).delete()
+
+      return true
+    })
+  }
+
+  async deleteFullCascade(dayId: number): Promise<boolean> {
+    const exerciseRepo = new DexieExerciseRepository()
+    return await db.transaction('rw', db.exerciseDays, db.exercises, db.progressTracks, db.progressData, async () => {
+      const days = await db.exerciseDays.where('id').equals(dayId).toArray()
+      for (const day of days) {
+        await exerciseRepo.deleteFullCascadeByExerciseDayId(day.id)
+      }
+      await db.exerciseDays.where('id').equals(dayId).delete()
+      return true
+    })
   }
 }

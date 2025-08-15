@@ -137,7 +137,7 @@
     @edit="handleEditTrainingPlan"
     @reorder="reorderPlans"
     @edit-days="emit('edit-days', trainingPlan.id)"
-    @delete="removeTrainingPlan"
+    @delete-training-plan="emit('delete-training-plan', trainingPlan.id)"
   />
 </template>
 
@@ -171,7 +171,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   click: []
   edit: []
-  remove: [trainingPlanId: string | number]
+  'delete-training-plan': [trainingPlanId: string | number]
   save: [updatedPlan: Partial<TrainingPlan>]
   'reorder-mode': [enable: boolean]
   'edit-days': [trainingPlanId: number]
@@ -236,20 +236,5 @@ const handleSave = async () => {
 
 const reorderPlans = () => {
   emit('reorder-mode', true)
-}
-
-const removeTrainingPlan = async () => {
-  if (trainingPlan.value.id === undefined) {
-    return
-  }
-
-  try {
-    await trainingPlanService.delete(trainingPlan.value.id)
-    emit('remove', trainingPlan.value.id)
-    flashStore.success('Training plan deleted successfully')
-  } catch (error) {
-    console.error('Failed to delete training plan:', error)
-    flashStore.error('Failed to delete training plan')
-  }
 }
 </script>

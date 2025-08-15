@@ -43,11 +43,11 @@ export class ExerciseService {
     return await this.repository.bulkUpdate(items)
   }
 
-  async deleteFullCascade(id: string | number): Promise<boolean> {
-    if (!id) {
+  async deleteFullCascadeByExerciseDayId(exerciseDayId: string | number): Promise<boolean> {
+    if (!exerciseDayId) {
       throw new Error('Invalid workout exercise ID')
     }
-    return await this.repository.deleteFullCascade(id)
+    return await this.repository.deleteFullCascadeByExerciseDayId(Number(exerciseDayId))
   }
 
   async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {

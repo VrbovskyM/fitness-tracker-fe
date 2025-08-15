@@ -21,7 +21,6 @@ export const useDaySelectionStore = defineStore(
       activeDayIds[trainingPlanId] = null
     }
 
-    // Clean up old/unused training plan data
     const cleanupTrainingPlan = (trainingPlanId: number) => {
       delete activeDayIds[trainingPlanId]
     }

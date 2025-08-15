@@ -90,6 +90,9 @@ import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import { handleAsync } from '@/utils/handleAsync'
+import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
+import EmptyState from '@/components/ui/feedback/EmptyState.vue'
+
 // Define props to handle router params
 defineProps<{
   id?: string | number
@@ -169,8 +172,6 @@ const handleDeleteExercise = (exerciseId: number) => {
   })
 }
 
-import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
-import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 const colorPickerExercise = ref<Exercise | null>(null)
 
 function openColorPicker(exercise: Exercise) {

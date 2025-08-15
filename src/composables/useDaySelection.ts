@@ -33,8 +33,10 @@ export function useDaySelection() {
   const selectDay = (dayId: number) => {
     daySelectionStore.setActiveDayId(trainingPlanId.value, dayId)
   }
-
-  const clearActiveDay = () => {
+  const clearActiveDay = (trainingPlanIdNonUrl?: number) => {
+    if (trainingPlanIdNonUrl) {
+      daySelectionStore.clearActiveDayId(trainingPlanIdNonUrl)
+    }
     daySelectionStore.clearActiveDayId(trainingPlanId.value)
   }
 

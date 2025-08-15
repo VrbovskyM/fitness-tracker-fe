@@ -63,6 +63,20 @@ export class ExerciseDayService {
     return await this.repository.delete(id)
   }
 
+  async deleteFullCascadeByTrainingPlanId(trainingPlanId: number): Promise<boolean> {
+    if (!trainingPlanId) {
+      throw new Error('Invalid training plan ID')
+    }
+    return await this.repository.deleteFullCascadeByTrainingPlanId(trainingPlanId)
+  }
+
+  async deleteFullCascade(dayId: number): Promise<boolean> {
+    if (!dayId) {
+      throw new Error('Invalid exercise day ID')
+    }
+    return await this.repository.deleteFullCascade(dayId)
+  }
+
   validateInput(data: Partial<ExerciseDay>): boolean {
     if (!data.name || typeof data.name !== 'string') {
       throw new Error('Invalid name')

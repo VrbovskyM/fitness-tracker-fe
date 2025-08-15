@@ -81,6 +81,17 @@ export class DexieProgressTrackRepository implements IProgressTrackRepository {
     })
   }
 
+  async deleteFullCascadeByExerciseId(exerciseId: number): Promise<boolean> {
+    return await db.transaction('rw', db.progressTracks, db.progressData, async () => {
+      const tracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
+      for (const track of tracks) {
+        await db.progressData.where('progressTrackId').equals(track.id!).delete()
+      }
+      await db.progressTracks.where('exerciseId').equals(exerciseId).delete()
+      return true
+    })
+  }
+
   private async getLatestProgressData(trackId: number): Promise<ProgressData[]> {
     const latestProgressData = await db.progressData
       .where('progressTrackId')

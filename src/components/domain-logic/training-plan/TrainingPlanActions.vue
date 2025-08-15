@@ -21,7 +21,7 @@
 
     <PopupDivider />
 
-    <PopupItem label="Delete Training Plan" variant="danger" @click="$emit('delete')">
+    <PopupItem label="Delete Training Plan" variant="danger" @click="$emit('delete-training-plan')">
       <template #icon>
         <DeleteIcon />
       </template>
