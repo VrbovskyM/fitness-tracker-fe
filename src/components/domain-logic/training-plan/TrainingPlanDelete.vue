@@ -117,6 +117,7 @@ const deleteTrainingPlan = async () => {
       } else if (selectedOption.value === 'deleteTillExerciseDayCascade') {
         await trainingPlanService.deleteTillExerciseDayCascade(id)
       }
+      selectedOption.value = ''
       emit('pop-training-plan', id)
       modalStore.close('delete-training-plan')
     },

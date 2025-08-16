@@ -1,0 +1,85 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background with modern gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ee5a52;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="dumbbellGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4ecdc4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#44a08d;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- Rounded square background -->
+  <rect width="512" height="512" rx="90" ry="90" fill="url(#bgGradient)"/>
+  
+  <!-- Subtle inner shadow for depth -->
+  <rect x="20" y="20" width="472" height="472" rx="75" ry="75" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+  
+  <!-- Main dumbbell icon -->
+  <g transform="translate(256,200)" filter="url(#shadow)">
+    <!-- Dumbbell weights -->
+    <rect x="-120" y="-25" width="40" height="50" rx="8" fill="url(#dumbbellGradient)"/>
+    <rect x="80" y="-25" width="40" height="50" rx="8" fill="url(#dumbbellGradient)"/>
+    
+    <!-- Dumbbell bar -->
+    <rect x="-80" y="-8" width="160" height="16" rx="8" fill="url(#dumbbellGradient)"/>
+    
+    <!-- Handle grip lines -->
+    <rect x="-60" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="-45" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="-30" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="-15" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="13" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="28" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="43" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+    <rect x="58" y="-6" width="2" height="12" rx="1" fill="rgba(255,255,255,0.3)"/>
+  </g>
+  
+  <!-- Heart rate monitor -->
+  <g transform="translate(256,320)">
+    <!-- Heart shape -->
+    <path d="M0,10 C0,0 -15,-10 -25,0 C-35,-10 -50,0 -50,10 C-50,25 0,50 0,50 C0,50 50,25 50,10 C50,0 35,-10 25,0 C15,-10 0,0 0,10 Z" 
+          fill="url(#heartGradient)" filter="url(#shadow)" transform="scale(0.6)"/>
+    
+    <!-- Heartbeat line -->
+    <g transform="translate(0,25)">
+      <path d="M-80,0 L-60,0 L-50,-15 L-40,25 L-30,-35 L-20,15 L-10,0 L80,0" 
+            stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    </g>
+  </g>
+  
+  <!-- Activity rings (like Apple Watch) -->
+  <g transform="translate(130,130)">
+    <!-- Outer ring (Move) -->
+    <circle cx="0" cy="0" r="25" fill="none" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"
+            stroke-dasharray="120 40" transform="rotate(-90)" opacity="0.8"/>
+    <!-- Middle ring (Exercise) -->
+    <circle cx="0" cy="0" r="18" fill="none" stroke="#4ecdc4" stroke-width="5" stroke-linecap="round"
+            stroke-dasharray="85 30" transform="rotate(-90)" opacity="0.8"/>
+    <!-- Inner ring (Stand) -->
+    <circle cx="0" cy="0" r="11" fill="none" stroke="#95e1d3" stroke-width="4" stroke-linecap="round"
+            stroke-dasharray="55 15" transform="rotate(-90)" opacity="0.8"/>
+  </g>
+  
+  <!-- Stats indicator -->
+  <g transform="translate(380,380)">
+    <!-- Background circle -->
+    <circle cx="0" cy="0" r="30" fill="rgba(255,255,255,0.15)" filter="url(#shadow)"/>
+    <!-- Steps icon -->
+    <path d="M-8,-10 L-8,10 M-8,5 L8,5 M8,-5 L8,15 M0,-15 L8,-5" 
+          stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <!-- Subtle highlight on top edge -->
+  <path d="M90,20 Q256,10 422,20 Q462,20 492,60 Q492,30 462,30 Q256,20 90,30 Q50,30 50,60 Q50,40 90,20" 
+        fill="rgba(255,255,255,0.1)"/>
+</svg>
