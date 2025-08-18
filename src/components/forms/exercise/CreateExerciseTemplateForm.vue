@@ -202,6 +202,7 @@ const handleSave = async () => {
     description: form.value.description,
     imageUrl: form.value.imageUrl,
     muscleGroups: form.value.muscleGroups,
+    isCustom: true,
   }
 
   await handleAsync(
@@ -214,6 +215,7 @@ const handleSave = async () => {
         description: form.value.description ?? '',
         imageUrl: form.value.imageUrl ?? '',
         muscleGroups: form.value.muscleGroups,
+        isCustom: true,
       }
       emits('push-exercise-template', customTemplate)
       modalStore.close('create-exerciseTemplate')

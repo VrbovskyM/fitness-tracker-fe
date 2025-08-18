@@ -130,7 +130,7 @@
           <div class="flex-1 min-w-0">
             <h4 class="font-medium text-white text-sm truncate">{{ displayItem.name }}</h4>
             <!-- Show exercise note for My Workouts or description for ExerciseTemplate Library -->
-            <p v-if="displayItem.description" class="text-xs text-gray-500 mb-1 line-clamp-2">
+            <p v-if="displayItem.description" class="text-xs text-gray-500 mb-1 line-clamp-1">
               {{ displayItem.description }}
             </p>
 

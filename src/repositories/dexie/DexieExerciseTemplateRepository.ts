@@ -12,7 +12,7 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
       async () => {
         // Extract muscle groups and muscleGroupIds
         const { muscleGroups, ...dbItem } = item as ExerciseTemplate
-
+        console.log('Adding exercise template:', dbItem)
         // Add the exerciseTemplate
         const exerciseTemplateId = await db.exerciseTemplates.add(dbItem)
 
@@ -58,12 +58,13 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
       name: result.name,
       description: result.description,
       muscleGroups: muscleGroups,
+      isCustom: result.isCustom || false,
     } as ExerciseTemplate
   }
 
   async getAll(): Promise<ExerciseTemplate[]> {
     const results = await db.exerciseTemplates.toArray()
-
+    console.log('Fetched exercise templates:', results)
     // Get all exercise-muscle group relationships
     const exerciseTemplateMuscleGroups = await db.exerciseTemplateMuscleGroups.toArray()
     const allMuscleGroups = await db.muscleGroups.toArray()
@@ -95,6 +96,7 @@ export class DexieExerciseTemplateRepository implements IExerciseTemplateReposit
           name: item.name,
           description: item.description,
           muscleGroups: muscleGroups,
+          isCustom: item.isCustom || false,
         }
       }) as ExerciseTemplate[]
   }

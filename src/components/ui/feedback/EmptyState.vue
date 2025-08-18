@@ -1,8 +1,11 @@
 <template>
   <div :class="containerClasses">
     <!-- Icon -->
-    <div :class="iconContainerClasses">
-      <div class="text-6xl mb-4 opacity-50">💪</div>
+    <div class="">
+      <slot name="icon">
+        <component v-if="icon" :is="icon" class="w-12 h-12 mx-auto opacity-50" />
+        <div v-else class="text-6xl mb-4 opacity-50">💪</div>
+      </slot>
     </div>
 
     <!-- Content -->
@@ -21,16 +24,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import type { Component } from 'vue'
+
 interface Props {
   title?: string
   description?: string
   size?: 'sm' | 'md' | 'lg'
   variant?: 'default' | 'card'
+  icon?: string | Component
 }
 
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   variant: 'default',
+  icon: undefined,
 })
 
 const containerClasses = computed(() => {
@@ -50,7 +57,4 @@ const containerClasses = computed(() => {
   return [baseClasses, sizeClasses[props.size], variantClasses[props.variant]].join(' ')
 })
 
-const iconContainerClasses = computed(() => {
-  return 'mb-4'
-})
 </script>

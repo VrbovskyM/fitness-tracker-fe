@@ -9,4 +9,5 @@ export interface ExerciseTemplate {
   description?: string
   muscleGroups?: MuscleGroup[],
   user?: User
+  isCustom: boolean
 }
