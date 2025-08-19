@@ -8,6 +8,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AExercises: typeof import('./src/components/ui/domain/library/aExercises.vue')['default']
+    AExerciseTemplates: typeof import('./src/components/ui/domain/library/aExerciseTemplates.vue')['default']
     AppBadge: typeof import('./src/components/ui/base/AppBadge.vue')['default']
     AppButton: typeof import('./src/components/ui/base/AppButton.vue')['default']
     AppCard: typeof import('./src/components/ui/base/AppCard.vue')['default']
