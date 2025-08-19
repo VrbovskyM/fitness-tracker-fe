@@ -79,7 +79,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import LibraryTabs from '@/components/ui/domain/library/LibraryTabs.vue'
-import ExerciseTemplates from '@/components/ui/domain/library/ExerciseTemplates.vue'
 import Exercises from '@/components/ui/domain/library/Exercises.vue'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import { TemplateType, ExerciseType } from '@/components/ui/domain/library/LibraryEnum.ts'
