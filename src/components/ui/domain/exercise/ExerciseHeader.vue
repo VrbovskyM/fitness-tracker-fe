@@ -26,15 +26,30 @@
         "
       />
 
-      <div class="relative px-3 py-1.5">
+      <div class="relative px-3 pt-1">
         <!-- Name (Both) -->
-        <h3 class="text-sm font-semibold text-white">
+        <h3 class="text-sm truncate font-semibold text-white">
           {{ name || 'No name' }}
         </h3>
         <!-- Note (Exercise) -->
-        <p v-if="note" class="text-gray-400 text-xs">
-          {{ note }}
-        </p>
+        <div v-if="note" class="relative">
+          <p
+            class="text-gray-400 text-xs truncate w-60 cursor-pointer hover:text-gray-300 transition-colors"
+            @click.stop="showNoteTooltip = !showNoteTooltip"
+            :title="note"
+          >
+            {{ note }}
+          </p>
+
+          <!-- Small floating div below the note -->
+          <div
+            v-if="showNoteTooltip"
+            class="absolute top-full left-0 mt-1 bg-gray-800 text-white text-xs p-2 rounded shadow-lg max-w-xs z-10 break-words"
+            @click.stop="showNoteTooltip = false"
+          >
+            {{ note }}
+          </div>
+        </div>
         <!-- Description (ExerciseTemplate) -->
         <p v-if="description" class="text-gray-500 text-xs mt-1">
           {{ description }}
@@ -56,6 +71,11 @@
     <div v-if="$slots.action" class="flex-shrink-0" @click.stop>
       <slot name="action" />
     </div>
+    <div 
+      v-if="showNoteTooltip"
+      class="fixed inset-0 z-0"
+      @click="showNoteTooltip = false"
+    ></div>
   </div>
 </template>
 
@@ -81,7 +101,7 @@ const note = ref<string>('')
 const color = ref<string>('')
 const description = ref<string>('')
 const muscleGroups = ref<MuscleGroup[]>([])
-
+const showNoteTooltip = ref(false)
 const init = () => {
   const ex = props.exercise
 

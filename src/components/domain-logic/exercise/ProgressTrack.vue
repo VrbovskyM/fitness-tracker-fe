@@ -15,13 +15,13 @@
         <input
           v-if="editSet"
           v-model="localSetName"
-          class="flex-1 w-15 bg-gray-900/50 text-white text-xs font-medium px-2 py-1 rounded border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
+          class="flex-1 w-15 bg-gray-900/50 text-white text-sm font-medium px-2 py-1 rounded border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="Set name"
         />
 
         <!-- Display set name -->
-        <span v-else class="font-medium text-white text-xs truncate">{{ track.name }}</span>
+        <span v-else class="font-medium text-white text-sm truncate">{{ track.name }}</span>
       </div>
 
       <!-- Weight input -->
@@ -29,15 +29,15 @@
         <input
           type="number"
           v-model="localWeight"
-          class="w-20 bg-gray-900/50 text-white text-xs font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+          class="w-20 bg-gray-900/50 text-white text-sm font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="0"
           step="0.5"
         />
-        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-[10px]"
+        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"
           >Weight</label
         >
-        <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-500"
+        <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500"
           >kg</span
         >
       </div>
@@ -51,11 +51,11 @@
           type="number"
           v-model="localReps"
           inputmode="numeric"
-          class="w-10 bg-gray-900/50 text-white text-xs font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+          class="w-10 bg-gray-900/50 text-white text-sm font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="0"
         />
-        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-[10px]"
+        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"
           >Reps</label
         >
       </div>
@@ -80,7 +80,7 @@
       <input
         type="text"
         v-model="localNote"
-        class="w-full bg-gray-900/30 text-white text-xs px-2 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
+        class="w-full bg-gray-900/30 text-white text-sm px-2 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
         :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
         placeholder="Add note..."
       />

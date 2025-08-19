@@ -3,7 +3,7 @@
     <div class="flex bg-gray-800/60 rounded-lg p-1 border border-gray-700/30">
       <button
         @click="emit('tab-change', 'templates')"
-        class="flex-1 px-4 py-2 text-sm font-medium rounded-md transition-all"
+        class="flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-all"
         :class="
           props.activeTab === 'templates'
             ? 'bg-blue-500 text-white'
@@ -14,7 +14,7 @@
       </button>
       <button
         @click="emit('tab-change', 'workouts')"
-        class="flex-1 px-4 py-2 text-sm font-medium rounded-md transition-all"
+        class="flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-all"
         :class="
           props.activeTab === 'workouts'
             ? 'bg-blue-500 text-white'

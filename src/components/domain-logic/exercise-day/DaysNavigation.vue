@@ -1,6 +1,6 @@
 <template>
   <div class="bg-gray-900 border-b border-gray-700 shadow-sm">
-    <div class="pb-5">
+    <div class="pb-3">
       <!-- Horizontal scrollable days -->
       <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
         <DayPill v-for="day in props.days" :key="day.id" :day="day" />
@@ -9,7 +9,7 @@
         <button
           @click="modalStore.open('create-day')"
           :class="[
-            'flex-shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2',
+            'flex-shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2',
             getSecondaryButtonColors('green'),
           ]"
         >

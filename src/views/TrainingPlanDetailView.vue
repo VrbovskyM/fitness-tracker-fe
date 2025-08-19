@@ -4,7 +4,7 @@
     <DaysNavigation :days="exerciseDays" />
 
     <!-- Exercises List -->
-    <div class="overflow-y-auto flex-1 mt-5">
+    <div class="overflow-hidden flex-1 mt-5">
       <div v-if="exercises.length > 0 && activeDayId" class="space-y-5">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />

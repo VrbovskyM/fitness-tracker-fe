@@ -8,7 +8,7 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search exercises..."
-          class="w-full bg-gray-800/60 text-white text-sm px-4 py-3 pl-10 rounded-lg border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
+          class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-lg border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
         />
         <svg
           class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"
