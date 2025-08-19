@@ -15,14 +15,15 @@ export default defineConfig({
     tailwindcss(),
     vueDevTools(), // Vue DevTools plugin
     VitePWA({
-      injectRegister: 'auto',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'maskable-icon-512x512.png'],
       manifest: {
-        name: 'Fitness tracker',
-        short_name: 'Fitness tracker',
+        name: 'Track Gainz',
+        short_name: 'Track Gainz',
         description: 'A fitness tracker application',
         theme_color: '#131831ff',
+        start_url: '/',
+        display: 'standalone',
         icons: [
           {
             src: 'manifest-icon-192.maskable.png',
@@ -51,7 +52,7 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: false,
+        enabled: true,
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
