@@ -30,7 +30,7 @@
     <LibraryTabs :active-tab="activeTab" @tab-change="handleTabChange" />
 
     <!-- Template Filters (only shown when Templates tab is active) -->
-    <TemplateFilters
+    <TypeFilters
       :selected-type="selectedType"
       :types="activeTab === 'templates' ? Object.values(TemplateType) : Object.values(ExerciseType)"
       @type-filter-change="handleTypeFilter"
@@ -79,7 +79,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import LibraryTabs from '@/components/ui/domain/library/LibraryTabs.vue'
-import TemplateFilters from '@/components/ui/domain/library/TemplateFilters.vue'
 import ExerciseTemplates from '@/components/ui/domain/library/ExerciseTemplates.vue'
 import Exercises from '@/components/ui/domain/library/Exercises.vue'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'

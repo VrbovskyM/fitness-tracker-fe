@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { VitePWA } from 'vite-plugin-pwa'
+import AutoImport from 'unplugin-auto-import/vite'
+import Components from 'unplugin-vue-components/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -79,6 +81,44 @@ export default defineConfig({
         ],
       },
     }),
+    Components({
+  dts: true, // enabled by default if `typescript is installed
+}),
+    AutoImport({
+      // Enable TypeScript .d.ts generation
+      dts: true, // or './auto-imports.d.ts'
+      
+      // Auto-import Vue, Vue Router, and vue-i18n
+      imports: [
+        'vue',
+        'vue-router',
+        {
+          'vue-i18n': ['useI18n']
+        }
+      ],
+      
+      // Include Vue files for transformation  
+      include: [
+        /\.[tj]sx?$/,    // .ts, .tsx, .js, .jsx
+        /\.vue$/,        // .vue
+        /\.vue\?vue/,    // .vue
+      ],
+      
+      // Auto import your composables
+      dirs: [
+        './src/composables/**'
+      ],
+      
+      // Enable for Vite optimization
+      viteOptimizeDeps: true,
+      
+      // Generate ESLint config (recommended)
+      eslintrc: {
+        enabled: true,
+        filepath: './.eslintrc-auto-import.json',
+        globalsPropValue: true
+      }
+    })
   ],
   resolve: {
     alias: {

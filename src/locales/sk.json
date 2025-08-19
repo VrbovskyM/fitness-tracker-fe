@@ -1,0 +1,10 @@
+
+{
+  "templates": {
+    "type": {
+      "all": "Všetky šablóny",
+      "system": "Systémové šablóny",
+      "mine": "Moje šablóny"
+    }
+  }
+}

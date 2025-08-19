@@ -3,11 +3,8 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import pluginVue from 'eslint-plugin-vue'
 import pluginVitest from '@vitest/eslint-plugin'
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
-
-// To allow more languages other than `ts` in `.vue` files, uncomment the following lines:
-// import { configureVueProject } from '@vue/eslint-config-typescript'
-// configureVueProject({ scriptLangs: ['ts', 'tsx'] })
-// More info at https://github.com/vuejs/eslint-config-typescript/#advanced-setup
+// Import the auto-import globals
+import autoImportGlobals from './.eslintrc-auto-import.json' assert { type: 'json' }
 
 export default defineConfigWithVueTs(
   {
@@ -30,6 +27,20 @@ export default defineConfigWithVueTs(
     files: ['**/*.vue'],
     rules: {
       'vue/no-mutating-props': 'off',
+    },
+  },
+
+  // Add auto-import globals configuration
+  {
+    name: 'app/auto-import-globals',
+    languageOptions: {
+      globals: {
+        ...autoImportGlobals.globals,
+      },
+    },
+    rules: {
+      // Disable no-undef since TypeScript handles this
+      'no-undef': 'off',
     },
   },
   

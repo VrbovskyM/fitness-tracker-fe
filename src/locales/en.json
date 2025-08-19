@@ -1,0 +1,16 @@
+{
+  "library": {
+    "typeFilters":{
+      "template": {
+        "all": "All",
+        "system": "System",
+        "mine": "Mine"
+      },
+      "exercise": {
+        "all": "All",
+        "assigned": "In Training Plan",
+        "unassigned": "Standalone"
+      }
+    }
+  }
+}

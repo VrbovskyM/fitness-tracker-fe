@@ -71,20 +71,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, provide } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import draggable from 'vuedraggable'
-import TrainingPlanCard from '@/components/domain-logic/training-plan/TrainingPlanCard.vue'
-import ReorderHeader from '@/components/ui/interaction/ReorderHeader.vue'
-import CreateTrainingPlanForm from '@/components/forms/training-plan/CreateTrainingPlanForm.vue'
 import { PlusIcon } from '@/components/icons'
 import { useModalStore } from '@/stores/modalStore'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
-import EditExerciseDaysForm from '@/components/forms/exercise-day/EditExerciseDaysForm.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
-import EmptyState from '@/components/ui/feedback/EmptyState.vue'
-import TrainingPlanDelete from '@/components/domain-logic/training-plan/TrainingPlanDelete.vue'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
 // ===== COMPOSABLES & SERVICES =====
 const router = useRouter()
