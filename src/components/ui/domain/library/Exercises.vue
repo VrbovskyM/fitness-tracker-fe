@@ -7,7 +7,7 @@
         v-for="exercise in filteredExercises"
         :key="exercise.id"
         class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg border border-gray-700/30 hover:border-gray-600/50 hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
-        @click="$emit('exercise-selected', exercise)"
+        @click="selectExercise(exercise)"
       >
         <div class="flex items-center gap-3 p-2">
           <!-- Exercise Image -->
@@ -39,11 +39,11 @@
             <!-- Training Plan Info (if assigned) -->
             <div v-if="exercise.exerciseDayId" class="mb-2">
               <p class="text-[11px] text-gray-400 flex items-center gap-1">
-                <span class="text-blue-300 font-medium">{{ exercise.trainingPlanName || 'Unnamed Plan' }}</span>
+                <span class="text-blue-300 font-medium">{{ exercise.trainingPlanName || 'training_plan_PH' }}</span>
                 <svg class="w-2.5 h-2.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path>
                 </svg>
-                <span class="text-gray-300">{{ exercise.exerciseDayIdName || 'Unnamed Day' }}</span>
+                <span class="text-gray-300">{{ exercise.exerciseDayIdName || 'exercise_day_PH' }}</span>
               </p>
             </div>
             <div v-else class="mb-2">
@@ -87,6 +87,12 @@
     :description="typeFilter === LibraryEnum.All ? 'Create your first exercise to get started' : typeFilter === LibraryEnum.Assigned ? 'Add exercises to your training plans' : 'Create exercises outside of training plans'"
   />
 </div>
+
+<CreateEditExerciseForm
+  :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
+  :exercise="editingExercise"
+  @push-exercise="pushExercise"
+  />
 </template>
 
 <script setup lang="ts">
@@ -98,17 +104,16 @@ import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import LightBulb from '@/components/icons/LightBulb.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import { useModalStore } from '@/stores/modalStore'
+
 const exerciseService = new ExerciseService()
+const modalStore = useModalStore()
 onMounted(async () => {
   exercises.value = await exerciseService.getAll()
   console.log('Exercises component mounted', exercises.value)
 })
 
 defineOptions({ name: 'ExercisesList' })
-
-const emit = defineEmits<{
-  'exercise-selected': [Exercise]
-}>()
 
 const props = defineProps<{ 
   searchQuery?: string 
@@ -118,9 +123,14 @@ const props = defineProps<{
 
 // Filter state
 const exercises = ref<Exercise[]>([])
-
+const editingExercise = ref<Exercise | null>(null)
 // Filtered exercises based on search and filter
 const filteredExercises = computed(() => {
+  console.log('Filtering exercises with:', {
+    searchQuery: props.searchQuery,
+    typeFilter: props.typeFilter,
+    muscleGroupFilters: props.muscleGroupFilters
+  })
   let filtered = exercises.value
 
   // Apply assignment filter
@@ -151,6 +161,22 @@ const filteredExercises = computed(() => {
 
   return filtered
 })
+
+function pushExercise(exercise: Exercise) {
+  const index = exercises.value.findIndex(e => e.id === exercise.id)
+  if (index !== -1) {
+    exercises.value[index] = exercise
+    console.log('Exercise updated:', exercise)
+  } else {
+    exercises.value.push(exercise)
+    console.log('Exercise pushed:', exercise)
+  }
+}
+
+function selectExercise(exercise: Exercise) {
+  editingExercise.value = exercise
+  modalStore.open('create-edit-exercise')
+}
 
 function formatDate(date: Date): string {
   const now = new Date()

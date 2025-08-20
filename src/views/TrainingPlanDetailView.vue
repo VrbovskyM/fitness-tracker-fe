@@ -92,7 +92,6 @@ import AppButton from '@/components/ui/base/AppButton.vue'
 import { handleAsync } from '@/utils/handleAsync'
 import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
-import { remove } from 'dexie'
 
 // Define props to handle router params
 defineProps<{

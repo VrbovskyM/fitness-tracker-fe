@@ -3,7 +3,6 @@ import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
 import { db } from '@/db/dexie'
 import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
-import Dexie from 'dexie'
 import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateRepository'
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 

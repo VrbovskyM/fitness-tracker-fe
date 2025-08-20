@@ -4,7 +4,7 @@ import TrainingPlanDetailView from '@/views/TrainingPlanDetailView.vue'
 import TrainingPlansView from '@/views/TrainingPlansView.vue'
 import LogsView from '@/views/LogsView.vue'
 import LibraryView from '@/views/LibraryView.vue'
-
+import ExerciseTemplateView from '@/views/ExerciseTemplateView.vue'
 
 const routes = [
   {
@@ -54,6 +54,18 @@ const routes = [
           title: 'Workout',
           subtitle: 'your workout',
           showBottomNav: false,
+          showBack: true
+        }
+      },
+      {
+        path: 'exercise-template/:id',
+        name: 'ExerciseTemplateDetail',
+        component: ExerciseTemplateView,
+        props: true,
+        meta: {
+          title: 'Exercise Template',
+          subtitle: 'your workout',
+          showBottomNav: true,
           showBack: true
         }
       }
