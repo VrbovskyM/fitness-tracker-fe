@@ -40,7 +40,7 @@
     >
       <div
         v-if="showSets && exercise.progressTracks && exercise.progressTracks.length > 0"
-        class="bg-gray-900/50 rounded-lg overflow-hidden"
+        class="bg-gray-900/50 rounded-lg"
       >
         <div class="space-y-2">
           <ProgressTrack
@@ -99,7 +99,7 @@ const handleDeleteExercise = async () => {
   await handleAsync(
     async () => {
       const exerciseService = new ExerciseService()
-      await exerciseService.deleteFullCascade(props.exercise.id)
+      await exerciseService.deleteFullCascadeByExerciseDayId(props.exercise.id)
       emit('remove')
     },
     {

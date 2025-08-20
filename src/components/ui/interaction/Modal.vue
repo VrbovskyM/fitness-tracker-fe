@@ -4,20 +4,20 @@
       <!-- Modal Background -->
       <div
         v-if="isOpen"
-        class="fixed inset-0 flex items-center justify-center z-40 w-full h-full overflow-hidden backdrop-blur-sm"
+        class="fixed inset-0 flex items-center justify-center z-40 backdrop-blur-sm"
         style="background: rgba(0, 0, 0, 0.5)"
         @click.self="close"
       >
-        <!-- Inner Modal -->
+        <!-- Inner Modal - Fullscreen -->
         <div
-          class="relative z-50 text-white max-h-[90%] overflow-auto rounded-lg shadow-lg box-border"
-          :class="[modalClass, fullScreen ? 'bg-gray-900' : 'bg-gray-800']"
+          v-if="fullScreen"
+          class="relative z-50 text-white bg-gray-900 w-full h-full flex flex-col"
+          :class="modalClass"
           @click.stop
         >
-          <!-- Header - Modern design for fullscreen, simple for regular -->
+          <!-- Fullscreen Header -->
           <div
-            v-if="fullScreen"
-            class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md border-b border-gray-700/30 sticky top-0 z-20"
+            class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md border-b border-gray-700/30 flex-shrink-0"
           >
             <div class="px-4 py-3">
               <div class="flex items-center gap-3">
@@ -38,7 +38,7 @@
                       {{ props.title }}
                     </h2>
                   </div>
-                  
+
                   <!-- Subtitle -->
                   <p v-if="props.subtitle" class="text-gray-400 text-sm mt-0.5 ml-3.5 truncate">
                     {{ props.subtitle }}
@@ -53,11 +53,21 @@
             </div>
           </div>
 
-          <!-- Simple header for regular modals -->
-          <div
-            v-else
-            class="flex p-2 justify-end"
-          >
+          <!-- Fullscreen Content -->
+          <div class="flex-1 min-h-0 overflow-auto pb-5">
+            <slot />
+          </div>
+        </div>
+
+        <!-- Inner Modal - Regular -->
+        <div
+          v-else
+          class="relative z-50 text-white bg-gray-800 max-h-[90%] overflow-auto rounded-lg shadow-lg box-border"
+          :class="modalClass"
+          @click.stop
+        >
+          <!-- Regular Header -->
+          <div class="flex p-2 justify-end">
             <button
               @click="close"
               class="text-gray-400 hover:text-white transition-colors rounded-lg p-1 hover:bg-gray-700/50"
@@ -67,8 +77,8 @@
             </button>
           </div>
 
-          <!-- Modal Content -->
-          <div class="pb-5" :class="fullScreen ? '' : 'px-5'">
+          <!-- Regular Content -->
+          <div class="pb-5 px-5">
             <slot />
           </div>
         </div>
@@ -106,12 +116,36 @@ function handleEscape(event: KeyboardEvent) {
   }
 }
 
+import { watch } from 'vue'
+
+let previousBodyOverflow: string | null = null
+let previousBodyPaddingRight: string | null = null
+
 onMounted(() => {
   document.addEventListener('keydown', handleEscape)
+  watch(
+    isOpen,
+    (open) => {
+      if (open) {
+        previousBodyOverflow = document.body.style.overflow
+        previousBodyPaddingRight = document.body.style.paddingRight
+        document.body.style.overflow = 'hidden'
+        document.body.style.paddingRight = '0px'
+      } else {
+        if (previousBodyOverflow !== null) document.body.style.overflow = previousBodyOverflow
+        if (previousBodyPaddingRight !== null)
+          document.body.style.paddingRight = previousBodyPaddingRight
+      }
+    },
+    { immediate: true },
+  )
 })
 
 onUnmounted(() => {
   document.removeEventListener('keydown', handleEscape)
+  // Restore body scroll when modal is destroyed
+  if (previousBodyOverflow !== null) document.body.style.overflow = previousBodyOverflow
+  if (previousBodyPaddingRight !== null) document.body.style.paddingRight = previousBodyPaddingRight
 })
 </script>
 

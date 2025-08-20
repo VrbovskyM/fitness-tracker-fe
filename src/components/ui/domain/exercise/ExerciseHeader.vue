@@ -1,7 +1,7 @@
 <template>
   <div
     class="flex gap-4 items-start"
-    :class="{ 'cursor-pointer hover:bg-white/5 rounded-lg transition-colors ': clickable }"
+    :class="{ 'cursor-pointer rounded-lg transition-colors ': clickable }"
     @click="handleClick"
   >
     <!-- Exercise Image -->

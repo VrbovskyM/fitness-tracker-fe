@@ -1,6 +1,6 @@
 <template>
-    <div class="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 z-30 mt-4">
-        <div class="flex items-center justify-around py-2 px-4 max-w-md mx-auto">
+    <div class=" mb-0 fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 z-30 mt-4">
+        <div class="flex items-center justify-around py-2 px-4 max-w-2xl mx-auto">
             <!-- My Training Plans -->
             <router-link to="/training-plans" class="p-2 rounded-lg transition-colors"
                 :class="isActiveRoute('/training-plans') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'">

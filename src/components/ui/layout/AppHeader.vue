@@ -1,9 +1,12 @@
 <template>
   <header
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md text-white border-b border-gray-700/30 sticky top-0 z-20 transition-all duration-300"
-    :class="[{ 'shadow-lg shadow-black/30': isScrolled }, isScrolled ? 'mb-2' : 'mb-4']"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md text-white border-b border-gray-700/30 fixed top-0 left-0 right-0 z-20 transition-all duration-400"
+    :class="{ 'shadow-lg shadow-black/30': isScrolled }"
   >
-    <div class="px-4 transition-all duration-300" :class="isScrolled ? 'py-3' : 'py-4'">
+    <div
+      class="max-w-2xl mx-auto px-4 transition-all duration-300"
+      :class="isScrolled ? 'py-3' : 'py-4'"
+    >
       <!-- Content with compact design -->
       <div class="flex items-center gap-3">
         <!-- Back button -->
@@ -20,13 +23,13 @@
           <!-- Title -->
           <div class="flex items-center gap-2">
             <h1
-              class="font-semibold tracking-tight ml-3.5  transition-all duration-300 text-white truncate"
+              class="font-semibold tracking-tight ml-3.5 transition-all duration-300 text-white truncate"
               :class="isScrolled ? 'text-base' : 'text-lg'"
             >
               {{ title }}
             </h1>
           </div>
-          
+
           <!-- Subtitle -->
           <p
             v-if="subtitle && !isScrolled"
@@ -48,12 +51,15 @@
       <div class="h-full bg-gradient-to-r from-blue-400 to-blue-500 w-full"></div>
     </div>
   </header>
+
+  <!-- Spacer to prevent content from going under fixed header -->
+  <div
+    class="transition-all duration-400"
+    :class="isScrolled ? 'h-[76px] mb-2' : 'h-[88px] mb-4'"
+  ></div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { BackIcon } from '@/components/icons'
 
 interface Props {
   title: string
@@ -67,6 +73,8 @@ defineSlots<{
   actions(): any
 }>()
 
+defineEmits(['back'])
+
 const router = useRouter()
 
 const handleBack = () => {
@@ -78,32 +86,41 @@ const handleBack = () => {
 }
 
 const isScrolled = ref(false)
-let scrollTimeout: number | null = null
+let ticking = false
 
 const handleScroll = () => {
-  // Clear previous timeout to debounce
-  if (scrollTimeout) {
-    clearTimeout(scrollTimeout)
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY
+      const threshold = 21 // Higher threshold for more stability
+
+      // Add hysteresis - different thresholds for scrolling up vs down
+      const currentState = isScrolled.value
+      let shouldBeScrolled = currentState
+
+      if (!currentState && scrollY > threshold) {
+        // Scrolling down past threshold
+        shouldBeScrolled = true
+      } else if (currentState && scrollY < threshold - 20) {
+        // Scrolling up with some buffer (hysteresis)
+        shouldBeScrolled = false
+      }
+
+      if (isScrolled.value !== shouldBeScrolled) {
+        isScrolled.value = shouldBeScrolled
+      }
+
+      ticking = false
+    })
+    ticking = true
   }
-
-  // Add small threshold to prevent twitching on very slow scrolls
-  const scrollY = window.scrollY
-  const threshold = 5
-
-  scrollTimeout = setTimeout(() => {
-    isScrolled.value = scrollY > threshold
-  }, 10) // Small delay to smooth out rapid scroll events
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
+  window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
-  // Clean up timeout on unmount
-  if (scrollTimeout) {
-    clearTimeout(scrollTimeout)
-  }
 })
 </script>

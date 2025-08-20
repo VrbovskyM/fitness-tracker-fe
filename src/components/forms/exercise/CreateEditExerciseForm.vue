@@ -6,9 +6,9 @@
     :subtitle="
       props.exercise ? `Editing: ${props.exercise?.exerciseTemplate?.name ?? 'No name'}` : ''
     "
-    modal-class="w-screen h-screen max-w-none max-h-none m-0 rounded-none"
+    modal-class="w-screen max-w-none max-h-none m-0 rounded-none"
   >
-    <div class="h-screen flex flex-col bg-gray-900">
+    <div class="flex flex-col bg-gray-900">
       <!-- Clean Header -->
       <div class="p-4">
         <div class="flex items-center gap-3">

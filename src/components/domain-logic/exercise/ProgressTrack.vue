@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30  rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50"
   >
     <!-- Main content in single row -->
     <div class="flex items-center gap-2 mb-1.5">
@@ -29,12 +29,12 @@
         <input
           type="number"
           v-model="localWeight"
-          class="w-20 bg-gray-900/50 text-white text-sm font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+          class="w-22 bg-gray-900/50 text-white text-md font-medium pl-1 pr-4 py-1 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="0"
-          step="0.5"
+          @focus="($event.target as HTMLInputElement)?.select()"
         />
-        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"
+        <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
           >Weight</label
         >
         <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500"
@@ -43,7 +43,7 @@
       </div>
 
       <!-- Multiplication dot -->
-      <div class="w-0.5 h-0.5 bg-gray-500 rounded-full"></div>
+      <div class="w-1 h-1 bg-gray-500 rounded-full"></div>
 
       <!-- Reps input -->
       <div class="relative">
@@ -51,11 +51,12 @@
           type="number"
           v-model="localReps"
           inputmode="numeric"
-          class="w-10 bg-gray-900/50 text-white text-sm font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+          class="w-16 bg-gray-900/50 text-white text-sm font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="0"
+          @focus="($event.target as HTMLInputElement)?.select()"
         />
-        <label class="absolute -top-2 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"
+        <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"
           >Reps</label
         >
       </div>

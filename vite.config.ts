@@ -27,7 +27,7 @@ export default defineConfig({
         name: 'Track Gainz',
         short_name: 'Track Gainz',
         description: 'A fitness tracker application',
-        theme_color: '#131831ff',
+        theme_color: '#111827',
         background_color: '#ffffff',
         orientation: 'portrait',
         start_url: '/',

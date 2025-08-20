@@ -4,7 +4,7 @@
         <AppHeader :title="headerTitle" :subtitle="headerSubtitle" :show-back="showBackButton" @back="handleBack" />
 
         <!-- Main Content Area with bottom padding for nav -->
-        <main class="px-4 pb-16">
+        <main class="px-4 pb-16 max-w-2xl mx-auto">
             <router-view />
         </main>
 
