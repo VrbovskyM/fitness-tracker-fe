@@ -49,16 +49,6 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
     })
   }
 
-  async delete(id: number): Promise<boolean> {
-    return await db.transaction('rw', db.trainingPlans, async () => {
-      const exists = await db.trainingPlans.get(id)
-      if (!exists) return false
-
-      await db.trainingPlans.delete(id)
-      return true
-    })
-  }
-
   // Aggregate methods that handle nested data fetching
   async getAllWithAll(): Promise<TrainingPlan[]> {
     const plans = await db.trainingPlans.toArray()
@@ -123,6 +113,20 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
     return plan
   }
 
+  async getAllWithExerciseDays(): Promise<TrainingPlan[]> {
+    const plans = await db.trainingPlans.toArray()
+
+    for (const plan of plans) {
+      // Fetch exercise days for this training plan
+      const exerciseDays = await db.exerciseDays.where('trainingPlanId').equals(plan.id).toArray()
+
+      plan.exerciseDays = exerciseDays.length > 0 ? exerciseDays : []
+      plan.exerciseDays.sort((a, b) => (a.order || 0) - (b.order || 0))
+    }
+
+    return plans
+  }
+
   async deleteFullCascade(id: number): Promise<boolean> {
     const exerciseDaysRepo = new DexieExerciseDayRepository()
 
@@ -139,7 +143,7 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
 
   async deleteTillExerciseDayCascade(id: number): Promise<boolean> {
     const exerciseDaysRepo = new DexieExerciseDayRepository()
-    return await db.transaction('rw', db.trainingPlans, db.exerciseDays, async () => {
+    return await db.transaction('rw', db.trainingPlans, db.exerciseDays, db.exercises, async () => {
       const exists = await db.trainingPlans.get(id)
       if (!exists) return false
 

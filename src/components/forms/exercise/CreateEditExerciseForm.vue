@@ -35,6 +35,137 @@
 
       <!-- Content -->
       <div class="px-4 py-4 flex-1 space-y-4">
+        <!-- Training Plan & Exercise Day Selection -->
+        <!-- Training Plan & Exercise Day Selection -->
+        <div class="mb-4">
+          <!-- Toggle Header -->
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
+              <label class="text-sm font-medium text-white">Exercise Assignment</label>
+            </div>
+
+            <!-- Simple Toggle Switch -->
+            <button
+              @click="assignToggle = !assignToggle"
+              class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-gray-800"
+              :class="assignToggle ? 'bg-purple-500' : 'bg-gray-600'"
+            >
+              <span
+                class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                :class="assignToggle ? 'translate-x-5' : 'translate-x-1'"
+              ></span>
+            </button>
+          </div>
+
+          <!-- Assignment Fields (shown when toggle is on) -->
+          <div
+            v-show="assignToggle"
+            class="space-y-2 transition-all duration-200"
+            :class="assignToggle ? 'opacity-100' : 'opacity-0'"
+          >
+            <div class="h-10 flex gap-2 text-sm">
+              <div class="flex-1 relative">
+                <select
+                  v-model="selectedTrainingPlan"
+                  @change="selectedExerciseDay = null"
+                  class="w-full bg-gray-900/30 text-white px-3 py-1.5 rounded-lg border border-gray-600/30 focus:border-purple-400 focus:outline-none text-sm transition-all appearance-none cursor-pointer"
+                >
+                  <option :value="null" class="bg-gray-800 text-white">
+                    Select training plan...
+                  </option>
+                  <option
+                    v-for="plan in trainingPlans"
+                    :key="plan.id"
+                    :value="plan"
+                    class="rounded-md bg-gray-800 text-white"
+                  >
+                    {{ plan.name }}
+                  </option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                  <svg
+                    class="w-4 h-4 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    ></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="flex-1 relative">
+                <select
+                  v-model="selectedExerciseDay"
+                  :disabled="!selectedTrainingPlan"
+                  class="w-full bg-gray-900/30 text-white px-3 py-1.5 rounded-lg border transition-all appearance-none cursor-pointer"
+                  :class="
+                    !selectedTrainingPlan
+                      ? 'border-gray-600/30 opacity-50 cursor-not-allowed'
+                      : 'border-gray-600/30 focus:border-purple-400 focus:outline-none'
+                  "
+                >
+                  <option :value="null" class="bg-gray-800 text-white">
+                    {{ !selectedTrainingPlan ? 'Select plan first...' : 'Select exercise day...' }}
+                  </option>
+                  <option
+                    v-for="day in selectedTrainingPlan?.exerciseDays"
+                    :key="day.id"
+                    :value="day"
+                    class="bg-gray-800 text-white"
+                  >
+                    {{ day.name }}
+                  </option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                  <svg
+                    class="w-4 h-4 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    ></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation Message -->
+            <div
+              v-if="assignToggle && selectedTrainingPlan && !selectedExerciseDay"
+              class="text-xs text-amber-400 flex items-center gap-1 mt-1"
+            >
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              Please select an exercise day to complete the assignment
+            </div>
+          </div>
+
+          <!-- Unassigned Status (shown when toggle is off) -->
+          <div
+            v-show="!assignToggle"
+            class="h-10 text-xs text-gray-400 bg-gray-800/30 px-3 py-1.5 rounded-lg border border-gray-600/20 flex items-center"
+          >
+            This exercise won't be assigned to any training plan. Can be assigned later.
+          </div>
+        </div>
+
         <!-- Exercise Header -->
         <ExerciseHeader :exercise="currentExercise as Exercise" />
 
@@ -103,7 +234,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { handleAsync } from '@/utils/handleAsync'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
@@ -113,12 +243,12 @@ import { useModalStore } from '@/stores/modalStore.ts'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import { useDaySelection } from '@/composables/useDaySelection.ts'
 import { useFlashStore } from '@/stores/flashStore.ts'
-import ExerciseSearch from '@/components/ui/domain/exercise/ExerciseSearch.vue'
-import FormTextArea from '@/components/ui/form/FormTextArea.vue'
-import ExerciseHeader from '@/components/ui/domain/exercise/ExerciseHeader.vue'
-import ProgressTrack from '@/components/domain-logic/exercise/ProgressTrack.vue'
-import EmptyState from '@/components/ui/feedback/EmptyState.vue'
-import AppButton from '@/components/ui/base/AppButton.vue'
+import { TrainingPlanService } from '@/services/TrainingPlanService'
+import type { TrainingPlan } from '@/models/TrainingPlanModel'
+import type { ExerciseDay } from '@/models/ExerciseDayModel'
+import { ExerciseDayService } from '@/services/ExerciseDayService'
+const trainingPlanService = new TrainingPlanService()
+const exerciseDayService = new ExerciseDayService()
 interface Props {
   exercise?: Exercise | null
 }
@@ -129,6 +259,7 @@ interface Emits {
 const emit = defineEmits<Emits>()
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
+const route = useRoute()
 const { activeDayId } = useDaySelection()
 // State
 const currentExercise = ref<Partial<Exercise>>(
@@ -139,12 +270,26 @@ const currentExercise = ref<Partial<Exercise>>(
     progressTracks: [],
   },
 )
-
+const trainingPlans = ref<TrainingPlan[]>([])
+const selectedTrainingPlan = ref<TrainingPlan | null>(null)
+const selectedExerciseDay = ref<ExerciseDay | null>(null)
+const assignToggle = ref(true)
 const handleSave = async (): Promise<void> => {
   if (!currentExercise.value?.exerciseTemplate) {
     flashStore.error('Please select an exercise first.')
     return
   }
+
+  if (assignToggle.value) {
+    if (!selectedTrainingPlan.value && !selectedExerciseDay.value) {
+      flashStore.error('Please select a training plan and an exercise day.')
+      return
+    }
+    if (selectedTrainingPlan.value && !selectedExerciseDay.value) {
+      flashStore.error('Please select an exercise day within the selected training plan.')
+      return
+    }
+  } else selectedExerciseDay.value = null
 
   await handleAsync(
     async () => {
@@ -152,13 +297,13 @@ const handleSave = async (): Promise<void> => {
       let savedExercise: Exercise
 
       if (!props.exercise) {
-        const currentExerciseCount = activeDayId.value
-          ? await exerciseService.getCountByExerciseDayId(activeDayId.value)
-          : 0
+        const currentExerciseCount = selectedExerciseDay.value?.id
+          ? await exerciseService.getCountByExerciseDayId(selectedExerciseDay.value.id)
+          : 999
         const newExercise = {
           exerciseTemplateId: currentExercise.value.exerciseTemplate!.id,
           exerciseTemplate: currentExercise.value.exerciseTemplate,
-          exerciseDayId: activeDayId.value ?? undefined,
+          exerciseDayId: selectedExerciseDay.value?.id ?? undefined,
           order: currentExerciseCount + 1,
           color: undefined,
           note: currentExercise.value.note || '',
@@ -166,6 +311,7 @@ const handleSave = async (): Promise<void> => {
         }
         savedExercise = await exerciseService.create(newExercise)
       } else {
+        currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
         await exerciseService.update(currentExercise.value)
         savedExercise = currentExercise.value as Exercise
       }
@@ -221,9 +367,8 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
   }
 }
 
-import { watch } from 'vue'
-
 const resetCurrentExercise = () => {
+  prefillSelects()
   if (props.exercise) {
     // Editing existing exercise - create deep copy
     currentExercise.value = {
@@ -245,6 +390,51 @@ const resetCurrentExercise = () => {
   }
 }
 
+const prefillSelects = async () => {
+  trainingPlans.value = await trainingPlanService.getAllWithExerciseDays()
+  assignToggle.value = true
+  selectedExerciseDay.value = null
+  selectedTrainingPlan.value = null
+
+  // Editing exercise inside plan
+  if (props.exercise) {
+    if (props.exercise.exerciseDayId) {
+      // Get the exercise day to extract the id and trainingPlanId
+      const exerciseDay = await exerciseDayService.get(props.exercise.exerciseDayId)
+      if (exerciseDay) {
+        // Find the plan in the loaded trainingPlans
+        selectedTrainingPlan.value =
+          trainingPlans.value.find((plan) => plan.id === exerciseDay.trainingPlanId) || null
+        // Find the day in the plan's exerciseDays
+        selectedExerciseDay.value =
+          selectedTrainingPlan.value?.exerciseDays?.find((day) => day.id === exerciseDay.id) || null
+      } else {
+        selectedTrainingPlan.value = null
+        selectedExerciseDay.value = null
+      }
+    }
+    return
+  }
+
+  // Editing orphaned exercise from library (no plan selected)
+  if (!route.params.id || !route.path.includes('training-plan')) {
+    return
+  }
+
+  // Is creating new exercise inside plan
+  const foundPlan = trainingPlans.value.find((plan) => plan.id === Number(route.params.id)) || null
+  if (foundPlan) {
+    selectedTrainingPlan.value = foundPlan
+    selectedExerciseDay.value =
+      foundPlan.exerciseDays?.find((day) => day.id === activeDayId.value) || null
+    if (selectedExerciseDay.value) {
+      return
+    }
+  }
+  selectedExerciseDay.value = null
+  selectedTrainingPlan.value = null
+}
+
 // Watch props changes (for switching between edit/create)
 watch(
   () => props.exercise,
@@ -263,4 +453,8 @@ watch(
     }
   },
 )
+
+/* onMounted(async () => {
+  trainingPlans.value = await trainingPlanService.getAllWithExerciseDays()
+}) */
 </script>

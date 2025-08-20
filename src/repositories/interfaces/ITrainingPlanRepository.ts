@@ -6,4 +6,5 @@ export interface ITrainingPlanRepository extends IBaseRepository<TrainingPlan> {
   getAllWithAll(): Promise<TrainingPlan[]>
   deleteFullCascade(id: number): Promise<boolean>
   deleteTillExerciseDayCascade(id: number): Promise<boolean>
+  getAllWithExerciseDays(): Promise<TrainingPlan[]>
 }

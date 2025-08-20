@@ -4,11 +4,23 @@ import type { IProgressTrackRepository } from '@/repositories/interfaces/IProgre
 import { db } from '@/db/dexie'
 
 export class DexieProgressTrackRepository implements IProgressTrackRepository {
+
   async add(item: Partial<ProgressTrack>): Promise<string | number | undefined> {
-    return await db.transaction('rw', db.progressTracks, async () => {
-      // Implement your add logic here
-      // For now, just return undefined for compatibility
-      return undefined
+    return await db.transaction('rw', db.progressTracks, db.progressData, async () => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { progressData, id: tempId, ...trackData } = item
+      const trackId = await db.progressTracks.add(trackData as Omit<ProgressTrack, 'id'>)
+
+      if (progressData && progressData.length > 0) {
+        for (const data of progressData) {
+          await this.addData({
+            ...data,
+            progressTrackId: trackId,
+          })
+        }
+      }
+
+      return trackId
     })
   }
 

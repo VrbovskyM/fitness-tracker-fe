@@ -11,7 +11,7 @@
         <!-- Inner Modal - Fullscreen -->
         <div
           v-if="fullScreen"
-          class="relative z-50 text-white bg-gray-900 w-full h-full flex flex-col"
+          class=" relative z-50 text-white bg-gray-900 h-full flex flex-col"
           :class="modalClass"
           @click.stop
         >
@@ -54,7 +54,7 @@
           </div>
 
           <!-- Fullscreen Content -->
-          <div class="flex-1 min-h-0 overflow-auto pb-5">
+          <div class=" flex-1 min-h-0 overflow-auto pb-5">
             <slot />
           </div>
         </div>

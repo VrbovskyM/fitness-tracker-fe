@@ -99,7 +99,7 @@ const handleDeleteExercise = async () => {
   await handleAsync(
     async () => {
       const exerciseService = new ExerciseService()
-      await exerciseService.deleteFullCascadeByExerciseDayId(props.exercise.id)
+      await exerciseService.delete(props.exercise.id)
       emit('remove')
     },
     {

@@ -69,9 +69,11 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
 
   async delete(id: number): Promise<boolean> {
     return await db.transaction('rw', db.exerciseDays, async () => {
+      const exerciseRepo = new DexieExerciseRepository()
       const exists = await db.exerciseDays.get(id)
       if (!exists) return false
       await db.exerciseDays.delete(id)
+      await exerciseRepo.undefineExerciseDayId(id)
       return true
     })
   }
@@ -128,7 +130,12 @@ export class DexieExerciseDayRepository implements IExerciseDayRepository {
   }
 
   async deleteByTrainingPlanId(trainingPlanId: number): Promise<boolean> {
-    return await db.transaction('rw', db.exerciseDays, async () => {
+    return await db.transaction('rw', db.exerciseDays, db.exercises, async () => {
+      const exerciseRepo = new DexieExerciseRepository()
+      const days = await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).toArray()
+      for (const day of days) {
+        exerciseRepo.undefineExerciseDayId(day.id)
+      }
       await db.exerciseDays.where('trainingPlanId').equals(trainingPlanId).delete()
 
       return true

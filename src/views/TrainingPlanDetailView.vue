@@ -92,6 +92,7 @@ import AppButton from '@/components/ui/base/AppButton.vue'
 import { handleAsync } from '@/utils/handleAsync'
 import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
+import { remove } from 'dexie'
 
 // Define props to handle router params
 defineProps<{
@@ -194,7 +195,7 @@ const fetchTrainingPlan = async () => {
     {
       loading,
       errorMessage: 'Failed to load training plan',
-    }
+    },
   )
 }
 
@@ -209,22 +210,50 @@ onMounted(async () => {
 
 // Update UI
 const pushExercise = (exercise: Exercise) => {
-  if (!trainingPlan.value) return
+  // Early returns for invalid state
+  if (!trainingPlan.value?.exerciseDays) return
+  
+  const selectedDay = trainingPlan.value.exerciseDays.find(
+    (day) => day.id === exercise.exerciseDayId
+  )
+  if (!selectedDay){
+    removeExerciseFromActiveDay(exercise.id)
+    return
+  }
 
-  const selectedDay = trainingPlan.value.exerciseDays?.find((day) => day.id === activeDayId.value)
-  if (!selectedDay) return
+  // Ensure exercises array exists
+  selectedDay.exercises ??= []
+  
+  const existingExerciseIndex = selectedDay.exercises.findIndex(
+    (ex) => ex.id === exercise.id
+  )
+  const isReassigningToNewDay = existingExerciseIndex === -1 && editingExercise.value
+  
+  if (isReassigningToNewDay) {
+    // Move exercise from active day to selected day
+    selectedDay.exercises.push(exercise)
+    removeExerciseFromActiveDay(exercise.id)
+    return
+  }
 
   if (editingExercise.value) {
-    const exerciseIndex = selectedDay.exercises!.findIndex(
-      (ex) => ex.id === editingExercise.value!.id,
-    )
-    selectedDay.exercises![exerciseIndex] = exercise
+    // Update existing exercise in place
+    selectedDay.exercises[existingExerciseIndex] = exercise
     editingExercise.value = null
   } else {
-    if (!selectedDay.exercises) {
-      selectedDay.exercises = []
-    }
+    // Add new exercise
     selectedDay.exercises.push(exercise)
+  }
+}
+
+const removeExerciseFromActiveDay = (exerciseId: number) => {
+  const activeDay = trainingPlan.value?.exerciseDays?.find(
+    (day) => day.id === activeDayId.value
+  )
+  if (activeDay?.exercises) {
+    activeDay.exercises = activeDay.exercises.filter(
+      (ex) => ex.id !== exerciseId
+    )
   }
 }
 

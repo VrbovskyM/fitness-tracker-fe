@@ -43,6 +43,10 @@ export class ExerciseService {
     return await this.repository.bulkUpdate(items)
   }
 
+  async delete(id: string | number): Promise<boolean> {
+    return await this.repository.delete(id)
+  }
+
   async deleteFullCascadeByExerciseDayId(exerciseDayId: string | number): Promise<boolean> {
     if (!exerciseDayId) {
       throw new Error('Invalid workout exercise ID')
@@ -61,10 +65,6 @@ export class ExerciseService {
   validateInput(data: any): boolean {
     if (!data) {
       throw new Error('Input data is required')
-    }
-
-    if (!data.exerciseDayId || data.exerciseDayId < 0) {
-      throw new Error('exerciseDayId must be a positive number')
     }
 
     if (!data.order || data.order < 0) {

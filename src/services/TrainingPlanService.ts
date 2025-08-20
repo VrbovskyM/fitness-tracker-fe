@@ -35,6 +35,11 @@ export class TrainingPlanService {
     return plans.sort((a, b) => a.order - b.order)
   }
 
+  async getAllWithExerciseDays(): Promise<TrainingPlan[]> {
+    const plans = await this.repository.getAllWithExerciseDays()
+    return plans.sort((a, b) => a.order - b.order)
+  }
+
   async update(data: Partial<TrainingPlan>): Promise<number> {
     return await this.repository.update(data)
   }
