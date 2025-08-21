@@ -5,12 +5,14 @@
       @click="showSearchMenu = true"
       class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-lg border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
       :placeholder="
-        props.editingExercise
-          ? `Current: ${props.editingExercise?.exerciseTemplate?.name}`
+        selectedExercise
+          ? `Selected: ${getExerciseTemplateData(selectedExercise)?.name}`
           : 'Search for exercise...'
       "
     />
-    <SearchIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+    <SearchIcon
+      className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+    />
 
     <!-- ExerciseTemplate Dropdown -->
     <div
@@ -120,7 +122,7 @@
           v-for="displayItem in filteredSystemExercises"
           :key="displayItem.id"
           :id="`form-exercise-item${displayItem.id}`"
-          @click="emits('selected-exercise', displayItem.originalItem), showSearchMenu = false"
+          @click="selectExercise(displayItem.originalItem)"
           class="flex items-center gap-3 p-2 hover:bg-gray-700/50 rounded-lg cursor-pointer transition-colors"
           :class="{ 'bg-blue-900/30': isItemSelected(displayItem) }"
         >
@@ -175,10 +177,11 @@ import { useTheme } from '@/composables/useTheme'
 import { onClickOutside } from '@vueuse/core'
 import { useModalStore } from '@/stores/modalStore'
 import type { MuscleGroup } from '@/models/MuscleGroupModel.ts'
-import {SearchIcon, PlusIcon, CheckIcon} from '@/components/icons/index.ts'
+import { SearchIcon, PlusIcon, CheckIcon } from '@/components/icons/index.ts'
 import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import CreateExerciseTemplateForm from '@/components/forms/exercise/CreateExerciseTemplateForm.vue'
 import { ExerciseService } from '@/services/ExerciseService'
+
 const props = defineProps<{
   editingExercise?: Exercise | null
 }>()
@@ -209,7 +212,7 @@ const selectedMuscleGroups = ref<number[]>([])
 const exercises = ref<Exercise[]>([])
 const exerciseTemplates = ref<ExerciseTemplate[]>([])
 const availableMuscles = ref<MuscleGroup[]>([])
-
+const selectedExercise = ref<ExerciseTemplate | Exercise | null>(null)
 const dropdownRef = ref<HTMLElement>()
 onClickOutside(dropdownRef, () => {
   showSearchMenu.value = false
@@ -253,7 +256,7 @@ const getDisplayItem = (item: ExerciseTemplate | Exercise): DisplayItem | null =
 
   // Get the appropriate description based on the search type
   let description = exerciseTemplateData.description
-  if (searchType.value === 'myWorkouts') {
+  if (!('exerciseTemplate' in item)) {
     // For my workouts, show the workout exercise note instead of template description
     const exercise = item as Exercise
     description = exercise.note || exerciseTemplateData.description
@@ -270,15 +273,14 @@ const getDisplayItem = (item: ExerciseTemplate | Exercise): DisplayItem | null =
   }
 }
 
-// Helper functions to extract exercise data from different types
 const getExerciseTemplateData = (item: ExerciseTemplate | Exercise): ExerciseTemplate | null => {
-  if (searchType.value === 'exerciseLibrary') {
-    return item as ExerciseTemplate
-  } else {
+  if(!item) return null
+  if ('exerciseTemplate' in item) {
     return (item as Exercise).exerciseTemplate || null
+  } else {
+    return item as ExerciseTemplate
   }
 }
-
 const showExerciseTemplates = () => {
   searchType.value = 'exerciseLibrary'
   clearMuscleGroupFilters()
@@ -306,20 +308,34 @@ const isMuscleGroupSelected = (muscleId: number) => {
   return selectedMuscleGroups.value.includes(muscleId)
 }
 
-// Helper to check if an item is currently selected
 const isItemSelected = (displayItem: DisplayItem) => {
-  if (searchType.value === 'exerciseLibrary') {
-    return displayItem.originalItem.id === props.editingExercise?.exerciseTemplate?.id
-    // For exercise library, compare exercise IDs directly
-  } else {
-    // For my workouts, compare the exercise template IDs
-    const exercise = displayItem.originalItem as Exercise
-    return exercise?.id === props.editingExercise?.id
+  // Only check ExerciseTemplate Library for highlighting
+  if ('exerciseTemplate' in displayItem.originalItem) {
+    return
   }
+  // For my workouts, compare the exercise template IDs
+  const exercise = displayItem.originalItem as ExerciseTemplate
+  const selExercise = getExerciseTemplateData(selectedExercise.value as Exercise)
+  return exercise?.id === selExercise?.id
 }
 
 function pushExerciseTemplate(customTemplate: ExerciseTemplate) {
   exerciseTemplates.value.push(customTemplate)
   emits('selected-exercise', customTemplate)
 }
+
+function selectExercise(exercise: ExerciseTemplate | Exercise) {
+  emits('selected-exercise', exercise)
+  showSearchMenu.value = false
+  selectedExercise.value = exercise
+}
+watch(
+  () => props.editingExercise,
+  (newVal) => {
+    if (newVal) {
+      selectedExercise.value = newVal
+    }
+  },
+  { immediate: true },
+)
 </script>

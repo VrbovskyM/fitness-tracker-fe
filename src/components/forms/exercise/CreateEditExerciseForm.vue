@@ -34,7 +34,7 @@
       </div>
 
       <!-- Content -->
-      <div class="px-4 py-4 flex-1 space-y-4">
+      <div class="px-4 pb-4 flex-1 space-y-4">
         <!-- Training Plan & Exercise Day Selection -->
         <!-- Training Plan & Exercise Day Selection -->
         <div class="mb-4">
@@ -209,7 +209,7 @@
           <AppButton
             :class="{
               'w-full': true,
-              'mb-20': currentExercise?.progressTracks?.length !== 0,
+              'mb-5': currentExercise?.progressTracks?.length !== 0,
             }"
             color="purple"
             :icon="PlusIcon"

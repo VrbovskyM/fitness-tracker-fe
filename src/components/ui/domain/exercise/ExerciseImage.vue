@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="['bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0', sizeClasses]"
+    :class="['bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0', sizeClasses, $props.class]"
   >
     <img
       v-if="!imageError && (displayImageUrl || hasValidImageUrl)"
@@ -23,10 +23,12 @@ interface Props {
   imageUrl?: string | Blob
   name: string
   size?: 'small' | 'medium' | 'large'
+  class?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   size: 'medium',
+  class: '',
 })
 
 const imageError = ref(false)

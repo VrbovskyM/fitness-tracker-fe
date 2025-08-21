@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex gap-4 items-start"
+    class="flex min-w-0 gap-4 items-start"
     :class="{ 'cursor-pointer rounded-lg transition-colors ': clickable }"
     @click="handleClick"
   >
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Exercise Info -->
-    <div class="flex-1 relative h-12">
+    <div class="flex-1 h-12 min-w-0 relative">
       <!-- Gradient background (Exercise) -->
       <div
         class="absolute inset-0 rounded-lg"
@@ -34,7 +34,7 @@
         <!-- Note (Exercise) -->
         <div v-if="note" class="relative">
           <p
-            class="text-gray-400 text-xs truncate w-60 cursor-pointer hover:text-gray-300 transition-colors"
+            class="text-gray-400 text-xs truncate break-all cursor-pointer hover:text-gray-300 transition-colors"
             @click.stop="showNoteTooltip = !showNoteTooltip"
             :title="note"
           >
