@@ -5,7 +5,7 @@
       v-for="exerciseTemplate in filteredExerciseTemplates"
       :key="exerciseTemplate.id"
       class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg p-2 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50 cursor-pointer"
-      @click="emit('exerciseTemplate-selected', exerciseTemplate)"
+      @click="$router.push(`/exercise-template/${exerciseTemplate.id}`)"
     >
       <div class="flex items-center gap-3">
         <!-- Template Icon -->
@@ -59,25 +59,32 @@
       </div>
     </div>
 
-    <!-- Empty State -->
-    <EmptyState
-      v-if="filteredExerciseTemplates.length === 0"
-      :icon="LightBulb"
-      title="No exercise templates found"
-      description="Try adjusting your filters"
-    />
-
   </div>
+  <div class="fixed bottom-20 right-4">
+    <button
+      class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl"
+      @click="modalStore.open('create-exerciseTemplate')"
+    >
+      <PlusIcon class="w-6 h-6 text-white" />
+    </button>
+  </div>
+  
+  <!-- Empty State -->
+  <EmptyState
+    v-if="filteredExerciseTemplates.length === 0"
+    :icon="LightBulb"
+    title="No exercise templates found"
+    description="Try adjusting your filters"
+  />
+  <CreateExerciseTemplateForm @push-exercise-template="pushExerciseTemplate" />
 </template>
 
 <script setup lang="ts">
-import { computed, defineProps, defineEmits, ref, onMounted } from 'vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
-import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import LightBulb from '@/components/icons/LightBulb.vue'
-import EmptyState from '../../feedback/EmptyState.vue'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import { useModalStore } from '@/stores/modalStore'
 
 const exerciseTemplatesService = new ExerciseTemplateService()
 onMounted(async () => {
@@ -89,11 +96,10 @@ const props = defineProps<{
   typeFilter?: string
   muscleGroupFilters?: MuscleGroup[]
 }>()
-
-const emit = defineEmits<{
-  'exerciseTemplate-selected': [exerciseTemplate: ExerciseTemplate]
-}>()
-
+const modalStore = useModalStore()
+function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
+  exerciseTemplates.value.push(exerciseTemplate)
+}
 const exerciseTemplates = ref<ExerciseTemplate[]>([])
 
 const filteredExerciseTemplates = computed(() => {

@@ -62,7 +62,10 @@
   <!-- Create Training Plan Modal -->
   <CreateTrainingPlanForm @push-training-plan="pushTrainingPlan" />
 
-  <EditExerciseDaysForm :training-plan="trainingPlanToEdit" @exercise-days-updated="updateTrainingPlan" />
+  <EditExerciseDaysForm
+    :training-plan="trainingPlanToEdit"
+    @exercise-days-updated="updateTrainingPlan"
+  />
 
   <TrainingPlanDelete
     :training-plan-to-edit="trainingPlanToEdit"
@@ -113,12 +116,11 @@ async function fetchData() {
 // ===== TRAINING PLAN MANAGEMENT =====
 function updateTrainingPlan(trainingPlanId: number, days: ExerciseDay[]) {
   console.log('Forcing training plans update...', JSON.stringify(days, null, 2))
-  const trainingPlan = trainingPlans.value.find(plan => plan.id === trainingPlanId)
+  const trainingPlan = trainingPlans.value.find((plan) => plan.id === trainingPlanId)
   if (trainingPlan) {
     trainingPlan.exerciseDays = days
   }
 }
-
 
 function pushTrainingPlan(newTrainingPlan: TrainingPlan) {
   trainingPlans.value.push(newTrainingPlan)
@@ -133,7 +135,7 @@ function popTrainingPlan(trainingPlanId: number) {
 }
 
 function deleteTrainingPlan(trainingPlanId: number) {
-  trainingPlanToEdit.value = trainingPlans.value.find(plan => plan.id === trainingPlanId) || null
+  trainingPlanToEdit.value = trainingPlans.value.find((plan) => plan.id === trainingPlanId) || null
   modalStore.open('delete-training-plan')
 }
 

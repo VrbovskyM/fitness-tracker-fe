@@ -2,14 +2,14 @@
 import Dexie, { type EntityTable } from 'dexie'
 
 // Models
-import type { User } from '@/models/UserModel'
-import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { Exercise } from '@/models/ExerciseModel.ts'
-import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel'
-import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
-import type { ExerciseTemplateMuscleGroup } from '@/models/ExerciseTemplateMuscleGroupModel.ts'
+import { User } from '@/models/UserModel'
+import { TrainingPlan } from '@/models/TrainingPlanModel'
+import { ExerciseDay } from '@/models/ExerciseDayModel'
+import { Exercise } from '@/models/ExerciseModel'
+import { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel'
+import { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
+import { MuscleGroup } from '@/models/MuscleGroupModel'
+import { ExerciseTemplateMuscleGroup } from '@/models/ExerciseTemplateMuscleGroupModel'
 
 export class AppDB extends Dexie {
   users!: EntityTable<User, 'id'>
@@ -39,6 +39,15 @@ export class AppDB extends Dexie {
         '++id, exerciseTemplateId, muscleGroupId, [exerciseTemplateId+muscleGroupId]',
       logs: '++id',
     })
+    this.users.mapToClass(User)
+    this.trainingPlans.mapToClass(TrainingPlan)
+    this.exerciseDays.mapToClass(ExerciseDay)
+    this.exercises.mapToClass(Exercise)
+    this.progressTracks.mapToClass(ProgressTrack)
+    this.progressData.mapToClass(ProgressData)
+    this.exerciseTemplates.mapToClass(ExerciseTemplate)
+    this.muscleGroups.mapToClass(MuscleGroup)
+    this.exerciseTemplateMuscleGroups.mapToClass(ExerciseTemplateMuscleGroup)
   }
 }
 export const db = new AppDB()

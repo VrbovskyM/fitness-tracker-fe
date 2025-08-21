@@ -20,7 +20,6 @@ export class ExerciseTemplateService {
     return await this.repository.getAll()
   }
 
-
   async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<number> {
     if (!exerciseTemplate.id) {
       throw new Error('ExerciseTemplate ID is required for update')

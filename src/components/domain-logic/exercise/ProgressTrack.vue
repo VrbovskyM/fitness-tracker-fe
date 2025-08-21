@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30  rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50"
   >
     <!-- Main content in single row -->
     <div class="flex items-center gap-2 mb-1.5">
@@ -37,9 +37,7 @@
         <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
           >Weight</label
         >
-        <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500"
-          >kg</span
-        >
+        <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500">kg</span>
       </div>
 
       <!-- Multiplication dot -->
@@ -193,7 +191,6 @@ const handleUpdate = async (): Promise<void> => {
     },
   )
 }
-
 </script>
 
 <style scoped>
@@ -204,7 +201,7 @@ input.no-spinner::-webkit-inner-spin-button {
   margin: 0;
 }
 /* Hide number input spinners/arrows for Firefox and standard */
-input.no-spinner[type=number] {
+input.no-spinner[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;
 }

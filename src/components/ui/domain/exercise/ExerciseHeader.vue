@@ -71,11 +71,7 @@
     <div v-if="$slots.action" class="flex-shrink-0" @click.stop>
       <slot name="action" />
     </div>
-    <div 
-      v-if="showNoteTooltip"
-      class="fixed inset-0 z-0"
-      @click="showNoteTooltip = false"
-    ></div>
+    <div v-if="showNoteTooltip" class="fixed inset-0 z-0" @click="showNoteTooltip = false"></div>
   </div>
 </template>
 

@@ -40,6 +40,7 @@ declare module 'vue' {
     EmptyState: typeof import('./src/components/ui/feedback/EmptyState.vue')['default']
     ExerciseCard: typeof import('./src/components/domain-logic/exercise/ExerciseCard.vue')['default']
     ExerciseCardActions: typeof import('./src/components/domain-logic/exercise/ExerciseCardActions.vue')['default']
+    ExerciseDelete: typeof import('./src/components/domain-logic/exercise/ExerciseDelete.vue')['default']
     ExerciseHeader: typeof import('./src/components/ui/domain/exercise/ExerciseHeader.vue')['default']
     ExerciseIcon: typeof import('./src/components/icons/ExerciseIcon.vue')['default']
     ExerciseImage: typeof import('./src/components/ui/domain/exercise/ExerciseImage.vue')['default']

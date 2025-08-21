@@ -6,8 +6,8 @@
         {{ plan?.name || 'Unnamed Plan' }}
       </h3>
 
-      <p v-if="plan?.description" :class="descriptionClasses">
-        {{ plan.description }}
+      <p v-if="plan?.note" :class="descriptionClasses">
+        {{ plan.note }}
       </p>
 
       <!-- Stats -->
@@ -18,10 +18,6 @@
 
         <span v-if="totalExercises > 0" class="text-xs text-gray-500">
           {{ totalExercises }} exercises
-        </span>
-
-        <span v-if="plan?.createdAt" class="text-xs text-gray-500">
-          Created {{ formatDate(plan.createdAt) }}
         </span>
       </div>
     </div>
@@ -40,21 +36,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-
-interface ExerciseDay {
-  id: number
-  name: string
-  exercises?: Array<{ id: number }>
-}
-
-interface TrainingPlan {
-  id?: number
-  name?: string
-  description?: string
-  order?: number
-  createdAt?: string | Date
-  exerciseDays?: ExerciseDay[]
-}
+import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 
 interface Props {
   plan?: TrainingPlan | null
@@ -117,13 +99,4 @@ const totalExercises = computed(() => {
     return total + (day.exercises?.length || 0)
   }, 0)
 })
-
-const formatDate = (date: string | Date): string => {
-  const d = new Date(date)
-  return d.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
 </script>

@@ -4,7 +4,6 @@ import type { IProgressTrackRepository } from '@/repositories/interfaces/IProgre
 import { db } from '@/db/dexie'
 
 export class DexieProgressTrackRepository implements IProgressTrackRepository {
-
   async add(item: Partial<ProgressTrack>): Promise<string | number | undefined> {
     return await db.transaction('rw', db.progressTracks, db.progressData, async () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars

@@ -7,7 +7,6 @@ import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateReposito
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 
 export class DexieExerciseRepository implements IExerciseRepository {
-
   async add(item: Exercise): Promise<string | number | undefined> {
     const trackRepo = new DexieProgressTrackRepository()
     return await db.transaction(
@@ -62,16 +61,13 @@ export class DexieExerciseRepository implements IExerciseRepository {
     const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
     const progressTrackRepository = new DexieProgressTrackRepository()
 
-    const exercises = await db.exercises
-      .where('exerciseDayId')
-      .equals(exerciseDayId)
-      .toArray()
+    const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
 
     for (const exercise of exercises) {
       exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
       exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     }
-    
+
     exercises.sort((a, b) => (a.order || 0) - (b.order || 0))
     return exercises
   }
@@ -106,24 +102,36 @@ export class DexieExerciseRepository implements IExerciseRepository {
 
   async delete(id: string | number): Promise<boolean> {
     const trackRepo = new DexieProgressTrackRepository()
-    return await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      const exerciseId = Number(id)
-      await db.exercises.delete(exerciseId)
-      await trackRepo.deleteFullCascadeByExerciseId(exerciseId)
-      return true
-    })
+    return await db.transaction(
+      'rw',
+      db.exercises,
+      db.progressTracks,
+      db.progressData,
+      async () => {
+        const exerciseId = Number(id)
+        await db.exercises.delete(exerciseId)
+        await trackRepo.deleteFullCascadeByExerciseId(exerciseId)
+        return true
+      },
+    )
   }
 
   async deleteFullCascadeByExerciseDayId(exerciseDayId: number): Promise<boolean> {
     const trackRepo = new DexieProgressTrackRepository()
-    return await db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
-      for (const exercise of exercises) {
-        await trackRepo.deleteFullCascadeByExerciseId(exercise.id!)
-      }
-      await db.exercises.where('exerciseDayId').equals(exerciseDayId).delete()
-      return true
-    })
+    return await db.transaction(
+      'rw',
+      db.exercises,
+      db.progressTracks,
+      db.progressData,
+      async () => {
+        const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
+        for (const exercise of exercises) {
+          await trackRepo.deleteFullCascadeByExerciseId(exercise.id!)
+        }
+        await db.exercises.where('exerciseDayId').equals(exerciseDayId).delete()
+        return true
+      },
+    )
   }
 
   async undefineExerciseDayId(exerciseDayId: number): Promise<boolean> {

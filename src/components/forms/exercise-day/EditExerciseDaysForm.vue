@@ -54,25 +54,18 @@
                 <button
                   @click="toggleDeleteConfirmation(element.id)"
                   class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
-                  :class="pendingDelete === element.id 
-                    ? 'text-gray-400 hover:text-gray-300 hover:bg-gray-500/20' 
-                    : 'text-red-400 hover:text-red-300 hover:bg-red-500/20'"
+                  :class="
+                    pendingDelete === element.id
+                      ? 'text-gray-400 hover:text-gray-300 hover:bg-gray-500/20'
+                      : 'text-red-400 hover:text-red-300 hover:bg-red-500/20'
+                  "
                 >
-                  <TrashIcon 
-                    v-if="pendingDelete !== element.id"
-                    class-name="w-5 h-5" 
-                  />
-                  <svg 
-                    v-else
-                    class="w-5 h-5"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path 
-                      stroke-linecap="round" 
-                      stroke-linejoin="round" 
-                      stroke-width="2" 
+                  <TrashIcon v-if="pendingDelete !== element.id" class-name="w-5 h-5" />
+                  <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
                       d="M6 18L18 6M6 6l12 12"
                     />
                   </svg>
@@ -80,16 +73,17 @@
               </div>
 
               <!-- Delete Confirmation Section -->
-              <div 
+              <div
                 v-if="pendingDelete === element.id"
                 class="border-t border-gray-700/50 p-4 bg-gray-800/60"
               >
                 <div class="space-y-4">
-                  
                   <!-- Deletion Options -->
                   <div class="space-y-2">
                     <!-- Preserve Exercises Option -->
-                    <label class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-lg border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200">
+                    <label
+                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-lg border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200"
+                    >
                       <input
                         type="radio"
                         :name="`delete-option-${element.id}`"
@@ -99,18 +93,38 @@
                       />
                       <div class="flex-1">
                         <div class="text-white font-medium text-sm mb-1">Preserve Exercises</div>
-                        <div class="text-gray-400 text-xs">Remove day but keep all {{ element.exercises.length }} exercises unassigned</div>
+                        <div class="text-gray-400 text-xs">
+                          Remove day but keep all {{ element.exercises.length }} exercises
+                          unassigned
+                        </div>
                       </div>
                       <div class="w-6 h-6 bg-blue-600/20 rounded flex items-center justify-center">
-                        <svg class="w-3 h-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 1.79 4 4 4h8c0-2.21-1.79-4-4-4H8c-2.21 0-4-1.79-4-4z"></path>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9h6v6H9z"></path>
+                        <svg
+                          class="w-3 h-3 text-blue-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M4 7v10c0 2.21 1.79 4 4 4h8c0-2.21-1.79-4-4-4H8c-2.21 0-4-1.79-4-4z"
+                          ></path>
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M9 9h6v6H9z"
+                          ></path>
                         </svg>
                       </div>
                     </label>
 
                     <!-- Delete All Option -->
-                    <label class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-lg border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200">
+                    <label
+                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-lg border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200"
+                    >
                       <input
                         type="radio"
                         :name="`delete-option-${element.id}`"
@@ -119,8 +133,12 @@
                         class="mt-0.5 text-red-500 bg-gray-900 border-gray-600 focus:ring-red-500 focus:ring-2"
                       />
                       <div class="flex-1">
-                        <div class="text-white font-medium text-sm mb-1">Delete Day & All Exercises</div>
-                        <div class="text-gray-400 text-xs">Permanently remove day and all {{ element.exercises.length }} exercises</div>
+                        <div class="text-white font-medium text-sm mb-1">
+                          Delete Day & All Exercises
+                        </div>
+                        <div class="text-gray-400 text-xs">
+                          Permanently remove day and all {{ element.exercises.length }} exercises
+                        </div>
                       </div>
                       <div class="w-6 h-6 bg-red-600/20 rounded flex items-center justify-center">
                         <TrashIcon class="w-3 h-3 text-red-400" />
@@ -140,9 +158,11 @@
                       @click="confirmDelete(element)"
                       :disabled="!deleteOptions"
                       class="flex-1 px-3 py-2 rounded text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                      :class="deleteOptions === 'day-and-exercises' 
-                        ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white' 
-                        : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'"
+                      :class="
+                        deleteOptions === 'day-and-exercises'
+                          ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white'
+                          : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
+                      "
                     >
                       <span v-if="deleteOptions === 'day-and-exercises'">Delete All Now</span>
                       <span v-else-if="deleteOptions === 'day-only'">Delete Day Now</span>
@@ -172,7 +192,7 @@
         </button>
         <button
           @click="handleSave"
-          :disabled="(localDays.length === 0 ) || pendingDelete !== null"
+          :disabled="localDays.length === 0 || pendingDelete !== null"
           class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Save Changes
@@ -240,7 +260,7 @@ const cancelDelete = () => {
 const confirmDelete = async (day: ExerciseDay) => {
   await handleAsync(
     async () => {
-      const dayToDelete = localDays.value.find(d => d.id === day.id)
+      const dayToDelete = localDays.value.find((d) => d.id === day.id)
       if (!dayToDelete) return
 
       if (deleteOptions.value === 'day-and-exercises') {
@@ -248,7 +268,7 @@ const confirmDelete = async (day: ExerciseDay) => {
       } else {
         await exerciseDayService.delete(day.id)
       }
-      
+
       // Remove from local state
       localDays.value = localDays.value.filter((d) => d.id !== day.id)
 
@@ -257,9 +277,10 @@ const confirmDelete = async (day: ExerciseDay) => {
       emit('exercise-days-updated', props.trainingPlan!.id, localDays.value)
     },
     {
-      successMessage: deleteOptions.value === 'day-and-exercises' 
-        ? 'Day and exercises deleted successfully!' 
-        : 'Day deleted successfully!',
+      successMessage:
+        deleteOptions.value === 'day-and-exercises'
+          ? 'Day and exercises deleted successfully!'
+          : 'Day deleted successfully!',
       errorMessage: 'Failed to delete day. Please try again.',
     },
   )
@@ -290,7 +311,7 @@ watch(
       pendingDelete.value = null
       deleteOptions.value = null
     }
-  }
+  },
 )
 </script>
 

@@ -20,7 +20,7 @@
 
     <PopupDivider />
 
-    <PopupItem label="Delete Exercise" variant="danger" @click="$emit('remove')">
+    <PopupItem label="Delete Exercise" variant="danger" @click="modalStore.open('delete-exercise'), $emit('remove')">
       <template #icon>
         <DeleteIcon />
       </template>
@@ -36,6 +36,9 @@ import EditIcon from '@/components/icons/EditIcon.vue'
 import DeleteIcon from '@/components/icons/DeleteIcon.vue'
 import ReorderIcon from '@/components/icons/ReorderIcon.vue'
 import ColorIcon from '@/components/icons/ColorIcon.vue'
+import { useModalStore } from '@/stores/modalStore'
+
+const modalStore = useModalStore()
 defineOptions({ inheritAttrs: false })
 
 defineProps<{

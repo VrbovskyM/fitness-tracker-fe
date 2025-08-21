@@ -11,7 +11,7 @@
       "
     />
     <SearchIcon
-      className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+      className="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
     />
 
     <!-- ExerciseTemplate Dropdown -->
@@ -274,7 +274,7 @@ const getDisplayItem = (item: ExerciseTemplate | Exercise): DisplayItem | null =
 }
 
 const getExerciseTemplateData = (item: ExerciseTemplate | Exercise): ExerciseTemplate | null => {
-  if(!item) return null
+  if (!item) return null
   if ('exerciseTemplate' in item) {
     return (item as Exercise).exerciseTemplate || null
   } else {

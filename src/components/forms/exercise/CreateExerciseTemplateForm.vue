@@ -131,7 +131,7 @@ const props = withDefaults(defineProps<Props>(), {
   isEdit: false,
 })
 const emits = defineEmits<{
-  "push-exercise-template": [ExerciseTemplate]
+  'push-exercise-template': [ExerciseTemplate]
 }>()
 const modalStore = useModalStore()
 
@@ -208,7 +208,7 @@ const handleSave = async () => {
   await handleAsync(
     async () => {
       const templateId = await exerciseTemplateService.add(newExerciseTemplate)
-      
+
       const customTemplate: ExerciseTemplate = {
         id: Number(templateId),
         name: form.value.name,

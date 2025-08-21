@@ -165,7 +165,6 @@ const selectCustomColor = () => {
   selectedColor.value = customColor.value
 }
 
-
 const applyColor = async () => {
   const exerciseService = new ExerciseService()
   const localExercise = props.exercise

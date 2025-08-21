@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-4">
-
     <!-- Exercises List -->
     <div class="space-y-3">
       <div
@@ -11,7 +10,10 @@
       >
         <div class="flex items-center gap-3 p-2">
           <!-- Exercise Image -->
-          <ExerciseImage :imageUrl="exercise.exerciseTemplate?.imageUrl" :name="exercise.exerciseTemplate!.name" />
+          <ExerciseImage
+            :imageUrl="exercise.exerciseTemplate?.imageUrl"
+            :name="exercise.exerciseTemplate!.name"
+          />
 
           <!-- Exercise Info -->
           <div class="flex-1 min-w-0">
@@ -20,7 +22,7 @@
               <h3 class="text-sm font-semibold text-white truncate">
                 {{ exercise.exerciseTemplate!.name || 'Unnamed Exercise' }}
               </h3>
-              
+
               <!-- Assignment Status Badge -->
               <span
                 v-if="exercise.exerciseDayId"
@@ -39,41 +41,73 @@
             <!-- Training Plan Info (if assigned) -->
             <div v-if="exercise.exerciseDayId" class="mb-2">
               <p class="text-[11px] text-gray-400 flex items-center gap-1">
-                <span class="text-blue-300 font-medium">{{ exercise.trainingPlanName || 'training_plan_PH' }}</span>
-                <svg class="w-2.5 h-2.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path>
+                <span class="text-blue-300 font-medium">{{
+                  exercise.name || 'training_plan_PH'
+                }}</span>
+                <svg
+                  class="w-2.5 h-2.5 text-gray-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="3"
+                    d="M9 5l7 7-7 7"
+                  ></path>
                 </svg>
-                <span class="text-gray-300">{{ exercise.exerciseDayIdName || 'exercise_day_PH' }}</span>
+                <span class="text-gray-300">{{
+                  exercise.exerciseDayIdName || 'exercise_day_PH'
+                }}</span>
               </p>
             </div>
             <div v-else class="mb-2">
-              <p class="text-[11px] text-gray-500 italic">
-                Standalone exercise
-              </p>
+              <p class="text-[11px] text-gray-500 italic">Standalone exercise</p>
             </div>
 
             <!-- Progress Stats -->
             <div class="flex items-center gap-4 text-xs text-gray-400">
               <div class="flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  ></path>
                 </svg>
                 <span>{{ exercise.progressTracks?.length || 0 }} sets</span>
               </div>
 
-              <div v-if="getLatestProgressData(exercise)" class="flex items-center gap-1">
+                <div v-if="exercise.progressTracks?.length" class="flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
                 </svg>
-                <span>Last: {{ formatDate(getLatestProgressData(exercise)!.createdAt) }}</span>
-              </div>
+                <span>Last {{ exercise.latestUpdate() }}:</span>
+                </div>
             </div>
           </div>
 
           <!-- Action Arrow -->
           <div class="flex-shrink-0 self-center">
-            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            <svg
+              class="w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              ></path>
             </svg>
           </div>
         </div>
@@ -81,22 +115,43 @@
     </div>
 
     <!-- Empty State -->
-    <EmptyState v-if="filteredExercises.length === 0" 
-    :icon="LightBulb"
-    :title="typeFilter === LibraryEnum.All ? 'No exercises found' : typeFilter === LibraryEnum.Assigned ? 'No exercises assigned to training plans' : 'No standalone exercises'"
-    :description="typeFilter === LibraryEnum.All ? 'Create your first exercise to get started' : typeFilter === LibraryEnum.Assigned ? 'Add exercises to your training plans' : 'Create exercises outside of training plans'"
-  />
-</div>
+    <EmptyState
+      v-if="filteredExercises.length === 0"
+      :icon="LightBulb"
+      :title="
+        typeFilter === LibraryEnum.All
+          ? 'No exercises found'
+          : typeFilter === LibraryEnum.Assigned
+            ? 'No exercises assigned to training plans'
+            : 'No standalone exercises'
+      "
+      :description="
+        typeFilter === LibraryEnum.All
+          ? 'Create your first exercise to get started'
+          : typeFilter === LibraryEnum.Assigned
+            ? 'Add exercises to your training plans'
+            : 'Create exercises outside of training plans'
+      "
+    />
+  </div>
 
-<CreateEditExerciseForm
-  :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
-  :exercise="editingExercise"
-  @push-exercise="pushExercise"
+  <div class="fixed bottom-20 right-4">
+    <button
+      class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl"
+      @click="handleCreateNewExercise"
+    >
+      <PlusIcon class="w-6 h-6 text-white" />
+    </button>
+  </div>
+
+  <CreateEditExerciseForm
+    :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
+    :exercise="editingExercise"
+    @push-exercise="pushExercise"
   />
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel'
 import { ExerciseService } from '@/services/ExerciseService'
 import { LibraryEnum } from '@/components/ui/domain/library/LibraryEnum'
@@ -110,13 +165,12 @@ const exerciseService = new ExerciseService()
 const modalStore = useModalStore()
 onMounted(async () => {
   exercises.value = await exerciseService.getAll()
-  console.log('Exercises component mounted', exercises.value)
 })
 
 defineOptions({ name: 'ExercisesList' })
 
-const props = defineProps<{ 
-  searchQuery?: string 
+const props = defineProps<{
+  searchQuery?: string
   typeFilter?: string
   muscleGroupFilters?: MuscleGroup[]
 }>()
@@ -129,33 +183,36 @@ const filteredExercises = computed(() => {
   console.log('Filtering exercises with:', {
     searchQuery: props.searchQuery,
     typeFilter: props.typeFilter,
-    muscleGroupFilters: props.muscleGroupFilters
+    muscleGroupFilters: props.muscleGroupFilters,
   })
   let filtered = exercises.value
 
   // Apply assignment filter
   if (props.typeFilter === 'assigned') {
-    filtered = filtered.filter(ex => ex.exerciseDayId)
+    filtered = filtered.filter((ex) => ex.exerciseDayId)
   } else if (props.typeFilter === 'unassigned') {
-    filtered = filtered.filter(ex => !ex.exerciseDayId)
+    filtered = filtered.filter((ex) => !ex.exerciseDayId)
   }
 
   // Apply search query
   if (props.searchQuery) {
     const query = props.searchQuery.toLowerCase()
-    filtered = filtered.filter(exercise =>
-      exercise.exerciseTemplate!.name.toLowerCase().includes(query) ||
-      exercise.exerciseTemplate!.muscleGroups?.some(mg => mg.name.toLowerCase().includes(query))
+    filtered = filtered.filter(
+      (exercise) =>
+        exercise.exerciseTemplate!.name.toLowerCase().includes(query) ||
+        exercise.exerciseTemplate!.muscleGroups?.some((mg) =>
+          mg.name.toLowerCase().includes(query),
+        ),
     )
   }
 
   if (props.muscleGroupFilters && props.muscleGroupFilters.length > 0) {
-    filtered = filtered.filter(exercise =>
+    filtered = filtered.filter((exercise) =>
       exercise.exerciseTemplate!.muscleGroups?.some((muscle) =>
-          props.muscleGroupFilters?.some((filter) =>
-            muscle.name.toLowerCase().includes(filter.name.toLowerCase()),
-          ),
+        props.muscleGroupFilters?.some((filter) =>
+          muscle.name.toLowerCase().includes(filter.name.toLowerCase()),
         ),
+      ),
     )
   }
 
@@ -163,7 +220,7 @@ const filteredExercises = computed(() => {
 })
 
 function pushExercise(exercise: Exercise) {
-  const index = exercises.value.findIndex(e => e.id === exercise.id)
+  const index = exercises.value.findIndex((e) => e.id === exercise.id)
   if (index !== -1) {
     exercises.value[index] = exercise
     console.log('Exercise updated:', exercise)
@@ -178,35 +235,8 @@ function selectExercise(exercise: Exercise) {
   modalStore.open('create-edit-exercise')
 }
 
-function formatDate(date: Date): string {
-  const now = new Date()
-  const diffTime = Math.abs(now.getTime() - date.getTime())
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-  
-  if (diffDays === 1) return 'yesterday'
-  if (diffDays < 7) return `${diffDays}d ago`
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`
-  return `${Math.floor(diffDays / 30)}mo ago`
+function handleCreateNewExercise() {
+  editingExercise.value = null
+  modalStore.open('create-edit-exercise')
 }
-
-
-// Get the most recent progress data entry
-function getLatestProgressData(exercise: Exercise): any {
-  if (!exercise.progressTracks) return null
-  
-  let latest: any = null
-  let latestDate: Date | null = null
-  
-  exercise.progressTracks.forEach(track => {
-    track.progressData?.forEach(data => {
-      if (!latestDate || data.createdAt > latestDate) {
-        latest = data
-        latestDate = data.createdAt
-      }
-    })
-  })
-  
-  return latest
-}
-
 </script>

@@ -69,6 +69,11 @@
     @push-exercise="pushExercise"
   />
 
+  <ExerciseDelete
+    :exercise="editingExercise"
+    @pop-exercise="popExercise"
+  />
+
   <ColorPickerModal :exercise="colorPickerExercise" />
 </template>
 
@@ -166,10 +171,18 @@ const handleEditExercise = (exercise: Exercise) => {
   modalStore.open('create-edit-exercise')
 }
 
-const handleDeleteExercise = (exerciseId: number) => {
+const popExercise = (exerciseId: number) => {
   trainingPlan.value?.exerciseDays?.forEach((day) => {
     day.exercises = day.exercises?.filter((ex) => ex.id !== exerciseId)
   })
+  editingExercise.value = null
+}
+
+function handleDeleteExercise(exerciseId: number) {
+  editingExercise.value = exercises.value.find((ex) => ex.id === exerciseId) || null
+  console.log('Deleting exercise:', editingExercise.value)
+  modalStore.open('delete-exercise')
+
 }
 
 const colorPickerExercise = ref<Exercise | null>(null)
@@ -211,23 +224,21 @@ onMounted(async () => {
 const pushExercise = (exercise: Exercise) => {
   // Early returns for invalid state
   if (!trainingPlan.value?.exerciseDays) return
-  
+
   const selectedDay = trainingPlan.value.exerciseDays.find(
-    (day) => day.id === exercise.exerciseDayId
+    (day) => day.id === exercise.exerciseDayId,
   )
-  if (!selectedDay){
+  if (!selectedDay) {
     removeExerciseFromActiveDay(exercise.id)
     return
   }
 
   // Ensure exercises array exists
   selectedDay.exercises ??= []
-  
-  const existingExerciseIndex = selectedDay.exercises.findIndex(
-    (ex) => ex.id === exercise.id
-  )
+
+  const existingExerciseIndex = selectedDay.exercises.findIndex((ex) => ex.id === exercise.id)
   const isReassigningToNewDay = existingExerciseIndex === -1 && editingExercise.value
-  
+
   if (isReassigningToNewDay) {
     // Move exercise from active day to selected day
     selectedDay.exercises.push(exercise)
@@ -246,13 +257,9 @@ const pushExercise = (exercise: Exercise) => {
 }
 
 const removeExerciseFromActiveDay = (exerciseId: number) => {
-  const activeDay = trainingPlan.value?.exerciseDays?.find(
-    (day) => day.id === activeDayId.value
-  )
+  const activeDay = trainingPlan.value?.exerciseDays?.find((day) => day.id === activeDayId.value)
   if (activeDay?.exercises) {
-    activeDay.exercises = activeDay.exercises.filter(
-      (ex) => ex.id !== exerciseId
-    )
+    activeDay.exercises = activeDay.exercises.filter((ex) => ex.id !== exerciseId)
   }
 }
 

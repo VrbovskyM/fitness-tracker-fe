@@ -59,7 +59,7 @@
       @edit="emit('edit')"
       @change-color="emit('change-color', props.exercise)"
       @toggle-reorder="emit('toggle-reorder')"
-      @remove="handleDeleteExercise"
+      @remove="emit('remove')"
     />
   </div>
 </template>
@@ -93,7 +93,7 @@ const emit = defineEmits<{
 
 const menuButton = ref<HTMLElement | null>(null)
 const popupStore = usePopupStore()
-const popupId = computed(() => `exercise-actions-${props.exercise.id}`) 
+const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
 
 const handleDeleteExercise = async () => {
   await handleAsync(

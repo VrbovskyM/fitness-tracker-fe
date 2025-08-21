@@ -52,7 +52,7 @@ export class ExerciseDayService {
         throw new Error('All items must have an ID for bulk update')
       }
     }
-    
+
     return await this.repository.bulkUpdate(items)
   }
 

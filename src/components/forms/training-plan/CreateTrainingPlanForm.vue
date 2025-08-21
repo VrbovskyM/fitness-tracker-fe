@@ -72,7 +72,7 @@ interface FormData {
 }
 
 const emit = defineEmits<{
-  "push-training-plan": [trainingPlan: TrainingPlan]
+  'push-training-plan': [trainingPlan: TrainingPlan]
 }>()
 
 const modalStore = useModalStore()

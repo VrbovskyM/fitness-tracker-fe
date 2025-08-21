@@ -25,7 +25,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n' // Add this import
 
-import { TemplateType, TemplateTypeLabels, ExerciseType, ExerciseTypeLabels } from '@/components/ui/domain/library/LibraryEnum.ts'
+import {
+  TemplateType,
+  TemplateTypeLabels,
+  ExerciseType,
+  ExerciseTypeLabels,
+} from '@/components/ui/domain/library/LibraryEnum.ts'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
 const props = defineProps<{
   selectedType?: string

@@ -9,9 +9,9 @@
           <div class="lg:w-1/3 flex-shrink-0">
             <div class="aspect-square bg-gray-800/50 rounded-lg overflow-hidden border border-gray-600/30">
               <img 
-                v-if="exercise.imageUrl" 
-                :src="exercise.imageUrl" 
-                :alt="exercise.name"
+                v-if="exerciseTemplate?.imageUrl" 
+                :src="exerciseTemplate?.imageUrl" 
+                :alt="exerciseTemplate?.name"
                 class="w-full h-full object-cover"
               />
               <div v-else class="w-full h-full flex items-center justify-center">
@@ -27,10 +27,10 @@
           <div class="lg:w-2/3 space-y-4">
             <!-- Exercise Name -->
             <div>
-              <h2 class="text-3xl font-bold text-white mb-3">{{ exercise.name }}</h2>
+              <h2 class="text-3xl font-bold text-white mb-3">{{ exerciseTemplate?.name }}</h2>
               
               <!-- Custom Exercise Badge -->
-              <div v-if="exercise.isCustom" class="mb-4">
+              <div v-if="exerciseTemplate?.isCustom" class="mb-4">
                 <span class="px-3 py-1 bg-purple-600/20 text-purple-300 text-sm rounded-full border border-purple-500/30">
                   Custom Exercise
                 </span>
@@ -38,11 +38,11 @@
             </div>
 
             <!-- Muscle Groups -->
-            <div v-if="exercise.muscleGroups?.length">
+            <div v-if="exerciseTemplate?.muscleGroups?.length">
               <h3 class="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wider">Target Muscles</h3>
               <div class="flex flex-wrap gap-2">
                 <span 
-                  v-for="muscle in exercise.muscleGroups" 
+                  v-for="muscle in exerciseTemplate?.muscleGroups" 
                   :key="muscle.id"
                   class="px-3 py-2 bg-gradient-to-r from-blue-600/20 to-blue-500/20 text-blue-300 text-sm rounded-lg border border-blue-500/30 font-medium"
                 >
@@ -52,11 +52,11 @@
             </div>
 
             <!-- Description -->
-            <div v-if="exercise.description">
+            <div v-if="exerciseTemplate?.description">
               <h3 class="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wider">Description</h3>
               <div 
                 class="prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed"
-                v-html="renderMarkdown(exercise.description)"
+                v-html="renderMarkdown(exerciseTemplate?.description)"
               ></div>
             </div>
           </div>
@@ -66,62 +66,16 @@
   </div>
 </template>
 <script setup lang="ts">
-interface MuscleGroup {
-  id: number
-  name: string
-}
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
+import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
 
-interface ExerciseTemplate {
-  id: number
-  userId?: number
-  imageUrl?: string
-  name: string
-  description?: string
-  muscleGroups?: MuscleGroup[]
-  isCustom: boolean
-}
+const exerciseTemplateService = new ExerciseTemplateService()
+const route = useRoute()
 
-// Props
-const props = defineProps<{
-  exercise: ExerciseTemplate
-}>()
-
-// Dummy data for preview
-const dummyExercise: ExerciseTemplate = {
-  id: 1,
-  name: "Barbell Bench Press",
-  description: `# Overview
-The **barbell bench press** is a fundamental compound exercise that primarily targets the *chest muscles* while also engaging the shoulders and triceps.
-
-## Proper Form
-- Keep your **feet flat** on the ground
-- Maintain a *slight arch* in your lower back
-- Grip the bar with hands slightly wider than shoulder-width
-- Lower the bar to your chest with control
-
-### Key Points
-- Always use a spotter when lifting heavy
-- Start with lighter weight to master the technique
-- Focus on \`controlled movements\` rather than speed
-
-## Benefits
-- Builds upper body strength
-- Improves pushing power
-- Enhances muscle coordination`,
-  imageUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-  muscleGroups: [
-    { id: 1, name: "Chest" },
-    { id: 2, name: "Shoulders" },
-    { id: 3, name: "Triceps" }
-  ],
-  isCustom: false
-}
-
-// Use dummy data if no exercise prop provided
-const exercise = props.exercise || dummyExercise
+const exerciseTemplate = ref<ExerciseTemplate>()
 
 // Simple markdown renderer for basic formatting
-const renderMarkdown = (text: string): string => {
+const renderMarkdown = (text: string | undefined): string => {
   if (!text) return ''
   
   let html = text
@@ -154,6 +108,10 @@ const renderMarkdown = (text: string): string => {
   
   return html
 }
+
+onMounted(async () => {
+  exerciseTemplate.value = await exerciseTemplateService.get(Number(route.params.id))
+})
 </script>
 
 <style scoped>

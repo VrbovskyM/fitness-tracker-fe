@@ -2,7 +2,7 @@
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainingPlanRepository'
 import { db } from '@/db/dexie'
-import type { ExerciseDay } from '@/models/ExerciseDayModel'
+import { type ExerciseDay } from '@/models/ExerciseDayModel'
 import { DexieExerciseRepository } from './DexieExerciseRepository'
 import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
 
@@ -56,7 +56,6 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
     for (const plan of plans) {
       // Fetch exercise days for this training plan
       const exerciseDays = await db.exerciseDays.where('trainingPlanId').equals(plan.id).toArray()
-
       // Initialize empty array if no exercise days found to ensure reactivity
       plan.exerciseDays = exerciseDays.length > 0 ? exerciseDays : []
 
@@ -131,14 +130,22 @@ export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
     const exerciseDaysRepo = new DexieExerciseDayRepository()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return await (db.transaction as any)('rw', db.trainingPlans, db.exerciseDays, db.exercises, db.progressTracks, db.progressData, async () => {
-      const exists = await db.trainingPlans.get(id)
-      if (!exists) return false
+    return await (db.transaction as any)(
+      'rw',
+      db.trainingPlans,
+      db.exerciseDays,
+      db.exercises,
+      db.progressTracks,
+      db.progressData,
+      async () => {
+        const exists = await db.trainingPlans.get(id)
+        if (!exists) return false
 
-      await db.trainingPlans.delete(id)
-      await exerciseDaysRepo.deleteFullCascadeByTrainingPlanId(id)
-      return true
-    })
+        await db.trainingPlans.delete(id)
+        await exerciseDaysRepo.deleteFullCascadeByTrainingPlanId(id)
+        return true
+      },
+    )
   }
 
   async deleteTillExerciseDayCascade(id: number): Promise<boolean> {
