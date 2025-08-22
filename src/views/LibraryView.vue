@@ -27,7 +27,7 @@
     />
 
     <!-- Content Area -->
-    <div class="pb-24">
+    <div class="pb-20">
       <!-- Templates List -->
       <ExerciseTemplates
         v-if="activeTab === 'templates'"

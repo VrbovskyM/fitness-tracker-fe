@@ -1,41 +1,45 @@
 <template>
-  <div class="mb-0 fixed bottom-0 left-0 right-0 bg-gray-900  z-30 mt-4">
-    <div class="flex items-center justify-around py-1 px-4 max-w-2xl mx-auto">
+  <div class="mb-0 fixed bottom-0 left-0 right-0 bg-gray-900 ">
+    <div class="flex items-center h-12 justify-around py-1 px-4 max-w-2xl mx-auto">
       <!-- My Training Plans -->
       <router-link
         to="/training-plans"
-        class="rounded-lg transition-colors"
+        class="rounded-lg p-1 transition-colors"
+        :class="isActiveRoute('/training-plans') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'"
       >
         <DumbbellIcon
-          :class-name="`w-7 h-7 ${isActiveRoute('/training-plans') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-8 h-8 ${isActiveRoute('/training-plans') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
         />
       </router-link>
 
       <router-link
         to="/logs"
-        class="rounded-lg transition-colors"
+        class="rounded-lg p-1 transition-colors"
+        :class="isActiveRoute('/logs') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'"
       >
         <DiscoverIcon
-          :class-name="`w-7 h-7 ${isActiveRoute('/logs') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-8 h-8 ${isActiveRoute('/logs') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
         />
       </router-link>
 
       <!-- Library Exercises -->
       <router-link
         to="/library"
-        class="rounded-lg transition-colors"
+        class="rounded-lg p-1 transition-colors"
+        :class="isActiveRoute('/library') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'"
       >
         <LibraryIcon
-          :class-name="`w-7 h-7 ${isActiveRoute('/library') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-8 h-8 ${isActiveRoute('/library') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
         />
       </router-link>
 
       <router-link
         to="/profile"
-        class="rounded-lg transition-colors"
+        class="rounded-lg p-1 transition-colors"
+        :class="isActiveRoute('/profile') ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'"
       >
         <ProfileIcon
-          :class-name="`w-7 h-7 ${isActiveRoute('/profile') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-8 h-8 ${isActiveRoute('/profile') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
         />
       </router-link>
     </div>
