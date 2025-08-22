@@ -5,6 +5,8 @@ import TrainingPlansView from '@/views/TrainingPlansView.vue'
 import LogsView from '@/views/LogsView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import ExerciseTemplateView from '@/views/ExerciseTemplateView.vue'
+import ProfileView from '@/views/ProfileView.vue'
+import { useModalStore } from '@/stores/modalStore'
 
 const routes = [
   {
@@ -68,6 +70,18 @@ const routes = [
           showBottomNav: true,
           showBack: true
         }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: ProfileView,
+        props: true,
+        meta: {
+          title: 'User Profile',
+          subtitle: 'Manage your profile',
+          showBottomNav: true,
+          showBack: true
+        }
       }
     ]
   },
@@ -85,5 +99,8 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
 })
-
+router.afterEach(() => {
+  const modalStore = useModalStore()
+  modalStore.closeAll()
+})
 export default router

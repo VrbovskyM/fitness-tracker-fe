@@ -39,6 +39,7 @@
 
       <!-- Add Training Plan Button -->
       <AppButton
+        v-if="!isLoading"
         variant="secondary"
         color="purple"
         :icon="PlusIcon"
@@ -81,6 +82,7 @@ import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
+import { handleAsync } from '@/utils/handleAsync'
 // ===== COMPOSABLES & SERVICES =====
 const router = useRouter()
 const route = useRoute()
@@ -99,18 +101,6 @@ provide('trainingPlans', trainingPlans)
 // ===== NAVIGATION METHODS =====
 const handleOpenTrainingPlan = (trainingPlanId: number) => {
   router.push(`/training-plan/${trainingPlanId}`)
-}
-
-// ===== DATA FETCHING =====
-async function fetchData() {
-  isLoading.value = true
-  try {
-    trainingPlans.value = await trainingPlanService.getAll()
-  } catch (error) {
-    console.error('Error fetching training plans:', error)
-  } finally {
-    isLoading.value = false
-  }
 }
 
 // ===== TRAINING PLAN MANAGEMENT =====
@@ -147,7 +137,21 @@ function setTrainingPlanToEdit(trainingPlanId: number) {
   }
 }
 // ===== WATCHERS =====
-watch(() => route.params.id, fetchData, { immediate: true })
+watch(
+  () => route.params.id,
+  async () => {
+    await handleAsync(
+      async () => {
+        trainingPlans.value = await trainingPlanService.getAll()
+      },
+      {
+        isLoading,
+        errorMessage: 'Failed to load training plan',
+      },
+    )
+  },
+  { immediate: true },
+)
 
 watch(isReorderMode, async (newValue, oldValue) => {
   if (oldValue && !newValue) {

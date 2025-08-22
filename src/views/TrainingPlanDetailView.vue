@@ -110,7 +110,7 @@ const showDayProgress = ref<Record<number, boolean>>({})
 const exerciseVisibility = ref<Record<number, boolean>>({})
 const isReorderMode = ref<boolean>(false)
 const trainingPlan = ref<TrainingPlan | null>(null)
-const loading = ref(true)
+const isLoading = ref(true)
 const error = ref<string | null>(null)
 const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
 
@@ -205,7 +205,7 @@ const fetchTrainingPlan = async () => {
       if (activeDayId.value === null) selectFirstDay()
     },
     {
-      loading,
+      isLoading,
       errorMessage: 'Failed to load training plan',
     },
   )

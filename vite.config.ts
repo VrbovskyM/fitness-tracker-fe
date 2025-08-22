@@ -11,6 +11,15 @@ import Components from 'unplugin-vue-components/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    {
+      name: 'timing',
+      buildStart() {
+        console.time('Build started')
+      },
+      buildEnd() {
+        console.timeEnd('Build started')
+      }
+    },
     vue(),
     tailwindcss(),
     vueDevTools(), // Vue DevTools plugin

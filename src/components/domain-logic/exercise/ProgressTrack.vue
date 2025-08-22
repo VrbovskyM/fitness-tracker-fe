@@ -29,9 +29,10 @@
         <input
           type="number"
           v-model="localWeight"
-          class="w-22 bg-gray-900/50 text-white text-md font-medium pl-1 pr-4 py-1 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+          class="w-22 bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="0"
+          step="0.01" min="0" value="0"
           @focus="($event.target as HTMLInputElement)?.select()"
         />
         <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
@@ -49,9 +50,10 @@
           type="number"
           v-model="localReps"
           inputmode="numeric"
-          class="w-16 bg-gray-900/50 text-white text-sm font-medium px-2 py-1.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+          class="w-16 bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="0"
+          min="0" value="0"
           @focus="($event.target as HTMLInputElement)?.select()"
         />
         <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"

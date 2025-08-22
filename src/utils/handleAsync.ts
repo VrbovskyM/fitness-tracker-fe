@@ -4,18 +4,18 @@ import { useFlashStore } from '@/stores/flashStore'
 export async function handleAsync<T>(
   action: () => Promise<T>,
   {
-    loading,
+    isLoading,
     successMessage,
     errorMessage,
   }: {
-    loading?: { value: boolean }
+    isLoading?: { value: boolean }
     error?: { value: string | null }
     successMessage?: string
     errorMessage?: string
   } = {},
 ): Promise<T | undefined> {
   const flashStore = useFlashStore()
-  if (loading) loading.value = true
+  if (isLoading) isLoading.value = true
 
   try {
     const result = await action()
@@ -34,6 +34,6 @@ export async function handleAsync<T>(
 
     flashStore.error(errorMessage || 'An error occurred')
   } finally {
-    if (loading) loading.value = false
+    if (isLoading) isLoading.value = false
   }
 }
