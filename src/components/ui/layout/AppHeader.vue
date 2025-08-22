@@ -1,11 +1,11 @@
 <template>
   <header
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md text-white border-b border-gray-700/30 fixed top-0 left-0 right-0 z-20 transition-all duration-400"
-    :class="{ 'shadow-lg shadow-black/30': isScrolled }"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md text-white border-b border-gray-700/30 fixed top-0 left-0 right-0 z-20"
+    :style="headerStyles"
   >
     <div
-      class="max-w-2xl mx-auto px-4 transition-all duration-300"
-      :class="isScrolled ? 'py-3' : 'py-4'"
+      class="max-w-2xl mx-auto px-4"
+      :style="containerStyles"
     >
       <!-- Content with compact design -->
       <div class="flex items-center gap-3">
@@ -23,8 +23,8 @@
           <!-- Title -->
           <div class="flex items-center gap-2">
             <h1
-              class="font-semibold tracking-tight ml-3.5 transition-all duration-300 text-white truncate"
-              :class="isScrolled ? 'text-base' : 'text-lg'"
+              class="font-semibold tracking-tight ml-3.5 text-white truncate"
+              :style="titleStyles"
             >
               {{ title }}
             </h1>
@@ -32,8 +32,9 @@
 
           <!-- Subtitle -->
           <p
-            v-if="subtitle && !isScrolled"
-            class="text-gray-400 text-sm mt-0.5 ml-3.5 truncate transition-all duration-300"
+            v-if="props.subtitle"
+            class="text-gray-400 text-sm ml-3.5 truncate overflow-hidden"
+            :style="subtitleStyles"
           >
             {{ subtitle }}
           </p>
@@ -52,11 +53,8 @@
     </div>
   </header>
 
-  <!-- Spacer to prevent content from going under fixed header -->
-  <div
-    class="transition-all duration-400"
-    :class="isScrolled ? 'h-[76px] mb-2' : 'h-[88px] mb-4'"
-  ></div>
+  <!-- Fixed spacer to prevent content from going under fixed header -->
+  <div class="h-25"></div>
 </template>
 
 <script setup lang="ts">
@@ -67,7 +65,7 @@ interface Props {
   showBack?: boolean
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 defineSlots<{
   actions(): any
@@ -85,39 +83,83 @@ const handleBack = () => {
   }
 }
 
-const isScrolled = ref(false)
+// Scroll progress (0 = not scrolled, 1 = fully shrunk)
+const scrollProgress = ref(0)
 let ticking = false
+
+// Configuration
+const SCROLL_START = 0 // Start shrinking immediately
+const SCROLL_COMPLETE = 80 // Fully shrunk at 80px scroll
+const MIN_PADDING_Y = 8 // Smaller padding when shrunk
+const MAX_PADDING_Y = 16 // 4 * 4px (py-4)
+const MIN_TITLE_SIZE = 15 // Smaller title when shrunk
+const MAX_TITLE_SIZE = 18 // text-lg
+
+// Linear interpolation - keep simple
+const lerp = (start: number, end: number, progress: number): number => {
+  return start + (end - start) * progress
+}
 
 const handleScroll = () => {
   if (!ticking) {
     requestAnimationFrame(() => {
       const scrollY = window.scrollY
-      const threshold = 21 // Higher threshold for more stability
-
-      // Add hysteresis - different thresholds for scrolling up vs down
-      const currentState = isScrolled.value
-      let shouldBeScrolled = currentState
-
-      if (!currentState && scrollY > threshold) {
-        // Scrolling down past threshold
-        shouldBeScrolled = true
-      } else if (currentState && scrollY < threshold - 20) {
-        // Scrolling up with some buffer (hysteresis)
-        shouldBeScrolled = false
+      
+      // Simple, direct calculation
+      const rawProgress = Math.max(0, Math.min(1, (scrollY - SCROLL_START) / (SCROLL_COMPLETE - SCROLL_START)))
+      
+      // Only update if there's a meaningful change
+      if (Math.abs(scrollProgress.value - rawProgress) > 0.005) {
+        scrollProgress.value = rawProgress
       }
-
-      if (isScrolled.value !== shouldBeScrolled) {
-        isScrolled.value = shouldBeScrolled
-      }
-
+      
       ticking = false
     })
     ticking = true
   }
 }
 
+const containerStyles = computed(() => {
+  const paddingY = lerp(MAX_PADDING_Y, MIN_PADDING_Y, scrollProgress.value)
+  return {
+    paddingTop: `${paddingY}px`,
+    paddingBottom: `${paddingY}px`
+  }
+})
+
+const headerStyles = computed(() => {
+  const shadowOpacity = scrollProgress.value * 0.3
+  return {
+    boxShadow: `0 10px 15px -3px rgba(0, 0, 0, ${shadowOpacity}), 0 4px 6px -2px rgba(0, 0, 0, ${shadowOpacity * 0.5})`
+  }
+})
+
+const titleStyles = computed(() => {
+  const fontSize = lerp(MAX_TITLE_SIZE, MIN_TITLE_SIZE, scrollProgress.value)
+  return {
+    fontSize: `${fontSize}px`
+  }
+})
+
+const subtitleStyles = computed(() => {
+  const opacity = 1 - scrollProgress.value
+  const maxHeight = 20
+  const height = maxHeight * (1 - scrollProgress.value)
+  const marginTop = 2 * (1 - scrollProgress.value)
+  
+  return {
+    opacity,
+    height: `${height}px`,
+    marginTop: `${marginTop}px`,
+    lineHeight: '20px',
+    transition: 'none'
+  }
+})
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
+  // Initialize scroll position
+  handleScroll()
 })
 
 onUnmounted(() => {
