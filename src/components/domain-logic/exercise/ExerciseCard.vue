@@ -29,16 +29,22 @@
       </ExerciseHeader>
     </div>
 
-    <!-- Progress Tracks with optimized transition -->
-    <div 
-      class="overflow-hidden transition-all duration-200 ease-out"
-      :style="containerStyles"
+    <!-- Progress Tracks with TransitionGroup -->
+    <TransitionGroup
+      name="progress-tracks"
+      tag="div"
+      class="mt-2"
+      enter-active-class="transition-all duration-200 ease-in-out"
+      leave-active-class="transition-all duration-200 ease-in-out"
+      enter-from-class="opacity-0 max-h-0 -translate-y-2"
+      enter-to-class="opacity-100 max-h-screen translate-y-0"
+      leave-from-class="opacity-100 max-h-screen translate-y-0"
+      leave-to-class="opacity-0 max-h-0 -translate-y-2"
     >
       <div
         v-if="showSets && exercise.progressTracks && exercise.progressTracks.length > 0"
-        ref="contentRef"
-        class="bg-gray-900/50 rounded-lg transition-opacity duration-200"
-        :style="contentStyles"
+        key="progress-container"
+        class="bg-gray-900/50 rounded-lg overflow-hidden"
       >
         <div class="space-y-2">
           <ProgressTrack
@@ -48,7 +54,7 @@
           />
         </div>
       </div>
-    </div>
+    </TransitionGroup>
 
     <!-- Dropdown Menu -->
     <ExerciseCardActions
@@ -63,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch } from 'vue'
+import { ref, computed } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import ProgressTrack from '@/components/domain-logic/exercise/ProgressTrack.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
@@ -89,90 +95,6 @@ const emit = defineEmits<{
 }>()
 
 const menuButton = ref<HTMLElement | null>(null)
-const contentRef = ref<HTMLElement | null>(null)
 const popupStore = usePopupStore()
 const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
-
-// Dynamic height management
-const contentHeight = ref(0)
-const isAnimating = ref(false)
-
-const updateHeight = async () => {
-  await nextTick()
-  if (contentRef.value) {
-    return contentRef.value.scrollHeight
-  }
-  return 0
-}
-
-// Watch for showSets changes to handle opening/closing animations
-watch(() => props.showSets, async (newValue) => {
-  if (newValue) {
-    // Opening: animate from 0 to actual height
-    isAnimating.value = true
-    contentHeight.value = 0 // Start from 0
-    
-    await nextTick() // Wait for DOM update
-    const targetHeight = await updateHeight()
-    
-    // Small delay to ensure starting state is rendered
-    requestAnimationFrame(() => {
-      contentHeight.value = targetHeight
-    })
-    
-    // Reset animating state after animation completes
-    setTimeout(() => {
-      isAnimating.value = false
-    }, 200)
-    
-  } else {
-    // Closing: animate from current height to 0
-    isAnimating.value = true
-    const currentHeight = await updateHeight()
-    contentHeight.value = currentHeight
-    
-    await nextTick()
-    requestAnimationFrame(() => {
-      contentHeight.value = 0
-    })
-    
-    // Reset animating state after animation completes
-    setTimeout(() => {
-      isAnimating.value = false
-    }, 200)
-  }
-}, { immediate: false })
-
-// Watch for content changes that might affect height (when already open)
-watch(
-  () => props.exercise.progressTracks,
-  async () => {
-    if (props.showSets && !isAnimating.value) {
-      // Only update height if already open and not currently animating
-      contentHeight.value = await updateHeight()
-    }
-  },
-  { deep: true }
-)
-
-const containerStyles = computed(() => {
-  return {
-    height: `${contentHeight.value}px`,
-    marginTop: props.showSets ? '8px' : '0px'
-  }
-})
-
-const contentStyles = computed(() => {
-  if (!props.showSets) {
-    return {
-      opacity: '0',
-      transform: 'translateY(-8px)'
-    }
-  }
-  
-  return {
-    opacity: '1',
-    transform: 'translateY(0px)'
-  }
-})
 </script>

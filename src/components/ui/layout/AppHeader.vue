@@ -2,6 +2,7 @@
   <header
     class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md text-white border-b border-gray-700/30 fixed top-0 left-0 right-0 z-20"
     :style="headerStyles"
+    ref="headerRef"
   >
     <div
       class="max-w-2xl mx-auto px-4"
@@ -53,8 +54,8 @@
     </div>
   </header>
 
-  <!-- Fixed spacer to prevent content from going under fixed header -->
-  <div class="h-25"></div>
+  <!-- Dynamic spacer that matches actual header height -->
+  <div :style="spacerStyles"></div>
 </template>
 
 <script setup lang="ts">
@@ -74,17 +75,20 @@ defineSlots<{
 defineEmits(['back'])
 
 const router = useRouter()
+const route = useRoute()
+const headerRef = ref<HTMLElement>()
 
 const handleBack = () => {
   if (window.history.length > 1) {
-    router.go(-1) // Go back in history
+    router.go(-1)
   } else {
-    router.push('/') // Fallback to home if no history
+    router.push('/')
   }
 }
 
 // Scroll progress (0 = not scrolled, 1 = fully shrunk)
 const scrollProgress = ref(0)
+const headerHeight = ref(80) // Default height
 let ticking = false
 
 // Configuration
@@ -98,6 +102,12 @@ const MAX_TITLE_SIZE = 18 // text-lg
 // Linear interpolation - keep simple
 const lerp = (start: number, end: number, progress: number): number => {
   return start + (end - start) * progress
+}
+
+const updateHeaderHeight = () => {
+  if (headerRef.value) {
+    headerHeight.value = headerRef.value.offsetHeight
+  }
 }
 
 const handleScroll = () => {
@@ -156,13 +166,44 @@ const subtitleStyles = computed(() => {
   }
 })
 
+// Dynamic spacer that matches the actual header height
+const spacerStyles = computed(() => {
+  return {
+    height: `${headerHeight.value+15}px`
+  }
+})
+
+// Watch for route changes and reset scroll progress
+watch(() => route.fullPath, () => {
+  scrollProgress.value = 0
+  nextTick(() => {
+    handleScroll() // Update based on actual scroll position
+  })
+}, { immediate: true })
+
 onMounted(() => {
+  // Reset scroll progress for new route
+  scrollProgress.value = 0
+  
   window.addEventListener('scroll', handleScroll, { passive: true })
-  // Initialize scroll position
-  handleScroll()
+  window.addEventListener('resize', updateHeaderHeight, { passive: true })
+  
+  // Initialize header height and scroll position
+  nextTick(() => {
+    updateHeaderHeight()
+    handleScroll() // Set correct initial state based on scroll position
+  })
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', updateHeaderHeight)
+})
+
+// Watch for changes in content that might affect header height
+watch([() => props.title, () => props.subtitle, () => props.showBack], () => {
+  nextTick(() => {
+    updateHeaderHeight()
+  })
 })
 </script>
