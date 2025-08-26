@@ -1,9 +1,11 @@
 <template>
   <div
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-lg border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-600/50"
+    :class="toggleSet ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
-    <div class="flex items-center gap-2 mb-1.5">
+    <div class="flex items-center transition-all duration-300 ease-in-out"
+         :class="toggleSet ? 'gap-2 mb-1.5' : 'gap-2 mb-0'">
       <!-- Set name - editable or display -->
       <div class="flex items-center gap-1.5 flex-1 min-w-0">
         <div
@@ -21,92 +23,113 @@
         />
 
         <!-- Display set name -->
-        <span v-else class="font-medium text-white text-sm truncate">{{ track.name }}</span>
+        <span v-else 
+        class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
+        @click="toggleSet = !toggleSet"
+        >{{ track.name }}</span>
       </div>
 
       <!-- Weight input -->
-      <div class="relative">
-        <input
-          type="number"
-          v-model="localWeight"
-          class="w-22 bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
-          :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
-          placeholder="0"
-          step="0.01" min="0" value="0"
-          @focus="($event.target as HTMLInputElement)?.select()"
-        />
-        <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
-          >Weight</label
-        >
-        <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500">kg</span>
+      <div class="transition-all duration-300 ease-in-out" 
+           :class="toggleSet ? 'w-22 opacity-100' : 'w-0 opacity-0'">
+        <div class="relative w-22">
+          <input
+            type="number"
+            v-model="localWeight"
+            class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+            :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+            placeholder="0"
+            step="0.01" min="0" value="0"
+            @focus="($event.target as HTMLInputElement)?.select()"
+          />
+          <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
+            >Weight</label
+          >
+          <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500">kg</span>
+        </div>
       </div>
 
       <!-- Multiplication dot -->
-      <div class="w-1 h-1 bg-gray-500 rounded-full"></div>
+      <div class="transition-all duration-300 ease-in-out" 
+           :class="toggleSet ? 'w-1 opacity-100' : 'w-0 opacity-0'">
+        <div class="w-1 h-1 bg-gray-500 rounded-full"></div>
+      </div>
 
       <!-- Reps input -->
-      <div class="relative">
-        <input
-          type="number"
-          v-model="localReps"
-          inputmode="numeric"
-          class="w-16 bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
-          :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
-          placeholder="0"
-          min="0" value="0"
-          @focus="($event.target as HTMLInputElement)?.select()"
-        />
-        <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400 text-sm"
-          >Reps</label
-        >
+      <div class="transition-all duration-300 ease-in-out" 
+           :class="toggleSet ? 'w-16 opacity-100' : 'w-0 opacity-0'">
+        <div class="relative w-16">
+          <input
+            type="number"
+            v-model="localReps"
+            inputmode="numeric"
+            class="w-full bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+            :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+            placeholder="0"
+            min="0" value="0"
+            @focus="($event.target as HTMLInputElement)?.select()"
+          />
+          <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
+            >Reps</label
+          >
+        </div>
       </div>
 
       <!-- Action button - Save or Delete -->
-      <button
-        @click="handleAction"
-        class="px-3 py-1.5 rounded transition-all duration-200 hover:shadow-md"
-        :class="
-          editSet
-            ? 'bg-red-600/80 hover:bg-red-600 text-red-100'
-            : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
-        "
-      >
-        <TrashIcon v-if="editSet" class="w-3 h-3" />
-        <CheckIcon v-else class="w-3 h-3" />
-      </button>
-    </div>
-
-    <!-- Notes section -->
-    <div class="relative">
-      <input
-        type="text"
-        v-model="localNote"
-        class="w-full bg-gray-900/30 text-white text-sm px-2 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
-        :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
-        placeholder="Add note..."
-      />
-      <div class="absolute right-2 top-1/2 -translate-y-1/2">
-        <svg class="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-          ></path>
-        </svg>
+      <div class="overflow-hidden transition-all duration-300 ease-in-out"
+           :class="toggleSet ? 'w-auto opacity-100' : 'w-0 opacity-0'">
+        <button
+          @click="handleAction"
+          class="px-3 py-1.5 rounded transition-all duration-200 hover:shadow-md whitespace-nowrap"
+          :class="
+            editSet
+              ? 'bg-red-600/80 hover:bg-red-600 text-red-100'
+              : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
+          "
+        >
+          <TrashIcon v-if="editSet" class="w-3 h-3" />
+          <CheckIcon v-else class="w-3 h-3" />
+        </button>
       </div>
     </div>
 
-    <!-- Progress indicator bar -->
-    <div class="mt-1.5 h-0.5 bg-gray-700 rounded-full overflow-hidden">
-      <div
-        class="h-full transition-all duration-500"
-        :class="
-          editSet
-            ? 'bg-gradient-to-r from-purple-400 to-purple-500'
-            : 'bg-gradient-to-r from-blue-400 to-blue-500'
-        "
-      ></div>
+    <!-- Notes section with smooth expand/collapse -->
+    <div class="overflow-hidden transition-all duration-300 ease-in-out"
+         :class="toggleSet ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'">
+      <div class="relative">
+        <input
+          type="text"
+          v-model="localNote"
+          class="w-full bg-gray-900/30 text-white text-sm px-2 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
+          :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
+          placeholder="Add note..."
+        />
+        <div class="absolute right-2 top-1/2 -translate-y-1/2">
+          <svg class="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress indicator bar with smooth expand/collapse -->
+    <div class="overflow-hidden transition-all duration-300 ease-in-out"
+         :class="toggleSet ? 'max-h-4 opacity-100 mt-1.5' : 'max-h-0 opacity-0 mt-0'">
+      <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
+        <div
+          class="h-full transition-all duration-500"
+          :class="
+            editSet
+              ? 'bg-gradient-to-r from-purple-400 to-purple-500'
+              : 'bg-gradient-to-r from-blue-400 to-blue-500'
+          "
+        ></div>
+      </div>
     </div>
   </div>
 </template>
@@ -117,6 +140,7 @@ import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts
 import { CheckIcon, TrashIcon } from '../../icons'
 import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
 import { handleAsync } from '@/utils/handleAsync'
+
 const props = defineProps<{
   track: ProgressTrack
   editSet?: boolean
@@ -127,6 +151,8 @@ const emits = defineEmits<{
   'update-progress-track': [track: ProgressTrack]
   'pop-progress-track': [id: number]
 }>()
+
+const toggleSet = ref(true)
 // Local reactive state for form inputs
 // Get the latest progress data or default values
 const localSetName = ref(props.track.name || '')
