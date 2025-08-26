@@ -294,7 +294,7 @@ const handleSave = async (): Promise<void> => {
   await handleAsync(
     async () => {
       const exerciseService = new ExerciseService()
-      let savedExercise: Exercise
+      let savedExercise: Exercise | undefined
 
       if (!props.exercise) {
         const currentExerciseCount = selectedExerciseDay.value?.id
@@ -309,13 +309,17 @@ const handleSave = async (): Promise<void> => {
           note: currentExercise.value.note || '',
           progressTracks: currentExercise.value.progressTracks || [],
         }
-        savedExercise = await exerciseService.create(newExercise)
+        const id = await exerciseService.add(newExercise)
+        savedExercise = await exerciseService.get(id!)
       } else {
         currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
         await exerciseService.update(currentExercise.value)
-        savedExercise = currentExercise.value as Exercise
+        savedExercise = await exerciseService.get(props.exercise.id!)
+        
       }
-
+      if (!savedExercise) {
+        throw new Error('Failed to save exercise. Please try again.')
+      }
       emit('push-exercise', savedExercise)
       modalStore.close('create-edit-exercise')
     },

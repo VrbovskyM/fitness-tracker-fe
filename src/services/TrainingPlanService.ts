@@ -20,6 +20,9 @@ export class TrainingPlanService {
   }
 
   async get(id: ID): Promise<TrainingPlan | undefined> {
+    if (!id || isNaN(Number(id))) {
+      throw new Error('Invalid ID provided')
+    }
     return await this.repository.getCascade(Number(id))
   }
 

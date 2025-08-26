@@ -4,23 +4,20 @@ import { ServiceContainer } from './ServiceContainer'
 export class ExerciseService {
   private repository = ServiceContainer.getExerciseRepository()
 
-  async create(data: Partial<Exercise>): Promise<Exercise> {
+  async add(data: Partial<Exercise>): Promise<string | number | undefined> {
     this.validateInput(data)
     const id = await this.repository.add(data)
 
-    return {
-      id: Number(id),
-      exerciseTemplateId: data.exerciseTemplateId!,
-      exerciseTemplate: data.exerciseTemplate,
-      exerciseDayId: data.exerciseDayId,
-      order: Number(data.order!),
-      color: data.color,
-      note: data.note,
-      progressTracks: data.progressTracks,
-      userId: data.userId,
-    }
+    return id
   }
 
+  async get(id: string | number): Promise<Exercise | undefined> {
+    if (!id) {
+      throw new Error('Invalid exercise ID')
+    }
+    return await this.repository.get(id)
+  }
+  
   async getAll(): Promise<Exercise[]> {
     return await this.repository.getAll()
   }

@@ -12,10 +12,10 @@
     <!-- Content -->
     <div class="flex-1 min-w-0">
       <div class="flex items-center justify-between">
-        <span class="font-medium">{{ label }}</span>
+        <span class="text-sm font-medium">{{ label }}</span>
         <span v-if="shortcut" class="text-xs opacity-60 ml-2">{{ shortcut }}</span>
       </div>
-      <p v-if="description" class="text-sm opacity-75 mt-0.5">{{ description }}</p>
+      <p v-if="description" class=" opacity-75 mt-0.5">{{ description }}</p>
     </div>
   </button>
 </template>

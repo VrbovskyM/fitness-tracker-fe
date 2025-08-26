@@ -5,7 +5,7 @@
     @click="handleClick"
   >
     <!-- Exercise Image -->
-    <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
+    <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-content flex-shrink-0">
       <img
         :src="imageUrl || '/default_img.png'"
         :alt="name || 'Exercise'"
@@ -34,18 +34,24 @@
         <!-- Note (Exercise) -->
         <div v-if="note" class="relative">
           <p
-            class="text-gray-400 text-xs truncate break-all cursor-pointer hover:text-gray-300 transition-colors"
-            @click.stop="showNoteTooltip = !showNoteTooltip"
-            :title="note"
+            ref="noteElement"
+            class="text-gray-400 text-xs truncate break-all transition-colors"
+            :class="{
+              'cursor-pointer hover:text-gray-300': isOverflowing,
+              'pointer-events-none': !isOverflowing,
+            }"
+            @click.stop="isOverflowing && (showNoteTooltip = !showNoteTooltip)"
+            :title="isOverflowing ? note : ''"
           >
             {{ note }}
           </p>
 
           <!-- Small floating div below the note -->
           <div
-            v-if="showNoteTooltip"
+            v-if="showNoteTooltip && isOverflowing"
+            ref="tooltipRef"
             class="absolute top-full left-0 mt-1 bg-gray-800 text-white text-xs p-2 rounded shadow-lg max-w-xs z-10 break-words"
-            @click.stop="showNoteTooltip = false"
+            @click.stop
           >
             {{ note }}
           </div>
@@ -71,15 +77,14 @@
     <div v-if="$slots.action" class="flex-shrink-0" @click.stop>
       <slot name="action" />
     </div>
-    <div v-if="showNoteTooltip" class="fixed inset-0 z-0" @click="showNoteTooltip = false"></div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { onClickOutside } from '@vueuse/core'
 import type { Exercise } from '@/models/ExerciseModel'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
-import { ref, onMounted, watch } from 'vue'
 
 const props = defineProps<{
   exercise: Omit<Exercise, 'id'> | Omit<ExerciseTemplate, 'id'>
@@ -98,6 +103,20 @@ const color = ref<string>('')
 const description = ref<string>('')
 const muscleGroups = ref<MuscleGroup[]>([])
 const showNoteTooltip = ref(false)
+const noteElement = ref<HTMLElement | null>(null)
+const tooltipRef = ref<HTMLElement | null>(null)
+
+// Close tooltip when clicking outside of it
+onClickOutside(tooltipRef, () => {
+  showNoteTooltip.value = false
+})
+
+const isOverflowing = computed(() => {
+  const element = noteElement.value
+  if (!element) return false
+  return (element.scrollWidth ?? 0) > (element.clientWidth ?? 0)
+})
+
 const init = () => {
   const ex = props.exercise
 
@@ -115,9 +134,18 @@ const init = () => {
     description.value = (ex as ExerciseTemplate).description || ''
     muscleGroups.value = (ex as ExerciseTemplate).muscleGroups || []
   }
+
+  // Reset tooltip when data changes
+  showNoteTooltip.value = false
+
+  // Check overflow after DOM update
+  nextTick(() => {
+    // Force recomputation of isOverflowing
+  })
 }
 
 const handleClick = () => {
+  console.log('handleClick', props.clickable)
   if (props.clickable) {
     emit('click', props.exercise)
   }

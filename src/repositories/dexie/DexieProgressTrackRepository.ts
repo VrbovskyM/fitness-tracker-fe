@@ -26,7 +26,7 @@ export class DexieProgressTrackRepository implements IProgressTrackRepository {
   async addData(progressData: Partial<ProgressData>): Promise<void> {
     await db.transaction('rw', db.progressData, async () => {
       // Add the progress data to the progressData table
-      await db.progressData.add({
+      const id = await db.progressData.add({
         progressTrackId: progressData.progressTrackId!,
         weight: progressData.weight!,
         reps: progressData.reps!,
@@ -34,7 +34,10 @@ export class DexieProgressTrackRepository implements IProgressTrackRepository {
         createdAt: progressData.createdAt || new Date(),
         updatedAt: progressData.updatedAt || new Date(),
       })
+      const newData = await db.progressData.get(id);
+      const tmp = 5;
     })
+
   }
 
   async get(id: string | number): Promise<ProgressTrack | undefined> {

@@ -19,6 +19,9 @@ export class ExerciseDayService {
   }
 
   async get(id: number): Promise<ExerciseDay | undefined> {
+    if (!id || isNaN(Number(id))) {
+      throw new Error('Invalid ID provided')
+    }
     return await this.repository.get(id)
   }
 
