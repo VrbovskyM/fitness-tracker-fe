@@ -145,7 +145,6 @@ const init = () => {
 }
 
 const handleClick = () => {
-  console.log('handleClick', props.clickable)
   if (props.clickable) {
     emit('click', props.exercise)
   }

@@ -1,30 +1,44 @@
 import { defineStore } from 'pinia'
+import { reactive } from 'vue'
 
-export const usePopupStore = defineStore('popup', {
-  state: () => ({
-    popups: {} as Record<string, boolean>,
-  }),
-  actions: {
-    open(id: string) {
-      // Close all other popups when opening a new one (only one popup should be open at a time)
-      this.closeAll()
-      this.popups[id] = true
-    },
-    close(id: string) {
-      this.popups[id] = false
-    },
-    closeAll() {
-      Object.keys(this.popups).forEach((id) => (this.popups[id] = false))
-    },
-    isOpen(id: string): boolean {
-      return !!this.popups[id]
-    },
-    toggle(id: string) {
-      if (this.isOpen(id)) {
-        this.close(id)
-      } else {
-        this.open(id)
-      }
-    },
-  },
+export const usePopupStore = defineStore('popup', () => {
+  // state
+  const popups = reactive<Record<string, boolean>>({})
+
+  // actions
+  const open = (id: string) => {
+    closeAll()
+    popups[id] = true
+  }
+
+  const close = (id: string) => {
+    popups[id] = false
+  }
+
+  const closeAll = () => {
+    Object.keys(popups).forEach((id) => (popups[id] = false))
+  }
+
+  const isOpen = (id: string): boolean => {
+    return !!popups[id]
+  }
+
+  const toggle = (id: string) => {
+    if (isOpen(id)) {
+      close(id)
+    } else {
+      open(id)
+    }
+  }
+
+  return {
+    // state
+    popups,
+    // actions
+    open,
+    close,
+    closeAll,
+    isOpen,
+    toggle,
+  }
 })

@@ -4,7 +4,11 @@
     <DaysNavigation :days="exerciseDays" />
 
     <!-- Exercises List -->
-    <div class="overflow-hidden flex-1 mt-5">
+    <div 
+      ref="scrollContainer" 
+      class="overflow-y-auto flex-1 mt-5"
+      @scroll="handleScroll"
+    >
       <div v-if="exercises.length > 0 && activeDayId" class="space-y-5">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />
@@ -25,11 +29,11 @@
                 :exercise="element"
                 :key="`${element.id}-${element.progressTracks?.[0]?.progressData?.[0]?.createdAt}`"
                 :show-progress="getShowProgress()"
-                :show-sets="getExerciseSetVisibility(element.id)"
+                :show-sets="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
                 @edit="!isReorderMode && handleEditExercise(element)"
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
-                @toggle-sets="!isReorderMode && handleToggleExerciseSets(element.id)"
+                @toggle-sets="!isReorderMode && handleToggleExerciseVisibility(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
                 @toggle-reorder="handleToggleReorder"
               />
@@ -78,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import draggable from 'vuedraggable'
 import DaysNavigation from '@/components/domain-logic/exercise-day/DaysNavigation.vue'
@@ -97,31 +101,32 @@ import AppButton from '@/components/ui/base/AppButton.vue'
 import { handleAsync } from '@/utils/handleAsync'
 import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
-
-// Define props to handle router params
-defineProps<{
-  id?: string | number
-}>()
+import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 
 const route = useRoute()
 
 // Reactive
 const showDayProgress = ref<Record<number, boolean>>({})
-const exerciseVisibility = ref<Record<number, boolean>>({})
 const isReorderMode = ref<boolean>(false)
 const trainingPlan = ref<TrainingPlan | null>(null)
 const isLoading = ref(true)
 const error = ref<string | null>(null)
 const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
 
+// Scroll tracking refs
+const scrollContainer = ref<HTMLElement | null>(null)
+const scrollThrottleTimer = ref<number | null>(null)
+
 // Modal state for exercise editing
 const editingExercise = ref<Exercise | null>(null)
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
+const workoutStateStore = useWorkoutStateStore()
 
 // Computed
 const exerciseDays = computed(() => trainingPlan.value?.exerciseDays || [])
 const exerciseService = new ExerciseService()
+
 // Minimal exercises proxy for vuedraggable
 const exercises = computed({
   get: () =>
@@ -132,28 +137,54 @@ const exercises = computed({
   },
 })
 
-const handleToggleExerciseSets = (exerciseId: number) => {
-  const currentState = exerciseVisibility.value[exerciseId] ?? true
-  exerciseVisibility.value[exerciseId] = !currentState
+// Scroll handling with throttling
+const handleScroll = (event: Event) => {
+  console.log('Scroll event triggered!', {
+    target: event.target,
+    scrollTop: (event.target as HTMLElement)?.scrollTop,
+    containerRef: scrollContainer.value,
+    activeDayId: activeDayId.value
+  })
+  
+  if (!activeDayId.value || !scrollContainer.value) return
+  
+  // Throttle scroll events to avoid too many store updates
+  if (scrollThrottleTimer.value) {
+    clearTimeout(scrollThrottleTimer.value)
+  }
+  
+  scrollThrottleTimer.value = setTimeout(() => {
+    if (scrollContainer.value && activeDayId.value) {
+      console.log('Saving scroll position:', scrollContainer.value.scrollTop)
+      workoutStateStore.setScrollPosition(activeDayId.value, scrollContainer.value.scrollTop)
+    }
+  }, 150) // Throttle to 150ms
 }
 
-// Handle toggle reorder mode from ExerciseCard
+// Restore scroll position for the current day
+const restoreScrollPosition = async () => {
+  if (!activeDayId.value || !scrollContainer.value) return
+  
+  await nextTick() // Wait for DOM to be fully rendered
+  
+  const savedPosition = workoutStateStore.getScrollPosition(activeDayId.value)
+  if (savedPosition > 0) {
+    scrollContainer.value.scrollTop = savedPosition
+  }
+}
+
 const handleToggleReorder = () => {
   isReorderMode.value = !isReorderMode.value
 }
 
-// Function to determine if exercise sets should be visible
-const getExerciseSetVisibility = (exerciseId: number): boolean => {
-  // Get individual exercise visibility state
-  const individualVisibility = exerciseVisibility.value?.[exerciseId]
+const handleToggleExerciseVisibility = (exerciseId: number) => {
+  if (!activeDayId.value) return
+  workoutStateStore.toggleExerciseVisibility(activeDayId.value, exerciseId)
+}
 
-  // If individual exercise visibility is explicitly set, use that
-  if (individualVisibility !== undefined) {
-    return individualVisibility
-  }
-
-  // Otherwise, use day-level visibility (default to true if not set)
-  return activeDayId.value ? (showDayProgress.value[activeDayId.value] ?? true) : true
+const getExerciseVisibility = (exerciseId: number): boolean => {
+  if(activeDayId === null) return true
+  return workoutStateStore.getExerciseVisibility(activeDayId.value!, exerciseId)
 }
 
 // Function to get show progress state
@@ -182,7 +213,6 @@ function handleDeleteExercise(exerciseId: number) {
   editingExercise.value = exercises.value.find((ex) => ex.id === exerciseId) || null
   console.log('Deleting exercise:', editingExercise.value)
   modalStore.open('delete-exercise')
-
 }
 
 const colorPickerExercise = ref<Exercise | null>(null)
@@ -218,6 +248,51 @@ onMounted(async () => {
   }
 
   await fetchTrainingPlan()
+  
+  // Debug: Find the actual scrolling element
+  await nextTick()
+  console.log('Scroll container after mount:', {
+    container: scrollContainer.value,
+    containerHeight: scrollContainer.value?.offsetHeight,
+    containerScrollHeight: scrollContainer.value?.scrollHeight,
+    canScroll: scrollContainer.value && scrollContainer.value.scrollHeight > scrollContainer.value.offsetHeight
+  })
+
+  // Check parent containers and window for scrolling
+  let currentElement = scrollContainer.value?.parentElement
+  while (currentElement) {
+    const hasScroll = currentElement.scrollHeight > currentElement.offsetHeight
+    console.log('Parent element scroll check:', {
+      element: currentElement,
+      tagName: currentElement.tagName,
+      className: currentElement.className,
+      height: currentElement.offsetHeight,
+      scrollHeight: currentElement.scrollHeight,
+      hasScroll
+    })
+    if (hasScroll) {
+      console.log('⭐ Found scrollable parent:', currentElement)
+      break
+    }
+    currentElement = currentElement.parentElement
+  }
+  
+  // Also check document/window scrolling
+  console.log('Document scroll check:', {
+    documentHeight: document.documentElement.scrollHeight,
+    windowHeight: window.innerHeight,
+    documentCanScroll: document.documentElement.scrollHeight > window.innerHeight
+  })
+  
+  // Restore scroll position after everything is loaded
+  await restoreScrollPosition()
+})
+
+// Clean up scroll throttle timer
+onUnmounted(() => {
+  if (scrollThrottleTimer.value) {
+    clearTimeout(scrollThrottleTimer.value)
+  }
 })
 
 // Update UI
@@ -262,6 +337,13 @@ const removeExerciseFromActiveDay = (exerciseId: number) => {
     activeDay.exercises = activeDay.exercises.filter((ex) => ex.id !== exerciseId)
   }
 }
+
+// Watch for active day changes to restore scroll position
+watch(activeDayId, async (newDayId, oldDayId) => {
+  if (newDayId && newDayId !== oldDayId) {
+    await restoreScrollPosition()
+  }
+})
 
 watch(isReorderMode, async (newValue, oldValue) => {
   if (oldValue && !newValue) {

@@ -1,21 +1,36 @@
 import { defineStore } from 'pinia'
+import { reactive } from 'vue'
 
-export const useModalStore = defineStore('modal', {
-  state: () => ({
-    modals: {} as Record<string, boolean>,
-  }),
-  actions: {
-    open(id: string) {
-      this.modals[id] = true
-    },
-    close(id: string) {
-      this.modals[id] = false
-    },
-    closeAll() {
-      Object.keys(this.modals).forEach((id) => (this.modals[id] = false))
-    },
-    isOpen(id: string): boolean {
-      return !!this.modals[id]
-    },
-  },
+export const useModalStore = defineStore('modal', () => {
+  // state
+  const modals = reactive<Record<string, boolean>>({})
+
+  // actions
+  const open = (id: string) => {
+    modals[id] = true
+  }
+
+  const close = (id: string) => {
+    modals[id] = false
+  }
+
+  const closeAll = () => {
+    Object.keys(modals).forEach((id) => {
+      modals[id] = false
+    })
+  }
+
+  const isOpen = (id: string): boolean => {
+    return !!modals[id]
+  }
+
+  return {
+    // state
+    modals,
+    // actions
+    open,
+    close,
+    closeAll,
+    isOpen,
+  }
 })

@@ -38,7 +38,7 @@ export const useDaySelectionStore = defineStore(
   },
   {
     persist: {
-      key: 'workout-store',
+      key: 'day-selection-store',
       storage: localStorage,
     },
   },
