@@ -3,10 +3,14 @@
     <div class="pb-3">
       <!-- Horizontal scrollable days -->
       <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
+        <template v-if="props.isLoading">
+          <DayPillSkeleton v-for="n in 3" :key="n" />
+        </template>
         <DayPill v-for="day in props.days" :key="day.id" :day="day" />
 
         <!-- Add Day Button - Different design -->
         <button
+          v-if="!props.isLoading" 
           @click="modalStore.open('create-day')"
           :class="[
             'flex-shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap flex items-center gap-2',
@@ -38,6 +42,7 @@ const modalStore = useModalStore()
 // ===== PROPS & EMITS =====
 const props = defineProps<{
   days: ExerciseDay[]
+  isLoading: boolean
 }>()
 </script>
 

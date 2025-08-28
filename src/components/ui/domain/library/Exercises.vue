@@ -116,7 +116,7 @@
 
     <!-- Empty State -->
     <EmptyState
-      v-if="filteredExercises.length === 0"
+      v-if="filteredExercises.length === 0 && !isLoading"
       :icon="LightBulb"
       :title="
         typeFilter === LibraryEnum.All
@@ -160,11 +160,20 @@ import LightBulb from '@/components/icons/LightBulb.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import type { MuscleGroup } from '@/models/MuscleGroupModel'
 import { useModalStore } from '@/stores/modalStore'
+import { handleAsync } from '@/utils/handleAsync'
 
 const exerciseService = new ExerciseService()
 const modalStore = useModalStore()
 onMounted(async () => {
-  exercises.value = await exerciseService.getAll()
+  await handleAsync(
+    async () => {
+      exercises.value = await exerciseService.getAll()
+    },
+    {
+      isLoading,
+      errorMessage: 'Failed to load exercises',
+    },
+  )
 })
 
 defineOptions({ name: 'ExercisesList' })
@@ -178,6 +187,7 @@ const props = defineProps<{
 // Filter state
 const exercises = ref<Exercise[]>([])
 const editingExercise = ref<Exercise | null>(null)
+const isLoading = ref(false)
 // Filtered exercises based on search and filter
 const filteredExercises = computed(() => {
   console.log('Filtering exercises with:', {

@@ -2,15 +2,14 @@
   <div class="h-full flex flex-col">
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-y-auto">
-      <!-- Loading Skeletons -->
-      <div v-if="isLoading">
-        <div v-for="i in 3" :key="i" class="bg-gray-800 rounded-2xl h-36 animate-pulse mb-6" />
-      </div>
 
       <!-- Reorder Mode Header -->
       <ReorderHeader v-model:isReorderActive="isReorderMode" v-if="!isLoading" />
 
       <!-- Training Plan Cards -->
+      <template v-if="isLoading">
+        <TrainingPlanCardSkeleton v-for="n in 2" :key="n" />
+      </template>
       <div v-if="!isLoading" class="flex-1 flex flex-col">
         <draggable
           v-model="trainingPlans"

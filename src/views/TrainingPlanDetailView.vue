@@ -1,10 +1,13 @@
 <template>
   <div class="flex flex-col">
     <!-- Days Navigation (Horizontal) - Fixed -->
-    <DaysNavigation :days="exerciseDays" />
+    <DaysNavigation :is-loading="isLoading" :days="exerciseDays" />
 
     <!-- Exercises List -->
     <div class="overflow-y-auto flex-1 mt-5 min-h-0">
+      <template v-if="isLoading">
+        <ExerciseCardSkeleton v-for="n in 3" :key="n" />
+      </template>
       <div v-if="exercises.length > 0 && activeDayId" class="space-y-5">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />
@@ -39,7 +42,7 @@
       </div>
 
       <!-- Add Exercise Button-->
-      <div v-if="activeDayId">
+      <div v-if="activeDayId && !isReorderMode && !isLoading">
         <AppButton
           variant="secondary"
           color="purple"
@@ -53,7 +56,7 @@
       </div>
 
       <EmptyState
-        v-if="activeDayId && exercises.length === 0"
+        v-if="activeDayId && exercises.length === 0 && !isLoading"
         title="No exercises yet"
         description="Add your first exercise to get started"
         size="sm"
@@ -97,7 +100,7 @@ import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 
 const props = defineProps<{
-  id?: number
+  id?: number | string
 }>()
 const route = useRoute()
 
@@ -140,10 +143,6 @@ const restoreScrollPosition = async () => {
   if (!activeDayId.value) return
 
   await nextTick()
-  console.log(
-    'Restoring scroll position to:',
-    workoutStateStore.getScrollPosition(activeDayId.value),
-  )
   window.scrollTo({
     top: workoutStateStore.getScrollPosition(activeDayId.value),
   })
