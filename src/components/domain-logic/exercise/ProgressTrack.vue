@@ -1,11 +1,13 @@
 <template>
   <div
     class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-lg border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-600/50"
-    :class="toggleSet ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
+    :class="editSet ? 'p-2 mb-1.5' : trackVisibility ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
-    <div class="flex items-center transition-all duration-300 ease-in-out"
-         :class="toggleSet ? 'gap-2 mb-1.5' : 'gap-2 mb-0'">
+    <div
+      class="flex items-center transition-all duration-300 ease-in-out"
+      :class="editSet ? 'gap-2 mb-1.5' : trackVisibility ? 'gap-2 mb-1.5' : 'gap-2 mb-0'"
+    >
       <!-- Set name - editable or display -->
       <div class="flex items-center gap-1.5 flex-1 min-w-0">
         <div
@@ -23,15 +25,21 @@
         />
 
         <!-- Display set name -->
-        <span v-else 
-        class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
-        @click="toggleSet = !toggleSet"
-        >{{ track.name }}</span>
+        <span
+          v-else
+          class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
+          @click="emits('toggle-track')"
+          >{{ track.name }}</span
+        >
       </div>
 
       <!-- Weight input -->
-      <div class="transition-all duration-300 ease-in-out" 
-           :class="toggleSet ? 'w-22 opacity-100' : 'w-0 opacity-0'">
+      <div
+        class="transition-all duration-300 ease-in-out"
+        :class="
+          editSet ? 'w-22 opacity-100' : trackVisibility ? 'w-22 opacity-100' : 'w-0 opacity-0'
+        "
+      >
         <div class="relative w-22">
           <input
             type="number"
@@ -39,7 +47,9 @@
             class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
             :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
             placeholder="0"
-            step="0.01" min="0" value="0"
+            step="0.01"
+            min="0"
+            value="0"
             @focus="($event.target as HTMLInputElement)?.select()"
           />
           <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
@@ -50,14 +60,18 @@
       </div>
 
       <!-- Multiplication dot -->
-      <div class="transition-all duration-300 ease-in-out" 
-           :class="toggleSet ? 'w-1 opacity-100' : 'w-0 opacity-0'">
+      <div
+        class="transition-all duration-300 ease-in-out"
+        :class="editSet ? 'w-1 opacity-100' : trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'"
+      >
         <div class="w-1 h-1 bg-gray-500 rounded-full"></div>
       </div>
 
       <!-- Reps input -->
-      <div class="transition-all duration-300 ease-in-out" 
-           :class="toggleSet ? 'w-16 opacity-100' : 'w-0 opacity-0'">
+      <div
+        class="transition-all duration-300 ease-in-out"
+        :class="editSet ? 'w-16 opacity-100' : trackVisibility ? 'w-16 opacity-100' : 'w-0 opacity-0'"
+      >
         <div class="relative w-16">
           <input
             type="number"
@@ -66,7 +80,8 @@
             class="w-full bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
             :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
             placeholder="0"
-            min="0" value="0"
+            min="0"
+            value="0"
             @focus="($event.target as HTMLInputElement)?.select()"
           />
           <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
@@ -76,8 +91,10 @@
       </div>
 
       <!-- Action button - Save or Delete -->
-      <div class="overflow-hidden transition-all duration-300 ease-in-out"
-           :class="toggleSet ? 'w-auto opacity-100' : 'w-0 opacity-0'">
+      <div
+        class="overflow-hidden transition-all duration-300 ease-in-out"
+        :class="editSet ? 'w-auto opacity-100' : trackVisibility ? 'w-auto opacity-100' : 'w-0 opacity-0'"
+      >
         <button
           @click="handleAction"
           class="px-3 py-1.5 rounded transition-all duration-200 hover:shadow-md whitespace-nowrap"
@@ -94,13 +111,15 @@
     </div>
 
     <!-- Notes section with smooth expand/collapse -->
-    <div class="overflow-hidden transition-all duration-300 ease-in-out"
-         :class="toggleSet ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'">
+    <div
+      class="overflow-hidden transition-all duration-300 ease-in-out"
+      :class="editSet ? 'max-h-20 opacity-100' : trackVisibility ? 'max-h-20 opacity-100' : 'w-0 opacity-0'"
+    >
       <div class="relative">
         <input
           type="text"
           v-model="localNote"
-          class="w-full bg-gray-900/30 text-white text-sm px-2 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
+          class="w-full bg-gray-900/30 text-white text-sm pl-2 pr-6 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
           placeholder="Add note..."
         />
@@ -118,8 +137,10 @@
     </div>
 
     <!-- Progress indicator bar with smooth expand/collapse -->
-    <div class="overflow-hidden transition-all duration-300 ease-in-out"
-         :class="toggleSet ? 'max-h-4 opacity-100 mt-1.5' : 'max-h-0 opacity-0 mt-0'">
+    <div
+      class="overflow-hidden transition-all duration-300 ease-in-out"
+      :class="editSet ? 'max-h-4 opacity-100 mt-1.5' : trackVisibility ? 'max-h-4 opacity-100 mt-1.5' : 'max-h-0 opacity-0 mt-0'"
+    >
       <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
         <div
           class="h-full transition-all duration-500"
@@ -144,15 +165,16 @@ import { handleAsync } from '@/utils/handleAsync'
 const props = defineProps<{
   track: ProgressTrack
   editSet?: boolean
+  trackVisibility?: boolean
 }>()
 
 const emits = defineEmits<{
   update: [progressData: ProgressData]
   'update-progress-track': [track: ProgressTrack]
   'pop-progress-track': [id: number]
+  'toggle-track': []
 }>()
 
-const toggleSet = ref(true)
 // Local reactive state for form inputs
 // Get the latest progress data or default values
 const localSetName = ref(props.track.name || '')

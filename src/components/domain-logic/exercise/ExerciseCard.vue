@@ -13,7 +13,7 @@
       <ExerciseHeader
         :exercise="exercise"
         :clickable="!isReorderMode"
-        @click="$emit('toggle-sets')"
+        @click="$emit('toggle-exercise')"
         class="flex-1"
       >
         <template #action>
@@ -42,7 +42,7 @@
       leave-to-class="opacity-0 max-h-0 -translate-y-2"
     >
       <div
-        v-if="showSets && exercise.progressTracks && exercise.progressTracks.length > 0"
+        v-if="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
         key="progress-container"
         class="bg-gray-900/50 rounded-lg overflow-hidden"
       >
@@ -51,6 +51,8 @@
             v-for="track in exercise.progressTracks"
             :key="`${track.id}-${track.progressData?.[0]?.createdAt}`"
             :track="track"
+            :track-visibility="workoutStateStore.getTrackVisibility(activeDayId!, track.id)"
+            @toggle-track="handleToggleTrackVisibility(track.id)"
           />
         </div>
       </div>
@@ -73,16 +75,16 @@ import { ref, computed } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import ProgressTrack from '@/components/domain-logic/exercise/ProgressTrack.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
-import { ExerciseService } from '@/services/ExerciseService.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
 import ExerciseHeader from '../../ui/domain/exercise/ExerciseHeader.vue'
 import ExerciseCardActions from './ExerciseCardActions.vue'
-import { handleAsync } from '@/utils/handleAsync'
+import { useWorkoutStateStore } from '@/stores/workoutStateStore'
+import { useDaySelection } from '@/composables/useDaySelection'
 defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{
   exercise: Exercise
-  showSets?: boolean
+  exerciseVisibility?: boolean
   isReorderMode?: boolean
 }>()
 
@@ -90,11 +92,24 @@ const emit = defineEmits<{
   edit: []
   remove: []
   'change-color': [exercise: Exercise]
-  'toggle-sets': []
+  'toggle-exercise': []
+  'toggle-track': []
   'toggle-reorder': []
 }>()
 
 const menuButton = ref<HTMLElement | null>(null)
 const popupStore = usePopupStore()
+const workoutStateStore = useWorkoutStateStore()
+const { activeDayId } = useDaySelection()
 const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
+
+function handleToggleTrackVisibility(trackId: number) {
+  if (!activeDayId) return
+  console.log('Toggling track visibility for track:', trackId)
+  workoutStateStore.toggleTrackVisibility(activeDayId.value!, trackId)
+  console.log(
+    'New visibility:',
+    workoutStateStore.getTrackVisibility(activeDayId.value!, trackId),
+  )
+}
 </script>

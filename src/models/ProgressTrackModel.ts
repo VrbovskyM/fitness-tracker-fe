@@ -21,7 +21,7 @@ export class ProgressTrack {
   exerciseId?: number
   name: string
   order: number
-  progressData: ProgressData[]
+  progressData?: ProgressData[]
 }
 
 export class ProgressData {

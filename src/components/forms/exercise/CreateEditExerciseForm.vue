@@ -6,7 +6,7 @@
     :subtitle="
       props.exercise ? `Editing: ${props.exercise?.exerciseTemplate?.name ?? 'No name'}` : ''
     "
-    modal-class="w-screen max-w-none max-h-none m-0 rounded-none"
+    modal-class="w-screen max-w-none max-h-none m-0 rounded-none no-scrollbar"
   >
     <div class="flex flex-col bg-gray-900">
       <!-- Clean Header -->
@@ -181,7 +181,7 @@
             <FormTextArea
               id="create-edit-exercise-notes"
               v-model="currentExercise.note"
-              class="w-full bg-gray-900/30 text-white text-sm px-3 py-2 rounded-lg border border-gray-600/30 focus:border-purple-400 focus:outline-none resize-none transition-all placeholder-gray-500"
+              class="no-scrollbar w-full bg-gray-900/30 text-white text-sm pl-3 pr-5 py-2 rounded-lg border border-gray-600/30 focus:border-purple-400 focus:outline-none resize-none transition-all placeholder-gray-500"
               rows="2"
               placeholder="Add notes about form, modifications, etc..."
             />

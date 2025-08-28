@@ -6,8 +6,6 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDaySelectionStore } from '@/stores/daySelectionStore.ts'
-import Dexie from 'dexie'
-import { DexieExerciseDayRepository } from '@/repositories/dexie/DexieExerciseDayRepository'
 import { ExerciseDayService } from '@/services/ExerciseDayService'
 
 export function useDaySelection() {
@@ -40,7 +38,7 @@ export function useDaySelection() {
     daySelectionStore.clearActiveDayId(trainingPlanId.value)
   }
 
-  const isActiveDay = (dayId: number) => {
+  const isActiveDay = (dayId: number): boolean => {
     return daySelectionStore.getActiveDayId(trainingPlanId.value) === dayId
   }
 

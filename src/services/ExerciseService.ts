@@ -22,6 +22,13 @@ export class ExerciseService {
     return await this.repository.getAll()
   }
 
+  async getAllByExerciseDayId(exerciseDayId: number): Promise<Exercise[]> {
+    if (!exerciseDayId) {
+      throw new Error('Invalid exercise day ID')
+    }
+    return await this.repository.getAllByExerciseDayId(exerciseDayId)
+  }
+
   async update(data: Partial<Exercise>): Promise<number> {
     this.validateInput(data)
 

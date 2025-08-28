@@ -1,14 +1,10 @@
 <template>
-  <div class="h-full flex flex-col">
+  <div class="flex flex-col">
     <!-- Days Navigation (Horizontal) - Fixed -->
     <DaysNavigation :days="exerciseDays" />
 
     <!-- Exercises List -->
-    <div 
-      ref="scrollContainer" 
-      class="overflow-y-auto flex-1 mt-5"
-      @scroll="handleScroll"
-    >
+    <div class="overflow-y-auto flex-1 mt-5 min-h-0">
       <div v-if="exercises.length > 0 && activeDayId" class="space-y-5">
         <!-- Reorder Mode Instructions -->
         <ReorderHeader v-model:is-reorder-active="isReorderMode" />
@@ -29,11 +25,11 @@
                 :exercise="element"
                 :key="`${element.id}-${element.progressTracks?.[0]?.progressData?.[0]?.createdAt}`"
                 :show-progress="getShowProgress()"
-                :show-sets="getExerciseVisibility(element.id)"
+                :exercise-visibility="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
                 @edit="!isReorderMode && handleEditExercise(element)"
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
-                @toggle-sets="!isReorderMode && handleToggleExerciseVisibility(element.id)"
+                @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
                 @toggle-reorder="handleToggleReorder"
               />
@@ -73,10 +69,7 @@
     @push-exercise="pushExercise"
   />
 
-  <ExerciseDelete
-    :exercise="editingExercise"
-    @pop-exercise="popExercise"
-  />
+  <ExerciseDelete :exercise="editingExercise" @pop-exercise="popExercise" />
 
   <ColorPickerModal :exercise="colorPickerExercise" />
 </template>
@@ -103,6 +96,9 @@ import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 
+const props = defineProps<{
+  id?: number
+}>()
 const route = useRoute()
 
 // Reactive
@@ -112,10 +108,6 @@ const trainingPlan = ref<TrainingPlan | null>(null)
 const isLoading = ref(true)
 const error = ref<string | null>(null)
 const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
-
-// Scroll tracking refs
-const scrollContainer = ref<HTMLElement | null>(null)
-const scrollThrottleTimer = ref<number | null>(null)
 
 // Modal state for exercise editing
 const editingExercise = ref<Exercise | null>(null)
@@ -137,40 +129,24 @@ const exercises = computed({
   },
 })
 
-// Scroll handling with throttling
-const handleScroll = (event: Event) => {
-  console.log('Scroll event triggered!', {
-    target: event.target,
-    scrollTop: (event.target as HTMLElement)?.scrollTop,
-    containerRef: scrollContainer.value,
-    activeDayId: activeDayId.value
-  })
-  
-  if (!activeDayId.value || !scrollContainer.value) return
-  
-  // Throttle scroll events to avoid too many store updates
-  if (scrollThrottleTimer.value) {
-    clearTimeout(scrollThrottleTimer.value)
-  }
-  
-  scrollThrottleTimer.value = setTimeout(() => {
-    if (scrollContainer.value && activeDayId.value) {
-      console.log('Saving scroll position:', scrollContainer.value.scrollTop)
-      workoutStateStore.setScrollPosition(activeDayId.value, scrollContainer.value.scrollTop)
-    }
-  }, 150) // Throttle to 150ms
+const handleScroll = () => {
+  if (!activeDayId.value) return
+
+  const scrollPosition = window.pageYOffset || document.documentElement.scrollTop
+  workoutStateStore.setScrollPosition(activeDayId.value, scrollPosition)
 }
 
-// Restore scroll position for the current day
 const restoreScrollPosition = async () => {
-  if (!activeDayId.value || !scrollContainer.value) return
-  
-  await nextTick() // Wait for DOM to be fully rendered
-  
-  const savedPosition = workoutStateStore.getScrollPosition(activeDayId.value)
-  if (savedPosition > 0) {
-    scrollContainer.value.scrollTop = savedPosition
-  }
+  if (!activeDayId.value) return
+
+  await nextTick()
+  console.log(
+    'Restoring scroll position to:',
+    workoutStateStore.getScrollPosition(activeDayId.value),
+  )
+  window.scrollTo({
+    top: workoutStateStore.getScrollPosition(activeDayId.value),
+  })
 }
 
 const handleToggleReorder = () => {
@@ -183,7 +159,7 @@ const handleToggleExerciseVisibility = (exerciseId: number) => {
 }
 
 const getExerciseVisibility = (exerciseId: number): boolean => {
-  if(activeDayId === null) return true
+  if (activeDayId === null) return true
   return workoutStateStore.getExerciseVisibility(activeDayId.value!, exerciseId)
 }
 
@@ -246,53 +222,18 @@ onMounted(async () => {
     error.value = 'Training plan ID is required'
     return
   }
-
   await fetchTrainingPlan()
-  
-  // Debug: Find the actual scrolling element
-  await nextTick()
-  console.log('Scroll container after mount:', {
-    container: scrollContainer.value,
-    containerHeight: scrollContainer.value?.offsetHeight,
-    containerScrollHeight: scrollContainer.value?.scrollHeight,
-    canScroll: scrollContainer.value && scrollContainer.value.scrollHeight > scrollContainer.value.offsetHeight
-  })
 
-  // Check parent containers and window for scrolling
-  let currentElement = scrollContainer.value?.parentElement
-  while (currentElement) {
-    const hasScroll = currentElement.scrollHeight > currentElement.offsetHeight
-    console.log('Parent element scroll check:', {
-      element: currentElement,
-      tagName: currentElement.tagName,
-      className: currentElement.className,
-      height: currentElement.offsetHeight,
-      scrollHeight: currentElement.scrollHeight,
-      hasScroll
-    })
-    if (hasScroll) {
-      console.log('⭐ Found scrollable parent:', currentElement)
-      break
-    }
-    currentElement = currentElement.parentElement
-  }
-  
-  // Also check document/window scrolling
-  console.log('Document scroll check:', {
-    documentHeight: document.documentElement.scrollHeight,
-    windowHeight: window.innerHeight,
-    documentCanScroll: document.documentElement.scrollHeight > window.innerHeight
+  window.addEventListener('scroll', handleScroll, {
+    passive: true,
+    capture: false,
   })
-  
-  // Restore scroll position after everything is loaded
-  await restoreScrollPosition()
+  restoreScrollPosition()
 })
 
 // Clean up scroll throttle timer
 onUnmounted(() => {
-  if (scrollThrottleTimer.value) {
-    clearTimeout(scrollThrottleTimer.value)
-  }
+  window.removeEventListener('scroll', handleScroll)
 })
 
 // Update UI
