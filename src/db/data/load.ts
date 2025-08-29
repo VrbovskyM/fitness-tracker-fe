@@ -58,7 +58,7 @@ export class DatabaseSeeder {
   /**
    * Get exercises data
    */
-  public static loadExerciseTemplates(limit: number = 10): ExerciseTemplate[] {
+  public static loadExerciseTemplates(limit: number = 1500): ExerciseTemplate[] {
     const key = 'exerciseTemplates'
     if (this.cache.has(key)) {
       return this.cache.get(key) as ExerciseTemplate[]

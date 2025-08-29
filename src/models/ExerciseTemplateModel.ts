@@ -19,10 +19,10 @@ export class ExerciseTemplate {
   exerciseTemplateId?: string
   name: string
   gifUrl?: string
-  targetMuscles?: Muscle[]
-  secondaryMuscles?: Muscle[]
-  bodyParts?: BodyPart[]
-  equipments?: Equipment[]
+  targetMuscles?: string[]
+  secondaryMuscles?: string[]
+  bodyParts?: string[]
+  equipments?: string[]
   instructions?: string
   user?: User
   isCustom: boolean

@@ -11,10 +11,6 @@ import { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import { Muscle } from '@/models/MuscleModel.ts'
 import { BodyPart } from '@/models/BodyPartModel.ts'
 import { Equipment } from '@/models/EquipmentModel.ts'
-import { ExerciseTemplateTargetMuscle } from '@/models/ExerciseTemplateTargetMuscleModel'
-import { ExerciseTemplateSecondaryMuscle } from '@/models/ExerciseTemplateSecondaryMuscleModel'
-import { ExerciseTemplateBodyPart } from '@/models/ExerciseTemplateBodyPartModel'
-import { ExerciseTemplateEquipment } from '@/models/ExerciseTemplateEquipment'
 import { populateInitialData } from './populateDexie'
 
 export class TrackGainzDB extends Dexie {
@@ -32,12 +28,6 @@ export class TrackGainzDB extends Dexie {
 
   exerciseTemplates!: EntityTable<ExerciseTemplate, 'id'>
 
-  // Junction tables
-  exerciseTemplateTargetMuscles!: EntityTable<ExerciseTemplateTargetMuscle, 'id'>
-  exerciseTemplateSecondaryMuscles!: EntityTable<ExerciseTemplateSecondaryMuscle, 'id'>
-  exerciseTemplateBodyParts!: EntityTable<ExerciseTemplateBodyPart, 'id'>
-  exerciseTemplateEquipments!: EntityTable<ExerciseTemplateEquipment, 'id'>
-
   logs!: EntityTable<{ id?: number; data: string }, 'id'>
 
   constructor() {
@@ -54,14 +44,6 @@ export class TrackGainzDB extends Dexie {
       muscles: '++id, name',
       bodyParts: '++id, name',
       equipments: '++id, name',
-      exerciseTemplateBodyParts:
-        '++id, exerciseTemplateId, bodyPartId, [exerciseTemplateId+bodyPartId]',
-      exerciseTemplateEquipments:
-        '++id, exerciseTemplateId, equipmentId, [exerciseTemplateId+equipmentId]',
-      exerciseTemplateTargetMuscles:
-        '++id, exerciseTemplateId, targetMuscleId, [exerciseTemplateId+targetMuscleId]',
-      exerciseTemplateSecondaryMuscles:
-        '++id, exerciseTemplateId, secondaryMuscleId, [exerciseTemplateId+secondaryMuscleId]',
       logs: '++id',
     })
 
@@ -81,11 +63,6 @@ export class TrackGainzDB extends Dexie {
     this.muscles.mapToClass(Muscle)
     this.bodyParts.mapToClass(BodyPart)
     this.equipments.mapToClass(Equipment)
-    // Junction tables
-    this.exerciseTemplateTargetMuscles.mapToClass(ExerciseTemplateTargetMuscle)
-    this.exerciseTemplateSecondaryMuscles.mapToClass(ExerciseTemplateSecondaryMuscle)
-    this.exerciseTemplateBodyParts.mapToClass(ExerciseTemplateBodyPart)
-    this.exerciseTemplateEquipments.mapToClass(ExerciseTemplateEquipment)
   }
 }
 export const db = new TrackGainzDB()

@@ -1,6 +1,5 @@
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { ServiceContainer } from './ServiceContainer'
-
 export class ExerciseTemplateService {
   private repository = ServiceContainer.getExerciseTemplateRepository()
 
@@ -20,6 +19,18 @@ export class ExerciseTemplateService {
     return await this.repository.getAll()
   }
 
+async getPaginated(filters = {}, pagination = { page: 1, pageSize: 20 } as { page: number; pageSize: number } ) {
+  if (pagination.page <= 0 || !Number.isInteger(pagination.page)) {
+    throw new Error('Page must be a positive integer')
+  }
+  if (pagination.pageSize <= 0 || !Number.isInteger(pagination.pageSize)) {
+    throw new Error('Page size must be a positive integer')
+  }
+  if (typeof filters !== 'object' || Array.isArray(filters)) {
+    throw new Error('Filters must be an object')
+  }
+  return await this.repository.getPaginated(filters, pagination)
+}
   // Validation methods
   private isValidId(id: number): boolean {
     return id > 0 && Number.isInteger(id)
