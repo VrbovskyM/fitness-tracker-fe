@@ -1,26 +1,26 @@
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import { ServiceContainer } from './ServiceContainer'
 
-export class MuscleGroupService {
+export class MuscleService {
   private repository = ServiceContainer.getMuscleGroupRepository()
 
-  async get(id: number): Promise<MuscleGroup | undefined> {
+  async get(id: number): Promise<Muscle | undefined> {
     if (!this.isValidId(id)) {
       throw new Error('Invalid muscle group ID')
     }
     return await this.repository.get(id)
   }
 
-  async getAll(): Promise<MuscleGroup[]> {
+  async getAll(): Promise<Muscle[]> {
     return await this.repository.getAll()
   }
 
-  async create(muscleGroupData: Omit<MuscleGroup, 'id'>): Promise<string | number | undefined> {
+  async create(muscleGroupData: Omit<Muscle, 'id'>): Promise<string | number | undefined> {
     this.validateMuscleGroupData(muscleGroupData)
     return await this.repository.add(muscleGroupData)
   }
 
-  async update(muscleGroup: Partial<MuscleGroup>): Promise<number> {
+  async update(muscleGroup: Partial<Muscle>): Promise<number> {
     if (!muscleGroup.id) {
       throw new Error('Muscle group ID is required for update')
     }
@@ -57,7 +57,7 @@ export class MuscleGroupService {
     }
   }
 
-  private validateMuscleGroupData(data: Omit<MuscleGroup, 'id'>): void {
+  private validateMuscleGroupData(data: Omit<Muscle, 'id'>): void {
     this.validateName(data.name)
   }
 }

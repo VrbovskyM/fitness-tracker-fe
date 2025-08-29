@@ -1,10 +1,10 @@
 // Dexie repository for MuscleGroup
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import type { IMuscleGroupRepository } from '@/repositories/interfaces/IMuscleGroupRepository'
 import { db } from '@/db/dexie'
 
 export class DexieMuscleGroupRepository implements IMuscleGroupRepository {
-  async add(item: Partial<MuscleGroup>): Promise<string | number | undefined> {
+  async add(item: Partial<Muscle>): Promise<string | number | undefined> {
     return await db.transaction('rw', db.muscleGroups, async () => {
       const newItem = {
         name: item.name!,
@@ -13,23 +13,23 @@ export class DexieMuscleGroupRepository implements IMuscleGroupRepository {
     })
   }
 
-  async get(id: string | number): Promise<MuscleGroup | undefined> {
+  async get(id: string | number): Promise<Muscle | undefined> {
     const numericId = typeof id === 'string' ? parseInt(id) : id
     return await db.muscleGroups.get(numericId)
   }
 
-  async getAll(): Promise<MuscleGroup[]> {
+  async getAll(): Promise<Muscle[]> {
     return await db.muscleGroups.toArray()
   }
 
-  async update(item: Partial<MuscleGroup>): Promise<number> {
+  async update(item: Partial<Muscle>): Promise<number> {
     return await db.transaction('rw', db.muscleGroups, async () => {
       const numericId = typeof item.id === 'string' ? parseInt(item.id) : item.id!
       return await db.muscleGroups.update(numericId, item)
     })
   }
 
-  async bulkUpdate(items: Partial<MuscleGroup>[]): Promise<number> {
+  async bulkUpdate(items: Partial<Muscle>[]): Promise<number> {
     return await db.transaction('rw', db.muscleGroups, async () => {
       let updatedCount = 0
       for (const item of items) {
