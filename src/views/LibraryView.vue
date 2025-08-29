@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-md mx-auto bg-gray-900 min-h-screen text-white">
+  <div class="max-w-md mx-auto bg-gray-900 text-white">
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="relative">
@@ -64,12 +64,15 @@ import type { Muscle } from '@/models/MuscleModel.ts'
 import { TemplateType, ExerciseType } from '@/components/ui/domain/library/LibraryEnum.ts'
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
+import type { TypeFilter } from '@/types'
+import type { T } from 'vitest/dist/chunks/environment.d.cL3nLXbE.js'
+
 // Multi-word component name for linting compliance
 defineOptions({ name: 'LibraryView' })
 
 const activeTab = ref<'templates' | 'workouts'>('templates')
 const searchQuery = ref('')
-const selectedType = ref('all')
+const selectedType = ref<TypeFilter>('all')
 const selectedEquipment = ref<Equipment[]>([])
 const selectedBodyParts = ref<BodyPart[]>([])
 const selectedTargetMuscles = ref<Muscle[]>([])
@@ -83,7 +86,7 @@ function handleTabChange(tab: string) {
   }
 }
 
-function handleTypeFilter(type: string) {
+function handleTypeFilter(type: TypeFilter) {
   selectedType.value = type
 }
 </script>

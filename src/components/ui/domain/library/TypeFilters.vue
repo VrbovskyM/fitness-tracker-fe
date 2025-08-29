@@ -5,7 +5,7 @@
       <button
         v-for="type in props.types"
         :key="type"
-        @click="emit('type-filter-change', type)"
+        @click="emit('type-filter-change', type as TypeFilter)"
         class="px-3 py-1.5 text-xs font-medium rounded-full transition-all border"
         :class="
           props.selectedType === type
@@ -36,6 +36,7 @@ import {
 import type { Muscle } from '@/models/MuscleModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
+import type { TypeFilter } from '@/types'
 
 const props = defineProps<{
   selectedType?: string
@@ -43,7 +44,7 @@ const props = defineProps<{
 }>()
 const { t } = useI18n()
 const emit = defineEmits<{
-  'type-filter-change': [string]
+  'type-filter-change': [TypeFilter]
   'secondary-muscle-change': [Muscle[]]
   'target-muscle-change': [Muscle[]]
   'body-part-change': [BodyPart[]]
@@ -77,7 +78,7 @@ watch(
       newTypes.length > 0 &&
       (!props.selectedType || !newTypes.includes(props.selectedType))
     ) {
-      emit('type-filter-change', newTypes[0])
+      emit('type-filter-change', newTypes[0] as TypeFilter)
     }
   },
   { immediate: true },

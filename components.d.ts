@@ -72,6 +72,7 @@ declare module 'vue' {
     MuscleGroupFilter: typeof import('./src/components/ui/domain/base/MuscleGroupFilter.vue')['default']
     NumberInput: typeof import('./src/components/ui/form/NumberInput.vue')['default']
     PageContainer: typeof import('./src/components/ui/layout/PageContainer.vue')['default']
+    Pagination: typeof import('./src/components/ui/interaction/Pagination.vue')['default']
     PencilIcon: typeof import('./src/components/icons/PencilIcon.vue')['default']
     PlusIcon: typeof import('./src/components/icons/PlusIcon.vue')['default']
     PopupDivider: typeof import('./src/components/ui/interaction/PopupDivider.vue')['default']

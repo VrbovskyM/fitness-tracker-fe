@@ -2,18 +2,23 @@
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { db } from '@/db/dexie'
 import type Dexie from 'dexie'
-import type {ExerciseFilters} from '@/types/index.ts'
+import type { ExerciseFilters } from '@/types/index.ts'
 
 export class DexieExerciseTemplateRepository {
   async add(item: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
+    // Convert all array fields to plain arrays to avoid Vue proxy issues
+    const plainItem: Partial<ExerciseTemplate> = {
+      ...item,
+      targetMuscles: item.targetMuscles ? [...item.targetMuscles] : [],
+      secondaryMuscles: item.secondaryMuscles ? [...item.secondaryMuscles] : [],
+      equipments: item.equipments ? [...item.equipments] : [],
+      bodyParts: item.bodyParts ? [...item.bodyParts] : [],
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return await (db.transaction as any)(
-      'rw',
-      db.exerciseTemplates,
-      async () => {
-        return await db.exerciseTemplates.add(item as ExerciseTemplate)
-      },
-    )
+    return await (db.transaction as any)('rw', db.exerciseTemplates, async () => {
+      console.log('Adding ExerciseTemplate:', plainItem)
+      return await db.exerciseTemplates.add(plainItem as ExerciseTemplate)
+    })
   }
 
   async getById(id: string | number): Promise<ExerciseTemplate | undefined> {
@@ -27,21 +32,21 @@ export class DexieExerciseTemplateRepository {
   }
 
   async getPaginated(filters = {}, pagination = { page: 1, pageSize: 20 }) {
-    const { page, pageSize } = pagination;
-    const offset = (page - 1) * pageSize;
+    const { page, pageSize } = pagination
+    const offset = (page - 1) * pageSize
 
     try {
       // Start with base query
-      let query = db.exerciseTemplates.orderBy('name');
+      let query = db.exerciseTemplates.orderBy('name')
 
       // Apply all filters
-      query = this.applyFilters(query as Dexie.Collection<ExerciseTemplate, number>, filters);
+      query = this.applyFilters(query as Dexie.Collection<ExerciseTemplate, number>, filters)
 
       // Get total count for pagination info
-      const total = await query.count();
+      const total = await query.count()
 
       // Get paginated data
-      const data = await query.offset(offset).limit(pageSize).toArray();
+      const data = await query.offset(offset).limit(pageSize).toArray()
 
       return {
         data,
@@ -51,18 +56,18 @@ export class DexieExerciseTemplateRepository {
           total,
           totalPages: Math.ceil(total / pageSize),
           hasNext: page * pageSize < total,
-          hasPrev: page > 1
-        }
-      };
+          hasPrev: page > 1,
+        },
+      }
     } catch (error) {
-      console.error('Error in getPaginated:', error);
-      throw error;
+      console.error('Error in getPaginated:', error)
+      throw error
     }
   }
 
   private applyFilters(
-    query: Dexie.Collection<ExerciseTemplate, number>, 
-    filters: ExerciseFilters
+    query: Dexie.Collection<ExerciseTemplate, number>,
+    filters: ExerciseFilters,
   ) {
     const {
       searchQuery,
@@ -70,105 +75,91 @@ export class DexieExerciseTemplateRepository {
       equipmentFilters,
       bodyPartFilters,
       targetMuscleFilters,
-      secondaryMuscleFilters
-    } = filters;
+      secondaryMuscleFilters,
+    } = filters
 
     // Search filter - searches in name and muscle names
     if (searchQuery && searchQuery.trim()) {
-      const searchLower = searchQuery.toLowerCase().trim();
-      query = query.filter(exercise => {
+      const searchLower = searchQuery.toLowerCase().trim()
+      query = query.filter((exercise) => {
         // Search in exercise name
         if (exercise.name.toLowerCase().includes(searchLower)) {
-          return true;
+          return true
         }
-        
-        /* // Search in target muscle names
-        if (exercise.targetMuscles?.some(muscle => 
-          muscle.toLowerCase().includes(searchLower)
-        )) {
-          return true;
-        }
-        
-        // Search in secondary muscle names
-        if (exercise.secondaryMuscles?.some(muscle => 
-          muscle.toLowerCase().includes(searchLower)
-        )) {
-          return true;
-        } */
 
-        return false;
-      });
+        return false
+      })
     }
 
     // Type filter (system vs custom exercises)
     if (typeFilter && typeFilter !== 'all') {
       if (typeFilter === 'system') {
-        query = query.filter(exercise => !exercise.isCustom);
+        query = query.filter((exercise) => !exercise.isCustom)
       } else if (typeFilter === 'custom' || typeFilter === 'mine') {
-        query = query.filter(exercise => exercise.isCustom);
+        query = query.filter((exercise) => exercise.isCustom)
       }
     }
 
     // Equipment filter
     if (equipmentFilters && equipmentFilters.length > 0) {
-      query = query.filter(exercise => {
+      query = query.filter((exercise) => {
         if (!exercise.equipments || exercise.equipments.length === 0) {
-          return false;
+          return false
         }
-        
-        return equipmentFilters.some(filterEquipment =>
-          exercise.equipments?.some(exerciseEquipment =>
-            exerciseEquipment.toLowerCase().includes(filterEquipment.name.toLowerCase())
-          )
-        );
-      });
+
+        return equipmentFilters.some((filterEquipment) =>
+          exercise.equipments?.some((exerciseEquipment) =>
+            exerciseEquipment.toLowerCase().includes(filterEquipment.name.toLowerCase()),
+          ),
+        )
+      })
     }
 
     // Body parts filter
     if (bodyPartFilters && bodyPartFilters.length > 0) {
-      query = query.filter(exercise => {
+      query = query.filter((exercise) => {
         if (!exercise.bodyParts || exercise.bodyParts.length === 0) {
-          return false;
+          return false
         }
-        
-        return bodyPartFilters.some(filterBodyPart =>
-          exercise.bodyParts?.some(exerciseBodyPart =>
-            exerciseBodyPart.toLowerCase().includes(filterBodyPart.name.toLowerCase())
-          )
-        );
-      });
+
+        return bodyPartFilters.some((filterBodyPart) =>
+          exercise.bodyParts?.some((exerciseBodyPart) =>
+            exerciseBodyPart.toLowerCase().includes(filterBodyPart.name.toLowerCase()),
+          ),
+        )
+      })
     }
 
     // Target muscles filter
     if (targetMuscleFilters && targetMuscleFilters.length > 0) {
-      query = query.filter(exercise => {
+      query = query.filter((exercise) => {
         if (!exercise.targetMuscles || exercise.targetMuscles.length === 0) {
-          return false;
+          return false
         }
-        
-        return targetMuscleFilters.some(filterMuscle =>
-          exercise.targetMuscles?.some(exerciseMuscle =>
-            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase())
-          )
-        );
-      });
+
+        return targetMuscleFilters.some((filterMuscle) =>
+          exercise.targetMuscles?.some((exerciseMuscle) =>
+            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase()),
+          ),
+        )
+      })
     }
 
     // Secondary muscles filter
     if (secondaryMuscleFilters && secondaryMuscleFilters.length > 0) {
-      query = query.filter(exercise => {
+      query = query.filter((exercise) => {
         if (!exercise.secondaryMuscles || exercise.secondaryMuscles.length === 0) {
-          return false;
+          return false
         }
-        
-        return secondaryMuscleFilters.some(filterMuscle =>
-          exercise.secondaryMuscles?.some(exerciseMuscle =>
-            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase())
-          )
-        );
-      });
+
+        return secondaryMuscleFilters.some((filterMuscle) =>
+          exercise.secondaryMuscles?.some((exerciseMuscle) =>
+            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase()),
+          ),
+        )
+      })
     }
 
-    return query;
+    return query
   }
 }

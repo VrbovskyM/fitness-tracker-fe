@@ -12,12 +12,13 @@ export interface PaginationInfo {
   hasNext: boolean;
   hasPrev: boolean;
 }
-
 export interface ExerciseFilters {
   searchQuery?: string;
-  typeFilter?: 'all' | 'system' | 'custom' | 'mine' | 'assigned' | 'unassigned';
+  typeFilter?: TypeFilter;
   equipmentFilters?: Equipment[];
   bodyPartFilters?: BodyPart[];
   targetMuscleFilters?: Muscle[];
   secondaryMuscleFilters?: Muscle[];
 }
+
+export type TypeFilter = 'all' | 'system' | 'custom' | 'mine' | 'assigned' | 'unassigned';

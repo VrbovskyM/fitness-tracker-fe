@@ -1,50 +1,54 @@
 <template>
-  <Modal :modal-id="'create-exerciseTemplate'" modal-class="max-w-2xl mx-5">
-    <div class="space-y-6">
+  <Modal :modal-id="'create-exerciseTemplate'" modal-class="sm:max-w-2xl w-full mx-5">
+    <div class="space-y-6 w-full">
       <!-- Header -->
       <FormHeader
         :title="isEdit ? 'Edit Exercise' : 'Create New Exercise'"
-        :subtitle="isEdit ? 'Update your custom exercise' : 'Add a custom exercise to your library'"
+        :subtitle="
+          isEdit
+            ? 'Update your custom exerciseTemplate'
+            : 'Add a custom exerciseTemplate to your library'
+        "
       />
 
       <!-- Exercise Image Selection -->
       <div class="space-y-3">
-        <FormLabel for="exercise-image-upload" size="md">Exercise Image</FormLabel>
+        <FormLabel for="exerciseTemplate-image-upload" size="md">Exercise Image</FormLabel>
         <div class="flex items-center gap-6">
           <ExerciseImage
-            :image-url="form.imageUrl"
+            :image-url="form.gifUrl"
             :name="form.name || 'New Exercise'"
             size="large"
           />
           <div class="flex-1">
             <FormLabel
-              for="exercise-image-upload"
+              for="exerciseTemplate-image-upload"
               class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg cursor-pointer transition-colors"
               variant="inline"
             >
               <UploadImageIcon />
               Upload Image
               <AppInput
-                id="exercise-image-upload"
+                id="exerciseTemplate-image-upload"
                 type="file"
                 accept="image/*"
                 class="sr-only"
                 @change="handleFileChange"
               />
             </FormLabel>
-            <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 10MB</p>
+            <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 1MB</p>
           </div>
         </div>
       </div>
 
       <!-- Exercise Name -->
       <div class="space-y-2">
-        <FormLabel for="exercise-name" size="md" required>Exercise Name</FormLabel>
+        <FormLabel for="exerciseTemplate-name" size="md" required>Exercise Name</FormLabel>
         <AppInput
-          id="exercise-name"
+          id="exerciseTemplate-name"
           v-model="form.name"
           type="text"
-          placeholder="Enter exercise name"
+          placeholder="Enter exercise template name"
           required
           size="md"
           variant="default"
@@ -52,13 +56,13 @@
         />
       </div>
 
-      <!-- Exercise Description -->
+      <!-- Exercise Instructions -->
       <div class="space-y-2">
-        <FormLabel for="exercise-description" size="md">Description</FormLabel>
+        <FormLabel for="exerciseTemplate-instructions" size="md">Instructions</FormLabel>
         <FormTextArea
-          id="exercise-description"
-          v-model="form.description"
-          placeholder="Describe the exercise (optional)"
+          id="exerciseTemplate-instructions"
+          v-model="form.instructions"
+          placeholder="Describe the exercise template (optional)"
           size="md"
           variant="default"
           rows="3"
@@ -66,27 +70,23 @@
         />
       </div>
 
-      <!-- Muscle Groups -->
-      <div class="space-y-2">
-        <label class="block text-sm font-medium text-gray-300">Primary Muscle Groups</label>
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="muscle in availableMuscles"
-            :key="muscle.id"
-            type="button"
-            @click="toggleMuscle(muscle)"
-            :class="[
-              'px-3 py-1 rounded-full text-xs font-medium transition-colors',
-              form.muscles.some((m) => m.id === muscle.id)
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600',
-            ]"
-          >
-            {{ muscle.name }}
-          </button>
-        </div>
-      </div>
-
+      <BodyPartFilter
+        @body-part-change="(bodyParts) => (form.bodyParts = bodyParts.map((b) => b.name as string))"
+      />
+      <TargetMuscleFilter
+        @target-muscle-change="
+          (targetMuscles) => (form.targetMuscles = [...targetMuscles.map((m) => m.name)])
+        "
+      />
+      <SecondaryMuscleFilter
+        @secondary-muscle-change="
+          (secondaryMuscles) => (form.secondaryMuscles = [...secondaryMuscles.map((m) => m.name)])
+        "
+      />
+      <EquipmentFilter
+        @equipment-change="(equipments) => (form.equipments = [...equipments.map((e) => e.name)])
+        "
+      />
       <!-- Action Buttons -->
       <div class="flex gap-3 pt-4">
         <AppButton
@@ -121,26 +121,37 @@ import AppInput from '@/components/ui/base/AppInput.vue'
 import FormTextArea from '@/components/ui/form/FormTextArea.vue'
 import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
 import { handleAsync } from '@/utils/handleAsync'
+import type { BodyPart } from '@/models/BodyPartModel'
+import type { Equipment } from '@/models/EquipmentModel'
+
 interface Props {
-  exercise?: ExerciseTemplate | null
+  exerciseTemplate?: ExerciseTemplate | null
   isEdit?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  exercise: null,
+  exerciseTemplate: null,
   isEdit: false,
 })
 const emits = defineEmits<{
   'push-exercise-template': [ExerciseTemplate]
+  'secondary-muscle-change': [Muscle[]]
+  'target-muscle-change': [Muscle[]]
+  'body-part-change': [BodyPart[]]
+  'equipment-change': [Equipment[]]
 }>()
+
 const modalStore = useModalStore()
 
 // Form state
 const form = ref({
   name: '',
-  description: '',
-  imageUrl: '', // for URL input
-  muscles: [] as Muscle[],
+  instructions: '',
+  gifUrl: '',
+  targetMuscles: [] as string[],
+  secondaryMuscles: [] as string[],
+  equipments: [] as string[],
+  bodyParts: [] as string[],
 })
 
 // Available muscle groups
@@ -155,33 +166,24 @@ onMounted(async () => {
   }
 })
 
-// Initialize form with existing exercise data
+// Initialize form with existing exerciseTemplate data
 watch(
-  () => props.exercise,
-  (exercise) => {
-    if (exercise) {
+  () => props.exerciseTemplate,
+  (exerciseTemplate) => {
+    if (exerciseTemplate) {
       form.value = {
-        name: exercise.name || '',
-        description: exercise.description || '',
-        imageUrl: exercise.imageUrl || '',
-        muscles: [
-          { id: 3, name: 'Quadriceps' },
-          { id: 4, name: 'Glutes' },
-        ],
+        name: exerciseTemplate.name || '',
+        instructions: exerciseTemplate.instructions || '',
+        gifUrl: exerciseTemplate.gifUrl || '',
+        targetMuscles: exerciseTemplate.targetMuscles || [],
+        secondaryMuscles: exerciseTemplate.secondaryMuscles || [],
+        equipments: exerciseTemplate.equipments || [],
+        bodyParts: exerciseTemplate.bodyParts || [],
       }
     }
   },
   { immediate: true },
 )
-
-const toggleMuscle = (muscle: Muscle) => {
-  const index = form.value.muscles.findIndex((m) => m.id === muscle.id)
-  if (index > -1) {
-    form.value.muscles.splice(index, 1)
-  } else {
-    form.value.muscles.push(muscle)
-  }
-}
 
 const handleFileChange = (event: Event) => {
   const fileInput = event.target as HTMLInputElement
@@ -189,7 +191,7 @@ const handleFileChange = (event: Event) => {
   if (file) {
     const reader = new FileReader()
     reader.onload = (e) => {
-      form.value.imageUrl = (e.target?.result as string) || ''
+      form.value.gifUrl = (e.target?.result as string) || ''
     }
     reader.readAsDataURL(file)
   }
@@ -198,13 +200,10 @@ const handleFileChange = (event: Event) => {
 const handleSave = async () => {
   const exerciseTemplateService = new ExerciseTemplateService()
   const newExerciseTemplate: Partial<ExerciseTemplate> = {
-    name: form.value.name,
-    description: form.value.description,
-    imageUrl: form.value.imageUrl,
-    muscles: form.value.muscles,
+    ...form.value,
     isCustom: true,
   }
-
+  console.log('New Exercise Template:', newExerciseTemplate)
   await handleAsync(
     async () => {
       const templateId = await exerciseTemplateService.add(newExerciseTemplate)
@@ -212,9 +211,12 @@ const handleSave = async () => {
       const customTemplate: ExerciseTemplate = {
         id: Number(templateId),
         name: form.value.name,
-        description: form.value.description ?? '',
-        imageUrl: form.value.imageUrl ?? '',
-        muscles: form.value.muscles,
+        instructions: form.value.instructions ?? '',
+        gifUrl: form.value.gifUrl ?? '',
+        targetMuscles: form.value.targetMuscles,
+        secondaryMuscles: form.value.secondaryMuscles,
+        equipments: form.value.equipments,
+        bodyParts: form.value.bodyParts,
         isCustom: true,
       }
       emits('push-exercise-template', customTemplate)
@@ -222,7 +224,7 @@ const handleSave = async () => {
     },
     {
       successMessage: 'Exercise created successfully!',
-      errorMessage: 'Failed to create exercise',
+      errorMessage: 'Failed to create exerciseTemplate',
     },
   )
 }
