@@ -3,7 +3,7 @@ export interface IMuscleGroup {
   name: string
 }
 
-export class MuscleGroup {
+export class Muscle {
   id: number
   name: string
 }

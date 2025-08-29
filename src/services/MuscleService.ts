@@ -20,17 +20,17 @@ export class MuscleService {
     return await this.repository.add(muscleGroupData)
   }
 
-  async update(muscleGroup: Partial<Muscle>): Promise<number> {
-    if (!muscleGroup.id) {
+  async update(muscle: Partial<Muscle>): Promise<number> {
+    if (!muscle.id) {
       throw new Error('Muscle group ID is required for update')
     }
-    if (!this.isValidId(muscleGroup.id)) {
+    if (!this.isValidId(muscle.id)) {
       throw new Error('Invalid muscle group ID')
     }
-    if (muscleGroup.name) {
-      this.validateName(muscleGroup.name)
+    if (muscle.name) {
+      this.validateName(muscle.name)
     }
-    return await this.repository.update(muscleGroup)
+    return await this.repository.update(muscle)
   }
 
   async delete(id: number): Promise<boolean> {

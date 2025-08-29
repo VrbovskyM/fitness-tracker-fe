@@ -17,13 +17,15 @@
       </button>
     </div>
 
-    <!-- Muscle Groups Toggle -->
-    <MuscleGroupFilter @muscle-group-change="emit('muscle-group-change', $event)" />
+    <BodyPartFilter @body-part-change="emit('body-part-change', $event), console.log('Selected body parts:', $event)" />
+    <TargetMuscleFilter @target-muscle-change="handleEmit($event)" />
+    <SecondaryMuscleFilter @secondary-muscle-change="emit('secondary-muscle-change', $event), console.log('Selected secondary muscles:', $event)" />
+    <EquipmentFilter @equipment-change="emit('equipment-change', $event), console.log('Selected equipment:', $event)" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n' // Add this import
+import { useI18n } from 'vue-i18n'
 
 import {
   TemplateType,
@@ -31,17 +33,27 @@ import {
   ExerciseType,
   ExerciseTypeLabels,
 } from '@/components/ui/domain/library/LibraryEnum.ts'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
+import type { Equipment } from '@/models/EquipmentModel.ts'
+
 const props = defineProps<{
   selectedType?: string
   types: string[]
 }>()
 const { t } = useI18n()
 const emit = defineEmits<{
-  'muscle-group-change': [MuscleGroup[]]
   'type-filter-change': [string]
+  'secondary-muscle-change': [Muscle[]]
+  'target-muscle-change': [Muscle[]]
+  'body-part-change': [BodyPart[]]
+  'equipment-change': [Equipment[]]
 }>()
 
+function handleEmit(event: any) {
+  emit('target-muscle-change', event)
+  console.log('Selected target muscles:', event)
+}
 const getDisplayText = (type: string) => {
   // Try TemplateTypeLabels first
   if (type in TemplateTypeLabels) {

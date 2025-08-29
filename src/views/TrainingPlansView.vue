@@ -1,5 +1,7 @@
 <template>
   <div class="h-full flex flex-col">
+
+    <EquipmentFilter />
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-y-auto">
 

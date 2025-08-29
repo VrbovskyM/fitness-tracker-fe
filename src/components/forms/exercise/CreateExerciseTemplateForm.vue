@@ -77,7 +77,7 @@
             @click="toggleMuscle(muscle)"
             :class="[
               'px-3 py-1 rounded-full text-xs font-medium transition-colors',
-              form.muscleGroups.some((m) => m.id === muscle.id)
+              form.muscles.some((m) => m.id === muscle.id)
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-700 text-gray-300 hover:bg-gray-600',
             ]"
@@ -111,9 +111,9 @@ import { ref, watch, onMounted } from 'vue'
 import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
-import type { MuscleGroup } from '@/models/MuscleGroupModel.ts'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
-import { MuscleGroupService } from '@/services/MuscleGroupService.ts'
+import { MuscleService } from '@/services/MuscleService.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
 import FormHeader from '@/components/ui/form/FormHeader.vue'
 import FormLabel from '@/components/ui/form/FormLabel.vue'
@@ -140,16 +140,16 @@ const form = ref({
   name: '',
   description: '',
   imageUrl: '', // for URL input
-  muscleGroups: [] as MuscleGroup[],
+  muscles: [] as Muscle[],
 })
 
 // Available muscle groups
-const availableMuscles = ref<MuscleGroup[]>([])
+const availableMuscles = ref<Muscle[]>([])
 
 // Load muscle groups on component mount
 onMounted(async () => {
   try {
-    availableMuscles.value = await new MuscleGroupService().getAll()
+    availableMuscles.value = await new MuscleService().getAll()
   } catch (error) {
     console.error('Error loading muscle groups:', error)
   }
@@ -164,7 +164,7 @@ watch(
         name: exercise.name || '',
         description: exercise.description || '',
         imageUrl: exercise.imageUrl || '',
-        muscleGroups: [
+        muscles: [
           { id: 3, name: 'Quadriceps' },
           { id: 4, name: 'Glutes' },
         ],
@@ -174,12 +174,12 @@ watch(
   { immediate: true },
 )
 
-const toggleMuscle = (muscle: MuscleGroup) => {
-  const index = form.value.muscleGroups.findIndex((m) => m.id === muscle.id)
+const toggleMuscle = (muscle: Muscle) => {
+  const index = form.value.muscles.findIndex((m) => m.id === muscle.id)
   if (index > -1) {
-    form.value.muscleGroups.splice(index, 1)
+    form.value.muscles.splice(index, 1)
   } else {
-    form.value.muscleGroups.push(muscle)
+    form.value.muscles.push(muscle)
   }
 }
 
@@ -201,7 +201,7 @@ const handleSave = async () => {
     name: form.value.name,
     description: form.value.description,
     imageUrl: form.value.imageUrl,
-    muscleGroups: form.value.muscleGroups,
+    muscles: form.value.muscles,
     isCustom: true,
   }
 
@@ -214,7 +214,7 @@ const handleSave = async () => {
         name: form.value.name,
         description: form.value.description ?? '',
         imageUrl: form.value.imageUrl ?? '',
-        muscleGroups: form.value.muscleGroups,
+        muscles: form.value.muscles,
         isCustom: true,
       }
       emits('push-exercise-template', customTemplate)

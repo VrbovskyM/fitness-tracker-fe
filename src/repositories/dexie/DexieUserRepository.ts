@@ -1,9 +1,8 @@
 // Dexie repository for User
 import type { User } from '@/models/UserModel'
-import type { IUserRepository } from '@/repositories/interfaces/IUserRepository'
 import { db } from '@/db/dexie'
 
-export class DexieUserRepository implements IUserRepository {
+export class DexieUserRepository {
   async add(item: User): Promise<string | number | undefined> {
     return await db.transaction('rw', db.users, async () => {
       return await db.users.add(item)

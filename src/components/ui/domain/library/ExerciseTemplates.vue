@@ -10,7 +10,7 @@
       <div class="flex items-center gap-3">
         <!-- Template Icon -->
         <ExerciseImage
-          :imageUrl="exerciseTemplate.imageUrl"
+          :imageUrl="exerciseTemplate.gifUrl"
           :name="exerciseTemplate.name"
           alt="Exercise Image"
           class="w-12 h-12 rounded-lg"
@@ -19,28 +19,34 @@
         <!-- Template Info -->
         <div class="flex-1 min-w-0">
           <h3 class="font-medium text-white text-sm mb-1">{{ exerciseTemplate.name }}</h3>
-          <p v-if="exerciseTemplate.description" class="text-xs text-gray-500 mb-2 line-clamp-1">
-            {{ exerciseTemplate.description }}
-          </p>
-          <!-- Muscle Groups as Pills -->
-          <div class="flex flex-wrap gap-1">
+
+          <!-- Target Muscles as Pills -->
+          <div class="flex flex-wrap gap-1 mb-1">
             <span
-              v-for="muscle in exerciseTemplate.muscleGroups?.slice(0, 3) || []"
+              v-for="muscle in exerciseTemplate.targetMuscles?.slice(0, 3) || []"
               :key="muscle.id"
-              class="px-1.5 py-0.5 text-[10px] rounded-full border"
-              :class="
-                exerciseTemplate.isCustom
-                  ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
-                  : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-              "
+              class="px-1.5 py-0.5 text-[10px] rounded-full border bg-blue-500/20 text-blue-300 border-blue-500/30"
             >
               {{ muscle.name }}
             </span>
             <span
-              v-if="exerciseTemplate.muscleGroups && exerciseTemplate.muscleGroups.length > 3"
+              v-if="exerciseTemplate.targetMuscles && exerciseTemplate.targetMuscles.length > 3"
               class="px-1.5 py-0.5 text-[10px] rounded-full bg-gray-700/50 text-gray-300 border border-gray-600/50"
             >
-              +{{ exerciseTemplate.muscleGroups ? exerciseTemplate.muscleGroups.length - 3 : 0 }}
+              +{{ exerciseTemplate.targetMuscles ? exerciseTemplate.targetMuscles.length - 3 : 0 }}
+            </span>
+            <span
+              v-for="muscle in exerciseTemplate.secondaryMuscles?.slice(0, 3) || []"
+              :key="muscle.id"
+              class="px-1.5 py-0.5 text-[10px] rounded-full border bg-gray-500/20 text-gray-300 border-gray-500/30"
+            >
+              {{ muscle.name }}
+            </span>
+            <span
+              v-if="exerciseTemplate.secondaryMuscles && exerciseTemplate.secondaryMuscles.length > 3"
+              class="px-1.5 py-0.5 text-[10px] rounded-full bg-gray-700/50 text-gray-300 border border-gray-600/50"
+            >
+              +{{ exerciseTemplate.secondaryMuscles ? exerciseTemplate.secondaryMuscles.length - 3 : 0 }}
             </span>
           </div>
         </div>
@@ -68,7 +74,7 @@
       <PlusIcon class="w-6 h-6 text-white" />
     </button>
   </div>
-  
+
   <!-- Empty State -->
   <EmptyState
     v-if="filteredExerciseTemplates.length === 0"
@@ -83,9 +89,12 @@
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
 import LightBulb from '@/components/icons/LightBulb.vue'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import { useModalStore } from '@/stores/modalStore'
+import type { Equipment } from '@/models/EquipmentModel'
+import type { BodyPart } from '@/models/BodyPartModel'
 
+const exerciseTemplates = ref<ExerciseTemplate[]>([])
 const exerciseTemplatesService = new ExerciseTemplateService()
 onMounted(async () => {
   exerciseTemplates.value = await exerciseTemplatesService.getAll()
@@ -94,55 +103,87 @@ onMounted(async () => {
 const props = defineProps<{
   searchQuery?: string
   typeFilter?: string
-  muscleGroupFilters?: MuscleGroup[]
+  equipmentFilters?: Equipment[]
+  bodyPartFilters?: BodyPart[]
+  targetMuscleFilters?: Muscle[]
+  secondaryMuscleFilters?: Muscle[]
 }>()
 const modalStore = useModalStore()
+
 function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
   exerciseTemplates.value.push(exerciseTemplate)
 }
-const exerciseTemplates = ref<ExerciseTemplate[]>([])
+
 
 const filteredExerciseTemplates = computed(() => {
+  console.log('Filtering exercise templates', props.targetMuscleFilters, props.secondaryMuscleFilters)
   let filtered = exerciseTemplates.value
 
   const searchQuery = props.searchQuery || ''
 
   const typeFilter = props.typeFilter || 'all'
 
-  const muscleGroupFilters = props.muscleGroupFilters || []
-
   // Filter by search query
   if (searchQuery) {
     filtered = filtered.filter(
       (exerciseTemplate) =>
         exerciseTemplate.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (Array.isArray(exerciseTemplate.muscleGroups) &&
-          exerciseTemplate.muscleGroups.some((muscle) =>
+        (Array.isArray(exerciseTemplate.targetMuscles) &&
+          exerciseTemplate.targetMuscles.some((muscle) =>
             muscle.name.toLowerCase().includes(searchQuery.toLowerCase()),
           )),
     )
   }
 
   if (typeFilter !== 'all') {
-    console.log('Type filter changed:', typeFilter)
     if (typeFilter === 'system') {
-      console.log('Filtering for system templates')
       filtered = filtered.filter((exerciseTemplate) => !exerciseTemplate.isCustom)
     } else if (typeFilter === 'mine') {
-      console.log('Filtering for user templates')
       filtered = filtered.filter((exerciseTemplate) => exerciseTemplate.isCustom)
     }
   }
-  // Filter by muscle groups
-  if (muscleGroupFilters.length > 0) {
-    filtered = filtered.filter(
-      (exerciseTemplate) =>
-        Array.isArray(exerciseTemplate.muscleGroups) &&
-        exerciseTemplate.muscleGroups.some((muscle) =>
-          muscleGroupFilters.some((filter) =>
-            muscle.name.toLowerCase().includes(filter.name.toLowerCase()),
-          ),
+  
+  if (props.equipmentFilters && props.equipmentFilters.length > 0) {
+    console.log('Filtering by equipment')
+    filtered = filtered.filter((exerciseTemplate) =>
+      exerciseTemplate.equipments?.some((equipment) =>
+        props.equipmentFilters?.some((filter) =>
+          equipment.name.toLowerCase().includes(filter.name.toLowerCase()),
         ),
+      ),
+    )
+  }
+
+  if (props.bodyPartFilters && props.bodyPartFilters.length > 0) {
+    console.log('Filtering by body parts')
+    filtered = filtered.filter((exerciseTemplate) =>
+      exerciseTemplate.bodyParts?.some((bodyPart) =>
+        props.bodyPartFilters?.some((filter) =>
+          bodyPart.name.toLowerCase().includes(filter.name.toLowerCase()),
+        ),
+      ),
+    )
+  }
+
+  if (props.targetMuscleFilters && props.targetMuscleFilters.length > 0) {
+    console.log('Filtering by target muscles')
+    filtered = filtered.filter((exerciseTemplate) =>
+      exerciseTemplate.targetMuscles?.some((targetMuscle) =>
+        props.targetMuscleFilters?.some((filter) =>
+          targetMuscle.name.toLowerCase().includes(filter.name.toLowerCase()),
+        ),
+      ),
+    )
+  }
+
+  if (props.secondaryMuscleFilters && props.secondaryMuscleFilters.length > 0) {
+    console.log('Filtering by secondary muscles')
+    filtered = filtered.filter((exerciseTemplate) =>
+      exerciseTemplate.secondaryMuscles?.some((secondaryMuscle) =>
+        props.secondaryMuscleFilters?.some((filter) =>
+          secondaryMuscle.name.toLowerCase().includes(filter.name.toLowerCase()),
+        ),
+      ),
     )
   }
   return filtered

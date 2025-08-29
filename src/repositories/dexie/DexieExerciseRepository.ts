@@ -1,12 +1,11 @@
 // Dexie repository for Exercise
 import type { Exercise } from '@/models/ExerciseModel.ts'
-import type { IExerciseRepository } from '@/repositories/interfaces/IExerciseRepository'
 import { db } from '@/db/dexie'
 import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
 import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateRepository'
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 
-export class DexieExerciseRepository implements IExerciseRepository {
+export class DexieExerciseRepository {
   async add(item: Exercise): Promise<string | number | undefined> {
     const trackRepo = new DexieProgressTrackRepository()
     return await db.transaction(
@@ -38,7 +37,7 @@ export class DexieExerciseRepository implements IExerciseRepository {
     const exercise = await db.exercises.get(Number(id))
     if (!exercise) return undefined
 
-    exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
+    exercise.exerciseTemplate = await exerciseTemplateRepository.getById(exercise.exerciseTemplateId)
     exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
 
     return exercise
@@ -51,7 +50,7 @@ export class DexieExerciseRepository implements IExerciseRepository {
     const exercises = await db.exercises.toArray()
 
     for (const exercise of exercises) {
-      exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
+      exercise.exerciseTemplate = await exerciseTemplateRepository.getById(exercise.exerciseTemplateId)
       exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     }
     return exercises
@@ -64,7 +63,7 @@ export class DexieExerciseRepository implements IExerciseRepository {
     const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
 
     for (const exercise of exercises) {
-      exercise.exerciseTemplate = await exerciseTemplateRepository.get(exercise.exerciseTemplateId)
+      exercise.exerciseTemplate = await exerciseTemplateRepository.getById(exercise.exerciseTemplateId)
       exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     }
 

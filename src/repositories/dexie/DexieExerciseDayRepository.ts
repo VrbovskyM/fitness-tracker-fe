@@ -2,11 +2,10 @@
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressTrack } from '@/models/ProgressTrackModel'
-import type { IExerciseDayRepository } from '@/repositories/interfaces/IExerciseDayRepository'
 import { db } from '@/db/dexie'
 import { DexieExerciseRepository } from './DexieExerciseRepository'
 
-export class DexieExerciseDayRepository implements IExerciseDayRepository {
+export class DexieExerciseDayRepository {
   async add(item: Partial<ExerciseDay>): Promise<number | undefined> {
     return await db.transaction('rw', db.exerciseDays, async () => {
       return await db.exerciseDays.add(item as ExerciseDay)

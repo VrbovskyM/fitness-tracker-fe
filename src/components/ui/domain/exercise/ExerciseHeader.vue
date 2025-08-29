@@ -61,9 +61,9 @@
           {{ description }}
         </p>
         <!-- Muscle groups (ExerciseTemplate) -->
-        <div v-if="muscleGroups && muscleGroups.length" class="flex flex-wrap gap-1 mt-2">
+        <div v-if="muscles && muscles.length" class="flex flex-wrap gap-1 mt-2">
           <span
-            v-for="muscle in muscleGroups"
+            v-for="muscle in muscles"
             :key="muscle.id || muscle.name"
             class="px-2 py-0.5 bg-blue-600/20 text-blue-300 text-xs rounded"
           >
@@ -84,7 +84,7 @@
 import { onClickOutside } from '@vueuse/core'
 import type { Exercise } from '@/models/ExerciseModel'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
 
 const props = defineProps<{
   exercise: Omit<Exercise, 'id'> | Omit<ExerciseTemplate, 'id'>
@@ -101,7 +101,7 @@ const imageUrl = ref<string>('')
 const note = ref<string>('')
 const color = ref<string>('')
 const description = ref<string>('')
-const muscleGroups = ref<MuscleGroup[]>([])
+const muscles = ref<Muscle[]>([])
 const showNoteTooltip = ref(false)
 const noteElement = ref<HTMLElement | null>(null)
 const tooltipRef = ref<HTMLElement | null>(null)
@@ -132,7 +132,7 @@ const init = () => {
     name.value = (ex as ExerciseTemplate).name || ''
     imageUrl.value = (ex as ExerciseTemplate).imageUrl || ''
     description.value = (ex as ExerciseTemplate).description || ''
-    muscleGroups.value = (ex as ExerciseTemplate).muscleGroups || []
+    muscles.value = (ex as ExerciseTemplate).muscles || []
   }
 
   // Reset tooltip when data changes

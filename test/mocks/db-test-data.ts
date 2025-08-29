@@ -36,7 +36,7 @@ export const testExerciseTemplates = [
     name: 'Push ups',
     imageUrl: 'default_img.png',
     description: 'Classic bodyweight exercise for chest, shoulders, and triceps',
-    muscleGroups: [{ id: 1, name: 'Chest' }],
+    muscles: [{ id: 1, name: 'Chest' }],
   },
   {
     id: 2,
@@ -44,7 +44,7 @@ export const testExerciseTemplates = [
     name: 'Pull ups',
     imageUrl: 'default_img.png',
     description: 'Upper body pulling exercise for back and biceps',
-    muscleGroups: [{ id: 2, name: 'Back' }],
+    muscles: [{ id: 2, name: 'Back' }],
   },
   {
     id: 3,
@@ -52,7 +52,7 @@ export const testExerciseTemplates = [
     name: 'Squats',
     imageUrl: 'default_img.png',
     description: 'Fundamental lower body exercise for legs and glutes',
-    muscleGroups: [{ id: 3, name: 'Legs' }],
+    muscles: [{ id: 3, name: 'Legs' }],
   },
 ]
 
@@ -120,7 +120,7 @@ export const testExerciseDays = [
 // Complete test dataset
 export const fullTestData = {
   users: testUsers,
-  muscleGroups: testMuscleGroups,
+  muscles: testMuscleGroups,
   exerciseTemplates: testExerciseTemplates,
   trainingPlans: testTrainingPlans,
   exerciseDays: testExerciseDays,

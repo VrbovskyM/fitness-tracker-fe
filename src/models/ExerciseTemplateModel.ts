@@ -1,4 +1,6 @@
-import type { MuscleGroup } from './MuscleGroupModel.ts'
+import type { BodyPart } from './BodyPartModel.ts'
+import type { Equipment } from './EquipmentModel.ts'
+import type { Muscle } from './MuscleModel.ts'
 import type { User } from './UserModel.ts'
 
 export interface IExerciseTemplate {
@@ -7,18 +9,21 @@ export interface IExerciseTemplate {
   imageUrl?: string
   name: string
   description?: string
-  muscleGroups?: MuscleGroup[]
+  muscles?: Muscle[]
   user?: User
   isCustom: boolean
 }
 
 export class ExerciseTemplate {
   id: number
-  userId?: number
-  imageUrl?: string
+  exerciseTemplateId?: string
   name: string
-  description?: string
-  muscleGroups?: MuscleGroup[]
+  gifUrl?: string
+  targetMuscles?: Muscle[]
+  secondaryMuscles?: Muscle[]
+  bodyParts?: BodyPart[]
+  equipments?: Equipment[]
+  instructions?: string
   user?: User
   isCustom: boolean
 }

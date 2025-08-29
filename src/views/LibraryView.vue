@@ -23,7 +23,10 @@
       :selected-type="selectedType"
       :types="activeTab === 'templates' ? Object.values(TemplateType) : Object.values(ExerciseType)"
       @type-filter-change="handleTypeFilter"
-      @muscle-group-change="selectedMuscleGroups = $event"
+      @equipment-change="selectedEquipment = $event, console.log('Selected equipment:', selectedEquipment, $event)"
+      @body-part-change="selectedBodyParts = $event, console.log('Selected body parts:', selectedBodyParts, $event)"
+      @target-muscle-change="selectedTargetMuscles = $event, console.log('Selected target muscles:', selectedTargetMuscles, $event)"
+      @secondary-muscle-change="selectedSecondaryMuscles = $event, console.log('Selected secondary muscles:', selectedSecondaryMuscles, $event)"
     />
 
     <!-- Content Area -->
@@ -33,7 +36,10 @@
         v-if="activeTab === 'templates'"
         :search-query="searchQuery"
         :type-filter="selectedType"
-        :muscle-group-filters="selectedMuscleGroups"
+        :equipment-filters="selectedEquipment"
+        :body-part-filters="selectedBodyParts"
+        :target-muscle-filters="selectedTargetMuscles"
+        :secondary-muscle-filters="selectedSecondaryMuscles"
       />
 
       <!-- Exercises/Workouts List -->
@@ -41,7 +47,10 @@
         v-if="activeTab === 'workouts'"
         :search-query="searchQuery"
         :type-filter="selectedType"
-        :muscle-group-filters="selectedMuscleGroups"
+        :equipment-filters="selectedEquipment"
+        :body-part-filters="selectedBodyParts"
+        :target-muscle-filters="selectedTargetMuscles"
+        :secondary-muscle-filters="selectedSecondaryMuscles"
       />
     </div>
   </div>
@@ -51,15 +60,20 @@
 import { ref } from 'vue'
 import LibraryTabs from '@/components/ui/domain/library/LibraryTabs.vue'
 import Exercises from '@/components/ui/domain/library/Exercises.vue'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import { TemplateType, ExerciseType } from '@/components/ui/domain/library/LibraryEnum.ts'
+import type { Equipment } from '@/models/EquipmentModel'
+import type { BodyPart } from '@/models/BodyPartModel'
 // Multi-word component name for linting compliance
 defineOptions({ name: 'LibraryView' })
 
 const activeTab = ref<'templates' | 'workouts'>('templates')
 const searchQuery = ref('')
 const selectedType = ref('all')
-const selectedMuscleGroups = ref<MuscleGroup[]>([])
+const selectedEquipment = ref<Equipment[]>([])
+const selectedBodyParts = ref<BodyPart[]>([])
+const selectedTargetMuscles = ref<Muscle[]>([])
+const selectedSecondaryMuscles = ref<Muscle[]>([])
 
 function handleTabChange(tab: string) {
   if (tab === 'templates' || tab === 'workouts') {

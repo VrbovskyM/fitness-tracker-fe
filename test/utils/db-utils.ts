@@ -48,13 +48,13 @@ export async function seedDatabase(data: {
   exerciseDays?: any[]
   exercises?: any[]
   users?: any[]
-  muscleGroups?: any[]
+  muscles?: any[]
   workoutExercises?: any[]
   progressTracks?: any[]
 }): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     if (data.users) await db.users.bulkAdd(data.users)
-    if (data.muscleGroups) await db.muscleGroups.bulkAdd(data.muscleGroups)
+    if (data.muscles) await db.muscles.bulkAdd(data.muscles)
     if (data.exercises) await db.exercises.bulkAdd(data.exercises)
     if (data.trainingPlans) await db.trainingPlans.bulkAdd(data.trainingPlans)
     if (data.exerciseDays) await db.exerciseDays.bulkAdd(data.exerciseDays)

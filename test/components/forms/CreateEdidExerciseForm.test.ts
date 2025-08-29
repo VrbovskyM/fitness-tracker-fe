@@ -28,7 +28,7 @@ beforeEach(async () => {
   await db.exerciseDays.clear()
   await db.trainingPlans.clear()
   await db.exercises.clear()
-  await db.muscleGroups.clear()
+  await db.muscles.clear()
   await db.progressTracks.clear()
   await db.progressData.clear()
 })
@@ -36,7 +36,7 @@ beforeEach(async () => {
 describe('CreateEditExerciseForm', () => {
   const setupTestData = async () => {
     // Add all test data to database
-    await db.muscleGroups.bulkAdd(testMuscleGroups)
+    await db.muscles.bulkAdd(testMuscleGroups)
     await db.exerciseTemplates.bulkAdd(testExerciseTemplates)
     await db.trainingPlans.bulkAdd(testTrainingPlans)
     await db.exerciseDays.bulkAdd(testExerciseDays)
@@ -53,7 +53,7 @@ describe('CreateEditExerciseForm', () => {
 
   const setupCleanTestData = async () => {
     // Add only the minimal data needed for creating new exercises (no existing exercises)
-    await db.muscleGroups.bulkAdd(testMuscleGroups)
+    await db.muscles.bulkAdd(testMuscleGroups)
     await db.exerciseTemplates.bulkAdd(testExerciseTemplates)
     await db.trainingPlans.bulkAdd(testTrainingPlans)
     await db.exerciseDays.bulkAdd(testExerciseDays)

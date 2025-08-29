@@ -9,41 +9,15 @@ export class ExerciseTemplateService {
     return await this.repository.add(exerciseData)
   }
 
-  async get(id: number): Promise<ExerciseTemplate | undefined> {
+  async getById(id: number): Promise<ExerciseTemplate | undefined> {
     if (!this.isValidId(id)) {
       throw new Error('Invalid exerciseTemplate ID')
     }
-    return await this.repository.get(id)
+    return await this.repository.getById(id)
   }
 
   async getAll(): Promise<ExerciseTemplate[]> {
     return await this.repository.getAll()
-  }
-
-  async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<number> {
-    if (!exerciseTemplate.id) {
-      throw new Error('ExerciseTemplate ID is required for update')
-    }
-    if (!this.isValidId(exerciseTemplate.id)) {
-      throw new Error('Invalid exerciseTemplate ID')
-    }
-    if (exerciseTemplate.name) {
-      this.validateName(exerciseTemplate.name)
-    }
-    if (exerciseTemplate.description) {
-      this.validateDescription(exerciseTemplate.description)
-    }
-    if (exerciseTemplate.imageUrl) {
-      this.validateImageUrl(exerciseTemplate.imageUrl)
-    }
-    return await this.repository.update(exerciseTemplate)
-  }
-
-  async delete(id: number): Promise<boolean> {
-    if (!this.isValidId(id)) {
-      throw new Error('Invalid exerciseTemplate ID')
-    }
-    return await this.repository.delete(id)
   }
 
   // Validation methods

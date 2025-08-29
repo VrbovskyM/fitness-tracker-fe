@@ -1,12 +1,11 @@
 // Dexie repository for TrainingPlan
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import type { ITrainingPlanRepository } from '@/repositories/interfaces/ITrainingPlanRepository'
 import { db } from '@/db/dexie'
 import { type ExerciseDay } from '@/models/ExerciseDayModel'
 import { DexieExerciseRepository } from './DexieExerciseRepository'
 import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
 
-export class DexieTrainingPlanRepository implements ITrainingPlanRepository {
+export class DexieTrainingPlanRepository {
   async add(item: Partial<TrainingPlan>): Promise<string | number | undefined> {
     return await db.transaction('rw', db.trainingPlans, async () => {
       const newItem = {

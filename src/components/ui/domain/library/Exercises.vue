@@ -11,7 +11,7 @@
         <div class="flex items-center gap-3 p-2">
           <!-- Exercise Image -->
           <ExerciseImage
-            :imageUrl="exercise.exerciseTemplate?.imageUrl"
+            :imageUrl="exercise.exerciseTemplate?.gifUrl"
             :name="exercise.exerciseTemplate!.name"
           />
 
@@ -158,9 +158,11 @@ import { LibraryEnum } from '@/components/ui/domain/library/LibraryEnum'
 import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import LightBulb from '@/components/icons/LightBulb.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
-import type { MuscleGroup } from '@/models/MuscleGroupModel'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import { useModalStore } from '@/stores/modalStore'
 import { handleAsync } from '@/utils/handleAsync'
+import type { Equipment } from '@/models/EquipmentModel'
+import type { BodyPart } from '@/models/BodyPartModel'
 
 const exerciseService = new ExerciseService()
 const modalStore = useModalStore()
@@ -181,7 +183,10 @@ defineOptions({ name: 'ExercisesList' })
 const props = defineProps<{
   searchQuery?: string
   typeFilter?: string
-  muscleGroupFilters?: MuscleGroup[]
+  equipmentFilters?: Equipment[]
+  bodyPartFilters?: BodyPart[]
+  targetMuscleFilters?: Muscle[]
+  secondaryMuscleFilters?: Muscle[]
 }>()
 
 // Filter state
@@ -190,11 +195,6 @@ const editingExercise = ref<Exercise | null>(null)
 const isLoading = ref(false)
 // Filtered exercises based on search and filter
 const filteredExercises = computed(() => {
-  console.log('Filtering exercises with:', {
-    searchQuery: props.searchQuery,
-    typeFilter: props.typeFilter,
-    muscleGroupFilters: props.muscleGroupFilters,
-  })
   let filtered = exercises.value
 
   // Apply assignment filter
@@ -210,17 +210,47 @@ const filteredExercises = computed(() => {
     filtered = filtered.filter(
       (exercise) =>
         exercise.exerciseTemplate!.name.toLowerCase().includes(query) ||
-        exercise.exerciseTemplate!.muscleGroups?.some((mg) =>
+        exercise.exerciseTemplate!.targetMuscles?.some((mg) =>
           mg.name.toLowerCase().includes(query),
         ),
     )
   }
 
-  if (props.muscleGroupFilters && props.muscleGroupFilters.length > 0) {
+  if (props.equipmentFilters && props.equipmentFilters.length > 0) {
     filtered = filtered.filter((exercise) =>
-      exercise.exerciseTemplate!.muscleGroups?.some((muscle) =>
-        props.muscleGroupFilters?.some((filter) =>
-          muscle.name.toLowerCase().includes(filter.name.toLowerCase()),
+      exercise.exerciseTemplate!.equipments?.some((equipment) =>
+        props.equipmentFilters?.some((filter) =>
+          equipment.name.toLowerCase().includes(filter.name.toLowerCase()),
+        ),
+      ),
+    )
+  }
+
+  if (props.bodyPartFilters && props.bodyPartFilters.length > 0) {
+    filtered = filtered.filter((exercise) =>
+      exercise.exerciseTemplate!.bodyParts?.some((bodyPart) =>
+        props.bodyPartFilters?.some((filter) =>
+          bodyPart.name.toLowerCase().includes(filter.name.toLowerCase()),
+        ),
+      ),
+    )
+  }
+
+  if (props.targetMuscleFilters && props.targetMuscleFilters.length > 0) {
+    filtered = filtered.filter((exercise) =>
+      exercise.exerciseTemplate!.targetMuscles?.some((targetMuscle) =>
+        props.targetMuscleFilters?.some((filter) =>
+          targetMuscle.name.toLowerCase().includes(filter.name.toLowerCase()),
+        ),
+      ),
+    )
+  }
+
+  if (props.secondaryMuscleFilters && props.secondaryMuscleFilters.length > 0) {
+    filtered = filtered.filter((exercise) =>
+      exercise.exerciseTemplate!.secondaryMuscles?.some((secondaryMuscle) =>
+        props.secondaryMuscleFilters?.some((filter) =>
+          secondaryMuscle.name.toLowerCase().includes(filter.name.toLowerCase()),
         ),
       ),
     )

@@ -1,0 +1,52 @@
+<template>
+  <FilterTemplate
+    title="Equipments"
+    :show-filters="showFilters"
+    :selected-items="selectedItems"
+    v-model:searchQuery="searchQuery"
+    :filtered-items="filteredItems"
+    :toggle-filters="toggleFilters"
+    :clear-selection="clearSelection"
+    :is-item-selected="isItemSelected"
+    :toggle-item="toggleItem"
+    :show-search="true"
+    search-placeholder="Search equipment..."
+  >
+  </FilterTemplate>
+</template>
+
+<script setup lang="ts">
+import { useFilterLogic } from '@/composables/useFilterLogic'
+import { EquipmentService } from '@/services/EquipmentService'
+import type { Equipment } from '@/models/EquipmentModel'
+
+const emit = defineEmits<{
+  'equipment-change': [Equipment[]]
+}>()
+
+const equipments = ref<Equipment[]>([])
+const equipmentService = new EquipmentService()
+
+const {
+  showFilters,
+  selectedItems,
+  searchQuery,
+  filteredItems,
+  toggleFilters,
+  clearSelection,
+  isItemSelected,
+  toggleItem,
+} = useFilterLogic<Equipment>(equipments)
+
+onMounted(async () => {
+  equipments.value = await equipmentService.getAll()
+})
+
+watch(
+  () => selectedItems.value,
+  () => {
+    emit('equipment-change', selectedItems.value)
+  },
+  { deep: true },
+)
+</script>

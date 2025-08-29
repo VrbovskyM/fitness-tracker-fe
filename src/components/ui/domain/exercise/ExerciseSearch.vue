@@ -137,19 +137,19 @@
             </p>
 
             <!-- Muscle Group Tags -->
-            <div v-if="displayItem.muscleGroups?.length" class="flex flex-wrap gap-1">
+            <div v-if="displayItem.muscles?.length" class="flex flex-wrap gap-1">
               <span
-                v-for="muscle in displayItem.muscleGroups.slice(0, 3)"
+                v-for="muscle in displayItem.muscles.slice(0, 3)"
                 :key="muscle.id"
                 class="px-2 py-0.5 bg-blue-900/30 text-blue-300 rounded-full text-xs"
               >
                 {{ muscle.name }}
               </span>
               <span
-                v-if="displayItem.muscleGroups.length > 3"
+                v-if="displayItem.muscles.length > 3"
                 class="px-2 py-0.5 bg-gray-700 text-gray-300 rounded-full text-xs"
               >
-                +{{ displayItem.muscleGroups.length - 3 }}
+                +{{ displayItem.muscles.length - 3 }}
               </span>
             </div>
           </div>
@@ -171,12 +171,12 @@ import { computed, onMounted, ref } from 'vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
-import { MuscleGroupService } from '@/services/MuscleGroupService'
+import { MuscleService } from '@/services/MuscleService.ts'
 import AppInput from '@/components/ui/base/AppInput.vue'
 import { useTheme } from '@/composables/useTheme'
 import { onClickOutside } from '@vueuse/core'
 import { useModalStore } from '@/stores/modalStore'
-import type { MuscleGroup } from '@/models/MuscleGroupModel.ts'
+import type { Muscle } from '@/models/MuscleModel.ts'
 import { SearchIcon, PlusIcon, CheckIcon } from '@/components/icons/index.ts'
 import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import CreateExerciseTemplateForm from '@/components/forms/exercise/CreateExerciseTemplateForm.vue'
@@ -192,7 +192,7 @@ interface DisplayItem {
   id: number
   name: string
   imageUrl?: string
-  muscleGroups?: { id: number; name: string }[]
+  muscles?: { id: number; name: string }[]
   description?: string
   originalItem: ExerciseTemplate | Exercise
   exerciseTemplateData: ExerciseTemplate
@@ -201,7 +201,7 @@ interface DisplayItem {
 const modalStore = useModalStore()
 const exerciseTemplateService = new ExerciseTemplateService()
 const exerciseService = new ExerciseService()
-const muscleGroupService = new MuscleGroupService()
+const muscleGroupService = new MuscleService()
 const { getSecondaryButtonColors } = useTheme()
 
 // Search things
@@ -211,7 +211,7 @@ const searchType = ref<'exerciseLibrary' | 'myWorkouts'>('exerciseLibrary')
 const selectedMuscleGroups = ref<number[]>([])
 const exercises = ref<Exercise[]>([])
 const exerciseTemplates = ref<ExerciseTemplate[]>([])
-const availableMuscles = ref<MuscleGroup[]>([])
+const availableMuscles = ref<Muscle[]>([])
 const selectedExercise = ref<ExerciseTemplate | Exercise | null>(null)
 const dropdownRef = ref<HTMLElement>()
 onClickOutside(dropdownRef, () => {
@@ -240,7 +240,7 @@ const filteredSystemExercises = computed(() => {
   if (selectedMuscleGroups.value.length > 0) {
     searchedExercises = searchedExercises.filter((item) => {
       const exerciseTemplateData = getExerciseTemplateData(item)
-      return exerciseTemplateData?.muscleGroups?.some((muscle) =>
+      return exerciseTemplateData?.muscles?.some((muscle) =>
         selectedMuscleGroups.value.includes(muscle.id),
       )
     })
@@ -266,7 +266,7 @@ const getDisplayItem = (item: ExerciseTemplate | Exercise): DisplayItem | null =
     id: item.id,
     name: exerciseTemplateData.name,
     imageUrl: exerciseTemplateData.imageUrl,
-    muscleGroups: exerciseTemplateData.muscleGroups,
+    muscles: exerciseTemplateData.muscles,
     description: description,
     originalItem: item,
     exerciseTemplateData: exerciseTemplateData,
