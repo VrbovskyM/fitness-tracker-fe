@@ -33,7 +33,7 @@ export class TrackGainzDB extends Dexie {
   constructor() {
     super('TrackGainzDB')
 
-    this.version(1).stores({
+    this.version(3).stores({
       users: '++id, name, email',
       trainingPlans: '++id, userId, name',
       exerciseDays: '++id, trainingPlanId, name',
