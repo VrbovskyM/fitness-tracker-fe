@@ -28,25 +28,9 @@ export class Exercise {
   color?: string
   exerciseTemplate?: ExerciseTemplate
   progressTracks?: ProgressTrack[]
+  trainingPlan?: TrainingPlan
+  exerciseDay?: ExerciseDay
   user?: User
-
-  async trainingPlan(): Promise<TrainingPlan | undefined> {
-    if (this.exerciseDayId === undefined) {
-      return undefined
-    }
-    const trainingPlan = await db.trainingPlans.get(this.exerciseDayId)
-    // You may want to handle the case where trainingPlan is undefined
-    return trainingPlan as TrainingPlan | undefined
-  }
-
-  async exerciseDay(): Promise<ExerciseDay | undefined> {
-    if (this.exerciseDayId === undefined) {
-      return undefined
-    }
-    const exerciseDay = await db.exerciseDays.get(this.exerciseDayId)
-    // You may want to handle the case where exerciseDay is undefined
-    return exerciseDay as ExerciseDay | undefined
-  }
 
   formatDate(date: Date | null): string {
     if (!date) return 'Unknown'

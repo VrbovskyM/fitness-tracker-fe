@@ -153,7 +153,7 @@ interface Props {
 const props = defineProps<Props>()
 const emits = defineEmits<{
   goToPage: [page: number]
-  changePageSize: [size: number]
+  changePageSize: [pageSize: number]
 }>()
 
 const pageSize = ref(20)
@@ -191,7 +191,7 @@ const goToPage = (page: number) => {
 }
 
 const changePageSize = () => {
-  emits('changePageSize', pageSize.value)
+  emits('changePageSize', Number(pageSize.value))
 }
 </script>
 

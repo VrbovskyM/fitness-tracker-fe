@@ -6,13 +6,21 @@
         v-for="exercise in filteredExercises"
         :key="exercise.id"
         class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md border border-gray-700/30 hover:border-gray-600/50 hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
-        @click=" !managingExercise ? selectExercise(exercise) : emit('exercise-selected', exercise) "
+        @click="
+          !managingExercise
+            ? $router.push({
+                name: 'ExerciseEdit',
+                params: { id: exercise.id },
+                query: { from: 'library' },
+              })
+            : emit('exercise-selected', exercise)
+        "
       >
         <div class="flex items-center gap-3 p-2">
           <!-- Exercise Image -->
           <ExerciseImage
             :gifUrl="exercise.exerciseTemplate?.gifUrl"
-            :name="exercise.exerciseTemplate!.name"
+            :name="exercise.exerciseTemplate?.name ?? 'idk'"
           />
 
           <!-- Exercise Info -->
@@ -20,7 +28,7 @@
             <!-- Header with name and assignment status -->
             <div class="flex items-center gap-2 mb-2">
               <h3 class="text-sm font-semibold text-white truncate">
-                {{ exercise.exerciseTemplate!.name || 'Unnamed Exercise' }}
+                {{ exercise.exerciseTemplate?.name || 'Unnamed Exercise' }}
               </h3>
 
               <!-- Assignment Status Badge -->
@@ -42,7 +50,7 @@
             <div v-if="exercise.exerciseDayId" class="mb-2">
               <p class="text-[11px] text-gray-400 flex items-center gap-1">
                 <span class="text-blue-300 font-medium">{{
-                  exercise.name || 'training_plan_PH'
+                  exercise.trainingPlan?.name || 'unassigned'
                 }}</span>
                 <svg
                   class="w-2.5 h-2.5 text-gray-500"
@@ -57,9 +65,7 @@
                     d="M9 5l7 7-7 7"
                   ></path>
                 </svg>
-                <span class="text-gray-300">{{
-                  exercise.exerciseDayIdName || 'exercise_day_PH'
-                }}</span>
+                <span class="text-gray-300">{{ exercise.exerciseDay?.name || 'unassigned' }}</span>
               </p>
             </div>
             <div v-else class="mb-2">
@@ -135,6 +141,8 @@
     />
   </div>
 
+  <Pagination :pagination="pagination" @go-to-page="goToPage" @change-page-size="changePageSize" />
+
   <div class="fixed bottom-20 right-4">
     <button
       :class="[
@@ -159,125 +167,121 @@ import LightBulb from '@/components/icons/LightBulb.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import { useModalStore } from '@/stores/modalStore'
-import { handleAsync } from '@/utils/handleAsync'
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
+import type { PaginationInfo, TypeFilter } from '@/types'
+import router from '@/router'
 
 const exerciseService = new ExerciseService()
 const modalStore = useModalStore()
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
-onMounted(async () => {
-  await handleAsync(
-    async () => {
-      exercises.value = await exerciseService.getAll()
-    },
-    {
-      isLoading,
-      errorMessage: 'Failed to load exercises',
-    },
-  )
+const filteredExercises = ref<Exercise[]>([])
+const loading = ref<boolean>(false)
+const currentPage = ref<number>(1)
+const pagination = ref<PaginationInfo>({
+  page: 1,
+  pageSize: 20,
+  total: 0,
+  totalPages: 0,
+  hasNext: false,
+  hasPrev: false,
 })
+
 const emit = defineEmits<{
   'exercise-selected': [exercise: Exercise]
 }>()
 
 const props = defineProps<{
+  activeTab: 'templates' | 'workouts'
   searchQuery?: string
-  typeFilter?: string
+  typeFilter?: TypeFilter
   equipmentFilters?: Equipment[]
   bodyPartFilters?: BodyPart[]
   targetMuscleFilters?: Muscle[]
   secondaryMuscleFilters?: Muscle[]
 }>()
+const filters = computed(() => ({
+  searchQuery: props.searchQuery,
+  typeFilter: props.typeFilter,
+  equipmentFilters: props.equipmentFilters,
+  bodyPartFilters: props.bodyPartFilters,
+  targetMuscleFilters: props.targetMuscleFilters,
+  secondaryMuscleFilters: props.secondaryMuscleFilters,
+}))
 
 // Filter state
 const exercises = ref<Exercise[]>([])
 const editingExercise = ref<Exercise | null>(null)
 const isLoading = ref(false)
 // Filtered exercises based on search and filter
-const filteredExercises = computed(() => {
-  let filtered = exercises.value
 
-  // Apply assignment filter
-  if (props.typeFilter === 'assigned') {
-    filtered = filtered.filter((ex) => ex.exerciseDayId)
-  } else if (props.typeFilter === 'unassigned') {
-    filtered = filtered.filter((ex) => !ex.exerciseDayId)
-  }
+const loadExercises = async (page: number = 1): Promise<void> => {
+  if (props.activeTab !== 'workouts') return
+  loading.value = true
+  try {
+    const result = await exerciseService.getPaginated(filters.value, {
+      page,
+      pageSize: pagination.value.pageSize,
+    })
 
-  // Apply search query
-  if (props.searchQuery) {
-    const query = props.searchQuery.toLowerCase()
-    filtered = filtered.filter(
-      (exercise) =>
-        exercise.exerciseTemplate!.name.toLowerCase().includes(query) ||
-        exercise.exerciseTemplate!.targetMuscles?.some((mg) =>
-          mg.name.toLowerCase().includes(query),
-        ),
-    )
-  }
-
-  if (props.equipmentFilters && props.equipmentFilters.length > 0) {
-    filtered = filtered.filter((exercise) =>
-      exercise.exerciseTemplate!.equipments?.some((equipment) =>
-        props.equipmentFilters?.some((filter) =>
-          equipment.name.toLowerCase().includes(filter.name.toLowerCase()),
-        ),
-      ),
-    )
-  }
-
-  if (props.bodyPartFilters && props.bodyPartFilters.length > 0) {
-    filtered = filtered.filter((exercise) =>
-      exercise.exerciseTemplate!.bodyParts?.some((bodyPart) =>
-        props.bodyPartFilters?.some((filter) =>
-          bodyPart.name.toLowerCase().includes(filter.name.toLowerCase()),
-        ),
-      ),
-    )
-  }
-
-  if (props.targetMuscleFilters && props.targetMuscleFilters.length > 0) {
-    filtered = filtered.filter((exercise) =>
-      exercise.exerciseTemplate!.targetMuscles?.some((targetMuscle) =>
-        props.targetMuscleFilters?.some((filter) =>
-          targetMuscle.name.toLowerCase().includes(filter.name.toLowerCase()),
-        ),
-      ),
-    )
-  }
-
-  if (props.secondaryMuscleFilters && props.secondaryMuscleFilters.length > 0) {
-    filtered = filtered.filter((exercise) =>
-      exercise.exerciseTemplate!.secondaryMuscles?.some((secondaryMuscle) =>
-        props.secondaryMuscleFilters?.some((filter) =>
-          secondaryMuscle.name.toLowerCase().includes(filter.name.toLowerCase()),
-        ),
-      ),
-    )
-  }
-
-  return filtered
-})
-
-function pushExercise(exercise: Exercise) {
-  const index = exercises.value.findIndex((e) => e.id === exercise.id)
-  if (index !== -1) {
-    exercises.value[index] = exercise
-    console.log('Exercise updated:', exercise)
-  } else {
-    exercises.value.push(exercise)
-    console.log('Exercise pushed:', exercise)
+    filteredExercises.value = result.data
+    pagination.value = result.pagination
+    currentPage.value = page
+  } catch (error) {
+    console.error('Error loading exercises:', error)
+    filteredExercises.value = []
+    pagination.value = {
+      page: 1,
+      pageSize: pagination.value.pageSize,
+      total: 0,
+      totalPages: 0,
+      hasNext: false,
+      hasPrev: false,
+    }
+  } finally {
+    loading.value = false
   }
 }
+
+// Navigation functions
+const goToPage = (page: number): void => {
+  if (page >= 1 && page <= pagination.value.totalPages && page !== currentPage.value) {
+    loadExercises(page)
+  }
+}
+
+const resetToFirstPage = (): void => {
+  loadExercises(1)
+}
+
+const changePageSize = (pageSize: number): void => {
+  pagination.value.pageSize = pageSize
+  resetToFirstPage()
+}
+
+// Watch for filter changes
+watch(
+  () => filters.value,
+  () => {
+    resetToFirstPage()
+  },
+  { deep: true },
+)
+watch(
+  () => props.activeTab,
+  (newTab) => {
+    if (newTab === 'workouts') {
+      resetToFirstPage()
+    }
+  },
+)
+// Initial load
+onMounted(() => {
+  loadExercises(1)
+})
 
 function selectExercise(exercise: Exercise) {
   editingExercise.value = exercise
-  modalStore.open('create-edit-exercise')
-}
-
-function handleCreateNewExercise() {
-  editingExercise.value = null
   modalStore.open('create-edit-exercise')
 }
 </script>

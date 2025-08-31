@@ -40,7 +40,7 @@ export class TrackGainzDB extends Dexie {
       exercises: '++id, exerciseTemplateId, userId, exerciseDayId',
       progressTracks: '++id, exerciseId',
       progressData: '++id, progressTrackId, [exerciseId+createdAt]',
-      exerciseTemplates: '++id, userId, gifUrl, name',
+      exerciseTemplates: '++id, userId, gifUrl, name, *targetMuscles, *secondaryMuscles, *bodyParts, *equipments, isCustom',
       muscles: '++id, name',
       bodyParts: '++id, name',
       equipments: '++id, name',

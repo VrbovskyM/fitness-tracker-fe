@@ -49,6 +49,7 @@
       <!-- Templates List -->
       <div v-show="activeTab === 'templates'">
         <ExerciseTemplates
+          :activeTab="activeTab"
           :search-query="searchQuery"
           :type-filter="selectedType"
           :equipment-filters="selectedEquipment"
@@ -60,6 +61,7 @@
       </div>
       <div v-show="activeTab === 'workouts'">
         <Exercises
+          :activeTab="activeTab"
           :search-query="searchQuery"
           :type-filter="selectedType"
           :equipment-filters="selectedEquipment"
@@ -102,6 +104,7 @@ function handleTabChange(tab: string) {
     activeTab.value = tab
     // Reset search when switching tabs
     searchQuery.value = ''
+    selectedType.value = 'all'
   }
 }
 

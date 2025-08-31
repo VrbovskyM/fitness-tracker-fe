@@ -118,8 +118,6 @@ const exerciseTemplatesService = new ExerciseTemplateService()
 const modalStore = useModalStore()
 const filteredExerciseTemplates = ref<ExerciseTemplate[]>([])
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
-// Reactive state
-const exerciseTemplates = ref<ExerciseTemplate[]>([])
 const loading = ref<boolean>(false)
 const currentPage = ref<number>(1)
 const pagination = ref<PaginationInfo>({
@@ -134,6 +132,7 @@ const emit = defineEmits<{
   'exercise-selected': [exercise: ExerciseTemplate]
 }>()
 interface Props {
+  activeTab: 'templates' | 'workouts'
   searchQuery?: string
   typeFilter?: TypeFilter
   equipmentFilters?: Equipment[]
@@ -160,6 +159,7 @@ const filters = computed(() => ({
 }))
 
 const loadExercises = async (page: number = 1): Promise<void> => {
+  if(props.activeTab !== 'templates') return
   loading.value = true
   try {
     const result = await exerciseTemplatesService.getPaginated(filters.value, {
@@ -171,7 +171,6 @@ const loadExercises = async (page: number = 1): Promise<void> => {
     pagination.value = result.pagination
     currentPage.value = page
   } catch (error) {
-    console.error('Error loading exercises:', error)
     filteredExerciseTemplates.value = []
     pagination.value = {
       page: 1,
@@ -197,7 +196,8 @@ const resetToFirstPage = (): void => {
   loadExercises(1)
 }
 
-const changePageSize = (): void => {
+const changePageSize = (pageSize: number): void => {
+  pagination.value.pageSize = pageSize
   resetToFirstPage()
 }
 
@@ -209,13 +209,20 @@ watch(
   },
   { deep: true },
 )
-
+watch(
+  () => props.activeTab,
+  (newTab) => {
+    if (newTab === 'templates') {
+      resetToFirstPage()
+    }
+  },
+)
 // Initial load
 onMounted(() => {
   loadExercises(1)
 })
 
 function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
-  exerciseTemplates.value.push(exerciseTemplate)
+  filteredExerciseTemplates.value.push(exerciseTemplate)
 }
 </script>

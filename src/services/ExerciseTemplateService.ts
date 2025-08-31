@@ -34,6 +34,7 @@ export class ExerciseTemplateService {
     }
     return await this.repository.getPaginated(filters, pagination)
   }
+  
   // Validation methods
   private isValidId(id: number): boolean {
     return id > 0 && Number.isInteger(id)
