@@ -5,13 +5,13 @@
       <div
         v-for="exercise in filteredExercises"
         :key="exercise.id"
-        class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg border border-gray-700/30 hover:border-gray-600/50 hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
-        @click="selectExercise(exercise)"
+        class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md border border-gray-700/30 hover:border-gray-600/50 hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
+        @click=" !managingExercise ? selectExercise(exercise) : emit('exercise-selected', exercise) "
       >
         <div class="flex items-center gap-3 p-2">
           <!-- Exercise Image -->
           <ExerciseImage
-            :imageUrl="exercise.exerciseTemplate?.gifUrl"
+            :gifUrl="exercise.exerciseTemplate?.gifUrl"
             :name="exercise.exerciseTemplate!.name"
           />
 
@@ -80,17 +80,17 @@
                 <span>{{ exercise.progressTracks?.length || 0 }} sets</span>
               </div>
 
-                <div v-if="exercise.progressTracks?.length" class="flex items-center gap-1">
+              <div v-if="exercise.progressTracks?.length" class="flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                   ></path>
                 </svg>
                 <span>Last {{ exercise.latestUpdate() }}:</span>
-                </div>
+              </div>
             </div>
           </div>
 
@@ -137,18 +137,17 @@
 
   <div class="fixed bottom-20 right-4">
     <button
-      class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl"
-      @click="handleCreateNewExercise"
+      :class="[
+        'w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl',
+        managingExercise
+          ? 'bg-purple-500 hover:bg-purple-500'
+          : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
+      ]"
+      @click="$router.push({ name: 'ExerciseCreate', query: { from: 'library' } })"
     >
       <PlusIcon class="w-6 h-6 text-white" />
     </button>
   </div>
-
-  <CreateEditExerciseForm
-    :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
-    :exercise="editingExercise"
-    @push-exercise="pushExercise"
-  />
 </template>
 
 <script setup lang="ts">
@@ -166,6 +165,7 @@ import type { BodyPart } from '@/models/BodyPartModel'
 
 const exerciseService = new ExerciseService()
 const modalStore = useModalStore()
+const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 onMounted(async () => {
   await handleAsync(
     async () => {
@@ -177,8 +177,9 @@ onMounted(async () => {
     },
   )
 })
-
-defineOptions({ name: 'ExercisesList' })
+const emit = defineEmits<{
+  'exercise-selected': [exercise: Exercise]
+}>()
 
 const props = defineProps<{
   searchQuery?: string

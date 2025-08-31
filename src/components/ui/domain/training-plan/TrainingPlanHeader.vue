@@ -66,7 +66,7 @@ const handleClick = () => {
 const headerClasses = computed(() => {
   const baseClasses = 'flex items-start gap-4'
   const clickableClasses = props.clickable
-    ? 'cursor-pointer hover:bg-white/5 rounded-lg transition-colors p-3 -m-3'
+    ? 'cursor-pointer hover:bg-white/5 rounded-md transition-colors p-3 -m-3'
     : ''
 
   return [baseClasses, clickableClasses].join(' ')

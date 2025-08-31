@@ -3,7 +3,7 @@
     <AppInput
       v-model="searchString"
       @click="showSearchMenu = true"
-      class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-lg border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
+      class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-md border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
       :placeholder="
         selectedExercise
           ? `Selected: ${getExerciseTemplateData(selectedExercise)?.name}`
@@ -17,7 +17,7 @@
     <!-- ExerciseTemplate Dropdown -->
     <div
       v-if="showSearchMenu"
-      class="absolute top-full left-0 right-0 mt-1 bg-gray-800 rounded-lg border border-gray-700/50 shadow-xl h-115 overflow-y-auto z-50 w-80"
+      class="absolute top-full left-0 right-0 mt-1 bg-gray-800 rounded-md border border-gray-700/50 shadow-xl h-115 overflow-y-auto z-50 w-80"
     >
       <!-- ExerciseTemplate Type Toggle -->
       <div class="flex flex-col xs:flex-row border-b border-gray-700/30">
@@ -97,7 +97,7 @@
         ]"
       >
         <div
-          class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+          class="w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0"
           :class="getSecondaryButtonColors('purple')"
         >
           <PlusIcon class="w-5 h-5" />
@@ -123,21 +123,21 @@
           :key="displayItem.id"
           :id="`form-exercise-item${displayItem.id}`"
           @click="selectExercise(displayItem.originalItem)"
-          class="flex items-center gap-3 p-2 hover:bg-gray-700/50 rounded-lg cursor-pointer transition-colors"
+          class="flex items-center gap-3 p-2 hover:bg-gray-700/50 rounded-md cursor-pointer transition-colors"
           :class="{ 'bg-blue-900/30': isItemSelected(displayItem) }"
         >
           <!-- Exercise Image -->
-          <ExerciseImage :image-url="displayItem.imageUrl" :name="displayItem.name" size="medium" />
+          <ExerciseImage :image-url="displayItem.gifUrl" :name="displayItem.name" size="medium" />
 
           <div class="flex-1 min-w-0">
             <h4 class="font-medium text-white text-sm truncate">{{ displayItem.name }}</h4>
-            <!-- Show exercise note for My Workouts or description for ExerciseTemplate Library -->
-            <p v-if="displayItem.description" class="text-xs text-gray-500 mb-1 line-clamp-1">
-              {{ displayItem.description }}
+            <!-- Show exercise note for My Workouts or instructions for ExerciseTemplate Library -->
+            <p v-if="displayItem.instructions" class="text-xs text-gray-500 mb-1 line-clamp-1">
+              {{ displayItem.instructions }}
             </p>
 
             <!-- Muscle Group Tags -->
-            <div v-if="displayItem.muscles?.length" class="flex flex-wrap gap-1">
+            <!-- <div v-if="displayItem.muscles?.length" class="flex flex-wrap gap-1">
               <span
                 v-for="muscle in displayItem.muscles.slice(0, 3)"
                 :key="muscle.id"
@@ -151,7 +151,7 @@
               >
                 +{{ displayItem.muscles.length - 3 }}
               </span>
-            </div>
+            </div> -->
           </div>
 
           <CheckIcon
@@ -183,7 +183,7 @@ import CreateExerciseTemplateForm from '@/components/forms/exercise/CreateExerci
 import { ExerciseService } from '@/services/ExerciseService'
 
 const props = defineProps<{
-  editingExercise?: Exercise | null
+  editingExercise?: number | string
 }>()
 const emits = defineEmits<{
   'selected-exercise': [ExerciseTemplate | Exercise]
@@ -191,9 +191,12 @@ const emits = defineEmits<{
 interface DisplayItem {
   id: number
   name: string
-  imageUrl?: string
-  muscles?: { id: number; name: string }[]
-  description?: string
+  gifUrl?: string
+  targetMuscles?: string[]
+  secondaryMuscles?: string[]
+  equipments?: string[]
+  bodyParts?: string[]
+  instructions?: string
   originalItem: ExerciseTemplate | Exercise
   exerciseTemplateData: ExerciseTemplate
 }
@@ -236,7 +239,7 @@ const filteredSystemExercises = computed(() => {
     })
   }
 
-  // Apply muscle group filter
+  /* // Apply muscle group filter
   if (selectedMuscleGroups.value.length > 0) {
     searchedExercises = searchedExercises.filter((item) => {
       const exerciseTemplateData = getExerciseTemplateData(item)
@@ -244,7 +247,7 @@ const filteredSystemExercises = computed(() => {
         selectedMuscleGroups.value.includes(muscle.id),
       )
     })
-  }
+  } */
 
   // Convert to display items with unified interface
   return searchedExercises.map(getDisplayItem).filter((item) => item !== null)
@@ -254,20 +257,23 @@ const getDisplayItem = (item: ExerciseTemplate | Exercise): DisplayItem | null =
   const exerciseTemplateData = getExerciseTemplateData(item)
   if (!exerciseTemplateData) return null
 
-  // Get the appropriate description based on the search type
-  let description = exerciseTemplateData.description
+  // Get the appropriate instructions based on the search type
+  let instructions = exerciseTemplateData.instructions
   if (!('exerciseTemplate' in item)) {
-    // For my workouts, show the workout exercise note instead of template description
+    // For my workouts, show the workout exercise note instead of template instructions
     const exercise = item as Exercise
-    description = exercise.note || exerciseTemplateData.description
+    instructions = exercise.note || exerciseTemplateData.instructions
   }
 
   return {
     id: item.id,
     name: exerciseTemplateData.name,
-    imageUrl: exerciseTemplateData.imageUrl,
-    muscles: exerciseTemplateData.muscles,
-    description: description,
+    gifUrl: exerciseTemplateData.gifUrl,
+    targetMuscles: exerciseTemplateData.targetMuscles,
+    secondaryMuscles: exerciseTemplateData.secondaryMuscles,
+    equipments: exerciseTemplateData.equipments,
+    bodyParts: exerciseTemplateData.bodyParts,
+    instructions: instructions,
     originalItem: item,
     exerciseTemplateData: exerciseTemplateData,
   }
@@ -330,10 +336,11 @@ function selectExercise(exercise: ExerciseTemplate | Exercise) {
   selectedExercise.value = exercise
 }
 watch(
-  () => props.editingExercise,
-  (newVal) => {
+  () => props.editingExerciseId,
+  async (newVal) => {
     if (newVal) {
-      selectedExercise.value = newVal
+      const exercise = await exerciseService.get(newVal)
+      selectedExercise.value = exercise ?? null
     }
   },
   { immediate: true },

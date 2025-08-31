@@ -6,7 +6,7 @@
       @click="popupStore.close(popupId)"
     >
       <div
-        class="absolute bg-gray-800 border border-gray-700 rounded-lg shadow-xl py-1 min-w-48"
+        class="absolute bg-gray-800 border border-gray-700 rounded-md shadow-xl py-1 min-w-48"
         :style="menuPosition"
         @click.stop
       >

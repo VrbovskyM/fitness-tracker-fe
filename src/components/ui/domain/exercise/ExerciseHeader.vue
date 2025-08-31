@@ -1,23 +1,59 @@
 <template>
-  <div
-    class="flex min-w-0 gap-4 items-start"
-    :class="{ 'cursor-pointer rounded-lg transition-colors ': clickable }"
-    @click="handleClick"
-  >
-    <!-- Exercise Image -->
-    <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-content flex-shrink-0">
+  <div class="flex min-w-0 gap-4 items-start relative" :class="cardClasses" @click="handleClick">
+    <!-- Exercise Image / Icon -->
+    <div
+      class="w-12 h-12 bg-gray-700 rounded-md flex items-center justify-center flex-shrink-0 relative"
+      :class="imageContainerClasses"
+    >
+      <!-- Create new mode - Plus icon -->
+      <svg
+        v-if="mode === 'create'"
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-6 w-6 text-gray-400"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+
+      <!-- Edit/View modes - Exercise image -->
       <img
-        :src="imageUrl || '/default_img.png'"
+        v-else
+        :src="gifUrl || '/default_img.png'"
         :alt="name || 'Exercise'"
         class="w-full h-full object-cover rounded-lg"
+        :class="{ 'opacity-80': mode === 'edit' }"
         @error="(e) => ((e.target as HTMLImageElement).src = '/default_img.png')"
       />
+
+      <!-- Edit indicator overlay -->
+      <div
+        v-if="mode === 'edit'"
+        class="absolute -top-1 -right-1 w-5 h-5 bg-purple-400 rounded-full flex items-center justify-center"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-3 w-3 text-white"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+          />
+        </svg>
+      </div>
     </div>
 
     <!-- Exercise Info -->
-    <div class="flex-1 h-12 min-w-0 relative">
-      <!-- Gradient background (Exercise) -->
+    <div class="flex-1 min-w-0 relative" :class="contentClasses">
+      <!-- Gradient background for view/edit modes -->
       <div
+        v-if="mode !== 'create'"
         class="absolute inset-0 rounded-lg"
         :style="
           color
@@ -26,56 +62,71 @@
         "
       />
 
-      <div class="relative px-3 pt-1">
-        <!-- Name (Both) -->
-        <h3 class="text-sm truncate font-semibold text-white">
-          {{ name || 'No name' }}
-        </h3>
-        <!-- Note (Exercise) -->
-        <div v-if="note" class="relative">
-          <p
-            ref="noteElement"
-            class="text-gray-400 text-xs truncate break-all transition-colors"
-            :class="{
-              'cursor-pointer hover:text-gray-300': isOverflowing,
-              'pointer-events-none': !isOverflowing,
-            }"
-            @click.stop="isOverflowing && (showNoteTooltip = !showNoteTooltip)"
-            :title="isOverflowing ? note : ''"
-          >
-            {{ note }}
-          </p>
+      <div class="relative px-3 pt-1" :class="{ 'px-0 pt-0': mode === 'create' }">
+        <!-- Create mode content -->
+        <template v-if="mode === 'create'">
+          <h3 class="text-sm font-semibold text-gray-300 mb-1">Select Exercise Template</h3>
+          <p class="text-xs text-gray-500">Tap to browse and filter exercises</p>
+        </template>
 
-          <!-- Small floating div below the note -->
-          <div
-            v-if="showNoteTooltip && isOverflowing"
-            ref="tooltipRef"
-            class="absolute top-full left-0 mt-1 bg-gray-800 text-white text-xs p-2 rounded shadow-lg max-w-xs z-10 break-words"
-            @click.stop
-          >
-            {{ note }}
+        <!-- Edit/View mode content -->
+        <template v-else>
+          <!-- Name -->
+          <h3 class="text-sm truncate font-semibold text-white">
+            {{ name || 'No name' }}
+          </h3>
+
+          <!-- Edit mode hint -->
+          <p v-if="mode === 'edit'" class="text-purple-300 text-xs">Tap to change template</p>
+
+          <!-- Note (only in view mode) -->
+          <div v-if="note && mode === 'view'" class="relative">
+            <p
+              ref="noteElement"
+              class="text-gray-400 text-xs truncate break-all transition-colors"
+              :class="{
+                'cursor-pointer hover:text-gray-300': isOverflowing,
+                'pointer-events-none': !isOverflowing,
+              }"
+              @click.stop="isOverflowing && (showNoteTooltip = !showNoteTooltip)"
+              :title="isOverflowing ? note : ''"
+            >
+              {{ note }}
+            </p>
+
+            <!-- Tooltip -->
+            <div
+              v-if="showNoteTooltip && isOverflowing"
+              ref="tooltipRef"
+              class="absolute top-full left-0 mt-1 bg-gray-800 text-white text-xs p-2 rounded-md shadow-lg max-w-xs z-10 break-words"
+              @click.stop
+            >
+              {{ note }}
+            </div>
           </div>
-        </div>
-        <!-- Description (ExerciseTemplate) -->
-        <p v-if="description" class="text-gray-500 text-xs mt-1">
-          {{ description }}
-        </p>
-        <!-- Muscle groups (ExerciseTemplate) -->
-        <div v-if="muscles && muscles.length" class="flex flex-wrap gap-1 mt-2">
-          <span
-            v-for="muscle in muscles"
-            :key="muscle.id || muscle.name"
-            class="px-2 py-0.5 bg-blue-600/20 text-blue-300 text-xs rounded"
-          >
-            {{ muscle.name }}
-          </span>
-        </div>
+        </template>
       </div>
     </div>
 
-    <!-- Action slot -->
-    <div v-if="$slots.action" class="flex-shrink-0" @click.stop>
-      <slot name="action" />
+    <!-- Right side content -->
+    <div class="flex-shrink-0 flex items-center">
+      <!-- Action slot for view mode -->
+      <div v-if="$slots.action && mode === 'view'" @click.stop>
+        <slot name="action" />
+      </div>
+
+      <!-- Chevron for create/edit modes -->
+      <svg
+        v-if="mode === 'create' || mode === 'edit'"
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-5 w-5"
+        :class="mode === 'edit' ? 'text-purple-400' : 'text-gray-500'"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
+      </svg>
     </div>
   </div>
 </template>
@@ -83,28 +134,45 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
 import type { Exercise } from '@/models/ExerciseModel'
-import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
-import type { Muscle } from '@/models/MuscleModel.ts'
+
+type Mode = 'view' | 'create' | 'edit'
 
 const props = defineProps<{
-  exercise: Omit<Exercise, 'id'> | Omit<ExerciseTemplate, 'id'>
-  clickable?: boolean
+  exercise?: Omit<Exercise, 'id'> // Optional for create mode
+  mode?: Mode // Optional, defaults to view
 }>()
 
 const emit = defineEmits<{
-  click: [exercise: Omit<Exercise, 'id'> | Omit<ExerciseTemplate, 'id'>]
+  click: [exercise?: Omit<Exercise, 'id'>]
+  selectTemplate: [] // For create mode
+  changeTemplate: [exercise: Omit<Exercise, 'id'>] // For edit mode
 }>()
 
 // Reactive display variables
 const name = ref<string>('')
-const imageUrl = ref<string>('')
+const gifUrl = ref<string>('')
 const note = ref<string>('')
 const color = ref<string>('')
-const description = ref<string>('')
-const muscles = ref<Muscle[]>([])
 const showNoteTooltip = ref(false)
 const noteElement = ref<HTMLElement | null>(null)
 const tooltipRef = ref<HTMLElement | null>(null)
+
+// Computed classes based on mode
+const cardClasses = computed(() => ({
+  'cursor-pointer rounded-md transition-all duration-200': true,
+  'hover:bg-gray-800/30 border-2 border-dashed border-gray-600 hover:border-gray-500 p-2':
+    props.mode === 'create',
+  'border-2 border-dashed border-purple-400/60 hover:border-purple-400 rounded-md p-2 hover:bg-purple-400/5':
+    props.mode === 'edit',
+}))
+
+const imageContainerClasses = computed(() => ({
+  'bg-gray-700/50 border-2 border-dashed border-gray-600': props.mode === 'create',
+}))
+
+const contentClasses = computed(() => ({
+  'h-12': props.mode !== 'create',
+}))
 
 // Close tooltip when clicking outside of it
 onClickOutside(tooltipRef, () => {
@@ -118,24 +186,14 @@ const isOverflowing = computed(() => {
 })
 
 const init = () => {
-  const ex = props.exercise
-
-  // Check if this is an Exercise (has exerciseTemplate) or ExerciseTemplate
-  if ('exerciseTemplate' in ex) {
-    // Exercise - get data from nested exerciseTemplate
+  if (props.exercise && props.mode !== 'create') {
+    const ex = props.exercise
     name.value = ex.exerciseTemplate?.name || ''
-    imageUrl.value = ex.exerciseTemplate?.imageUrl || ''
+    gifUrl.value = ex.exerciseTemplate?.gifUrl || ''
     note.value = ex.note || ''
     color.value = ex.color || ''
-  } else {
-    // ExerciseTemplate - get data directly
-    name.value = (ex as ExerciseTemplate).name || ''
-    imageUrl.value = (ex as ExerciseTemplate).imageUrl || ''
-    description.value = (ex as ExerciseTemplate).description || ''
-    muscles.value = (ex as ExerciseTemplate).muscles || []
   }
 
-  // Reset tooltip when data changes
   showNoteTooltip.value = false
 
   // Check overflow after DOM update
@@ -145,9 +203,11 @@ const init = () => {
 }
 
 const handleClick = () => {
-  if (props.clickable) {
+  if (props.mode === 'view') {
     emit('click', props.exercise)
+    return
   }
+  emit('selectTemplate')
 }
 
 onMounted(() => {

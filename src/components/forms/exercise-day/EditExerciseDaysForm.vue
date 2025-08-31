@@ -22,7 +22,7 @@
         >
           <template #item="{ element, index }">
             <div
-              class="bg-gray-800/40 rounded-lg border border-gray-700/50 transition-all"
+              class="bg-gray-800/40 rounded-md border border-gray-700/50 transition-all"
               :class="{ 'border-red-500/50': pendingDelete === element.id }"
             >
               <!-- Main Day Row -->
@@ -40,11 +40,11 @@
                   <input
                     v-model="element.name"
                     :disabled="pendingDelete === element.id"
-                    class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 pr-16 border border-gray-600 focus:border-blue-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="w-full bg-gray-700 text-white rounded-md px-3 py-2 pr-16 border border-gray-600 focus:border-blue-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                     :placeholder="`Day ${index + 1}`"
                   />
                   <div
-                    class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 bg-gray-600 text-gray-300 rounded text-xs font-medium"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 bg-gray-600 text-gray-300 rounded-md text-xs font-medium"
                   >
                     {{ element.exercises.length }}
                   </div>
@@ -53,7 +53,7 @@
                 <!-- Trash Icon - Fixed Size -->
                 <button
                   @click="toggleDeleteConfirmation(element.id)"
-                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
+                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-md transition-colors"
                   :class="
                     pendingDelete === element.id
                       ? 'text-gray-400 hover:text-gray-300 hover:bg-gray-500/20'
@@ -82,7 +82,7 @@
                   <div class="space-y-2">
                     <!-- Preserve Exercises Option -->
                     <label
-                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-lg border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200"
+                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-md border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200"
                     >
                       <input
                         type="radio"
@@ -98,7 +98,9 @@
                           unassigned
                         </div>
                       </div>
-                      <div class="w-6 h-6 bg-blue-600/20 rounded flex items-center justify-center">
+                      <div
+                        class="w-6 h-6 bg-blue-600/20 rounded-md flex items-center justify-center"
+                      >
                         <svg
                           class="w-3 h-3 text-blue-400"
                           fill="none"
@@ -123,7 +125,7 @@
 
                     <!-- Delete All Option -->
                     <label
-                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-lg border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200"
+                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-md border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200"
                     >
                       <input
                         type="radio"
@@ -140,7 +142,9 @@
                           Permanently remove day and all {{ element.exercises.length }} exercises
                         </div>
                       </div>
-                      <div class="w-6 h-6 bg-red-600/20 rounded flex items-center justify-center">
+                      <div
+                        class="w-6 h-6 bg-red-600/20 rounded-md flex items-center justify-center"
+                      >
                         <TrashIcon class="w-3 h-3 text-red-400" />
                       </div>
                     </label>
@@ -150,14 +154,14 @@
                   <div class="flex gap-2">
                     <button
                       @click="cancelDelete"
-                      class="flex-1 px-3 py-2 bg-gray-700/50 hover:bg-gray-600/50 text-white text-xs font-medium rounded border border-gray-600/50 hover:border-gray-500/50 transition-all duration-200"
+                      class="flex-1 px-3 py-2 bg-gray-700/50 hover:bg-gray-600/50 text-white text-xs font-medium rounded-md border border-gray-600/50 hover:border-gray-500/50 transition-all duration-200"
                     >
                       Cancel
                     </button>
                     <button
                       @click="confirmDelete(element)"
                       :disabled="!deleteOptions"
-                      class="flex-1 px-3 py-2 rounded text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="flex-1 px-3 py-2 rounded-md text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                       :class="
                         deleteOptions === 'day-and-exercises'
                           ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white'
@@ -186,14 +190,14 @@
       <div class="flex gap-3 pt-4 border-t border-gray-700">
         <button
           @click="modalStore.close('edit-exercise-days')"
-          class="flex-1 px-4 py-2 text-gray-400 hover:text-white border border-gray-600 hover:border-gray-500 rounded-lg transition-colors"
+          class="flex-1 px-4 py-2 text-gray-400 hover:text-white border border-gray-600 hover:border-gray-500 rounded-md transition-colors"
         >
           Cancel
         </button>
         <button
           @click="handleSave"
           :disabled="localDays.length === 0 || pendingDelete !== null"
-          class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Save Changes
         </button>

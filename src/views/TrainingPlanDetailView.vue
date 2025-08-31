@@ -6,7 +6,7 @@
     <!-- Exercises List -->
     <div class="overflow-y-auto flex-1 mt-5 min-h-0">
       <template v-if="isLoading">
-        <ExerciseCardSkeleton v-for="n in 3" :key="n" />
+        <ExerciseCardSkeleton v-for="n in 1" :key="n" />
       </template>
       <div v-if="exercises.length > 0 && activeDayId" class="space-y-5">
         <!-- Reorder Mode Instructions -->
@@ -30,7 +30,14 @@
                 :show-progress="getShowProgress()"
                 :exercise-visibility="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
-                @edit="!isReorderMode && handleEditExercise(element)"
+                @edit="
+                  !isReorderMode &&
+                  router.push({
+                    name: 'ExerciseEdit',
+                    params: { id: element.id },
+                    query: { 'trainingPlanId': trainingPlanId, 'exerciseDayId': activeDayId },
+                  })
+                "
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
                 @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
@@ -45,10 +52,10 @@
       <div v-if="activeDayId && !isReorderMode && !isLoading">
         <AppButton
           variant="secondary"
-          color="purple"
+          color="blue"
           :icon="PlusIcon"
           icon-position="left"
-          @click="handleCreateExercise"
+          @click="router.push({ name: 'ExerciseCreate', query: { 'trainingPlanId': trainingPlanId, 'exerciseDayId': activeDayId } })"
           class="w-full text-sm mt-6"
         >
           Add Exercise
@@ -66,11 +73,6 @@
   </div>
 
   <!-- Exercise Edit Modal -->
-  <CreateEditExerciseForm
-    :key="editingExercise ? `edit-${editingExercise.id}` : `new-${Date.now()}`"
-    :exercise="editingExercise"
-    @push-exercise="pushExercise"
-  />
 
   <ExerciseDelete :exercise="editingExercise" @pop-exercise="popExercise" />
 
@@ -84,7 +86,6 @@ import draggable from 'vuedraggable'
 import DaysNavigation from '@/components/domain-logic/exercise-day/DaysNavigation.vue'
 import ExerciseCard from '@/components/domain-logic/exercise/ExerciseCard.vue'
 import ReorderHeader from '@/components/ui/interaction/ReorderHeader.vue'
-import CreateEditExerciseForm from '@/components/forms/exercise/CreateEditExerciseForm.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
@@ -98,7 +99,8 @@ import { handleAsync } from '@/utils/handleAsync'
 import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
-
+import router from '@/router'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const props = defineProps<{
   id?: number | string
 }>()
@@ -167,16 +169,6 @@ const getShowProgress = () => {
   return activeDayId.value ? (showDayProgress.value[activeDayId.value] ?? true) : true
 }
 
-const handleCreateExercise = () => {
-  editingExercise.value = null
-  modalStore.open('create-edit-exercise')
-}
-
-const handleEditExercise = (exercise: Exercise) => {
-  editingExercise.value = exercise
-  modalStore.open('create-edit-exercise')
-}
-
 const popExercise = (exerciseId: number) => {
   trainingPlan.value?.exerciseDays?.forEach((day) => {
     day.exercises = day.exercises?.filter((ex) => ex.id !== exerciseId)
@@ -234,49 +226,6 @@ onMounted(async () => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
-
-// Update UI
-const pushExercise = (exercise: Exercise) => {
-  // Early returns for invalid state
-  if (!trainingPlan.value?.exerciseDays) return
-
-  const selectedDay = trainingPlan.value.exerciseDays.find(
-    (day) => day.id === exercise.exerciseDayId,
-  )
-  if (!selectedDay) {
-    removeExerciseFromActiveDay(exercise.id)
-    return
-  }
-
-  // Ensure exercises array exists
-  selectedDay.exercises ??= []
-
-  const existingExerciseIndex = selectedDay.exercises.findIndex((ex) => ex.id === exercise.id)
-  const isReassigningToNewDay = existingExerciseIndex === -1 && editingExercise.value
-
-  if (isReassigningToNewDay) {
-    // Move exercise from active day to selected day
-    selectedDay.exercises.push(exercise)
-    removeExerciseFromActiveDay(exercise.id)
-    return
-  }
-
-  if (editingExercise.value) {
-    // Update existing exercise in place
-    selectedDay.exercises[existingExerciseIndex] = exercise
-    editingExercise.value = null
-  } else {
-    // Add new exercise
-    selectedDay.exercises.push(exercise)
-  }
-}
-
-const removeExerciseFromActiveDay = (exerciseId: number) => {
-  const activeDay = trainingPlan.value?.exerciseDays?.find((day) => day.id === activeDayId.value)
-  if (activeDay?.exercises) {
-    activeDay.exercises = activeDay.exercises.filter((ex) => ex.id !== exerciseId)
-  }
-}
 
 // Watch for active day changes to restore scroll position
 watch(activeDayId, async (newDayId, oldDayId) => {

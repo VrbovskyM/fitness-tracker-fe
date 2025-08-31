@@ -1,10 +1,14 @@
 <template>
   <div
-    :class="['bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0', sizeClasses, $props.class]"
+    :class="[
+      'bg-gray-700 rounded-md flex items-center justify-center flex-shrink-0',
+      sizeClasses,
+      $props.class,
+    ]"
   >
     <img
-      v-if="props.imageUrl"
-      :src="props.imageUrl || '/default_img.png'"
+      v-if="props.gifUrl"
+      :src="props.gifUrl || '/default_img.png'"
       :alt="name"
       class="w-full h-full object-cover rounded-lg"
     />
@@ -18,7 +22,7 @@
 import ExerciseIcon from '../../../icons/ExerciseIcon.vue'
 
 interface Props {
-  imageUrl?: string
+  gifUrl?: string
   name: string
   size?: 'small' | 'medium' | 'large'
   class?: string

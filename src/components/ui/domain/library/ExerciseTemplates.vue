@@ -4,13 +4,13 @@
     <div
       v-for="exerciseTemplate in filteredExerciseTemplates"
       :key="exerciseTemplate.id"
-      class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg p-2 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50 cursor-pointer"
-      @click="$router.push(`/exercise-template/${exerciseTemplate.id}`)"
+      class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md p-2 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50 cursor-pointer"
+      @click="!managingExercise ? $router.push(`/exercise-template/${exerciseTemplate.id}`) : emit('exercise-selected', exerciseTemplate)"
     >
       <div class="flex items-center gap-3">
         <!-- Template Icon -->
         <ExerciseImage
-          :imageUrl="exerciseTemplate.gifUrl"
+          :gifUrl="exerciseTemplate.gifUrl"
           :name="exerciseTemplate.name"
           alt="Exercise Image"
           class="w-12 h-12 rounded-lg"
@@ -25,7 +25,12 @@
             <span
               v-for="muscle in exerciseTemplate.targetMuscles?.slice(0, 3) || []"
               :key="`muscle${Date.now()}${muscle}`"
-              class="px-1.5 py-0.5 text-[10px] rounded-full border bg-blue-500/20 text-blue-300 border-blue-500/30"
+              :class="[
+                'px-1.5 py-0.5 text-[10px] rounded-full border',
+                managingExercise
+                  ? 'bg-purple-400/20 text-purple-400 border-purple-400/30'
+                  : 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+              ]"
             >
               {{ muscle }}
             </span>
@@ -56,7 +61,7 @@
         </div>
 
         <!-- Action Button -->
-        <button class="p-2 hover:bg-gray-700/50 rounded-lg transition-all">
+        <button class="p-2 hover:bg-gray-700/50 rounded-md transition-all">
           <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -76,7 +81,12 @@
   </div>
   <div class="fixed bottom-20 right-4">
     <button
-      class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl"
+      :class="[
+        'w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl',
+        managingExercise
+          ? 'bg-purple-500 hover:bg-purple-500'
+          : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
+      ]"
       @click="modalStore.open('create-exerciseTemplate')"
     >
       <PlusIcon class="w-6 h-6 text-white" />
@@ -102,11 +112,12 @@ import { useModalStore } from '@/stores/modalStore'
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
 import type { PaginationInfo, TypeFilter } from '@/types'
+import type { Exercise } from '@/models/ExerciseModel'
 
 const exerciseTemplatesService = new ExerciseTemplateService()
 const modalStore = useModalStore()
 const filteredExerciseTemplates = ref<ExerciseTemplate[]>([])
-
+const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 // Reactive state
 const exerciseTemplates = ref<ExerciseTemplate[]>([])
 const loading = ref<boolean>(false)
@@ -119,7 +130,9 @@ const pagination = ref<PaginationInfo>({
   hasNext: false,
   hasPrev: false,
 })
-
+const emit = defineEmits<{
+  'exercise-selected': [exercise: ExerciseTemplate]
+}>()
 interface Props {
   searchQuery?: string
   typeFilter?: TypeFilter

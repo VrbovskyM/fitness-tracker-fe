@@ -4,9 +4,12 @@
       <!-- My Training Plans -->
       <router-link
         to="/training-plans"
-        class="rounded-lg p-1 transition-colors"
-        :class="isActiveRoute(['/training-plans', '/training-plan/:id']) ? 'bg-blue-900/30 text-blue-400' : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'"
-        
+        class="rounded-md p-1 transition-colors"
+        :class="
+          isActiveRoute(['/training-plans', '/training-plan/:id'])
+            ? 'bg-blue-900/30 text-blue-400'
+            : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'
+        "
       >
         <DumbbellIcon
           :class-name="`w-7.5 h-7.5 ${isActiveRoute(['/training-plans', '/training-plan/:id']) ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
@@ -15,7 +18,7 @@
 
       <router-link
         to="/logs"
-        class="rounded-lg p-1 transition-colors"
+        class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute('/logs')
             ? 'bg-blue-900/30 text-blue-400'
@@ -30,7 +33,7 @@
       <!-- Library Exercises -->
       <router-link
         to="/library"
-        class="rounded-lg p-1 transition-colors"
+        class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute('/library')
             ? 'bg-blue-900/30 text-blue-400'
@@ -44,7 +47,7 @@
 
       <router-link
         to="/profile"
-        class="rounded-lg p-1 transition-colors"
+        class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute('/profile')
             ? 'bg-blue-900/30 text-blue-400'

@@ -32,4 +32,12 @@ export class ProgressData {
   note?: string
   createdAt: Date
   updatedAt: Date
+
+  formatDate(date: Date): string {
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
 }

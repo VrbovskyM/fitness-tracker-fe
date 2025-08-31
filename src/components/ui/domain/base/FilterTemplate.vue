@@ -26,8 +26,13 @@
       </button>
       <button
         @click="props.clearSelection"
-        class="text-xs text-blue-500 hover:text-blue-300 transition-colors"
-        :class="{ 'opacity-50 cursor-not-allowed': !props.selectedItems.length }"
+        :class="[
+          'text-xs transition-colors',
+          managingExercise
+            ? 'text-purple-400 hover:text-purple-300'
+            : 'text-blue-500 hover:text-blue-300',
+          { 'opacity-50 cursor-not-allowed': !props.selectedItems.length },
+        ]"
         :disabled="!props.selectedItems.length"
       >
         Clear
@@ -80,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-
+const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 interface Props {
   title?: string
   itemKey?: string

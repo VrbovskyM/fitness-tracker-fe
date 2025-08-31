@@ -6,9 +6,9 @@ import type { User } from './UserModel.ts'
 export interface IExerciseTemplate {
   id: number
   userId?: number
-  imageUrl?: string
+  gifUrl?: string
   name: string
-  description?: string
+  instructions?: string
   muscles?: Muscle[]
   user?: User
   isCustom: boolean

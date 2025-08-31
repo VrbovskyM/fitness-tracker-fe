@@ -23,7 +23,7 @@
           <div class="flex-1">
             <FormLabel
               for="exerciseTemplate-image-upload"
-              class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg cursor-pointer transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md cursor-pointer transition-colors"
               variant="inline"
             >
               <UploadImageIcon />
@@ -84,8 +84,7 @@
         "
       />
       <EquipmentFilter
-        @equipment-change="(equipments) => (form.equipments = [...equipments.map((e) => e.name)])
-        "
+        @equipment-change="(equipments) => (form.equipments = [...equipments.map((e) => e.name)])"
       />
       <!-- Action Buttons -->
       <div class="flex gap-3 pt-4">
@@ -98,7 +97,7 @@
           Cancel
         </AppButton>
         <AppButton class="flex-1" color="blue" :disabled="!form.name.trim()" @click="handleSave">
-          {{ isEdit ? 'Update Exercise' : 'Create Exercise' }}
+          {{ isEdit ? 'Update' : 'Create' }}
         </AppButton>
       </div>
     </div>

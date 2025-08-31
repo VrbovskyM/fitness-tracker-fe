@@ -1,5 +1,8 @@
 <template>
-  <div class="max-w-md mx-auto bg-gray-900 text-white">
+  <div
+    class="max-w-md w-full mx-auto bg-gray-900 text-white"
+    :class="managingExercise ? 'p-4' : ''"
+  >
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="relative">
@@ -7,11 +10,11 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search exercises..."
-          class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-lg border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
+          class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-md border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
         />
         <SearchIcon
-      className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
-    />
+          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
+        />
       </div>
     </div>
 
@@ -23,35 +26,49 @@
       :selected-type="selectedType"
       :types="activeTab === 'templates' ? Object.values(TemplateType) : Object.values(ExerciseType)"
       @type-filter-change="handleTypeFilter"
-      @equipment-change="selectedEquipment = $event, console.log('Selected equipment:', selectedEquipment, $event)"
-      @body-part-change="selectedBodyParts = $event, console.log('Selected body parts:', selectedBodyParts, $event)"
-      @target-muscle-change="selectedTargetMuscles = $event, console.log('Selected target muscles:', selectedTargetMuscles, $event)"
-      @secondary-muscle-change="selectedSecondaryMuscles = $event, console.log('Selected secondary muscles:', selectedSecondaryMuscles, $event)"
+      @equipment-change="
+        ((selectedEquipment = $event),
+        console.log('Selected equipment:', selectedEquipment, $event))
+      "
+      @body-part-change="
+        ((selectedBodyParts = $event),
+        console.log('Selected body parts:', selectedBodyParts, $event))
+      "
+      @target-muscle-change="
+        ((selectedTargetMuscles = $event),
+        console.log('Selected target muscles:', selectedTargetMuscles, $event))
+      "
+      @secondary-muscle-change="
+        ((selectedSecondaryMuscles = $event),
+        console.log('Selected secondary muscles:', selectedSecondaryMuscles, $event))
+      "
     />
 
     <!-- Content Area -->
     <div class="pb-20">
       <!-- Templates List -->
-      <ExerciseTemplates
-        v-if="activeTab === 'templates'"
-        :search-query="searchQuery"
-        :type-filter="selectedType"
-        :equipment-filters="selectedEquipment"
-        :body-part-filters="selectedBodyParts"
-        :target-muscle-filters="selectedTargetMuscles"
-        :secondary-muscle-filters="selectedSecondaryMuscles"
-      />
-
-      <!-- Exercises/Workouts List -->
-      <Exercises
-        v-if="activeTab === 'workouts'"
-        :search-query="searchQuery"
-        :type-filter="selectedType"
-        :equipment-filters="selectedEquipment"
-        :body-part-filters="selectedBodyParts"
-        :target-muscle-filters="selectedTargetMuscles"
-        :secondary-muscle-filters="selectedSecondaryMuscles"
-      />
+      <div v-show="activeTab === 'templates'">
+        <ExerciseTemplates
+          :search-query="searchQuery"
+          :type-filter="selectedType"
+          :equipment-filters="selectedEquipment"
+          :body-part-filters="selectedBodyParts"
+          :target-muscle-filters="selectedTargetMuscles"
+          :secondary-muscle-filters="selectedSecondaryMuscles"
+          @exercise-selected="emit('exercise-selected', $event as ExerciseTemplate)"
+        />
+      </div>
+      <div v-show="activeTab === 'workouts'">
+        <Exercises
+          :search-query="searchQuery"
+          :type-filter="selectedType"
+          :equipment-filters="selectedEquipment"
+          :body-part-filters="selectedBodyParts"
+          :target-muscle-filters="selectedTargetMuscles"
+          :secondary-muscle-filters="selectedSecondaryMuscles"
+          @exercise-selected="emit('exercise-selected', $event as Exercise)"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -65,11 +82,13 @@ import { TemplateType, ExerciseType } from '@/components/ui/domain/library/Libra
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
 import type { TypeFilter } from '@/types'
-import type { T } from 'vitest/dist/chunks/environment.d.cL3nLXbE.js'
+import type { Exercise } from '@/models/ExerciseModel'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 
-// Multi-word component name for linting compliance
-defineOptions({ name: 'LibraryView' })
-
+const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const emit = defineEmits<{
+  'exercise-selected': [exercise: Exercise | ExerciseTemplate]
+}>()
 const activeTab = ref<'templates' | 'workouts'>('templates')
 const searchQuery = ref('')
 const selectedType = ref<TypeFilter>('all')

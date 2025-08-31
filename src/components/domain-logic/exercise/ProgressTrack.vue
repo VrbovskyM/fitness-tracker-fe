@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-lg border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-600/50"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-md border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-600/50"
     :class="editSet ? 'p-2 mb-1.5' : trackVisibility ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
@@ -19,18 +19,32 @@
         <input
           v-if="editSet"
           v-model="localSetName"
-          class="flex-1 w-15 bg-gray-900/50 text-white text-sm font-medium px-2 py-1 rounded border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
+          class="flex-1 w-15 bg-gray-900/50 text-white text-sm font-medium px-2 py-1 rounded-lg border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
           placeholder="Set name"
         />
 
-        <!-- Display set name -->
-        <span
+        <!-- Display set name with history icon -->
+        <div
           v-else
-          class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
-          @click="emits('toggle-track')"
-          >{{ track.name }}</span
+          class="flex items-center gap-1.5 flex-1 min-w-0"
         >
+          <span
+            class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
+            @click="emits('toggle-track')"
+            >{{ track.name }}</span
+          >
+          <!-- History icon - always visible in display mode -->
+          <button
+            @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
+            class="p-1 rounded-full hover:bg-gray-700/50 transition-colors group"
+            title="View history"
+          >
+            <svg class="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Weight input -->
@@ -44,7 +58,7 @@
           <input
             type="number"
             v-model="localWeight"
-            class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+            class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
             :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
             placeholder="0"
             step="0.01"
@@ -70,14 +84,16 @@
       <!-- Reps input -->
       <div
         class="transition-all duration-300 ease-in-out"
-        :class="editSet ? 'w-16 opacity-100' : trackVisibility ? 'w-16 opacity-100' : 'w-0 opacity-0'"
+        :class="
+          editSet ? 'w-16 opacity-100' : trackVisibility ? 'w-16 opacity-100' : 'w-0 opacity-0'
+        "
       >
         <div class="relative w-16">
           <input
             type="number"
             v-model="localReps"
             inputmode="numeric"
-            class="w-full bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
+            class="w-full bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
             :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
             placeholder="0"
             min="0"
@@ -93,11 +109,13 @@
       <!-- Action button - Save or Delete -->
       <div
         class="overflow-hidden transition-all duration-300 ease-in-out"
-        :class="editSet ? 'w-auto opacity-100' : trackVisibility ? 'w-auto opacity-100' : 'w-0 opacity-0'"
+        :class="
+          editSet ? 'w-auto opacity-100' : trackVisibility ? 'w-auto opacity-100' : 'w-0 opacity-0'
+        "
       >
         <button
           @click="handleAction"
-          class="px-3 py-1.5 rounded transition-all duration-200 hover:shadow-md whitespace-nowrap"
+          class="px-3 py-1.5 rounded-md transition-all duration-200 hover:shadow-md whitespace-nowrap"
           :class="
             editSet
               ? 'bg-red-600/80 hover:bg-red-600 text-red-100'
@@ -113,13 +131,19 @@
     <!-- Notes section with smooth expand/collapse -->
     <div
       class="overflow-hidden transition-all duration-300 ease-in-out"
-      :class="editSet ? 'max-h-20 opacity-100' : trackVisibility ? 'max-h-20 opacity-100' : 'w-0 opacity-0'"
+      :class="
+        editSet
+          ? 'max-h-20 opacity-100'
+          : trackVisibility
+            ? 'max-h-20 opacity-100'
+            : 'w-0 h-0 opacity-0'
+      "
     >
       <div class="relative">
         <input
           type="text"
           v-model="localNote"
-          class="w-full bg-gray-900/30 text-white text-sm pl-2 pr-6 py-1 rounded border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
+          class="w-full bg-gray-900/30 text-white text-sm pl-2 pr-6 py-1 rounded-md border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
           :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
           placeholder="Add note..."
         />
@@ -139,7 +163,13 @@
     <!-- Progress indicator bar with smooth expand/collapse -->
     <div
       class="overflow-hidden transition-all duration-300 ease-in-out"
-      :class="editSet ? 'max-h-4 opacity-100 mt-1.5' : trackVisibility ? 'max-h-4 opacity-100 mt-1.5' : 'max-h-0 opacity-0 mt-0'"
+      :class="
+        editSet
+          ? 'max-h-4 opacity-100 mt-1.5'
+          : trackVisibility
+            ? 'max-h-4 opacity-100 mt-1.5'
+            : 'max-h-0 opacity-0 mt-0'
+      "
     >
       <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
         <div
@@ -153,15 +183,21 @@
       </div>
     </div>
   </div>
+
+  <ProgressDataHistory :trackId="props.track.id"/>
+
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
+import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
 import { CheckIcon, TrashIcon } from '../../icons'
 import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
 import { handleAsync } from '@/utils/handleAsync'
-
+import { useModalStore } from '@/stores/modalStore'
+const progressTrackService = new ProgressTrackService()
+const modalStore = useModalStore()
+const history = ref<ProgressData[]>([])
 const props = defineProps<{
   track: ProgressTrack
   editSet?: boolean
@@ -241,6 +277,7 @@ const handleUpdate = async (): Promise<void> => {
     },
   )
 }
+
 </script>
 
 <style scoped>

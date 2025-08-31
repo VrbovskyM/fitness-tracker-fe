@@ -16,17 +16,21 @@ export default defineConfigWithVueTs(
 
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
-  
+
   {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*'],
   },
-  
+
   {
     name: 'app/vue-rules',
     files: ['**/*.vue'],
     rules: {
       'vue/no-mutating-props': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
     },
   },
 
@@ -43,6 +47,6 @@ export default defineConfigWithVueTs(
       'no-undef': 'off',
     },
   },
-  
+
   skipFormatting,
 )

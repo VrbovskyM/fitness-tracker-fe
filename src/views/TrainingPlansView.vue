@@ -1,7 +1,5 @@
 <template>
   <div class="h-full flex flex-col">
-
-    <EquipmentFilter />
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-y-auto">
 
@@ -42,7 +40,7 @@
       <AppButton
         v-if="!isLoading"
         variant="secondary"
-        color="purple"
+        color="blue"
         :icon="PlusIcon"
         icon-position="left"
         @click="modalStore.open('create-training-plan')"

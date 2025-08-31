@@ -15,17 +15,17 @@
 
     <!-- Quick Stats -->
     <div class="grid grid-cols-3 gap-4 mb-6">
-      <div class="text-center bg-gray-800/50 rounded-lg p-3">
+      <div class="text-center bg-gray-800/50 rounded-md p-3">
         <div class="text-lg font-bold text-white">{{ totalExercises }}</div>
         <div class="text-xs text-gray-400">Exercises</div>
       </div>
 
-      <div class="text-center bg-gray-800/50 rounded-lg p-3">
+      <div class="text-center bg-gray-800/50 rounded-md p-3">
         <div class="text-lg font-bold text-white">{{ totalSets }}</div>
         <div class="text-xs text-gray-400">Total Sets</div>
       </div>
 
-      <div class="text-center bg-gray-800/50 rounded-lg p-3">
+      <div class="text-center bg-gray-800/50 rounded-md p-3">
         <div class="text-lg font-bold text-white">{{ totalVolume }}</div>
         <div class="text-xs text-gray-400">Volume (kg)</div>
       </div>
@@ -39,7 +39,7 @@
         <div
           v-for="exercise in exercises"
           :key="exercise.id"
-          class="bg-gray-800/40 rounded-lg p-4 border border-gray-700/50"
+          class="bg-gray-800/40 rounded-md p-4 border border-gray-700/50"
         >
           <!-- Exercise Header -->
           <div class="flex justify-between items-start mb-3">
@@ -59,7 +59,7 @@
             <div
               v-for="(set, index) in exercise.sets"
               :key="`set-${index}`"
-              class="flex justify-between items-center bg-gray-700/50 rounded p-2"
+              class="flex justify-between items-center bg-gray-700/50 rounded-md p-2"
             >
               <span class="text-gray-300 text-sm">Set {{ index + 1 }}</span>
               <div class="flex items-center gap-2 text-sm">
@@ -83,7 +83,7 @@
         <div
           v-for="pr in personalRecords"
           :key="pr.exercise"
-          class="bg-yellow-900/20 border border-yellow-700/50 rounded-lg p-3"
+          class="bg-yellow-900/20 border border-yellow-700/50 rounded-md p-3"
         >
           <div class="font-medium text-yellow-300">{{ pr.exercise }}</div>
           <div class="text-sm text-yellow-400">{{ pr.description }}</div>
@@ -92,7 +92,7 @@
     </div>
 
     <!-- Notes -->
-    <div v-if="notes" class="mt-6 bg-gray-800/30 rounded-lg p-4">
+    <div v-if="notes" class="mt-6 bg-gray-800/30 rounded-md p-4">
       <h3 class="text-sm font-medium text-gray-300 mb-2">Workout Notes</h3>
       <p class="text-gray-400 text-sm leading-relaxed">{{ notes }}</p>
     </div>
@@ -138,7 +138,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const containerClasses = computed(() => {
-  const baseClasses = 'bg-gray-900/50 rounded-lg border border-gray-700'
+  const baseClasses = 'bg-gray-900/50 rounded-md border border-gray-700'
   const sizeClasses = {
     sm: 'p-4',
     md: 'p-6',

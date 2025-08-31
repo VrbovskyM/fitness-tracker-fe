@@ -2,7 +2,7 @@
   <Modal modal-id="delete-training-plan" modal-class="max-w-2xl w-full mx-4">
     <!-- Header -->
     <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-red-600/20 rounded-lg flex items-center justify-center">
+      <div class="w-10 h-10 bg-red-600/20 rounded-md flex items-center justify-center">
         <TrashIcon class="w-5 h-5 text-red-400" />
       </div>
       <div>
@@ -15,7 +15,7 @@
     <div class="space-y-3 mb-6">
       <!-- Option 1: Delete everything -->
       <label
-        class="relative flex items-start gap-3 p-4 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-lg border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200"
+        class="relative flex items-start gap-3 p-4 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-md border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200"
       >
         <input
           type="radio"
@@ -29,14 +29,14 @@
             Delete training plan, all exercise days, and all exercises permanently
           </div>
         </div>
-        <div class="w-8 h-8 bg-red-600/20 rounded-lg flex items-center justify-center">
+        <div class="w-8 h-8 bg-red-600/20 rounded-md flex items-center justify-center">
           <TrashIcon class="w-4 h-4 text-red-400" />
         </div>
       </label>
 
       <!-- Option 2: Keep exercises -->
       <label
-        class="relative flex items-start gap-3 p-4 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-lg border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200"
+        class="relative flex items-start gap-3 p-4 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-md border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200"
       >
         <input
           type="radio"
@@ -50,7 +50,7 @@
             Delete training plan and exercise days but keep exercises
           </div>
         </div>
-        <div class="w-8 h-8 bg-blue-600/20 rounded-lg flex items-center justify-center">
+        <div class="w-8 h-8 bg-blue-600/20 rounded-md flex items-center justify-center">
           <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -70,7 +70,7 @@
     </div>
 
     <!-- Warning message -->
-    <div class="bg-yellow-600/10 border border-yellow-600/30 rounded-lg p-3 mb-6">
+    <div class="bg-yellow-600/10 border border-yellow-600/30 rounded-md p-3 mb-6">
       <div class="flex items-start gap-2">
         <svg
           class="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0"
@@ -93,14 +93,14 @@
     <div class="flex gap-3">
       <button
         @click="modalStore.close('delete-training-plan')"
-        class="flex-1 px-4 py-2.5 bg-gray-700/50 hover:bg-gray-600/50 text-white text-sm font-medium rounded-lg border border-gray-600/50 hover:border-gray-500/50 transition-all duration-200"
+        class="flex-1 px-4 py-2.5 bg-gray-700/50 hover:bg-gray-600/50 text-white text-sm font-medium rounded-md border border-gray-600/50 hover:border-gray-500/50 transition-all duration-200"
       >
         Cancel
       </button>
       <button
         @click="deleteTrainingPlan"
         :disabled="!selectedOption"
-        class="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+        class="flex-1 px-4 py-2.5 rounded-md text-sm font-medium transition-all duration-200 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
         :class="
           selectedOption === 'deleteFullCascade'
             ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white'

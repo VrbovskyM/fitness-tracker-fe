@@ -1,7 +1,7 @@
 <template>
   <div
     v-bind="$attrs"
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-lg p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200"
+    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200"
     :class="[
       props.class,
       {
@@ -33,7 +33,7 @@
                 @click.stop
                 @keydown.enter="handleSave"
                 @keydown.escape="isEditing = false"
-                class="w-full text-base font-medium text-white bg-gray-900/50 border border-gray-600/50 rounded px-2 py-1.5 focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+                class="w-full text-base font-medium text-white bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
                 placeholder="Training plan name"
               />
             </div>
@@ -48,7 +48,7 @@
               v-model="editNote"
               @click.stop
               @keydown.escape="isEditing = false"
-              class="w-full text-sm text-gray-300 bg-gray-900/50 border border-gray-600/50 rounded px-2 py-1.5 resize-none focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+              class="w-full text-sm text-gray-300 bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
               placeholder="Add description..."
               rows="2"
             ></textarea>
@@ -94,7 +94,7 @@
           v-if="!isEditing"
           ref="menuButton"
           @click.stop="popupStore.toggle(popupId)"
-          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded transition-all duration-200"
+          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
         >
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path
@@ -107,13 +107,13 @@
         <div v-if="isEditing" class="flex gap-2">
           <button
             @click.stop="handleSave"
-            class="px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded transition-all duration-200"
+            class="px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded-md transition-all duration-200"
           >
             Save
           </button>
           <button
             @click.stop="isEditing = false"
-            class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm font-medium rounded transition-all duration-200"
+            class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm font-medium rounded-md transition-all duration-200"
           >
             Cancel
           </button>
@@ -124,7 +124,7 @@
     <!-- Progress bar -->
     <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
       <div
-        class="h-full bg-gradient-to-r from-purple-400 to-purple-500 transition-all duration-500"
+        class="h-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-500"
         :style="{ width: Math.min((trainingPlan.exerciseDays || []).length * 20, 100) + '%' }"
       ></div>
     </div>

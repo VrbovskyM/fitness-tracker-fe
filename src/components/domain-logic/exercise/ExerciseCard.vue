@@ -14,6 +14,7 @@
         :exercise="exercise"
         :clickable="!isReorderMode"
         @click="$emit('toggle-exercise')"
+        mode="view"
         class="flex-1"
       >
         <template #action>
@@ -21,7 +22,7 @@
           <button
             ref="menuButton"
             @click.stop="popupStore.toggle(popupId)"
-            class="text-gray-400 hover:text-gray-300 p-3 rounded-lg hover:bg-gray-700 transition-colors h-10 w-10 flex items-center justify-center"
+            class="text-gray-400 hover:text-gray-300 p-3 rounded-md hover:bg-gray-700 transition-colors h-10 w-10 flex items-center justify-center"
           >
             ⋯
           </button>
@@ -44,7 +45,7 @@
       <div
         v-if="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
         key="progress-container"
-        class="bg-gray-900/50 rounded-lg overflow-hidden"
+        class="bg-gray-900/50 rounded-md overflow-hidden"
       >
         <div class="space-y-2">
           <ProgressTrack
@@ -107,9 +108,6 @@ function handleToggleTrackVisibility(trackId: number) {
   if (!activeDayId) return
   console.log('Toggling track visibility for track:', trackId)
   workoutStateStore.toggleTrackVisibility(activeDayId.value!, trackId)
-  console.log(
-    'New visibility:',
-    workoutStateStore.getTrackVisibility(activeDayId.value!, trackId),
-  )
+  console.log('New visibility:', workoutStateStore.getTrackVisibility(activeDayId.value!, trackId))
 }
 </script>

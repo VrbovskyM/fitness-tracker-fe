@@ -4,17 +4,14 @@
     :style="headerStyles"
     ref="headerRef"
   >
-    <div
-      class="max-w-2xl mx-auto px-4"
-      :style="containerStyles"
-    >
+    <div class="max-w-2xl mx-auto px-4" :style="containerStyles">
       <!-- Content with compact design -->
       <div class="flex items-center gap-3">
         <!-- Back button -->
         <button
           v-if="showBack"
           @click="handleBack"
-          class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-all duration-200 flex-shrink-0 border border-gray-600/30 hover:border-gray-500/50"
+          class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-md transition-all duration-200 flex-shrink-0 border border-gray-600/30 hover:border-gray-500/50"
         >
           <BackIcon class="w-4 h-4" />
         </button>
@@ -59,7 +56,6 @@
 </template>
 
 <script setup lang="ts">
-
 interface Props {
   title: string
   subtitle?: string
@@ -114,15 +110,18 @@ const handleScroll = () => {
   if (!ticking) {
     requestAnimationFrame(() => {
       const scrollY = window.scrollY
-      
+
       // Simple, direct calculation
-      const rawProgress = Math.max(0, Math.min(1, (scrollY - SCROLL_START) / (SCROLL_COMPLETE - SCROLL_START)))
-      
+      const rawProgress = Math.max(
+        0,
+        Math.min(1, (scrollY - SCROLL_START) / (SCROLL_COMPLETE - SCROLL_START)),
+      )
+
       // Only update if there's a meaningful change
       if (Math.abs(scrollProgress.value - rawProgress) > 0.005) {
         scrollProgress.value = rawProgress
       }
-      
+
       ticking = false
     })
     ticking = true
@@ -133,21 +132,21 @@ const containerStyles = computed(() => {
   const paddingY = lerp(MAX_PADDING_Y, MIN_PADDING_Y, scrollProgress.value)
   return {
     paddingTop: `${paddingY}px`,
-    paddingBottom: `${paddingY}px`
+    paddingBottom: `${paddingY}px`,
   }
 })
 
 const headerStyles = computed(() => {
   const shadowOpacity = scrollProgress.value * 0.3
   return {
-    boxShadow: `0 10px 15px -3px rgba(0, 0, 0, ${shadowOpacity}), 0 4px 6px -2px rgba(0, 0, 0, ${shadowOpacity * 0.5})`
+    boxShadow: `0 10px 15px -3px rgba(0, 0, 0, ${shadowOpacity}), 0 4px 6px -2px rgba(0, 0, 0, ${shadowOpacity * 0.5})`,
   }
 })
 
 const titleStyles = computed(() => {
   const fontSize = lerp(MAX_TITLE_SIZE, MIN_TITLE_SIZE, scrollProgress.value)
   return {
-    fontSize: `${fontSize}px`
+    fontSize: `${fontSize}px`,
   }
 })
 
@@ -156,38 +155,42 @@ const subtitleStyles = computed(() => {
   const maxHeight = 20
   const height = maxHeight * (1 - scrollProgress.value)
   const marginTop = 2 * (1 - scrollProgress.value)
-  
+
   return {
     opacity,
     height: `${height}px`,
     marginTop: `${marginTop}px`,
     lineHeight: '20px',
-    transition: 'none'
+    transition: 'none',
   }
 })
 
 // Dynamic spacer that matches the actual header height
 const spacerStyles = computed(() => {
   return {
-    height: `${headerHeight.value+15}px`
+    height: `${headerHeight.value + 15}px`,
   }
 })
 
 // Watch for route changes and reset scroll progress
-watch(() => route.fullPath, () => {
-  scrollProgress.value = 0
-  nextTick(() => {
-    handleScroll() // Update based on actual scroll position
-  })
-}, { immediate: true })
+watch(
+  () => route.fullPath,
+  () => {
+    scrollProgress.value = 0
+    nextTick(() => {
+      handleScroll() // Update based on actual scroll position
+    })
+  },
+  { immediate: true },
+)
 
 onMounted(() => {
   // Reset scroll progress for new route
   scrollProgress.value = 0
-  
+
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('resize', updateHeaderHeight, { passive: true })
-  
+
   // Initialize header height and scroll position
   nextTick(() => {
     updateHeaderHeight()

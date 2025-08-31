@@ -1,9 +1,9 @@
 <template>
-  <div class="p-6 max-w-2xl mx-auto">
+  <div class="max-w-2xl mx-auto">
     <h2 class="text-xl font-bold mb-4 text-white">Error Logs</h2>
     <div v-if="logs.length === 0" class="text-gray-400">No logs found.</div>
     <div v-else class="space-y-4">
-      <div v-for="(log, idx) in logs" :key="idx" class="bg-gray-800 rounded-lg p-4 text-sm">
+      <div v-for="(log, idx) in logs" :key="idx" class="bg-gray-800 rounded-md p-4 text-sm">
         <div class="mb-2">
           <span class="font-semibold text-blue-400">Time:</span>
           <span class="text-gray-300">{{ log.time }}</span>

@@ -50,9 +50,9 @@ export const appTheme: AppTheme = {
     bg: 'bg-blue-500',
     bgHover: 'bg-blue-600',
     text: 'text-blue-500',
-    border: 'border-blue-500'
+    border: 'border-blue-500',
   },
-  
+
   // Accent color (darker purple)
   accent: {
     main: 'purple-700',
@@ -62,7 +62,7 @@ export const appTheme: AppTheme = {
     bg: 'bg-purple-700',
     bgHover: 'bg-purple-600',
     text: 'text-purple-700',
-    border: 'border-purple-700'
+    border: 'border-purple-700',
   },
 
   // Status colors
@@ -70,7 +70,7 @@ export const appTheme: AppTheme = {
     success: 'green',
     warning: 'yellow',
     error: 'red',
-    info: 'blue'
+    info: 'blue',
   },
 
   // Background colors
@@ -78,15 +78,15 @@ export const appTheme: AppTheme = {
     primary: 'bg-gray-900',
     secondary: 'bg-gray-800',
     card: 'bg-gray-800',
-    cardHover: 'bg-gray-700'
+    cardHover: 'bg-gray-700',
   },
 
   // Text colors
   text: {
     primary: 'text-white',
     secondary: 'text-gray-400',
-    muted: 'text-gray-500'
-  }
+    muted: 'text-gray-500',
+  },
 }
 
 /**
@@ -109,19 +109,22 @@ export function getAppColor(type: keyof AppTheme, variant: string = 'main'): str
  * @param size - sm, md, lg
  * @returns Complete button CSS classes
  */
-export function getAppButtonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md'): string {
-  const baseClasses = 'font-medium rounded-lg transition-colors shadow-lg'
-  
+export function getAppButtonClasses(
+  variant: ButtonVariant = 'primary',
+  size: ButtonSize = 'md',
+): string {
+  const baseClasses = 'font-medium rounded-md transition-colors shadow-lg'
+
   const sizeClasses: Record<ButtonSize, string> = {
     sm: 'px-3 py-1.5 text-sm',
     md: 'px-4 py-2 text-sm',
-    lg: 'px-6 py-3 text-base'
+    lg: 'px-6 py-3 text-base',
   }
 
   const variantClasses: Record<ButtonVariant, string> = {
     primary: `bg-blue-500 hover:bg-blue-600 text-white shadow-blue-500/25`,
     secondary: `bg-gray-700 hover:bg-gray-600 text-gray-300 border border-purple-700/30 hover:border-purple-600/50`,
-    accent: `bg-purple-700 hover:bg-purple-600 text-white shadow-purple-700/25`
+    accent: `bg-purple-700 hover:bg-purple-600 text-white shadow-purple-700/25`,
   }
 
   return `${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]}`

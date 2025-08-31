@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const cardClasses = computed(() => {
-  const baseClasses = 'rounded-lg transition-colors'
+  const baseClasses = 'rounded-md transition-colors'
 
   const variantClasses = {
     default: 'bg-gray-800 border border-gray-700',

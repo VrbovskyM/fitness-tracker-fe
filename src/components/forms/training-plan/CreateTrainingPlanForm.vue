@@ -17,7 +17,7 @@
             type="text"
             id="planName"
             required
-            class="w-full text-white bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full text-white bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="e.g., Upper Body Strength"
           />
         </div>
@@ -31,7 +31,7 @@
             v-model="formData.note"
             id="planNote"
             rows="3"
-            class="w-full text-white bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            class="w-full text-white bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             placeholder="Brief description of this training plan..."
           ></textarea>
         </div>
@@ -41,7 +41,7 @@
           <button
             type="button"
             @click="modalStore.close('create-training-plan')"
-            class="flex-1 px-4 py-2 text-gray-400 bg-gray-700 hover:bg-gray-600 border border-gray-600 rounded-lg transition-colors"
+            class="flex-1 px-4 py-2 text-gray-400 bg-gray-700 hover:bg-gray-600 border border-gray-600 rounded-md transition-colors"
           >
             Cancel
           </button>
@@ -49,7 +49,7 @@
             type="button"
             :disabled="!formData.name.trim()"
             @click="saveTrainingPlan()"
-            class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+            class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-md transition-colors"
           >
             Create Plan
           </button>

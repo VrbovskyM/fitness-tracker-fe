@@ -23581,7 +23581,7 @@
   },
   {
     "exerciseId": "6Wr0F3W",
-    "name": "rounded twisted leg raise (female)",
+    "name": "rounded-md twisted leg raise (female)",
     "gifUrl": "https://static.exercisedb.dev/media/6Wr0F3W.gif",
     "targetMuscles": ["abs"],
     "bodyParts": ["waist"],
@@ -23589,7 +23589,7 @@
     "secondaryMuscles": ["obliques", "hip flexors"],
     "instructions": [
       "Step:1 Lie flat on your back with your legs extended and your arms by your sides.",
-      "Step:2 Bend your knees and lift your legs off the ground, bringing them towards your chest. Emphasize rounded control.",
+      "Step:2 Bend your knees and lift your legs off the ground, bringing them towards your chest. Emphasize rounded-md control.",
       "Step:3 As you lift your legs, twist your hips to one side, bringing your knees towards your opposite shoulder.",
       "Step:4 Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
       "Step:5 Repeat the movement, this time twisting your hips to the other side.",

@@ -16,7 +16,7 @@
     <!-- Detailed Stats -->
     <div v-if="showDetailed" class="space-y-3">
       <!-- Days breakdown -->
-      <div v-if="plan?.exerciseDays?.length" class="bg-gray-800/50 rounded-lg p-3">
+      <div v-if="plan?.exerciseDays?.length" class="bg-gray-800/50 rounded-md p-3">
         <h4 class="text-sm font-medium text-gray-300 mb-2">Training Days</h4>
         <div class="space-y-1">
           <div
@@ -31,7 +31,7 @@
       </div>
 
       <!-- Activity Summary -->
-      <div v-if="lastWorkout || nextWorkout" class="bg-gray-800/50 rounded-lg p-3">
+      <div v-if="lastWorkout || nextWorkout" class="bg-gray-800/50 rounded-md p-3">
         <h4 class="text-sm font-medium text-gray-300 mb-2">Activity</h4>
         <div class="space-y-1 text-sm">
           <div v-if="lastWorkout" class="flex justify-between">
@@ -50,7 +50,7 @@
       </div>
 
       <!-- Progress -->
-      <div v-if="completionRate !== undefined" class="bg-gray-800/50 rounded-lg p-3">
+      <div v-if="completionRate !== undefined" class="bg-gray-800/50 rounded-md p-3">
         <h4 class="text-sm font-medium text-gray-300 mb-2">Progress</h4>
         <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
           <div

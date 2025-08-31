@@ -44,7 +44,7 @@ const containerClasses = computed(() => {
   const baseClasses = 'flex flex-col items-center justify-center text-center'
 
   const sizeClasses = {
-    sm: 'py-8 px-4',
+    sm: 'py-4 px-2',
     md: 'py-12 px-6',
     lg: 'py-16 px-8',
   }

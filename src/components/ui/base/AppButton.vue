@@ -35,7 +35,6 @@ const emit = defineEmits<{
   click: [event: Event]
 }>()
 
-
 const { getPrimaryButtonColors, getSecondaryButtonColors } = useTheme()
 
 // Handle click events explicitly
@@ -46,7 +45,7 @@ const handleClick = (event: Event) => {
 }
 
 const buttonClasses = computed(() => {
-  const baseClasses = 'font-medium rounded-lg transition-colors flex items-center justify-center'
+  const baseClasses = 'font-medium rounded-md transition-colors flex items-center justify-center'
 
   let colorClasses = ''
   if (props.variant === 'primary') {
@@ -81,5 +80,4 @@ const textClasses = computed(() => {
   }
   return ''
 })
-
 </script>

@@ -4,7 +4,7 @@ import { db } from '@/db/dexie'
 
 export class DexieProgressTrackRepository {
   async add(item: Partial<ProgressTrack>): Promise<string | number | undefined> {
-    return await db.transaction('rw', db.progressTracks, db.progressData, async () => {
+    return db.transaction('rw', db.progressTracks, db.progressData, async () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { progressData, id: tempId, ...trackData } = item
       const trackId = await db.progressTracks.add(trackData as Omit<ProgressTrack, 'id'>)
@@ -25,7 +25,7 @@ export class DexieProgressTrackRepository {
   async addData(progressData: Partial<ProgressData>): Promise<void> {
     await db.transaction('rw', db.progressData, async () => {
       // Add the progress data to the progressData table
-      const id = await db.progressData.add({
+      await db.progressData.add({
         progressTrackId: progressData.progressTrackId!,
         weight: progressData.weight!,
         reps: progressData.reps!,
@@ -33,10 +33,7 @@ export class DexieProgressTrackRepository {
         createdAt: progressData.createdAt || new Date(),
         updatedAt: progressData.updatedAt || new Date(),
       })
-      const newData = await db.progressData.get(id);
-      const tmp = 5;
     })
-
   }
 
   async get(id: string | number): Promise<ProgressTrack | undefined> {
@@ -60,6 +57,25 @@ export class DexieProgressTrackRepository {
     return progressTracks
   }
 
+  async getWithAllData(id: number): Promise<ProgressTrack | undefined> {
+    const progressTrack = await this.get(id)
+    if (!progressTrack) return undefined
+
+    progressTrack.progressData = await db.progressData
+      .where('progressTrackId')
+      .equals(progressTrack.id!)
+      .sortBy('createdAt')
+    return progressTrack
+  }
+
+  async getByExerciseIdWithAllData(exerciseId: number): Promise<ProgressTrack[]> {
+    const progressTracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
+    for (const track of progressTracks) {
+      track.progressData = await db.progressData.where('progressTrackId').equals(track.id).sortBy('createdAt')
+    }
+    return progressTracks
+  }
+
   async getAllByExerciseId(exerciseId: number): Promise<ProgressTrack[]> {
     const progressTracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
     for (const track of progressTracks) {
@@ -70,27 +86,52 @@ export class DexieProgressTrackRepository {
     return progressTracks
   }
 
-  async update(item: Partial<ProgressTrack>): Promise<number> {
-    return await db.transaction('rw', db.progressTracks, async () => {
-      // Implement your update logic here
-      // For now, just return 1 for compatibility
-      return 1
+  async update( progressTrack: Partial<ProgressTrack>): Promise<void> {
+    await db.transaction('rw', db.progressTracks, db.progressData, async () => {
+      const { progressData, ...rest } = progressTrack
+      await db.progressTracks.update(rest.id!, rest)
+      if(progressData && progressData.length > 0) {
+        const {updatedAt, ...rest} = progressData[0]
+        await db.progressData.update(progressData[0].id, {
+          ...rest,
+          updatedAt: updatedAt || new Date()
+        })
+      }
     })
   }
 
-  async bulkUpdate(items: Partial<ProgressTrack>[]): Promise<number> {
-    return await db.transaction('rw', db.progressTracks, async () => {
-      // Implement your bulk update logic here
-      // For now, just return 1 for compatibility
-      return 1
+  async updateProgressData(progressData: Partial<ProgressData>): Promise<void> {
+    await db.transaction('rw', db.progressData, async () => {
+      await db.progressData.update(progressData.id!, progressData)
     })
   }
 
-  async delete(id: string | number): Promise<boolean> {
-    return await db.transaction('rw', db.progressTracks, async () => {
-      // Implement your delete logic here
-      // For now, just return true for compatibility
-      return true
+  async deleteProgressData(id: number): Promise<void> {
+    if (id <= 0) throw new Error('Invalid ID')
+    await db.transaction('rw', db.progressData, async () => {
+      await db.progressData.delete(id)
+    })
+  }
+
+  async updateProgressTracksForExercise(
+    exerciseId: number,
+    progressTracks: ProgressTrack[],
+  ): Promise<void> {
+    await db.transaction('rw', db.progressTracks, db.progressData, async () => {
+      await this.deleteRemovedTracks(progressTracks, exerciseId)
+
+      for (const track of progressTracks) {
+
+        if (track.id > 0) {
+          await this.update(track)
+        } else {
+          const { id: _tempId, exerciseId: _exerciseId, ...newTrackData } = track
+          await this.add({
+            ...newTrackData,
+            exerciseId, // Override exerciseId by exercise we are saving, not the original one (this is when we copy tracks)
+          })
+        }
+      }
     })
   }
 
@@ -105,6 +146,27 @@ export class DexieProgressTrackRepository {
     })
   }
 
+  private async deleteRemovedTracks(
+    progressTracks: ProgressTrack[],
+    exerciseId: number,
+  ): Promise<ProgressTrack[]> {
+    const existingTracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
+
+    const tracksToKeep = progressTracks.filter((track) => track.id && track.id > 0)
+    const tracksToDelete = existingTracks.filter(
+      (existingTrack) => !tracksToKeep.some((track) => track.id === existingTrack.id),
+    )
+
+    for (const trackToDelete of tracksToDelete) {
+      // First delete all progress data associated with this track
+      await db.progressData.where('progressTrackId').equals(trackToDelete.id!).delete()
+      // Then delete the progress track itself
+      await db.progressTracks.delete(trackToDelete.id!)
+      console.log('Deleted track:', trackToDelete.id)
+    }
+
+    return tracksToKeep
+  }
   private async getLatestProgressData(trackId: number): Promise<ProgressData[]> {
     const latestProgressData = await db.progressData
       .where('progressTrackId')

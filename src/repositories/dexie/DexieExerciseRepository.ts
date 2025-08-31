@@ -72,36 +72,32 @@ export class DexieExerciseRepository {
   }
 
   async update(item: Partial<Exercise>): Promise<number> {
-    return await db.transaction(
+    return db.transaction(
       'rw',
       db.exercises,
       db.progressTracks,
       db.progressData,
       async () => {
+        const trackRepo = new DexieProgressTrackRepository()
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { id, exerciseTemplate, progressTracks, ...dbItem } = item
-        const result = await db.exercises.update(id!, dbItem)
+        const success = await db.exercises.update(id!, dbItem)
 
         if (progressTracks !== undefined) {
-          await this.updateProgressTracks(id!, progressTracks)
+          await trackRepo.updateProgressTracksForExercise(id!, progressTracks)
+          //await this.updateProgressTracks(id!, progressTracks)
         }
-
-        return result
+        if (success === 1) {
+          return id!;
+        }
+        return success
       },
     )
   }
 
-  async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {
-    return await db.transaction('rw', db.exercises, async () => {
-      // Implement your bulk update logic here
-      // For now, just return 1 for compatibility
-      return 1
-    })
-  }
-
   async delete(id: string | number): Promise<boolean> {
     const trackRepo = new DexieProgressTrackRepository()
-    return await db.transaction(
+    return db.transaction(
       'rw',
       db.exercises,
       db.progressTracks,
@@ -117,7 +113,7 @@ export class DexieExerciseRepository {
 
   async deleteFullCascadeByExerciseDayId(exerciseDayId: number): Promise<boolean> {
     const trackRepo = new DexieProgressTrackRepository()
-    return await db.transaction(
+    return db.transaction(
       'rw',
       db.exercises,
       db.progressTracks,
@@ -134,88 +130,13 @@ export class DexieExerciseRepository {
   }
 
   async undefineExerciseDayId(exerciseDayId: number): Promise<boolean> {
-    return await db.transaction('rw', db.exercises, async () => {
+    return db.transaction('rw', db.exercises, async () => {
       const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
       for (const exercise of exercises) {
         await db.exercises.update(exercise.id!, { exerciseDayId: undefined })
       }
       return true
     })
-  }
-
-  /*
-    Helper methods
-  */
-  private async updateProgressTracks(
-    exerciseId: number,
-    progressTracks: ProgressTrack[],
-  ): Promise<void> {
-    await this.deleteRemovedTracks(progressTracks, exerciseId)
-
-    for (const track of progressTracks) {
-      const trackId = await this.upsertProgressTrack(track, exerciseId)
-
-      if (track.progressData?.[0]) {
-        await this.addProgressData(track.progressData[0], trackId)
-      }
-    }
-  }
-
-  private async upsertProgressTrack(track: ProgressTrack, exerciseId: number): Promise<number> {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { progressData, ...trackData } = track
-
-    if (this.isExistingTrack(track)) {
-      await db.progressTracks.update(track.id, trackData)
-      return track.id
-    } else {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { id: tempId, ...newTrackData } = trackData
-      return await db.progressTracks.add({
-        ...newTrackData,
-        exerciseId,
-      })
-    }
-  }
-
-  private isExistingTrack(track: ProgressTrack): track is ProgressTrack & { id: number } {
-    return track.id > 0
-  }
-
-  private async addProgressData(progressData: ProgressData, trackId: number): Promise<void> {
-    if (!progressData) return
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { id: dataId, progressTrackId: oldTrackId, ...dataWithoutId } = progressData
-    console.log('Adding progress data:', dataWithoutId, 'to trackId:', trackId)
-    await db.progressData.add({
-      ...dataWithoutId,
-      progressTrackId: trackId, // Use the actual trackId, not the one from progressData
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })
-  }
-
-  private async deleteRemovedTracks(
-    progressTracks: ProgressTrack[],
-    exerciseId: number,
-  ): Promise<ProgressTrack[]> {
-    const existingTracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
-
-    const tracksToKeep = progressTracks.filter((track) => track.id && track.id > 0)
-    const tracksToDelete = existingTracks.filter(
-      (existingTrack) => !tracksToKeep.some((track) => track.id === existingTrack.id),
-    )
-
-    for (const trackToDelete of tracksToDelete) {
-      // First delete all progress data associated with this track
-      await db.progressData.where('progressTrackId').equals(trackToDelete.id!).delete()
-      // Then delete the progress track itself
-      await db.progressTracks.delete(trackToDelete.id!)
-      console.log('Deleted track:', trackToDelete.id)
-    }
-
-    return tracksToKeep
   }
 
   async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {

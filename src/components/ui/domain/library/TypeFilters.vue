@@ -9,7 +9,9 @@
         class="px-3 py-1.5 text-xs font-medium rounded-full transition-all border"
         :class="
           props.selectedType === type
-            ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+            ? managingExercise
+              ? 'bg-purple-400/20 text-purple-400 border-purple-400/30'
+              : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
             : 'bg-gray-700/50 text-gray-300 border-gray-600/50 hover:bg-gray-600/50'
         "
       >
@@ -17,10 +19,10 @@
       </button>
     </div>
 
-    <BodyPartFilter @body-part-change="emit('body-part-change', $event), console.log('Selected body parts:', $event)" />
+    <BodyPartFilter @body-part-change="emit('body-part-change', $event)" />
     <TargetMuscleFilter @target-muscle-change="handleEmit($event)" />
-    <SecondaryMuscleFilter @secondary-muscle-change="emit('secondary-muscle-change', $event), console.log('Selected secondary muscles:', $event)" />
-    <EquipmentFilter @equipment-change="emit('equipment-change', $event), console.log('Selected equipment:', $event)" />
+    <SecondaryMuscleFilter @secondary-muscle-change="emit('secondary-muscle-change', $event)" />
+    <EquipmentFilter @equipment-change="emit('equipment-change', $event)" />
   </div>
 </template>
 
@@ -37,7 +39,8 @@ import type { Muscle } from '@/models/MuscleModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { TypeFilter } from '@/types'
-
+import type { Exercise } from '@/models/ExerciseModel'
+const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 const props = defineProps<{
   selectedType?: string
   types: string[]

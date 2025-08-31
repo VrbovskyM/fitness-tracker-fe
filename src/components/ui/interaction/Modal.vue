@@ -8,62 +8,13 @@
         style="background: rgba(0, 0, 0, 0.5)"
         @click.self="close"
       >
-        <!-- Inner Modal - Fullscreen -->
-        <div
-          v-if="fullScreen"
-          class=" relative z-50 text-white bg-gray-900 h-full flex flex-col"
-          :class="modalClass"
-          @click.stop
-        >
-          <!-- Fullscreen Header -->
-          <div
-            class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md border-b border-gray-700/30 flex-shrink-0"
-          >
-            <div class="px-4 py-3">
-              <div class="flex items-center gap-3">
-                <!-- Back button -->
-                <button
-                  @click="close"
-                  class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-all duration-200 flex-shrink-0 border border-gray-600/30 hover:border-gray-500/50"
-                  :aria-label="closeButtonAriaLabel"
-                >
-                  <BackIcon class="w-4 h-4" />
-                </button>
-
-                <!-- Title section -->
-                <div class="min-w-0 flex-1">
-                  <!-- Title -->
-                  <div v-if="props.title" class="flex items-center gap-2">
-                    <h2 class="font-semibold text-white ml-3.5 text-lg truncate">
-                      {{ props.title }}
-                    </h2>
-                  </div>
-
-                  <!-- Subtitle -->
-                  <p v-if="props.subtitle" class="text-gray-400 text-sm mt-0.5 ml-3.5 truncate">
-                    {{ props.subtitle }}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Progress bar accent -->
-            <div class="h-0.5 bg-gray-700 overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-blue-400 to-blue-500 w-full"></div>
-            </div>
-          </div>
-
-          <!-- Fullscreen Content -->
-          <div class=" flex-1 min-h-0 overflow-auto pb-5">
-            <slot />
-          </div>
-        </div>
-
         <!-- Inner Modal - Regular -->
         <div
-          v-else
-          class="relative z-50 text-white bg-gray-800 max-h-[90%] overflow-auto rounded-lg shadow-lg box-border"
-          :class="modalClass"
+          :class="[
+            'relative z-50 text-white max-h-[90%] overflow-auto rounded-lg shadow-lg box-border',
+            props.isView ? 'bg-gray-900' : 'bg-gray-800',
+            modalClass,
+          ]"
           @click.stop
         >
           <!-- Regular Header -->
@@ -78,7 +29,7 @@
           </div>
 
           <!-- Regular Content -->
-          <div class="pb-5 px-5">
+          <div :class="isView ? '' : 'pb-5 px-5'">
             <slot />
           </div>
         </div>
@@ -90,12 +41,12 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, computed } from 'vue'
 import { useModalStore } from '@/stores/modalStore.ts'
-import { BackIcon, CloseIcon } from '@/components/icons'
+import { CloseIcon } from '@/components/icons'
 
 const props = defineProps<{
   modalId: string
   modalClass?: string
-  fullScreen?: boolean
+  isView?: boolean
   closeButtonAriaLabel?: string
   title?: string
   subtitle?: string

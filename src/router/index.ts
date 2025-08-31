@@ -7,6 +7,7 @@ import LibraryView from '@/views/LibraryView.vue'
 import ExerciseTemplateView from '@/views/ExerciseTemplateView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import { useModalStore } from '@/stores/modalStore'
+import ExerciseFormView from '@/views/ExerciseFormView.vue'
 
 const routes = [
   {
@@ -15,7 +16,7 @@ const routes = [
     children: [
       {
         path: '',
-        redirect: '/training-plans'
+        redirect: '/training-plans',
       },
       {
         path: 'training-plans',
@@ -24,8 +25,7 @@ const routes = [
         meta: {
           title: 'My Workouts',
           subtitle: 'Build your perfect training routine',
-          showBottomNav: true
-        }
+        },
       },
       {
         path: 'library',
@@ -34,8 +34,7 @@ const routes = [
         meta: {
           title: 'Library Exercises',
           subtitle: 'Explore exercises',
-          showBottomNav: true
-        }
+        },
       },
       {
         path: 'logs',
@@ -44,20 +43,17 @@ const routes = [
         meta: {
           title: 'Exercise Logs',
           subtitle: 'View your exercise logs',
-          showBottomNav: true
-        }
+        },
       },
       {
         path: 'training-plan/:id',
         name: 'TrainingPlanDetail',
         component: TrainingPlanDetailView,
-        props: true,
+        props: (route: import('vue-router').RouteLocationNormalized) => ({ id: Number(route.params.id) }),
         meta: {
           title: 'Workout',
-          subtitle: 'your workout',
-          showBottomNav: false,
-          showBack: true
-        }
+          subtitle: 'Your workout details',
+        },
       },
       {
         path: 'exercise-template/:id',
@@ -66,10 +62,29 @@ const routes = [
         props: true,
         meta: {
           title: 'Exercise Template',
-          subtitle: 'your workout',
-          showBottomNav: true,
-          showBack: true
-        }
+          subtitle: 'Exercise details',
+        },
+      },
+      {
+        path: 'exercise/new',
+        name: 'ExerciseCreate',
+        component: ExerciseFormView,
+        meta: {
+          title: 'New Exercise',
+          subtitle: 'Create a new exercise',
+          showBottomNav: false,
+        },
+      },
+      {
+        path: '/exercise/:id(\\d+)/edit',
+        name: 'ExerciseEdit',
+        component: ExerciseFormView,
+        props: (route: import('vue-router').RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+        meta: {
+          title: 'Edit Exercise',
+          subtitle: 'Update exercise details',
+          showBottomNav: false,
+        },
       },
       {
         path: 'profile',
@@ -79,25 +94,23 @@ const routes = [
         meta: {
           title: 'User Profile',
           subtitle: 'Manage your profile',
-          showBottomNav: true,
-          showBack: true
-        }
-      }
-    ]
+        },
+      },
+    ],
   },
   {
     path: '/training-plan',
-    redirect: '/training-plans'
+    redirect: '/training-plans',
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/training-plans'
-  }
+    redirect: '/training-plans',
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
 })
 router.afterEach(() => {
   const modalStore = useModalStore()
