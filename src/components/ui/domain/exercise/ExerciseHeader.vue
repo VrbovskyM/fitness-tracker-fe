@@ -73,7 +73,7 @@
         <template v-else>
           <!-- Name -->
           <h3 class="text-sm truncate font-semibold text-white">
-            {{ name || 'No name' }}
+            {{ (name || 'No name').replace(/\b\w/g, (c) => c.toUpperCase()) }}
           </h3>
 
           <!-- Edit mode hint -->

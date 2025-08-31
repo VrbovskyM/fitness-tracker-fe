@@ -18,7 +18,7 @@
 
         <!-- Template Info -->
         <div class="flex-1 min-w-0">
-          <h3 class="font-medium text-white text-sm mb-1">{{ exerciseTemplate.name }}</h3>
+          <h3 class="font-medium text-white text-sm mb-1">{{ exerciseTemplate.name.replace(/\b\w/g, (c) => c.toUpperCase()) }}</h3>
 
           <!-- Target Muscles as Pills -->
           <div class="flex flex-wrap gap-1 mb-1">

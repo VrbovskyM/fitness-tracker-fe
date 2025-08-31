@@ -28,7 +28,7 @@
             <!-- Header with name and assignment status -->
             <div class="flex items-center gap-2 mb-2">
               <h3 class="text-sm font-semibold text-white truncate">
-                {{ exercise.exerciseTemplate?.name || 'Unnamed Exercise' }}
+                {{ exercise.exerciseTemplate?.name.replace(/\b\w/g, (c) => c.toUpperCase()) || 'Unnamed Exercise' }}
               </h3>
 
               <!-- Assignment Status Badge -->
