@@ -46,24 +46,26 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { handleAsync } from '@/utils/handleAsync'
 import { useRoute } from 'vue-router'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import { useModalStore } from '@/stores/modalStore.ts'
-import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
-import { useDaySelection } from '@/composables/useDaySelection.ts'
+import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
+import { useExerciseDay } from '@/composables/domain/useExerciseDay'
+
 // ===== COMPOSABLES & SERVICES =====
 const route = useRoute()
 const modalStore = useModalStore()
-const exerciseDayService = new ExerciseDayService()
 const { selectDay } = useDaySelection()
+const { createExerciseDay } = useExerciseDay()
+
 // ===== PROPS & EMITS =====
 interface Props {
   exerciseDays: ExerciseDay[]
 }
 
 const props = defineProps<Props>()
+
 // ===== REACTIVE STATE =====
 const dayName = ref('')
 
@@ -71,16 +73,16 @@ const dayName = ref('')
 const createDay = async () => {
   if (!dayName.value.trim()) return
 
-  await handleAsync(
-    async () => {
-      const day: ExerciseDay = await exerciseDayService.create({
-        name: dayName.value.trim(),
-        order: props.exerciseDays.length + 1,
-        trainingPlanId: Number(route.params.id),
-      })
+  await createExerciseDay(
+    {
+      name: dayName.value.trim(),
+      order: props.exerciseDays.length + 1,
+      trainingPlanId: Number(route.params.id),
+    },
+    (createdDay) => {
       dayName.value = ''
-      selectDay(day.id) // Select the newly created day
-      props.exerciseDays.push(day)
+      selectDay(createdDay.id) // Select the newly created day
+      props.exerciseDays.push(createdDay)
       modalStore.close('create-day')
     },
     {

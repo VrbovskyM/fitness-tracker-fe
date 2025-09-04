@@ -74,13 +74,13 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
-import ProgressTrack from '@/components/domain-logic/exercise/ProgressTrack.vue'
+import ProgressTrack from '@/components/domain/progressTrack/ProgressTrack.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import { usePopupStore } from '@/stores/popupStore.ts'
-import ExerciseHeader from '../../ui/domain/exercise/ExerciseHeader.vue'
+import ExerciseHeader from './ExerciseHeader.vue'
 import ExerciseCardActions from './ExerciseCardActions.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
-import { useDaySelection } from '@/composables/useDaySelection'
+import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{

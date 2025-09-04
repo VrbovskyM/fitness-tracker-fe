@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { useFilterLogic } from '@/composables/useFilterLogic.ts'
+import { useFilterLogic } from '@/composables/domain/useFilterLogic.ts'
 import { BodyPartService } from '@/services/BodyPartService.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';

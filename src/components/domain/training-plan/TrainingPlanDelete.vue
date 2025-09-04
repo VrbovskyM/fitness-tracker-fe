@@ -123,8 +123,8 @@ import Modal from '@/components/ui/interaction/Modal.vue'
 import { TrashIcon } from '@/components/icons'
 import { useModalStore } from '@/stores/modalStore'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import { TrainingPlanService } from '@/services/TrainingPlanService'
-import { handleAsync } from '@/utils/handleAsync'
+import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
+
 const props = defineProps<{
   trainingPlanToEdit: TrainingPlan | null
 }>()
@@ -132,32 +132,35 @@ const props = defineProps<{
 const emit = defineEmits<{
   'pop-training-plan': [id: number]
 }>()
+
 const selectedOption = ref('')
 const modalStore = useModalStore()
+const { deleteTrainingPlanFullCascade, deleteTrainingPlanTillExerciseDayCascade } =
+  useTrainingPlan()
 
 const deleteTrainingPlan = async () => {
   if (!props.trainingPlanToEdit || props.trainingPlanToEdit.id === undefined) {
     return
   }
-  const id = props.trainingPlanToEdit.id
-  await handleAsync(
-    async () => {
-      const trainingPlanService = new TrainingPlanService()
 
-      if (selectedOption.value === 'deleteFullCascade') {
-        await trainingPlanService.deleteFullCascade(id)
-      } else if (selectedOption.value === 'deleteTillExerciseDayCascade') {
-        await trainingPlanService.deleteTillExerciseDayCascade(id)
-      }
-      selectedOption.value = ''
-      emit('pop-training-plan', id)
-      modalStore.close('delete-training-plan')
-    },
-    {
-      successMessage: 'Training plan deleted successfully!',
-      errorMessage: 'Failed to delete training plan',
-    },
-  )
+  const id = props.trainingPlanToEdit.id
+
+  const onSuccess = () => {
+    selectedOption.value = ''
+    emit('pop-training-plan', id)
+    modalStore.close('delete-training-plan')
+  }
+
+  const messages = {
+    successMessage: 'Training plan deleted successfully!',
+    errorMessage: 'Failed to delete training plan',
+  }
+
+  if (selectedOption.value === 'deleteFullCascade') {
+    await deleteTrainingPlanFullCascade(id, onSuccess, messages)
+  } else if (selectedOption.value === 'deleteTillExerciseDayCascade') {
+    await deleteTrainingPlanTillExerciseDayCascade(id, onSuccess, messages)
+  }
 }
 </script>
 

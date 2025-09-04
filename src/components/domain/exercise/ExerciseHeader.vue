@@ -133,7 +133,7 @@
 
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
-import type { Exercise } from '@/models/ExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 
 type Mode = 'view' | 'create' | 'edit'
 

@@ -115,12 +115,12 @@
 import { ref, computed, watch } from 'vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
-import { ExerciseService } from '@/services/ExerciseService.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
-import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
+import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
+import { useExercise } from '@/composables/domain/useExercise'
 
-import { handleAsync } from '@/utils/handleAsync'
 const modalStore = useModalStore()
+const { updateExercise } = useExercise()
 interface Props {
   exercise: Exercise | null
 }
@@ -166,19 +166,21 @@ const selectCustomColor = () => {
 }
 
 const applyColor = async () => {
-  const exerciseService = new ExerciseService()
   const localExercise = props.exercise
 
-  localExercise!.color = selectedColor.value ?? undefined
-  await handleAsync(
-    async () => {
-      await exerciseService.update(localExercise!)
+  if (!localExercise) return
+
+  localExercise.color = selectedColor.value ?? undefined
+
+  await updateExercise(
+    localExercise, 
+    () => {
       modalStore.close('color-picker')
     },
     {
       successMessage: 'Color updated successfully!',
-      errorMessage: 'Failed to update color',
-    },
+      errorMessage: 'Failed to update color'
+    }
   )
 }
 

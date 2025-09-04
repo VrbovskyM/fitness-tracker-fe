@@ -37,9 +37,7 @@
               <th class="px-3 py-3 text-left font-medium text-gray-200 hidden sm:table-cell">
                 Note
               </th>
-              <th class="px-3 py-3 text-left font-medium text-gray-200 ">
-                Date
-              </th>
+              <th class="px-3 py-3 text-left font-medium text-gray-200">Date</th>
               <!-- Removed Updated At column header -->
               <th class="px-3 py-3 text-left font-medium text-gray-200 w-24">Actions</th>
             </tr>
@@ -270,10 +268,9 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { ProgressData } from '@/models/ProgressTrackModel.ts'
-import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
-import { useModalStore } from '@/stores/modalStore'
-import { handleAsync } from '@/utils/handleAsync.ts'
+import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 
 // Dynamic imports for Chart.js to avoid SSR issues
 let LineChart: any = null
@@ -300,7 +297,12 @@ const initializeChart = async () => {
   }
 }
 
-const progressTrackService = new ProgressTrackService()
+const {
+  updateProgressData: updateProgressDataComposable,
+  deleteProgressData: deleteProgressDataComposable,
+  getProgressTrackWithData,
+  isLoading,
+} = useProgressTrack()
 const modalStore = useModalStore()
 
 const props = defineProps<{
@@ -308,7 +310,7 @@ const props = defineProps<{
 }>()
 
 const history = ref<ProgressData[]>([])
-const isLoading = ref(true)
+//const isLoading = ref(true)
 const activeTab = ref<'table' | 'graph'>('table')
 const graphMetric = ref<'weight' | 'volume'>('weight')
 const chartReady = ref(false)
@@ -380,11 +382,11 @@ const saveEdit = async (data: ProgressData) => {
 
   if (
     form.weight == null ||
-    form.weight === '' ||
+    String(form.weight) === '' ||
     isNaN(Number(form.weight)) ||
     Number(form.weight) < 0 ||
     form.reps == null ||
-    form.reps === '' ||
+    String(form.reps) === '' ||
     isNaN(Number(form.reps)) ||
     Number(form.reps) < 0
   ) {
@@ -392,28 +394,30 @@ const saveEdit = async (data: ProgressData) => {
     return
   }
 
-  await handleAsync(
-    async () => {
-      const updateData = {
-        id: data.id,
-        weight: form.weight,
-        reps: form.reps,
-        note: form.note ? form.note : undefined,
-        createdAt: form.createdAt
-          ? new Date(form.createdAt)
-          : data.createdAt
-            ? new Date(data.createdAt)
-            : new Date(),
-      }
+  const updateData = {
+    id: data.id,
+    weight: form.weight,
+    reps: form.reps,
+    note: form.note ? form.note : undefined,
+    createdAt: form.createdAt
+      ? new Date(form.createdAt)
+      : data.createdAt
+        ? new Date(data.createdAt)
+        : new Date(),
+    updatedAt: new Date(),
+    progressTrackId: data.progressTrackId,
+    formatDate: data.formatDate,
+  }
 
-      await progressTrackService.updateProgressData(updateData as ProgressData)
-
+  await updateProgressDataComposable(
+    updateData as ProgressData,
+    (updatedData) => {
       // Update local data
       const index = history.value.findIndex((item) => item.id === data.id)
       if (index !== -1) {
         history.value[index] = {
           ...history.value[index],
-          ...updateData,
+          ...updatedData,
         }
       }
 
@@ -422,7 +426,6 @@ const saveEdit = async (data: ProgressData) => {
       modalStore.close(`edit-data-${data.id}`)
     },
     {
-      isLoading: isSaving,
       successMessage: 'Progress data updated successfully',
     },
   )
@@ -436,15 +439,13 @@ const deleteProgressData = async (id: number) => {
     return
   }
 
-  await handleAsync(
-    async () => {
-      await progressTrackService.deleteProgressData(id)
-
+  await deleteProgressDataComposable(
+    id,
+    () => {
       // Remove from local data
       history.value = history.value.filter((item) => item.id !== id)
     },
     {
-      isLoading: isSaving,
       successMessage: 'Progress data deleted successfully',
     },
   )
@@ -540,7 +541,7 @@ const chartOptions = computed(() => ({
             })
             const item = sortedData[dataIndex]
             if (item) {
-              return formatDate((item.createdAt).toString())
+              return formatDate(item.createdAt.toString())
             }
           }
           return tooltipItems[0]?.label || ''
@@ -595,15 +596,9 @@ watch(
   () => modalStore.isOpen(`progress-data-history-${props.trackId}`),
   async (isOpen) => {
     if (isOpen) {
-      await handleAsync(
-        async () => {
-          const track = await progressTrackService.getWithAllData(props.trackId)
-          history.value = track?.progressData || []
-        },
-        {
-          isLoading,
-        },
-      )
+      await getProgressTrackWithData(props.trackId, (track: ProgressTrack | null) => {
+        history.value = track?.progressData || []
+      })
     }
   },
 )

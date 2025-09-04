@@ -211,17 +211,18 @@ import draggable from 'vuedraggable'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import { useModalStore } from '@/stores/modalStore.ts'
-import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import TrashIcon from '../../icons/TrashIcon.vue'
-import type { TrainingPlan } from '@/models/TrainingPlanModel'
-import { handleAsync } from '@/utils/handleAsync'
-import { useDaySelection } from '@/composables/useDaySelection'
+import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
+import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
+import { useExerciseDay } from '@/composables/domain/useExerciseDay'
 
 // ===== COMPOSABLES & SERVICES =====
 const modalStore = useModalStore()
-const exerciseDayService = new ExerciseDayService()
 const { clearActiveDay } = useDaySelection()
+const { deleteExerciseDay, deleteExerciseDayWithExercises, bulkUpdateExerciseDays } =
+  useExerciseDay()
+
 // ===== PROPS =====
 interface Props {
   trainingPlan: TrainingPlan | null
@@ -231,6 +232,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   'exercise-days-updated': [trainingPlanId: number, days: ExerciseDay[]]
 }>()
+
 // ===== REACTIVE STATE =====
 const localDays = ref<ExerciseDay[]>([])
 
@@ -262,43 +264,53 @@ const cancelDelete = () => {
 }
 
 const confirmDelete = async (day: ExerciseDay) => {
-  await handleAsync(
-    async () => {
-      const dayToDelete = localDays.value.find((d) => d.id === day.id)
-      if (!dayToDelete) return
+  const dayToDelete = localDays.value.find((d) => d.id === day.id)
+  if (!dayToDelete) return
 
-      if (deleteOptions.value === 'day-and-exercises') {
-        await exerciseDayService.deleteFullCascade(day.id)
-      } else {
-        await exerciseDayService.delete(day.id)
-      }
+  const isDeleteAll = deleteOptions.value === 'day-and-exercises'
 
-      // Remove from local state
-      localDays.value = localDays.value.filter((d) => d.id !== day.id)
-
-      cancelDelete()
-      clearActiveDay(day.trainingPlanId)
-      emit('exercise-days-updated', props.trainingPlan!.id, localDays.value)
-    },
-    {
-      successMessage:
-        deleteOptions.value === 'day-and-exercises'
-          ? 'Day and exercises deleted successfully!'
-          : 'Day deleted successfully!',
-      errorMessage: 'Failed to delete day. Please try again.',
-    },
-  )
+  if (isDeleteAll) {
+    await deleteExerciseDayWithExercises(
+      day.id,
+      () => {
+        // Remove from local state
+        localDays.value = localDays.value.filter((d) => d.id !== day.id)
+        cancelDelete()
+        clearActiveDay(day.trainingPlanId)
+        emit('exercise-days-updated', props.trainingPlan!.id, localDays.value)
+      },
+      {
+        successMessage: 'Day and exercises deleted successfully!',
+        errorMessage: 'Failed to delete day. Please try again.',
+      },
+    )
+  } else {
+    await deleteExerciseDay(
+      day.id,
+      () => {
+        // Remove from local state
+        localDays.value = localDays.value.filter((d) => d.id !== day.id)
+        cancelDelete()
+        clearActiveDay(day.trainingPlanId)
+        emit('exercise-days-updated', props.trainingPlan!.id, localDays.value)
+      },
+      {
+        successMessage: 'Day deleted successfully!',
+        errorMessage: 'Failed to delete day. Please try again.',
+      },
+    )
+  }
 }
 
 const handleSave = async () => {
-  await handleAsync(
-    async () => {
-      const updatedDays = localDays.value.map((day, index) => ({
-        ...day,
-        order: index + 1,
-      }))
+  const updatedDays = localDays.value.map((day, index) => ({
+    ...day,
+    order: index + 1,
+  }))
 
-      await exerciseDayService.bulkUpdate(updatedDays)
+  await bulkUpdateExerciseDays(
+    updatedDays,
+    () => {
       modalStore.close('edit-exercise-days')
     },
     {

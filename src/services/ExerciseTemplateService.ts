@@ -1,5 +1,6 @@
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { ServiceContainer } from './ServiceContainer'
+import { DexieExerciseRepository } from '@/repositories/dexie/DexieExerciseRepository.ts'
 export class ExerciseTemplateService {
   private repository = ServiceContainer.getExerciseTemplateRepository()
 
@@ -19,6 +20,16 @@ export class ExerciseTemplateService {
     return await this.repository.getAll()
   }
 
+  async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<void> {
+    await this.repository.update(exerciseTemplate)
+  }
+
+  async delete(id: number): Promise<void> {
+    if (!this.isValidId(id)) {
+      throw new Error('Invalid exerciseTemplate ID')
+    }
+    return await this.repository.delete(id)
+  }
   async getPaginated(
     filters = {},
     pagination = { page: 1, pageSize: 20 } as { page: number; pageSize: number },
@@ -34,7 +45,7 @@ export class ExerciseTemplateService {
     }
     return await this.repository.getPaginated(filters, pagination)
   }
-  
+
   // Validation methods
   private isValidId(id: number): boolean {
     return id > 0 && Number.isInteger(id)

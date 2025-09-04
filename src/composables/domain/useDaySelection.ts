@@ -6,7 +6,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDaySelectionStore } from '@/stores/daySelectionStore.ts'
-import { ExerciseDayService } from '@/services/ExerciseDayService'
+import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
 
 export function useDaySelection() {
   const route = useRoute()

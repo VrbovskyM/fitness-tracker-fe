@@ -157,10 +157,9 @@
 </template>
 
 <script setup lang="ts">
-import { handleAsync } from '@/utils/handleAsync'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
-import { PlusIcon, CheckIcon, PencilIcon } from '@/components/icons'
+import { PlusIcon, CheckIcon } from '@/components/icons'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import { useFlashStore } from '@/stores/flashStore.ts'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
@@ -172,11 +171,13 @@ import { useModalStore } from '@/stores/modalStore'
 import LibraryView from '@/views/LibraryView.vue'
 import { ProgressTrackService } from '@/services/ProgressTrackService'
 import type { ProgressData } from '@/models/ProgressTrackModel'
+import { useExercise } from '@/composables/domain/useExercise'
 
 const trainingPlanService = new TrainingPlanService()
 const exerciseDayService = new ExerciseDayService()
 const exerciseService = new ExerciseService()
 const progressTrackService = new ProgressTrackService()
+const { createExercise, updateExercise } = useExercise()
 interface Props {
   id?: number
 }
@@ -216,41 +217,18 @@ const handleSave = async (): Promise<void> => {
     }
   } else selectedExerciseDay.value = null
 
-  await handleAsync(
-    async () => {
-      let savedResult: number | string | undefined
+  // Set the exerciseDayId on the exercise object
+  currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
 
-      if (!props.id) {
-        const currentExerciseCount = selectedExerciseDay.value?.id
-          ? await exerciseService.getCountByExerciseDayId(selectedExerciseDay.value.id)
-          : 999
-        const newExercise = {
-          exerciseTemplateId: currentExercise.value.exerciseTemplate!.id,
-          exerciseTemplate: currentExercise.value.exerciseTemplate,
-          exerciseDayId: selectedExerciseDay.value?.id ?? undefined,
-          order: currentExerciseCount + 1,
-          color: undefined,
-          note: currentExercise.value.note || '',
-          progressTracks: currentExercise.value.progressTracks || [],
-        }
-        savedResult = await exerciseService.add(newExercise)
-      } else {
-        console.log(currentExercise.value)
-        currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
-        savedResult = await exerciseService.update(currentExercise.value)
-      }
-
-      if (!savedResult) {
-        throw new Error('Failed to save exercise. Please try again.')
-      }
-
+  if (props.id) {
+    await updateExercise(currentExercise.value, () => {
       router.back()
-    },
-    {
-      errorMessage: 'Failed to save exercise. Please try again.',
-      successMessage: props.id ? 'Exercise updated successfully' : 'Exercise created successfully',
-    },
-  )
+    })
+  } else {
+    await createExercise(currentExercise.value, () => {
+      router.back()
+    })
+  }
 }
 
 const addNewTrack = () => {

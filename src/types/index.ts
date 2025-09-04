@@ -12,6 +12,7 @@ export interface PaginationInfo {
   hasNext: boolean;
   hasPrev: boolean;
 }
+
 export interface ExerciseFilters {
   searchQuery?: string;
   typeFilter?: TypeFilter;
@@ -22,3 +23,11 @@ export interface ExerciseFilters {
 }
 
 export type TypeFilter = 'all' | 'system' | 'custom' | 'mine' | 'assigned' | 'unassigned';
+
+/**
+ * Interface for customizing success and error messages in composables
+ */
+export interface AsyncOperationMessages {
+  successMessage?: string;
+  errorMessage?: string;
+}

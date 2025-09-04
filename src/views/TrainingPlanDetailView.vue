@@ -83,20 +83,20 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import draggable from 'vuedraggable'
-import DaysNavigation from '@/components/domain-logic/exercise-day/DaysNavigation.vue'
-import ExerciseCard from '@/components/domain-logic/exercise/ExerciseCard.vue'
+import DaysNavigation from '@/components/domain/exercise-day/DaysNavigation.vue'
+import ExerciseCard from '@/components/domain/exercise/ExerciseCard.vue'
 import ReorderHeader from '@/components/ui/interaction/ReorderHeader.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
-import { useDaySelection } from '@/composables/useDaySelection'
+import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import PlusIcon from '@/components/icons/PlusIcon.vue'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import { handleAsync } from '@/utils/handleAsync'
-import ColorPickerModal from '@/components/forms/exercise/ColorPickerModal.vue'
+import ColorPickerModal from '@/components/domain/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 import router from '@/router'
@@ -178,7 +178,6 @@ const popExercise = (exerciseId: number) => {
 
 function handleDeleteExercise(exerciseId: number) {
   editingExercise.value = exercises.value.find((ex) => ex.id === exerciseId) || null
-  console.log('Deleting exercise:', editingExercise.value)
   modalStore.open('delete-exercise')
 }
 

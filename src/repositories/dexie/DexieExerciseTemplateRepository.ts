@@ -31,12 +31,27 @@ export class DexieExerciseTemplateRepository {
     return await db.exerciseTemplates.toArray()
   }
 
+  async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<void> {
+      await db.transaction('rw', db.exerciseTemplates, async () => {
+        await db.exerciseTemplates.update(exerciseTemplate.id as number, exerciseTemplate)
+      })
+  }
+
+  async delete(id: number): Promise<void> {
+    const linkedExercises = await db.exercises.where('exerciseTemplateId').equals(id).count()
+    if (linkedExercises > 0) {
+      throw new Error('Cannot delete ExerciseTemplate - it is linked to existing Exercises')
+    }
+    await db.transaction('rw', db.exerciseTemplates, async () => {
+      await db.exerciseTemplates.delete(id)
+    })
+  }
   async getPaginated(filters = {}, pagination = { page: 1, pageSize: 20 }) {
     const { page, pageSize } = pagination
     const offset = (page - 1) * pageSize
 
     try {
-      // Start with base query
+      // Start with filters query
       let query = db.exerciseTemplates.orderBy('name')
 
       // Apply all filters

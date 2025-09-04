@@ -74,7 +74,7 @@ const headerClasses = computed(() => {
 
 const titleClasses = computed(() => {
   const sizeClasses = {
-    sm: 'text-base font-medium',
+    sm: 'text-filters font-medium',
     md: 'text-lg font-semibold',
     lg: 'text-xl font-bold',
   }
@@ -86,7 +86,7 @@ const descriptionClasses = computed(() => {
   const sizeClasses = {
     sm: 'text-xs',
     md: 'text-sm',
-    lg: 'text-base',
+    lg: 'text-filters',
   }
 
   return ['text-gray-400 leading-relaxed', sizeClasses[props.size]].join(' ')

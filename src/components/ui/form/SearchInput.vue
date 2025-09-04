@@ -79,7 +79,7 @@ const inputClasses = computed(() => {
   const sizeClasses = {
     sm: 'pr-8 py-1 text-sm rounded',
     md: 'pr-10 py-2 text-sm rounded-lg',
-    lg: 'pr-12 py-3 text-base rounded-lg',
+    lg: 'pr-12 py-3 text-filters rounded-lg',
   }
 
   const errorClasses = props.error ? 'border-red-500 focus:ring-red-500' : ''

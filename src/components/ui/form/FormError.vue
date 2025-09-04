@@ -29,7 +29,7 @@ const errorClasses = computed(() => {
   const sizeClasses = {
     sm: 'text-xs',
     md: 'text-sm',
-    lg: 'text-base',
+    lg: 'text-filters',
   }
 
   return [baseClasses, sizeClasses[props.size]].join(' ')

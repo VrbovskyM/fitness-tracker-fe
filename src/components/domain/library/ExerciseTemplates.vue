@@ -133,25 +133,25 @@
     title="No exercise templates found"
     description="Try adjusting your filters"
   />
-  <CreateExerciseTemplateForm :exerciseTemplate="exerciseTemplateToEdit" :modalId="`create-exercise-template-${exerciseTemplateToEdit?.id}`" @push-exercise-template="pushExerciseTemplate" />
+  <ManageExerciseTemplateForm :exerciseTemplate="exerciseTemplateToEdit" :modalId="`create-exercise-template-${exerciseTemplateToEdit?.id}`" @push-exercise-template="pushExerciseTemplate" />
 
-  <CreateExerciseTemplateForm @push-exercise-template="pushExerciseTemplate" />
+  <ManageExerciseTemplateForm @push-exercise-template="pushExerciseTemplate" />
 
   <ExerciseTemplateDelete :exerciseTemplate="exerciseTemplateToEdit" :modalId="`delete-exercise-template-${exerciseTemplateToEdit?.id}`" @pop-exercise-template="popExerciseTemplate" />
 </template>
 
 <script setup lang="ts">
-import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
-import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
+import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
 import LightBulb from '@/components/icons/LightBulb.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
-import { useModalStore } from '@/stores/modalStore'
-import { usePopupStore } from '@/stores/popupStore'
-import type { Equipment } from '@/models/EquipmentModel'
-import type { BodyPart } from '@/models/BodyPartModel'
+import { useModalStore } from '@/stores/modalStore.ts'
+import { usePopupStore } from '@/stores/popupStore.ts'
+import type { Equipment } from '@/models/EquipmentModel.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
-import type { Exercise } from '@/models/ExerciseModel'
-import { handleAsync } from '@/utils/handleAsync'
+import type { Exercise } from '@/models/ExerciseModel.ts'
+import { handleAsync } from '@/utils/handleAsync.ts'
 
 const exerciseTemplatesService = new ExerciseTemplateService()
 const modalStore = useModalStore()
@@ -295,7 +295,7 @@ onMounted(() => {
 
 function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
   filteredExerciseTemplates.value.push(exerciseTemplate)
-  
+
 }
 function popExerciseTemplate(id: number) {
   filteredExerciseTemplates.value = filteredExerciseTemplates.value.filter(et => et.id !== id)

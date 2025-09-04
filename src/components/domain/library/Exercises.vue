@@ -126,10 +126,10 @@
       popup-id="exercise-actions"
       :trigger-element="popupTrigger"
       @edit="handleEditExercise"
-      @delete="handleDeleteExercise"
+      @delete="modalStore.open('delete-exercise')"
     />
 
-    <ExerciseDelete :exercise="selectedExercise" />
+    <ExerciseDelete :exercise="selectedExercise" @pop-exercise="handlePopExercise" />
     <!-- Empty State -->
     <EmptyState
       v-if="filteredExercises.length === 0 && !isLoading"
@@ -169,23 +169,25 @@
 </template>
 
 <script setup lang="ts">
-import type { Exercise } from '@/models/ExerciseModel'
-import { ExerciseService } from '@/services/ExerciseService'
-import { LibraryEnum } from '@/components/ui/domain/library/LibraryEnum'
-import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
+import type { Exercise } from '@/models/ExerciseModel.ts'
+import { ExerciseService } from '@/services/ExerciseService.ts'
+import { LibraryEnum } from '@/components/domain/library/LibraryEnum.ts'
+import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import LightBulb from '@/components/icons/LightBulb.vue'
-import EmptyState from '@/components/ui/feedback/EmptyState.vue'
+import EmptyState from '../../ui/feedback/EmptyState.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
-import type { Equipment } from '@/models/EquipmentModel'
-import type { BodyPart } from '@/models/BodyPartModel'
+import type { Equipment } from '@/models/EquipmentModel.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
-import { handleAsync } from '@/utils/handleAsync'
-import ExercisesActions from '@/components/ui/domain/library/ExercisesActions.vue'
+import { handleAsync } from '@/utils/handleAsync.ts'
+import ExercisesActions from '@/components/domain/library/ExercisesActions.vue'
 import { useRouter } from 'vue-router'
-import { usePopupStore } from '@/stores/popupStore'
+import { usePopupStore } from '@/stores/popupStore.ts'
+import { useModalStore } from '@/stores/modalStore'
 
 const exerciseService = new ExerciseService()
 const popupStore = usePopupStore()
+const modalStore = useModalStore()
 const router = useRouter()
 const managingExercise = inject<Partial<Exercise> | null>('managingExercise', null)
 const selectedExercise = ref<Exercise | null>(null)
@@ -295,7 +297,6 @@ function togglePopup(exercise: Exercise, event: Event) {
   selectedExercise.value = exercise
   popupTrigger.value = event.currentTarget as HTMLElement
   popupStore.toggle('exercise-actions')
-  console.log('Popup opened for exercise:', exercise, popupTrigger.value)
 }
 
 // Exercise action handlers
@@ -309,18 +310,11 @@ function handleEditExercise() {
   }
 }
 
-function handleDeleteExercise() {
-  // delete from filteredExercises
-  if (selectedExercise.value) {
-    if (selectedExercise.value) {
-      filteredExercises.value = filteredExercises.value.filter(
-        (exercise) => exercise.id !== selectedExercise.value!.id
-      )
-      selectedExercise.value = null
-    }
-  }
+function handlePopExercise(exerciseId: number) {
+  filteredExercises.value = filteredExercises.value.filter(
+    (exercise) => exercise.id !== exerciseId
+  )
 }
-
 // Initial load
 onMounted(() => {
   loadExercises(1)

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import TrainingPlanCard from '../../../src/components/domain-logic/training-plan/TrainingPlanCard.vue'
+import TrainingPlanCard from '../../../src/components/domain/training-plan/TrainingPlanCard.vue'
 import type { TrainingPlan } from '../../../src/models/TrainingPlanModel'
 import { db } from '../../../src/db/dexie'
 import { waitForAsync } from '../../utils/test-utils'

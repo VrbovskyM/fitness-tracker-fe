@@ -21,14 +21,14 @@ export { default as LoadingSpinner } from './feedback/LoadingSpinner.vue'
 export { default as EmptyState } from './feedback/EmptyState.vue'
 
 // Domain Components - Exercise
-export { default as ExerciseHeader } from './domain/exercise/ExerciseHeader.vue'
+export { default as ExerciseHeader } from '../domain/exercise/ExerciseHeader.vue'
 export { default as ExerciseInfo } from './domain/exercise/ExerciseInfo.vue'
 export { default as ExerciseMetrics } from './domain/exercise/ExerciseMetrics.vue'
 export { default as ProgressTrackList } from './domain/exercise/ProgressTrackList.vue'
 
 // Domain Components - Training Plan
-export { default as TrainingPlanHeader } from './domain/training-plan/TrainingPlanHeader.vue'
-export { default as TrainingPlanInfo } from './domain/training-plan/TrainingPlanInfo.vue'
+export { default as TrainingPlanHeader } from '../domain/training-plan/TrainingPlanHeader.vue'
+export { default as TrainingPlanInfo } from '../domain/training-plan/TrainingPlanInfo.vue'
 
 // Domain Components - Workout
 export { default as WorkoutSummary } from './domain/workout/WorkoutSummary.vue'

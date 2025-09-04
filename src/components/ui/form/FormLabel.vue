@@ -26,7 +26,7 @@ const labelClasses = computed(() => {
   const sizeClasses = {
     sm: 'text-xs',
     md: 'text-sm',
-    lg: 'text-base',
+    lg: 'text-filters',
   }
 
   const variantClasses = {

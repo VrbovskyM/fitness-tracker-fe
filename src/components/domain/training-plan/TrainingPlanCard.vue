@@ -146,10 +146,9 @@ import { ref, computed } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import TrainingPlanActions from './TrainingPlanActions.vue'
-import { TrainingPlanService } from '@/services/TrainingPlanService.ts'
 import { useFlashStore } from '@/stores/flashStore.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
-import { handleAsync } from '@/utils/handleAsync'
+import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
 // ===== COMPONENT OPTIONS =====
 defineOptions({
   inheritAttrs: false,
@@ -180,7 +179,7 @@ const emit = defineEmits<{
 // ===== COMPOSABLES & SERVICES =====
 const flashStore = useFlashStore()
 const popupStore = usePopupStore()
-const trainingPlanService = new TrainingPlanService()
+const { updateTrainingPlan } = useTrainingPlan()
 
 // ===== COMPUTED =====
 const popupId = computed(() => `training-plan-actions-${trainingPlan.value.id}`)
@@ -214,13 +213,13 @@ const handleSave = async () => {
     return
   }
 
-  await handleAsync(
-    async () => {
-      await trainingPlanService.update({
-        id: trainingPlan.value.id,
-        name: editName.value.trim(),
-        note: editNote.value.trim(),
-      })
+  await updateTrainingPlan(
+    {
+      id: trainingPlan.value.id,
+      name: editName.value.trim(),
+      note: editNote.value.trim(),
+    },
+    () => {
       trainingPlan.value.name = editName.value.trim()
       trainingPlan.value.note = editNote.value.trim()
       isEditing.value = false

@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import ExerciseIcon from '../../../icons/ExerciseIcon.vue'
+import ExerciseIcon from '../../icons/ExerciseIcon.vue'
 
 interface Props {
   gifUrl?: string

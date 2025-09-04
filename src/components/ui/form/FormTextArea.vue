@@ -50,7 +50,7 @@ const textareaClasses = computed(() => {
   const sizeClasses = {
     sm: 'px-2 py-1 text-sm rounded',
     md: 'px-3 py-2 text-sm rounded-lg',
-    lg: 'px-4 py-3 text-base rounded-lg',
+    lg: 'px-4 py-3 text-filters rounded-lg',
   }
 
   const variantClasses = {

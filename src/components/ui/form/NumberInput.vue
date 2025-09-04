@@ -101,7 +101,7 @@ const inputClasses = computed(() => {
   const sizeClasses = {
     sm: 'w-12 px-1 py-1 text-sm',
     md: 'w-16 px-2 py-1 text-sm',
-    lg: 'w-20 px-3 py-2 text-base',
+    lg: 'w-20 px-3 py-2 text-filters',
   }
 
   const errorClasses = props.error ? 'text-red-400' : ''

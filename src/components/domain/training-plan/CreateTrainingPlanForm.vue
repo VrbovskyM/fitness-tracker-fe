@@ -61,11 +61,11 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue'
-import { handleAsync } from '@/utils/handleAsync'
 import Modal from '@/components/ui/interaction/Modal.vue'
-import { TrainingPlanService } from '@/services/TrainingPlanService.ts'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
+import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
+
 interface FormData {
   name: string
   note: string
@@ -76,7 +76,8 @@ const emit = defineEmits<{
 }>()
 
 const modalStore = useModalStore()
-const trainingPlanService = new TrainingPlanService()
+const { createTrainingPlan } = useTrainingPlan()
+
 // Form state
 const formData = ref<FormData>({
   name: '',
@@ -88,17 +89,17 @@ const trainingPlans = inject<TrainingPlan[]>('trainingPlans') as TrainingPlan[]
 const saveTrainingPlan = async () => {
   if (!formData.value.name.trim()) return
 
-  await handleAsync(
-    async () => {
-      const data: Partial<TrainingPlan> = {
-        name: formData.value.name.trim(),
-        note: formData.value.note.trim(),
-        order: Number(trainingPlans.length + 1),
-      }
-      const trainingPlan = await trainingPlanService.create(data)
-      formData.value = { name: '', note: '' }
+  const data: Partial<TrainingPlan> = {
+    name: formData.value.name.trim(),
+    note: formData.value.note.trim(),
+    order: Number(trainingPlans.length + 1),
+  }
 
-      emit('push-training-plan', trainingPlan)
+  await createTrainingPlan(
+    data,
+    (createdPlan) => {
+      formData.value = { name: '', note: '' }
+      emit('push-training-plan', createdPlan)
       modalStore.close('create-training-plan')
     },
     {

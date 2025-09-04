@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Exercise } from '@/models/ExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 import { defineProps, defineEmits } from 'vue'
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 const props = defineProps<{ activeTab: string }>()

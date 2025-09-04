@@ -58,11 +58,12 @@
 
 <script setup lang="ts">
 import type { Exercise } from '@/models/ExerciseModel'
-import { ExerciseService } from '@/services/ExerciseService'
 import { useModalStore } from '@/stores/modalStore'
-import { handleAsync } from '@/utils/handleAsync'
+import { useExercise } from '@/composables/domain/useExercise'
 
 const modalStore = useModalStore()
+const { deleteExercise } = useExercise()
+
 const props = defineProps<{
   exercise: Exercise | null
 }>()
@@ -72,17 +73,11 @@ const emit = defineEmits<{
 
 async function handleDeleteExercise(): Promise<void> {
   if (!props.exercise) return
-  await handleAsync(
-    async () => {
-      const exerciseService = new ExerciseService()
-      await exerciseService.delete(props.exercise!.id)
-      emit('pop-exercise', props.exercise!.id)
-    },
-    {
-      errorMessage: 'Failed to delete exercise',
-      successMessage: 'Exercise deleted successfully',
-    },
-  )
+
+  await deleteExercise(props.exercise, (exerciseId) => {
+    emit('pop-exercise', exerciseId)
+  })
+
   modalStore.close('delete-exercise')
 }
 </script>

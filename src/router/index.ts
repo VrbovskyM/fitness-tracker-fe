@@ -7,7 +7,7 @@ import LibraryView from '@/views/LibraryView.vue'
 import ExerciseTemplateView from '@/views/ExerciseTemplateView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import { useModalStore } from '@/stores/modalStore'
-import ExerciseFormView from '@/views/ExerciseFormView.vue'
+import ManageExerciseFormView from '@/views/ManageExerciseFormView.vue'
 
 const routes = [
   {
@@ -68,7 +68,7 @@ const routes = [
       {
         path: 'exercise/new',
         name: 'ExerciseCreate',
-        component: ExerciseFormView,
+        component: ManageExerciseFormView,
         meta: {
           title: 'New Exercise',
           subtitle: 'Create a new exercise',
@@ -78,7 +78,7 @@ const routes = [
       {
         path: '/exercise/:id(\\d+)/edit',
         name: 'ExerciseEdit',
-        component: ExerciseFormView,
+        component: ManageExerciseFormView,
         props: (route: import('vue-router').RouteLocationNormalized) => ({ id: Number(route.params.id) }),
         meta: {
           title: 'Edit Exercise',

@@ -77,10 +77,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import LibraryTabs from '@/components/ui/domain/library/LibraryTabs.vue'
-import Exercises from '@/components/ui/domain/library/Exercises.vue'
+import LibraryTabs from '@/components/domain/library/LibraryTabs.vue'
+import Exercises from '@/components/domain/library/Exercises.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
-import { TemplateType, ExerciseType } from '@/components/ui/domain/library/LibraryEnum.ts'
+import { TemplateType, ExerciseType } from '@/components/domain/library/LibraryEnum.ts'
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
 import type { TypeFilter } from '@/types'

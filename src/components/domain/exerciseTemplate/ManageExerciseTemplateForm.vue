@@ -110,21 +110,21 @@
 <script setup lang="ts">
 import AppButton from '@/components/ui/base/AppButton.vue'
 import { ref, watch, onMounted } from 'vue'
-import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
+import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { MuscleService } from '@/services/MuscleService.ts'
-import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
+import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
 import FormHeader from '@/components/ui/form/FormHeader.vue'
-import FormLabel from '@/components/ui/form/FormLabel.vue'
-import AppInput from '@/components/ui/base/AppInput.vue'
+import FormLabel from '../../ui/form/FormLabel.vue'
+import AppInput from '../../ui/base/AppInput.vue'
 import FormTextArea from '@/components/ui/form/FormTextArea.vue'
 import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
-import { handleAsync } from '@/utils/handleAsync'
-import type { BodyPart } from '@/models/BodyPartModel'
-import type { Equipment } from '@/models/EquipmentModel'
+import { handleAsync } from '@/utils/handleAsync.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
+import type { Equipment } from '@/models/EquipmentModel.ts'
 
 interface Props {
   exerciseTemplate?: ExerciseTemplate | null

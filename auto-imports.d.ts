@@ -61,17 +61,21 @@ declare global {
   const useAttrs: typeof import('vue')['useAttrs']
   const useCssModule: typeof import('vue')['useCssModule']
   const useCssVars: typeof import('vue')['useCssVars']
-  const useDaySelection: typeof import('./src/composables/useDaySelection')['useDaySelection']
-  const useFilterLogic: typeof import('./src/composables/useFilterLogic')['useFilterLogic']
+  const useDaySelection: typeof import('./src/composables/domain/useDaySelection')['useDaySelection']
+  const useExercise: typeof import('./src/composables/domain/useExercise')['useExercise']
+  const useExerciseDay: typeof import('./src/composables/domain/useExerciseDay')['useExerciseDay']
+  const useFilterLogic: typeof import('./src/composables/domain/useFilterLogic')['useFilterLogic']
   const useI18n: typeof import('vue-i18n')['useI18n']
   const useId: typeof import('vue')['useId']
   const useLink: typeof import('vue-router')['useLink']
   const useModel: typeof import('vue')['useModel']
+  const useProgressTrack: typeof import('./src/composables/domain/useProgressTrack')['useProgressTrack']
   const useRoute: typeof import('vue-router')['useRoute']
   const useRouter: typeof import('vue-router')['useRouter']
   const useSlots: typeof import('vue')['useSlots']
   const useTemplateRef: typeof import('vue')['useTemplateRef']
   const useTheme: typeof import('./src/composables/useTheme')['useTheme']
+  const useTrainingPlan: typeof import('./src/composables/domain/useTrainingPlan')['useTrainingPlan']
   const watch: typeof import('vue')['watch']
   const watchEffect: typeof import('vue')['watchEffect']
   const watchPostEffect: typeof import('vue')['watchPostEffect']
@@ -83,8 +87,8 @@ declare global {
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
   // @ts-ignore
-  export type { FilterItem } from './src/composables/useFilterLogic'
-  import('./src/composables/useFilterLogic')
+  export type { FilterItem } from './src/composables/domain/useFilterLogic'
+  import('./src/composables/domain/useFilterLogic')
   // @ts-ignore
   export type { HighlightCardColors, ColorVariant, ButtonColorVariant } from './src/composables/useTheme'
   import('./src/composables/useTheme')

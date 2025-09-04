@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTheme } from '@/composables/useTheme.ts'
-import { useDaySelection } from '@/composables/useDaySelection.ts'
+import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 // ===== COMPOSABLES & SERVICES =====

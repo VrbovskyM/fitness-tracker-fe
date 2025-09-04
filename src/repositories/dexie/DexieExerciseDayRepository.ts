@@ -61,13 +61,13 @@ export class DexieExerciseDayRepository {
       }
     })
 
-    return await db.transaction('rw', db.exerciseDays, async () => {
-      return await db.exerciseDays.bulkUpdate(bulkUpdateItems)
+    return db.transaction('rw', db.exerciseDays, async () => {
+      return db.exerciseDays.bulkUpdate(bulkUpdateItems)
     })
   }
 
   async delete(id: number): Promise<boolean> {
-    return await db.transaction('rw', db.exerciseDays, async () => {
+    return db.transaction('rw', db.exerciseDays, db.exercises, async () => {
       const exerciseRepo = new DexieExerciseRepository()
       const exists = await db.exerciseDays.get(id)
       if (!exists) return false
@@ -105,13 +105,11 @@ export class DexieExerciseDayRepository {
 
       // For each exercise, fetch its progress tracks
       for (const exercise of exercises) {
-        const progressTracks: ProgressTrack[] = await db.progressTracks
+        exercise.progressTracks = await db.progressTracks
           .where('exerciseId')
           .equals(exercise.id!)
           .toArray()
-        exercise.progressTracks = progressTracks
       }
-
       exerciseDay.exercises = exercises
     }
 
@@ -120,7 +118,7 @@ export class DexieExerciseDayRepository {
 
   async deleteFullCascadeByTrainingPlanId(trainingPlanId: number): Promise<boolean> {
     const exerciseRepo = new DexieExerciseRepository()
-    return await db.transaction(
+    return db.transaction(
       'rw',
       db.exerciseDays,
       db.exercises,

@@ -34,12 +34,12 @@ import {
   TemplateTypeLabels,
   ExerciseType,
   ExerciseTypeLabels,
-} from '@/components/ui/domain/library/LibraryEnum.ts'
+} from '@/components/domain/library/LibraryEnum.ts'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { TypeFilter } from '@/types'
-import type { Exercise } from '@/models/ExerciseModel'
+import type { Exercise } from '@/models/ExerciseModel.ts'
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 const props = defineProps<{
   selectedType?: string

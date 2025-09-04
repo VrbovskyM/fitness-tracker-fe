@@ -25,10 +25,7 @@
         />
 
         <!-- Display set name with history icon -->
-        <div
-          v-else
-          class="flex items-center gap-1.5 flex-1 min-w-0"
-        >
+        <div v-else class="flex items-center gap-1.5 flex-1 min-w-0">
           <span
             class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
             @click="emits('toggle-track')"
@@ -40,8 +37,18 @@
             class="p-1 rounded-full hover:bg-gray-700/50 transition-colors group"
             title="View history"
           >
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
             </svg>
           </button>
         </div>
@@ -98,7 +105,7 @@
             placeholder="0"
             min="0"
             value="0"
-            @focus="($event.target as HTMLInputElement)?.select()"
+            @focus="moveCursorToEnd"
           />
           <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
             >Reps</label
@@ -184,20 +191,20 @@
     </div>
   </div>
 
-  <ProgressDataHistory :trackId="props.track.id"/>
-
+  <ProgressDataHistory :trackId="props.track.id" />
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
 import { CheckIcon, TrashIcon } from '../../icons'
-import { ProgressTrackService } from '@/services/ProgressTrackService.ts'
-import { handleAsync } from '@/utils/handleAsync'
-import { useModalStore } from '@/stores/modalStore'
-const progressTrackService = new ProgressTrackService()
+import { useModalStore } from '@/stores/modalStore.ts'
+import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+
+const { addProgressData } = useProgressTrack()
 const modalStore = useModalStore()
 const history = ref<ProgressData[]>([])
+
 const props = defineProps<{
   track: ProgressTrack
   editSet?: boolean
@@ -256,7 +263,6 @@ function handleAction() {
 }
 
 const handleUpdate = async (): Promise<void> => {
-  const progressTrackService = new ProgressTrackService()
   const progressData: ProgressData = {
     id: -1,
     progressTrackId: props.track.id,
@@ -265,11 +271,13 @@ const handleUpdate = async (): Promise<void> => {
     note: localNote.value,
     createdAt: new Date(),
     updatedAt: new Date(),
+    formatDate: (date: Date) => date.toLocaleDateString(),
   }
-  await handleAsync(
-    async () => {
-      await progressTrackService.addData(progressData)
-      emits('update', progressData)
+
+  await addProgressData(
+    progressData,
+    (data) => {
+      emits('update', data)
     },
     {
       successMessage: 'Progress updated successfully!',
@@ -278,6 +286,12 @@ const handleUpdate = async (): Promise<void> => {
   )
 }
 
+function moveCursorToEnd(event: FocusEvent) {
+  const input = event.target as HTMLInputElement
+  const length = input.value.length
+  // Delay is sometimes needed for Vue updates
+  setTimeout(() => input.setSelectionRange(length, length), 0)
+}
 </script>
 
 <style scoped>

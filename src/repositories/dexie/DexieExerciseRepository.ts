@@ -208,13 +208,10 @@ export class DexieExerciseRepository {
       secondaryMuscleFilters,
     } = filters
 
-    console.log('Applying memory filters:', filters)
-    console.log('Number of exercises before filtering:', exercises.length)
 
     const filtered = exercises.filter((exercise) => {
       // Debug: Check if exerciseTemplate is populated
       if (!exercise.exerciseTemplate) {
-        console.warn('Exercise missing exerciseTemplate:', exercise.id)
         return false
       }
 
@@ -222,7 +219,6 @@ export class DexieExerciseRepository {
       if (searchQuery && searchQuery.trim()) {
         const searchLower = searchQuery.toLowerCase().trim()
         const exerciseName = exercise.exerciseTemplate.name.toLowerCase()
-        console.log(`Searching "${searchLower}" in "${exerciseName}"`)
 
         if (!exerciseName.includes(searchLower)) {
           return false
@@ -232,7 +228,6 @@ export class DexieExerciseRepository {
       // Equipment filter
       if (equipmentFilters && equipmentFilters.length > 0) {
         const exerciseEquipments = exercise.exerciseTemplate.equipments || []
-        console.log('Exercise equipments:', exerciseEquipments, 'Filter equipments:', equipmentFilters.map(f => f.name))
 
         if (exerciseEquipments.length === 0) {
           return false
@@ -252,7 +247,6 @@ export class DexieExerciseRepository {
       // Body parts filter
       if (bodyPartFilters && bodyPartFilters.length > 0) {
         const exerciseBodyParts = exercise.exerciseTemplate.bodyParts || []
-        console.log('Exercise bodyParts:', exerciseBodyParts, 'Filter bodyParts:', bodyPartFilters.map(f => f.name))
 
         if (exerciseBodyParts.length === 0) {
           return false
@@ -272,7 +266,6 @@ export class DexieExerciseRepository {
       // Target muscles filter
       if (targetMuscleFilters && targetMuscleFilters.length > 0) {
         const exerciseTargetMuscles = exercise.exerciseTemplate.targetMuscles || []
-        console.log('Exercise targetMuscles:', exerciseTargetMuscles, 'Filter targetMuscles:', targetMuscleFilters.map(f => f.name))
 
         if (exerciseTargetMuscles.length === 0) {
           return false
@@ -292,7 +285,6 @@ export class DexieExerciseRepository {
       // Secondary muscles filter
       if (secondaryMuscleFilters && secondaryMuscleFilters.length > 0) {
         const exerciseSecondaryMuscles = exercise.exerciseTemplate.secondaryMuscles || []
-        console.log('Exercise secondaryMuscles:', exerciseSecondaryMuscles, 'Filter secondaryMuscles:', secondaryMuscleFilters.map(f => f.name))
 
         if (exerciseSecondaryMuscles.length === 0) {
           return false
@@ -312,7 +304,6 @@ export class DexieExerciseRepository {
       return true
     })
 
-    console.log('Number of exercises after filtering:', filtered.length)
     return filtered
   }
 

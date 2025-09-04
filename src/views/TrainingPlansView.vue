@@ -62,7 +62,7 @@
   <!-- Create Training Plan Modal -->
   <CreateTrainingPlanForm @push-training-plan="pushTrainingPlan" />
 
-  <EditExerciseDaysForm
+  <ManageExerciseDaysForm
     :training-plan="trainingPlanToEdit"
     @exercise-days-updated="updateTrainingPlan"
   />

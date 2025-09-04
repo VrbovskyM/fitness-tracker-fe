@@ -7,11 +7,13 @@ export async function handleAsync<T>(
     isLoading,
     successMessage,
     errorMessage,
+    onError,
   }: {
     isLoading?: { value: boolean }
     error?: { value: string | null }
     successMessage?: string
     errorMessage?: string
+    onError?: (err: Error | unknown) => void | Promise<void>
   } = {},
 ): Promise<T | undefined> {
   const flashStore = useFlashStore()
@@ -31,6 +33,10 @@ export async function handleAsync<T>(
       actionSource: action.toString(),
     }
     await db.logs.add({ data: JSON.stringify(log) })
+    // Execute custom error handler if provided
+    if (onError) {
+      await onError(err)
+    }
 
     flashStore.error(errorMessage || 'An error occurred')
   } finally {

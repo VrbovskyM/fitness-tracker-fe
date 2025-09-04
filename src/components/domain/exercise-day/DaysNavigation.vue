@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import DayPill from './DayPill.vue'
-import CreateDayForm from '@/components/forms/exercise-day/CreateDayForm.vue'
+import CreateDayForm from '@/components/domain/exercise-day/CreateDayForm.vue'
 import { PlusIcon } from '@/components/icons'
 import { useTheme } from '@/composables/useTheme.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
