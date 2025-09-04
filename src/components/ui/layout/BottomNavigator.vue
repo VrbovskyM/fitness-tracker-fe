@@ -1,5 +1,5 @@
 <template>
-  <div class="mb-0 fixed bottom-0 left-0 right-0 bg-gray-900">
+  <div class="-mb-1 fixed bottom-0 left-0 right-0 bg-gray-900">
     <div class="flex items-center justify-around py-1 px-4 max-w-2xl mx-auto bg-gray-900">
       <!-- My Training Plans -->
       <router-link

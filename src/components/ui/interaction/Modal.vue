@@ -101,12 +101,32 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Ensure smooth transitions */
-.transition-opacity {
-  transition-property: opacity;
+/* Modal fade transition */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.2s ease;
 }
 
-.transition {
-  transition-property: all;
+.modal-fade-enter-active .relative {
+  transition: all 0.2s ease;
+}
+
+.modal-fade-leave-active .relative {
+  transition: all 0.2s ease;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-from .relative {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.modal-fade-leave-to .relative {
+  opacity: 0;
+  transform: scale(0.9);
 }
 </style>

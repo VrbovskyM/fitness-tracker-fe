@@ -37,7 +37,7 @@ const DEFAULT_SHOW_BOTTOM_NAV = true
 
 // Header
 const headerTitle = computed(() => route.meta.title || 'Fitness App')
-const headerSubtitle = computed(() => route.meta.subtitle || '')
+const headerSubtitle = computed(() => typeof route.meta.subtitle === 'string' ? route.meta.subtitle : '')
 const showBackButton = computed(() => route.meta.showBack ?? DEFAULT_SHOW_BACK)
 const showBottomNav = computed(() => route.meta.showBottomNav ?? DEFAULT_SHOW_BOTTOM_NAV)
 

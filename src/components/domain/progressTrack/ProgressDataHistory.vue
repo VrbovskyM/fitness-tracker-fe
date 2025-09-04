@@ -232,34 +232,34 @@
         <!-- Action Buttons -->
         <div class="flex space-x-3 pt-4">
           <button
-            type="submit"
-            :disabled="isSaving"
-            class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"
+          type="button"
+          @click="modalStore.close(`edit-data-${data.id}`)"
+          :disabled="isSaving"
+          class="flex-1 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-800 text-white py-2 px-4 rounded-lg font-medium transition-colors"
           >
-            <svg
-              v-if="isSaving"
-              class="w-4 h-4 mr-2 animate-spin"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="12" cy="12" r="10" stroke-width="4" class="opacity-25" />
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-            {{ isSaving ? 'Saving...' : 'Save Changes' }}
-          </button>
-          <button
-            type="button"
-            @click="modalStore.close(`edit-data-${data.id}`)"
-            :disabled="isSaving"
-            class="flex-1 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-800 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+          Cancel
+        </button>
+        <button
+          type="submit"
+          :disabled="isSaving"
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"
+        >
+          <svg
+            v-if="isSaving"
+            class="w-4 h-4 mr-2 animate-spin"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            Cancel
-          </button>
+            <circle cx="12" cy="12" r="10" stroke-width="4" class="opacity-25" />
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
+          </svg>
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
         </div>
       </form>
     </Modal>
@@ -578,6 +578,8 @@ const chartOptions = computed(() => ({
       },
     },
     y: {
+      beginAtZero: true, // This ensures the y-axis starts at 0
+      min: 0, // Explicitly set minimum value to 0
       ticks: {
         color: '#9CA3AF',
       },
