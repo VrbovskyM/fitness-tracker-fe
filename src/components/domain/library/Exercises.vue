@@ -1,6 +1,9 @@
 <template>
   <div class="space-y-4">
     <!-- Exercises List -->
+    <template v-if="isLoading">
+      <ExerciseLibrarySkeleton />
+    </template>
     <div class="space-y-3">
       <div
         v-for="exercise in filteredExercises"
@@ -8,7 +11,7 @@
         class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md border border-gray-700/30 hover:border-gray-600/50 hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
         @click="
           !managingExercise
-            ? $router.push({
+            ? router.push({
                 name: 'ExerciseEdit',
                 params: { id: exercise.id },
                 query: { from: 'library' },
@@ -28,7 +31,10 @@
             <!-- Header with name and assignment status -->
             <div class="flex items-center gap-2 mb-2">
               <h3 class="text-sm font-semibold text-white truncate">
-                {{ exercise.exerciseTemplate?.name.replace(/\b\w/g, (c) => c.toUpperCase()) || 'Unnamed Exercise' }}
+                {{
+                  exercise.exerciseTemplate?.name.replace(/\b\w/g, (c) => c.toUpperCase()) ||
+                  'Unnamed Exercise'
+                }}
               </h3>
 
               <!-- Assignment Status Badge -->
@@ -101,25 +107,29 @@
           </div>
 
           <!-- Action Arrow -->
-          <div class="flex-shrink-0 self-center">
-            <svg
-              class="w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <button
+            @click.stop="togglePopup(exercise, $event)"
+            class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              ></path>
+                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+              />
             </svg>
-          </div>
+          </button>
         </div>
       </div>
     </div>
 
+    <!-- Exercise Actions Popup -->
+    <ExercisesActions
+      popup-id="exercise-actions"
+      :trigger-element="popupTrigger"
+      @edit="handleEditExercise"
+      @delete="handleDeleteExercise"
+    />
+
+    <ExerciseDelete :exercise="selectedExercise" />
     <!-- Empty State -->
     <EmptyState
       v-if="filteredExercises.length === 0 && !isLoading"
@@ -151,7 +161,7 @@
           ? 'bg-purple-500 hover:bg-purple-500'
           : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
       ]"
-      @click="$router.push({ name: 'ExerciseCreate', query: { from: 'library' } })"
+      @click="router.push({ name: 'ExerciseCreate', query: { from: 'library' } })"
     >
       <PlusIcon class="w-6 h-6 text-white" />
     </button>
@@ -166,17 +176,22 @@ import ExerciseImage from '@/components/ui/domain/exercise/ExerciseImage.vue'
 import LightBulb from '@/components/icons/LightBulb.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
-import { useModalStore } from '@/stores/modalStore'
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
 import type { PaginationInfo, TypeFilter } from '@/types'
-import router from '@/router'
+import { handleAsync } from '@/utils/handleAsync'
+import ExercisesActions from '@/components/ui/domain/library/ExercisesActions.vue'
+import { useRouter } from 'vue-router'
+import { usePopupStore } from '@/stores/popupStore'
 
 const exerciseService = new ExerciseService()
-const modalStore = useModalStore()
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const popupStore = usePopupStore()
+const router = useRouter()
+const managingExercise = inject<Partial<Exercise> | null>('managingExercise', null)
+const selectedExercise = ref<Exercise | null>(null)
+const popupTrigger = ref<HTMLElement | null>(null)
 const filteredExercises = ref<Exercise[]>([])
-const loading = ref<boolean>(false)
+const isLoading = ref<boolean>(true)
 const currentPage = ref<number>(1)
 const pagination = ref<PaginationInfo>({
   page: 1,
@@ -209,38 +224,38 @@ const filters = computed(() => ({
   secondaryMuscleFilters: props.secondaryMuscleFilters,
 }))
 
-// Filter state
-const exercises = ref<Exercise[]>([])
-const editingExercise = ref<Exercise | null>(null)
-const isLoading = ref(false)
 // Filtered exercises based on search and filter
 
 const loadExercises = async (page: number = 1): Promise<void> => {
   if (props.activeTab !== 'workouts') return
-  loading.value = true
-  try {
-    const result = await exerciseService.getPaginated(filters.value, {
-      page,
-      pageSize: pagination.value.pageSize,
-    })
 
-    filteredExercises.value = result.data
-    pagination.value = result.pagination
-    currentPage.value = page
-  } catch (error) {
-    console.error('Error loading exercises:', error)
-    filteredExercises.value = []
-    pagination.value = {
-      page: 1,
-      pageSize: pagination.value.pageSize,
-      total: 0,
-      totalPages: 0,
-      hasNext: false,
-      hasPrev: false,
-    }
-  } finally {
-    loading.value = false
-  }
+  await handleAsync(
+    async () => {
+      const result = await exerciseService.getPaginated(filters.value, {
+        page,
+        pageSize: pagination.value.pageSize,
+      })
+
+      filteredExercises.value = result.data
+      pagination.value = result.pagination
+      currentPage.value = page
+    },
+    {
+      isLoading,
+      onError: () => {
+        filteredExercises.value = []
+        pagination.value = {
+          page: 1,
+          pageSize: pagination.value.pageSize,
+          total: 0,
+          totalPages: 0,
+          hasNext: false,
+          hasPrev: false,
+        }
+      },
+      errorMessage: 'Failed to load exercises',
+    },
+  )
 }
 
 // Navigation functions
@@ -275,13 +290,39 @@ watch(
     }
   },
 )
+// Add togglePopup method to handle popup menu toggling
+function togglePopup(exercise: Exercise, event: Event) {
+  selectedExercise.value = exercise
+  popupTrigger.value = event.currentTarget as HTMLElement
+  popupStore.toggle('exercise-actions')
+  console.log('Popup opened for exercise:', exercise, popupTrigger.value)
+}
+
+// Exercise action handlers
+function handleEditExercise() {
+  if (selectedExercise.value) {
+    router.push({
+      name: 'ExerciseEdit',
+      params: { id: selectedExercise.value.id },
+      query: { from: 'library' },
+    })
+  }
+}
+
+function handleDeleteExercise() {
+  // delete from filteredExercises
+  if (selectedExercise.value) {
+    if (selectedExercise.value) {
+      filteredExercises.value = filteredExercises.value.filter(
+        (exercise) => exercise.id !== selectedExercise.value!.id
+      )
+      selectedExercise.value = null
+    }
+  }
+}
+
 // Initial load
 onMounted(() => {
   loadExercises(1)
 })
-
-function selectExercise(exercise: Exercise) {
-  editingExercise.value = exercise
-  modalStore.open('create-edit-exercise')
-}
 </script>

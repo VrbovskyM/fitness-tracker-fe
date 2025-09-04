@@ -16,10 +16,14 @@
 </template>
 
 <script setup lang="ts">
-import { useFilterLogic } from '@/composables/useFilterLogic'
-import { EquipmentService } from '@/services/EquipmentService'
-import type { Equipment } from '@/models/EquipmentModel'
+import { useFilterLogic } from '@/composables/useFilterLogic.ts'
+import { EquipmentService } from '@/services/EquipmentService.ts'
+import type { Equipment } from '@/models/EquipmentModel.ts'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';
 
+const props = defineProps<{
+  exerciseTemplate?: ExerciseTemplate | null
+}>()
 const emit = defineEmits<{
   'equipment-change': [Equipment[]]
 }>()
@@ -40,6 +44,9 @@ const {
 
 onMounted(async () => {
   equipments.value = await equipmentService.getAll()
+  if (props.exerciseTemplate) {
+    selectedItems.value = equipments.value.filter(e => props.exerciseTemplate?.equipments?.includes(e.name as string))
+  }
 })
 
 watch(

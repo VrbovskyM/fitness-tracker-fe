@@ -1,11 +1,18 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
   <div class="space-y-2">
+    <template v-if="isLoading">
+      <ExerciseTemplateSkeleton/>
+    </template>
     <div
       v-for="exerciseTemplate in filteredExerciseTemplates"
       :key="exerciseTemplate.id"
       class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md p-2 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50 cursor-pointer"
-      @click="!managingExercise ? $router.push(`/exercise-template/${exerciseTemplate.id}`) : emit('exercise-selected', exerciseTemplate)"
+      @click="
+        !managingExercise
+          ? $router.push(`/exercise-template/${exerciseTemplate.id}`)
+          : emit('exercise-selected', exerciseTemplate)
+      "
     >
       <div class="flex items-center gap-3">
         <!-- Template Icon -->
@@ -18,7 +25,9 @@
 
         <!-- Template Info -->
         <div class="flex-1 min-w-0">
-          <h3 class="font-medium text-white text-sm mb-1">{{ exerciseTemplate.name.replace(/\b\w/g, (c) => c.toUpperCase()) }}</h3>
+          <h3 class="font-medium text-white text-sm mb-1">
+            {{ exerciseTemplate.name.replace(/\b\w/g, (c) => c.toUpperCase()) }}
+          </h3>
 
           <!-- Target Muscles as Pills -->
           <div class="flex flex-wrap gap-1 mb-1">
@@ -61,16 +70,40 @@
         </div>
 
         <!-- Action Button -->
-        <button class="p-2 hover:bg-gray-700/50 rounded-md transition-all">
-          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button
+          :ref="(el) => setMenuButtonRef(el as HTMLElement | null, String(exerciseTemplate.id))"
+          @click.stop="togglePopup(String(exerciseTemplate.id), $event)"
+          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 5l7 7-7 7"
-            ></path>
+              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+            />
           </svg>
         </button>
+        <PopupMenu
+          :popup-id="`popup-${exerciseTemplate.id}`"
+          :trigger-element="menuButtons[exerciseTemplate.id]"
+          position="bottom-right"
+        >
+          <PopupItem label="Edit Exercise" @click="handleEditExerciseTemplate(exerciseTemplate)">
+            <template #icon>
+              <EditIcon />
+            </template>
+          </PopupItem>
+
+          <PopupDivider />
+
+          <PopupItem
+            label="Delete Exercise"
+            variant="danger"
+            @click="exerciseTemplateToEdit = exerciseTemplate; modalStore.open(`delete-exercise-template-${exerciseTemplate.id}`)"
+          >
+            <template #icon>
+              <DeleteIcon />
+            </template>
+          </PopupItem>
+        </PopupMenu>
       </div>
     </div>
     <Pagination
@@ -95,12 +128,16 @@
 
   <!-- Empty State -->
   <EmptyState
-    v-if="filteredExerciseTemplates.length === 0"
+    v-if="filteredExerciseTemplates.length === 0 && !isLoading"
     :icon="LightBulb"
     title="No exercise templates found"
     description="Try adjusting your filters"
   />
+  <CreateExerciseTemplateForm :exerciseTemplate="exerciseTemplateToEdit" :modalId="`create-exercise-template-${exerciseTemplateToEdit?.id}`" @push-exercise-template="pushExerciseTemplate" />
+
   <CreateExerciseTemplateForm @push-exercise-template="pushExerciseTemplate" />
+
+  <ExerciseTemplateDelete :exerciseTemplate="exerciseTemplateToEdit" :modalId="`delete-exercise-template-${exerciseTemplateToEdit?.id}`" @pop-exercise-template="popExerciseTemplate" />
 </template>
 
 <script setup lang="ts">
@@ -109,16 +146,22 @@ import { ExerciseTemplateService } from '@/services/ExerciseTemplateService'
 import LightBulb from '@/components/icons/LightBulb.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import { useModalStore } from '@/stores/modalStore'
+import { usePopupStore } from '@/stores/popupStore'
 import type { Equipment } from '@/models/EquipmentModel'
 import type { BodyPart } from '@/models/BodyPartModel'
 import type { PaginationInfo, TypeFilter } from '@/types'
 import type { Exercise } from '@/models/ExerciseModel'
+import { handleAsync } from '@/utils/handleAsync'
 
 const exerciseTemplatesService = new ExerciseTemplateService()
 const modalStore = useModalStore()
+const popupStore = usePopupStore()
+
+const menuButtons = ref<Record<string, HTMLElement>>({})
+const exerciseTemplateToEdit = ref<ExerciseTemplate | null>(null)
+const isLoading = ref<boolean>(true)
 const filteredExerciseTemplates = ref<ExerciseTemplate[]>([])
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
-const loading = ref<boolean>(false)
 const currentPage = ref<number>(1)
 const pagination = ref<PaginationInfo>({
   page: 1,
@@ -128,9 +171,11 @@ const pagination = ref<PaginationInfo>({
   hasNext: false,
   hasPrev: false,
 })
+
 const emit = defineEmits<{
   'exercise-selected': [exercise: ExerciseTemplate]
 }>()
+
 interface Props {
   activeTab: 'templates' | 'workouts'
   searchQuery?: string
@@ -140,6 +185,7 @@ interface Props {
   targetMuscleFilters?: Muscle[]
   secondaryMuscleFilters?: Muscle[]
 }
+
 const props = withDefaults(defineProps<Props>(), {
   searchQuery: '',
   typeFilter: 'all',
@@ -148,6 +194,25 @@ const props = withDefaults(defineProps<Props>(), {
   targetMuscleFilters: () => [],
   secondaryMuscleFilters: () => [],
 })
+
+function handleEditExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
+  exerciseTemplateToEdit.value = exerciseTemplate
+  modalStore.open(`create-exercise-template-${exerciseTemplate.id}`)
+}
+
+const setMenuButtonRef = (el: HTMLElement | null, id: string) => {
+  if (el) {
+    menuButtons.value[id] = el
+  } else {
+    delete menuButtons.value[id]
+  }
+}
+
+// Function to toggle popup with proper trigger element
+const togglePopup = (id: string, event: Event) => {
+  event.stopPropagation()
+  popupStore.toggle(`popup-${id}`)
+}
 
 const filters = computed(() => ({
   searchQuery: props.searchQuery,
@@ -159,30 +224,34 @@ const filters = computed(() => ({
 }))
 
 const loadExercises = async (page: number = 1): Promise<void> => {
-  if(props.activeTab !== 'templates') return
-  loading.value = true
-  try {
-    const result = await exerciseTemplatesService.getPaginated(filters.value, {
-      page,
-      pageSize: pagination.value.pageSize,
-    })
+  if (props.activeTab !== 'templates') return
+  await handleAsync(
+    async () => {
+      const result = await exerciseTemplatesService.getPaginated(filters.value, {
+        page,
+        pageSize: pagination.value.pageSize,
+      })
 
-    filteredExerciseTemplates.value = result.data
-    pagination.value = result.pagination
-    currentPage.value = page
-  } catch (error) {
-    filteredExerciseTemplates.value = []
-    pagination.value = {
-      page: 1,
-      pageSize: pagination.value.pageSize,
-      total: 0,
-      totalPages: 0,
-      hasNext: false,
-      hasPrev: false,
-    }
-  } finally {
-    loading.value = false
-  }
+      filteredExerciseTemplates.value = result.data
+      pagination.value = result.pagination
+      currentPage.value = page
+    },
+    {
+      isLoading,
+      onError: async (err) => {
+        filteredExerciseTemplates.value = []
+        pagination.value = {
+          page: 1,
+          pageSize: pagination.value.pageSize,
+          total: 0,
+          totalPages: 0,
+          hasNext: false,
+          hasPrev: false,
+        }
+      },
+      errorMessage: 'Failed to load exercise',
+    },
+  )
 }
 
 // Navigation functions
@@ -209,6 +278,7 @@ watch(
   },
   { deep: true },
 )
+
 watch(
   () => props.activeTab,
   (newTab) => {
@@ -217,6 +287,7 @@ watch(
     }
   },
 )
+
 // Initial load
 onMounted(() => {
   loadExercises(1)
@@ -224,5 +295,9 @@ onMounted(() => {
 
 function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
   filteredExerciseTemplates.value.push(exerciseTemplate)
+  
+}
+function popExerciseTemplate(id: number) {
+  filteredExerciseTemplates.value = filteredExerciseTemplates.value.filter(et => et.id !== id)
 }
 </script>

@@ -16,10 +16,14 @@
 </template>
 
 <script setup lang="ts">
-import { useFilterLogic } from '@/composables/useFilterLogic'
-import { MuscleService } from '@/services/MuscleService'
-import type { Muscle } from '@/models/MuscleModel'
+import { useFilterLogic } from '@/composables/useFilterLogic.ts'
+import { MuscleService } from '@/services/MuscleService.ts'
+import type { Muscle } from '@/models/MuscleModel.ts'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';
 
+const props = defineProps<{
+  exerciseTemplate?: ExerciseTemplate | null
+}>()
 const emit = defineEmits<{
   'secondary-muscle-change': [Muscle[]]
 }>()
@@ -40,6 +44,9 @@ const {
 
 onMounted(async () => {
   muscles.value = await muscleService.getAll()
+  if (props.exerciseTemplate) {
+    selectedItems.value = muscles.value.filter(m => props.exerciseTemplate?.secondaryMuscles?.includes(m.name as string))
+  }
 })
 
 watch(

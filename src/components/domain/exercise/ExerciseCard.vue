@@ -106,8 +106,6 @@ const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
 
 function handleToggleTrackVisibility(trackId: number) {
   if (!activeDayId) return
-  console.log('Toggling track visibility for track:', trackId)
   workoutStateStore.toggleTrackVisibility(activeDayId.value!, trackId)
-  console.log('New visibility:', workoutStateStore.getTrackVisibility(activeDayId.value!, trackId))
 }
 </script>

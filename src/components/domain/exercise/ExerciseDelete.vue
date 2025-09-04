@@ -71,9 +71,7 @@ const emit = defineEmits<{
 }>()
 
 async function handleDeleteExercise(): Promise<void> {
-  console.log('Deleting exercise:', props.exercise)
   if (!props.exercise) return
-  console.log('No exercise to delete')
   await handleAsync(
     async () => {
       const exerciseService = new ExerciseService()

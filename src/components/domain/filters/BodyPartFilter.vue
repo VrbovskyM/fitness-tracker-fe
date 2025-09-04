@@ -16,10 +16,14 @@
 </template>
 
 <script setup lang="ts">
-import { useFilterLogic } from '@/composables/useFilterLogic'
-import { BodyPartService } from '@/services/BodyPartService'
-import type { BodyPart } from '@/models/BodyPartModel'
+import { useFilterLogic } from '@/composables/useFilterLogic.ts'
+import { BodyPartService } from '@/services/BodyPartService.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
+import { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';
 
+const props = defineProps<{
+  exerciseTemplate?: ExerciseTemplate | null
+}>()
 const emit = defineEmits<{
   'body-part-change': [BodyPart[]]
 }>()
@@ -40,6 +44,9 @@ const {
 
 onMounted(async () => {
   bodyParts.value = await equipmentService.getAll()
+  if (props.exerciseTemplate) {
+    selectedItems.value = bodyParts.value.filter(bp => props.exerciseTemplate?.bodyParts?.includes(bp.name as string))
+  }
 })
 
 watch(
