@@ -43,6 +43,19 @@
             />
           </div>
 
+          <!-- Client ID Filter -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Client ID</label>
+            <input
+              v-model="filters.clientId"
+              type="text"
+              placeholder="Filter by Client ID"
+              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <!-- Message Filter -->
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">Message</label>
@@ -50,6 +63,28 @@
               v-model="filters.message"
               type="text"
               placeholder="Search messages..."
+              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <!-- Source Filter -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Source</label>
+            <input
+              v-model="filters.source"
+              type="text"
+              placeholder="Filter by Source"
+              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <!-- Client Version Filter -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Client Version</label>
+            <input
+              v-model="filters.clientVersion"
+              type="text"
+              placeholder="Filter by Version"
               class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -137,6 +172,11 @@
               <th
                 class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
               >
+                Source
+              </th>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+              >
                 User ID
               </th>
               <th
@@ -147,7 +187,12 @@
               <th
                 class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
               >
-                User Agent
+                Client ID
+              </th>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+              >
+                Version
               </th>
               <th
                 class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
@@ -159,7 +204,7 @@
           <tbody class="divide-y divide-gray-700">
             <tr
               v-for="(log, index) in paginatedLogs"
-              :key="index"
+              :key="log.id || index"
               class="hover:bg-gray-700 transition-colors"
             >
               <td class="px-4 py-4 whitespace-nowrap text-gray-300">
@@ -179,6 +224,9 @@
                 </div>
               </td>
               <td class="px-4 py-4 whitespace-nowrap text-gray-400">
+                {{ log.source || '-' }}
+              </td>
+              <td class="px-4 py-4 whitespace-nowrap text-gray-400">
                 {{ log.userId || '-' }}
               </td>
               <td class="px-4 py-4 whitespace-nowrap text-gray-400">
@@ -187,15 +235,14 @@
                 </span>
                 <span v-else>-</span>
               </td>
-              <td class="px-4 py-4">
-                <div
-                  v-if="log.userAgent"
-                  class="max-w-xs truncate text-gray-400 text-xs"
-                  :title="log.userAgent"
-                >
-                  {{ log.userAgent }}
-                </div>
-                <span v-else class="text-gray-400">-</span>
+              <td class="px-4 py-4 whitespace-nowrap text-gray-400">
+                <span v-if="log.clientId" class="font-mono text-xs">
+                  {{ log.clientId.substring(0, 8) }}...
+                </span>
+                <span v-else>-</span>
+              </td>
+              <td class="px-4 py-4 whitespace-nowrap text-gray-400 text-xs">
+                {{ log.clientVersion || '-' }}
               </td>
               <td class="px-4 py-4 whitespace-nowrap">
                 <button
@@ -301,24 +348,36 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div v-if="selectedLog.source">
+                <h4 class="text-sm font-medium text-gray-300 mb-2">Source</h4>
+                <p class="text-gray-400">{{ selectedLog.source }}</p>
+              </div>
               <div v-if="selectedLog.userId">
                 <h4 class="text-sm font-medium text-gray-300 mb-2">User ID</h4>
                 <p class="text-gray-400">{{ selectedLog.userId }}</p>
               </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div v-if="selectedLog.sessionId">
                 <h4 class="text-sm font-medium text-gray-300 mb-2">Session ID</h4>
                 <p class="text-gray-400 font-mono text-sm">{{ selectedLog.sessionId }}</p>
               </div>
+              <div v-if="selectedLog.clientId">
+                <h4 class="text-sm font-medium text-gray-300 mb-2">Client ID</h4>
+                <p class="text-gray-400 font-mono text-sm">{{ selectedLog.clientId }}</p>
+              </div>
             </div>
 
-            <div v-if="selectedLog.source">
-              <h4 class="text-sm font-medium text-gray-300 mb-2">Source</h4>
-              <p class="text-gray-400">{{ selectedLog.source }}</p>
-            </div>
-
-            <div v-if="selectedLog.url">
-              <h4 class="text-sm font-medium text-gray-300 mb-2">URL</h4>
-              <p class="text-gray-400 break-all">{{ selectedLog.url }}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div v-if="selectedLog.clientVersion">
+                <h4 class="text-sm font-medium text-gray-300 mb-2">Client Version</h4>
+                <p class="text-gray-400">{{ selectedLog.clientVersion }}</p>
+              </div>
+              <div v-if="selectedLog.url">
+                <h4 class="text-sm font-medium text-gray-300 mb-2">URL</h4>
+                <p class="text-gray-400 break-all">{{ selectedLog.url }}</p>
+              </div>
             </div>
 
             <div v-if="selectedLog.userAgent">
@@ -326,11 +385,19 @@
               <p class="text-gray-400 text-sm">{{ selectedLog.userAgent }}</p>
             </div>
 
-            <!-- Additional fields -->
-            <div v-if="hasAdditionalFields(selectedLog)">
+            <!-- Additional Data -->
+            <div v-if="selectedLog.additionalData">
               <h4 class="text-sm font-medium text-gray-300 mb-2">Additional Data</h4>
               <pre class="bg-gray-900 p-4 rounded text-xs text-gray-400 overflow-x-auto">{{
-                formatAdditionalFields(selectedLog)
+                formatAdditionalData(selectedLog.additionalData)
+              }}</pre>
+            </div>
+
+            <!-- Legacy Additional Fields (for backward compatibility) -->
+            <div v-if="hasLegacyAdditionalFields(selectedLog)">
+              <h4 class="text-sm font-medium text-gray-300 mb-2">Legacy Additional Data</h4>
+              <pre class="bg-gray-900 p-4 rounded text-xs text-gray-400 overflow-x-auto">{{
+                formatLegacyAdditionalFields(selectedLog)
               }}</pre>
             </div>
           </div>
@@ -349,7 +416,10 @@ interface Filters {
   level: string
   userId: string
   sessionId: string
+  clientId: string
   message: string
+  source: string
+  clientVersion: string
   fromDate: string
   toDate: string
 }
@@ -363,7 +433,10 @@ const filters = ref<Filters>({
   level: '',
   userId: '',
   sessionId: '',
+  clientId: '',
   message: '',
+  source: '',
+  clientVersion: '',
   fromDate: '',
   toDate: '',
 })
@@ -397,10 +470,33 @@ const filteredLogs = computed(() => {
     )
       return false
 
+    // Client ID filter
+    if (
+      filters.value.clientId &&
+      (!log.clientId ||
+        !log.clientId.toLowerCase().includes(filters.value.clientId.toLowerCase()))
+    )
+      return false
+
     // Message filter
     if (
       filters.value.message &&
       !log.message.toLowerCase().includes(filters.value.message.toLowerCase())
+    )
+      return false
+
+    // Source filter
+    if (
+      filters.value.source &&
+      (!log.source || !log.source.toLowerCase().includes(filters.value.source.toLowerCase()))
+    )
+      return false
+
+    // Client Version filter
+    if (
+      filters.value.clientVersion &&
+      (!log.clientVersion ||
+        !log.clientVersion.toLowerCase().includes(filters.value.clientVersion.toLowerCase()))
     )
       return false
 
@@ -477,15 +573,33 @@ const clearFilters = () => {
     level: '',
     userId: '',
     sessionId: '',
+    clientId: '',
     message: '',
+    source: '',
+    clientVersion: '',
     fromDate: '',
     toDate: '',
   }
   currentPage.value = 1
 }
 
-const hasAdditionalFields = (log: LogModel): boolean => {
+const formatAdditionalData = (additionalData: Record<string, string> | string): string => {
+  if (typeof additionalData === 'string') {
+    try {
+      // Try to parse if it's a JSON string
+      const parsed = JSON.parse(additionalData)
+      return JSON.stringify(parsed, null, 2)
+    } catch {
+      // Return as-is if not JSON
+      return additionalData
+    }
+  }
+  return JSON.stringify(additionalData, null, 2)
+}
+
+const hasLegacyAdditionalFields = (log: LogModel): boolean => {
   const knownFields = [
+    'id',
     'message',
     'level',
     'timestamp',
@@ -495,12 +609,16 @@ const hasAdditionalFields = (log: LogModel): boolean => {
     'url',
     'userAgent',
     'sessionId',
+    'clientId',
+    'clientVersion',
+    'additionalData',
   ]
   return Object.keys(log).some((key) => !knownFields.includes(key))
 }
 
-const formatAdditionalFields = (log: LogModel): string => {
+const formatLegacyAdditionalFields = (log: LogModel): string => {
   const knownFields = [
+    'id',
     'message',
     'level',
     'timestamp',
@@ -510,12 +628,15 @@ const formatAdditionalFields = (log: LogModel): string => {
     'url',
     'userAgent',
     'sessionId',
+    'clientId',
+    'clientVersion',
+    'additionalData',
   ]
   const additionalFields: Record<string, any> = {}
 
   Object.keys(log).forEach((key) => {
     if (!knownFields.includes(key)) {
-      additionalFields[key] = log[key]
+      additionalFields[key] = (log as any)[key]
     }
   })
 
@@ -526,57 +647,66 @@ const formatAdditionalFields = (log: LogModel): string => {
 onMounted(async () => {
   try {
     const dbLogs = await db.logs.toArray()
-    logs.value = dbLogs.map((entry: any) => {
+    console.log('Raw DB logs:', dbLogs) // Debug logging
+    
+    logs.value = dbLogs.map((entry: any, index: number) => {
       try {
-        // If the log is stored as JSON string, parse it
-        const parsed = typeof entry.data === 'string' ? JSON.parse(entry.data) : entry.data
+        // The logs are stored directly as objects, not nested under 'data'
+        // Map to new LogModel format, using the entry directly
+        const logModel: LogModel = {
+          id: entry.id || index,
+          message: entry.message || 'No message',
+          level: entry.level || 'info',
+          timestamp: entry.timestamp || new Date().toISOString(),
+          stack: entry.stack || undefined,
+          source: entry.source || undefined,
+          userId: entry.userId || undefined,
+          url: entry.url || undefined,
+          userAgent: entry.userAgent || undefined,
+          sessionId: entry.sessionId || undefined,
+          clientId: entry.clientId || undefined,
+          clientVersion: entry.clientVersion || undefined,
+          additionalData: entry.additionalData || undefined,
+        }
 
-        // Map old format to new LogModel format if needed
+        // Include any additional fields that might be present
+        Object.keys(entry).forEach((key) => {
+          if (
+            ![
+              'id',
+              'message',
+              'level',
+              'timestamp',
+              'stack',
+              'source',
+              'userId',
+              'url',
+              'userAgent',
+              'sessionId',
+              'clientId',
+              'clientVersion',
+              'additionalData',
+            ].includes(key)
+          ) {
+            ;(logModel as any)[key] = entry[key]
+          }
+        })
+
+        return logModel
+      } catch (error) {
+        console.error(`Failed to parse log entry ${index}:`, error, entry)
         return {
-          message: parsed.message || '',
-          level: parsed.level || 'info',
-          timestamp: parsed.timestamp || parsed.time || new Date().toISOString(),
-          stack: parsed.stack,
-          source: parsed.source || parsed.actionSource,
-          userId: parsed.userId,
-          url: parsed.url,
-          userAgent: parsed.userAgent,
-          sessionId: parsed.sessionId,
-          // Include any additional fields
-          ...Object.keys(parsed).reduce(
-            (acc, key) => {
-              if (
-                ![
-                  'message',
-                  'level',
-                  'timestamp',
-                  'time',
-                  'stack',
-                  'source',
-                  'actionSource',
-                  'userId',
-                  'url',
-                  'userAgent',
-                  'sessionId',
-                ].includes(key)
-              ) {
-                acc[key] = parsed[key]
-              }
-              return acc
-            },
-            {} as Record<string, any>,
-          ),
-        } as LogModel
-      } catch {
-        return {
-          message: 'Corrupted log entry',
+          id: index,
+          message: `Parse error: ${error instanceof Error ? error.message : 'Unknown error'}`,
           level: 'error' as const,
           timestamp: new Date().toISOString(),
-          stack: 'Failed to parse log entry',
+          stack: error instanceof Error ? error.stack : undefined,
           source: 'Log Parser',
         } as LogModel
       }
     })
+
+    console.log('Processed logs:', logs.value) // Debug logging
   } catch (error) {
     console.error('Failed to load logs:', error)
   } finally {
