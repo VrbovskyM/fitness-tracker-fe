@@ -2,7 +2,7 @@ name: Auto Version and Release
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
 
 jobs:
   version-and-release:
