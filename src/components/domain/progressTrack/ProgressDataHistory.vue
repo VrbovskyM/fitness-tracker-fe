@@ -272,7 +272,6 @@ import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 
-// Dynamic imports for Chart.js to avoid SSR issues
 let LineChart: any = null
 let ChartJS: any = null
 
