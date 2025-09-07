@@ -716,7 +716,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* Custom scrollbar for webkit browsers */
 ::-webkit-scrollbar {
   width: 6px;
 }
