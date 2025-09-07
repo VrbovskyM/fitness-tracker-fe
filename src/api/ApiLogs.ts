@@ -34,6 +34,9 @@ class LogUploadService {
    * Start automatic log uploads
    */
   start(): void {
+    if(import.meta.env.MODE === 'development'){
+      return
+    }
     if (this.intervalId) {
       console.warn('Log upload service is already running')
       return
