@@ -1,22 +1,28 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // Dexie repository for Exercise
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { db } from '@/db/dexie'
-import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
 import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateRepository'
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 import type { ExerciseFilters } from '@/types'
 import type { Dexie } from 'dexie'
 import { DexieTrainingPlanRepository } from './DexieTrainingPlanRepository'
 import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
+import { logger } from '@/utils/logger'
 
 export class DexieExerciseRepository {
   async add(item: Exercise): Promise<string | number | undefined> {
+    logger.info(
+      `Adding new exercise (exerciseTemplateId: ${item.exerciseTemplateId}, exerciseDayId: ${item.exerciseDayId})`,
+    )
+
     const trackRepo = new DexieProgressTrackRepository()
-    return await db.transaction(
+    const result = await db.transaction(
       'rw',
       db.exercises,
       db.progressTracks,
       db.progressData,
+      db.logs,
       async () => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { exerciseTemplate, progressTracks, ...dbItem } = item
@@ -32,6 +38,9 @@ export class DexieExerciseRepository {
         return exerciseId
       },
     )
+
+    logger.info(`Exercise added successfully (exerciseId: ${result})`)
+    return result
   }
 
   async get(id: string | number): Promise<Exercise | undefined> {
@@ -39,13 +48,14 @@ export class DexieExerciseRepository {
     const progressTrackRepository = new DexieProgressTrackRepository()
 
     const exercise = await db.exercises.get(Number(id))
-    if (!exercise) return undefined
+    if (!exercise) {
+      return undefined
+    }
 
     exercise.exerciseTemplate = await exerciseTemplateRepository.getById(
       exercise.exerciseTemplateId,
     )
     exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
-
     return exercise
   }
 
@@ -82,52 +92,128 @@ export class DexieExerciseRepository {
   }
 
   async update(item: Partial<Exercise>): Promise<number> {
-    return db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      const trackRepo = new DexieProgressTrackRepository()
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { id, exerciseTemplate, progressTracks, ...dbItem } = item
-      const success = await db.exercises.update(id!, dbItem)
+    logger.info(`Updating exercise (exerciseId: ${item.id})`)
 
-      if (progressTracks !== undefined) {
-        await trackRepo.updateProgressTracksForExercise(id!, progressTracks)
-      }
-      if (success === 1) {
-        return id!
-      }
-      return success
-    })
+    const result = await db.transaction(
+      'rw',
+      [db.exercises, db.progressTracks, db.progressData, db.logs],
+      async () => {
+        const trackRepo = new DexieProgressTrackRepository()
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id, exerciseTemplate, progressTracks, ...dbItem } = item
+        const success = await db.exercises.update(id!, dbItem)
+
+        if (progressTracks !== undefined) {
+          await trackRepo.updateProgressTracksForExercise(id!, progressTracks)
+        }
+        if (success === 1) {
+          return id!
+        }
+        return success
+      },
+    )
+
+    logger.info(`Exercise updated successfully (exerciseId: ${item.id}, result: ${result})`)
+    return result
   }
 
-  async delete(id: string | number): Promise<boolean> {
-    const trackRepo = new DexieProgressTrackRepository()
-    return db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      const exerciseId = Number(id)
-      await db.exercises.delete(exerciseId)
-      await trackRepo.deleteFullCascadeByExerciseId(exerciseId)
-      return true
+  async bulkUpdate(items: Partial<Exercise>[]): Promise<number> {
+    logger.info(`Bulk updating exercises (exerciseCount: ${items.length})`)
+
+    // Validate that all items have IDs for updating
+    for (const item of items) {
+      if (!item.id) {
+        throw new Error('All items must have an ID for bulk update')
+      }
+    }
+
+    const exerciseToUpdate = items.map((item) => {
+      const { id, exerciseTemplate, ...rest} = item
+      return {
+        key: id!,
+        changes: rest
+      }
     })
+    const result = await db.transaction(
+      'rw',
+      [db.exercises, db.progressTracks, db.progressData, db.logs],
+      async () => {
+        return db.exercises.bulkUpdate(exerciseToUpdate)
+      },
+    )
+
+    logger.info(`Bulk update successful (exerciseCount: ${items.length}, result: ${result})`)
+    return result
+  }
+
+
+  async delete(id: string | number): Promise<boolean> {
+    logger.info(`Deleting exercise (exerciseId: ${id})`)
+
+    const trackRepo = new DexieProgressTrackRepository()
+    const result = await db.transaction(
+      'rw',
+      [db.exercises, db.progressTracks, db.progressData, db.logs],
+      async () => {
+        const exerciseId = Number(id)
+        await db.exercises.delete(exerciseId)
+        await trackRepo.deleteFullCascadeByExerciseId(exerciseId)
+        return true
+      },
+    )
+
+    logger.info(`Exercise deleted successfully (exerciseId: ${id})`)
+    return result
   }
 
   async deleteFullCascadeByExerciseDayId(exerciseDayId: number): Promise<boolean> {
+    logger.info(
+      `Deleting all exercises for exercise day with cascade (exerciseDayId: ${exerciseDayId})`,
+    )
+
     const trackRepo = new DexieProgressTrackRepository()
-    return db.transaction('rw', db.exercises, db.progressTracks, db.progressData, async () => {
-      const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
-      for (const exercise of exercises) {
-        await trackRepo.deleteFullCascadeByExerciseId(exercise.id!)
-      }
-      await db.exercises.where('exerciseDayId').equals(exerciseDayId).delete()
-      return true
-    })
+    const result = await db.transaction(
+      'rw',
+      [db.exercises, db.progressTracks, db.progressData, db.logs],
+      async () => {
+        const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
+        logger.debug(
+          `Found exercises to delete (exerciseDayId: ${exerciseDayId}, exerciseCount: ${exercises.length})`,
+        )
+
+        for (const exercise of exercises) {
+          await trackRepo.deleteFullCascadeByExerciseId(exercise.id!)
+        }
+        await db.exercises.where('exerciseDayId').equals(exerciseDayId).delete()
+        return true
+      },
+    )
+
+    logger.info(
+      `All exercises deleted successfully for exercise day (exerciseDayId: ${exerciseDayId})`,
+    )
+    return result
   }
 
   async undefineExerciseDayId(exerciseDayId: number): Promise<boolean> {
-    return db.transaction('rw', db.exercises, async () => {
+    logger.info(`Undefining exerciseDayId for all exercises (exerciseDayId: ${exerciseDayId})`)
+
+    const result = await db.transaction('rw', [db.exercises, db.logs], async () => {
       const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
+      logger.debug(
+        `Found exercises to undefine exerciseDayId (exerciseDayId: ${exerciseDayId}, exerciseCount: ${exercises.length})`,
+      )
+
       for (const exercise of exercises) {
         await db.exercises.update(exercise.id!, { exerciseDayId: undefined })
       }
       return true
     })
+
+    logger.info(
+      `ExerciseDayId undefined successfully for all exercises (exerciseDayId: ${exerciseDayId})`,
+    )
+    return result
   }
 
   async getCountByExerciseDayId(exerciseDayId: number): Promise<number> {
@@ -138,47 +224,44 @@ export class DexieExerciseRepository {
     const { page, pageSize } = pagination
     const offset = (page - 1) * pageSize
 
-    try {
-      // First, get ALL exercises and populate their exercise templates
-      // We need to do this because filtering depends on exerciseTemplate data
-      let query = db.exercises.orderBy('id')
+    // First, get ALL exercises and populate their exercise templates
+    // We need to do this because filtering depends on exerciseTemplate data
+    let query = db.exercises.orderBy('id')
 
-      // Apply only the filters that work on the exercises table directly
-      query = this.applyDatabaseFilters(query as Dexie.Collection<Exercise, number>, filters)
-      const exercises = await query.toArray()
+    // Apply only the filters that work on the exercises table directly
+    query = this.applyDatabaseFilters(query as Dexie.Collection<Exercise, number>, filters)
+    const exercises = await query.toArray()
 
-      await this.attachExerciseTemplate(exercises)
-      // Now apply filters that depend on exerciseTemplate data
-      const filteredExercises = this.applyMemoryFilters(exercises, filters)
+    await this.attachExerciseTemplate(exercises)
+    // Now apply filters that depend on exerciseTemplate data
+    const filteredExercises = this.applyMemoryFilters(exercises, filters)
 
-      await this.attachExerciseDayAndTrainingPlan(exercises)
-      await this.attachProgressTracksWithLatestData(exercises)
-      // Sort by exercise template name
-      filteredExercises.sort((a, b) => {
-        const nameA = a.exerciseTemplate?.name || ''
-        const nameB = b.exerciseTemplate?.name || ''
-        return nameA.localeCompare(nameB)
-      })
+    await this.attachExerciseDayAndTrainingPlan(exercises)
+    await this.attachProgressTracksWithLatestData(exercises)
+    // Sort by exercise template name
+    filteredExercises.sort((a, b) => {
+      const nameA = a.exerciseTemplate?.name || ''
+      const nameB = b.exerciseTemplate?.name || ''
+      return nameA.localeCompare(nameB)
+    })
 
-      // Apply pagination after filtering and sorting
-      const total = filteredExercises.length
-      const data = filteredExercises.slice(offset, offset + pageSize)
+    // Apply pagination after filtering and sorting
+    const total = filteredExercises.length
+    const data = filteredExercises.slice(offset, offset + pageSize)
 
-      return {
-        data,
-        pagination: {
-          page,
-          pageSize,
-          total,
-          totalPages: Math.ceil(total / pageSize),
-          hasNext: page * pageSize < total,
-          hasPrev: page > 1,
-        },
-      }
-    } catch (error) {
-      console.error('Error in getPaginated:', error)
-      throw error
+    const result = {
+      data,
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+        hasNext: page * pageSize < total,
+        hasPrev: page > 1,
+      },
     }
+
+    return result
   }
 
   private applyDatabaseFilters(
@@ -207,7 +290,6 @@ export class DexieExerciseRepository {
       targetMuscleFilters,
       secondaryMuscleFilters,
     } = filters
-
 
     const filtered = exercises.filter((exercise) => {
       // Debug: Check if exerciseTemplate is populated
@@ -365,7 +447,9 @@ export class DexieExerciseRepository {
     }
   }
 
-  async attachProgressTracksWithLatestData(exercises: Exercise[] | Exercise): Promise<Exercise[] | Exercise> {
+  async attachProgressTracksWithLatestData(
+    exercises: Exercise[] | Exercise,
+  ): Promise<Exercise[] | Exercise> {
     const progressTrackRepository = new DexieProgressTrackRepository()
     if (Array.isArray(exercises)) {
       return Promise.all(

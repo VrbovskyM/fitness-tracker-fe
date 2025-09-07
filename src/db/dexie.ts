@@ -11,6 +11,7 @@ import { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import { Muscle } from '@/models/MuscleModel.ts'
 import { BodyPart } from '@/models/BodyPartModel.ts'
 import { Equipment } from '@/models/EquipmentModel.ts'
+import { LogModel } from '@/models/LogModel.ts'
 import { populateInitialData } from './populateDexie'
 
 export class TrackGainzDB extends Dexie {
@@ -28,7 +29,7 @@ export class TrackGainzDB extends Dexie {
 
   exerciseTemplates!: EntityTable<ExerciseTemplate, 'id'>
 
-  logs!: EntityTable<{ id?: number; data: string }, 'id'>
+  logs!: EntityTable<LogModel, 'id'>
 
   constructor() {
     super('TrackGainzDB')
@@ -44,7 +45,7 @@ export class TrackGainzDB extends Dexie {
       muscles: '++id, name',
       bodyParts: '++id, name',
       equipments: '++id, name',
-      logs: '++id',
+      logs: '++id, timestamp, level, message, sessionId, userAgent, userId',
     })
 
     this.on('populate', () => {

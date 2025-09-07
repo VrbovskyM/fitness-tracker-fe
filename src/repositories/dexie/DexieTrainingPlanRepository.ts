@@ -4,10 +4,13 @@ import { db } from '@/db/dexie'
 import { type ExerciseDay } from '@/models/ExerciseDayModel'
 import { DexieExerciseRepository } from './DexieExerciseRepository'
 import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
+import { logger } from '@/utils/logger'
 
 export class DexieTrainingPlanRepository {
   async add(item: Partial<TrainingPlan>): Promise<string | number | undefined> {
-    return await db.transaction('rw', db.trainingPlans, async () => {
+    logger.info(`TrainingPlan: Adding new training plan (name: ${item.name}, order: ${item.order})`)
+
+    const result = await db.transaction('rw', db.trainingPlans, async () => {
       const newItem = {
         name: item.name!,
         note: item.note,
@@ -15,6 +18,11 @@ export class DexieTrainingPlanRepository {
       }
       return await db.trainingPlans.add(newItem)
     })
+
+    logger.info(
+      `TrainingPlan: Training plan added successfully (planId: ${result}, name: ${item.name})`,
+    )
+    return result
   }
 
   async get(id: number): Promise<TrainingPlan | undefined> {
@@ -26,16 +34,25 @@ export class DexieTrainingPlanRepository {
   }
 
   async update(item: Partial<TrainingPlan>): Promise<number> {
-    return await db.transaction('rw', db.trainingPlans, async () => {
+    logger.info(`TrainingPlan: Updating training plan (planId: ${item.id}, name: ${item.name})`)
+
+    const result = await db.transaction('rw', db.trainingPlans, async () => {
       if (!item.id) {
         throw new Error('Invalid training plan ID')
       }
       return await db.trainingPlans.update(item.id, item)
     })
+
+    logger.info(
+      `TrainingPlan: Training plan updated successfully (planId: ${item.id}, result: ${result})`,
+    )
+    return result
   }
 
   async bulkUpdate(items: Partial<TrainingPlan>[]): Promise<number> {
-    return await db.transaction('rw', db.trainingPlans, async () => {
+    logger.info(`TrainingPlan: Bulk updating training plans (planCount: ${items.length})`)
+
+    const result = await db.transaction('rw', db.trainingPlans, async () => {
       const bulkUpdateItems = items.map((item) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { id, exerciseDays, ...changes } = item
@@ -46,6 +63,11 @@ export class DexieTrainingPlanRepository {
       })
       return await db.trainingPlans.bulkUpdate(bulkUpdateItems)
     })
+
+    logger.info(
+      `TrainingPlan: Training plans bulk updated successfully (planCount: ${items.length}, result: ${result})`,
+    )
+    return result
   }
 
   // Aggregate methods that handle nested data fetching
@@ -126,37 +148,64 @@ export class DexieTrainingPlanRepository {
   }
 
   async deleteFullCascade(id: number): Promise<boolean> {
+    logger.info(`TrainingPlan: Deleting training plan with full cascade (planId: ${id})`)
+
     const exerciseDaysRepo = new DexieExerciseDayRepository()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return await (db.transaction as any)(
+    const result = await (db.transaction as any)(
       'rw',
-      db.trainingPlans,
-      db.exerciseDays,
-      db.exercises,
-      db.progressTracks,
-      db.progressData,
+      [
+        db.trainingPlans,
+        db.exerciseDays,
+        db.exercises,
+        db.progressTracks,
+        db.progressData,
+        db.logs,
+      ],
       async () => {
         const exists = await db.trainingPlans.get(id)
-        if (!exists) return false
+        if (!exists) {
+          logger.warn(`TrainingPlan: Training plan not found for deletion (planId: ${id})`)
+          return false
+        }
 
         await db.trainingPlans.delete(id)
         await exerciseDaysRepo.deleteFullCascadeByTrainingPlanId(id)
         return true
       },
     )
+
+    logger.info(
+      `TrainingPlan: Training plan deleted with full cascade successfully (planId: ${id}, result: ${result})`,
+    )
+    return result
   }
 
   async deleteTillExerciseDayCascade(id: number): Promise<boolean> {
+    logger.info(`TrainingPlan: Deleting training plan with exercise day cascade (planId: ${id})`)
+
     const exerciseDaysRepo = new DexieExerciseDayRepository()
-    return await db.transaction('rw', db.trainingPlans, db.exerciseDays, db.exercises, async () => {
-      const exists = await db.trainingPlans.get(id)
-      if (!exists) return false
+    const result = await db.transaction(
+      'rw',
+      [db.trainingPlans, db.exerciseDays, db.exercises, db.logs],
+      async () => {
+        const exists = await db.trainingPlans.get(id)
+        if (!exists) {
+          logger.warn(`TrainingPlan: Training plan not found for deletion (planId: ${id})`)
+          return false
+        }
 
-      await db.trainingPlans.delete(id)
-      await exerciseDaysRepo.deleteByTrainingPlanId(id)
+        await db.trainingPlans.delete(id)
+        await exerciseDaysRepo.deleteByTrainingPlanId(id)
 
-      return true
-    })
+        return true
+      },
+    )
+
+    logger.info(
+      `TrainingPlan: Training plan deleted with exercise day cascade successfully (planId: ${id}, result: ${result})`,
+    )
+    return result
   }
 }

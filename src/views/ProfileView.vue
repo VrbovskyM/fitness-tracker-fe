@@ -1,4 +1,7 @@
 <template>
+  <div class="flex justify-end items-center mb-2">
+    <span class="text-xs text-gray-500">v{{ getAppVersion() }}</span>
+  </div>
   <div class="p-4 space-y-6">
     <!-- Coming Soon Notice -->
     <div
@@ -198,4 +201,6 @@
     </div>
   </div>
 </template>
-<script lang="ts"></script>
+<script setup lang="ts">
+import { getAppVersion } from '@/utils/genericHelper'
+</script>

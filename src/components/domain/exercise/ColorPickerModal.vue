@@ -14,7 +14,7 @@
             class="w-12 h-12 bg-gray-700 rounded-md flex items-center justify-center flex-shrink-0"
           >
             <ExerciseImage
-              :image-url="props.exercise?.exerciseTemplate?.gifUrl"
+              :gif-url="props.exercise?.exerciseTemplate?.gifUrl"
               :name="props.exercise?.exerciseTemplate?.name || 'Exercise Image'"
             />
           </div>

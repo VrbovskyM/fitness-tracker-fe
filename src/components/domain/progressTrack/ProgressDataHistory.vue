@@ -38,7 +38,6 @@
                 Note
               </th>
               <th class="px-3 py-3 text-left font-medium text-gray-200">Date</th>
-              <!-- Removed Updated At column header -->
               <th class="px-3 py-3 text-left font-medium text-gray-200 w-24">Actions</th>
             </tr>
           </thead>
@@ -53,7 +52,10 @@
               <td class="px-3 py-3">
                 <div class="text-white font-medium">
                   {{ data.weight }}kg
-                  <span v-if="index === 0" class="ml-1 text-xs text-blue-400">(Latest)</span>
+                  <span
+                  v-if="isLatest(data)"
+                  class="ml-1 text-xs text-blue-400"
+                  >(Latest)</span>
                 </div>
               </td>
 
@@ -75,8 +77,6 @@
                   {{ formatDate(data.createdAt?.toString()) }}
                 </div>
               </td>
-
-              <!-- Removed Updated At column -->
 
               <!-- Actions Column -->
               <td class="px-3 py-3">
@@ -449,6 +449,16 @@ const deleteProgressData = async (id: number) => {
       successMessage: 'Progress data deleted successfully',
     },
   )
+}
+
+// Helper function to check if a data item is the latest entry
+const isLatest = (data: ProgressData) => {
+  if (!history.value.length) return false
+  // Find the latest by createdAt date
+  const latest = history.value.reduce((prev, curr) =>
+    new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev
+  )
+  return data.id === latest.id
 }
 
 // Computed properties for chart data

@@ -1,22 +1,12 @@
 import { db } from '@/db/dexie'
-
+import {getClientId, getClientVersion} from '@/utils/genericHelper'
+import {LogModel} from '@/models/LogModel'
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 
-export interface LogEntry {
-  message: string
-  level: LogLevel
-  timestamp: string
-  stack?: string
-  source?: string
-  userId?: string
-  url?: string
-  userAgent?: string
-  sessionId?: string
-  [key: string]: any // Allow additional custom properties
-}
 
 class Logger {
   private sessionId: string
+  private isLoggingError = false // Prevent infinite recursion
 
   constructor() {
     this.sessionId = this.generateSessionId()
@@ -26,8 +16,17 @@ class Logger {
     return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
   }
 
-  private async log(level: LogLevel, message: string, stack?: string, extra?: Record<string, any>): Promise<void> {
-    const logEntry: LogEntry = {
+  private async log(
+    level: LogLevel,
+    message: string,
+    stack?: string,
+    additionalData?: Record<string, string> | string
+  ): Promise<void> {
+    if (additionalData && typeof additionalData === 'object') {
+      additionalData = JSON.stringify(additionalData)
+    }
+    console.log('Logging message:', { level, message, stack, additionalData })
+    const logEntry: LogModel = {
       message,
       level,
       timestamp: new Date().toISOString(),
@@ -36,25 +35,27 @@ class Logger {
       url: window.location.href,
       userAgent: navigator.userAgent,
       sessionId: this.sessionId,
-      ...extra
+      clientId: getClientId(),
+      clientVersion: getClientVersion(),
+      additionalData: additionalData
     }
 
     try {
-      // Store in IndexedDB
-      await db.logs.add({ 
-        data: JSON.stringify(logEntry),
-        level,
-        timestamp: logEntry.timestamp
-      })
+      await db.logs.add(logEntry)
 
       // Also log to console for development
-      if (process.env.NODE_ENV === 'development') {
+      if (import.meta.env.MODE === 'development') {
         const consoleMethod = level === 'debug' ? 'log' : level
-        console[consoleMethod](`[${level.toUpperCase()}]`, message, logEntry)
+        console[consoleMethod](`[${level.toUpperCase()}]`, message, stack || '')
       }
     } catch (error) {
-      // Fallback to console if DB fails
-      console.error('Failed to save log to database:', error)
+      // Prevent infinite recursion when logging database errors
+      if (!this.isLoggingError) {
+        this.isLoggingError = true
+        console.error('Failed to save log to database:', error)
+        this.isLoggingError = false
+      }
+      // Always fallback to console
       console[level === 'debug' ? 'log' : level](`[${level.toUpperCase()}]`, message)
     }
   }
@@ -67,78 +68,43 @@ class Logger {
     const lines = stack.split('\n')
     // Skip the first few lines (Error constructor, this method, etc.)
     const relevantLine = lines[3] || lines[2] || 'unknown'
-    
+
     // Extract file and line number
-    const match = relevantLine.match(/at .* \((.+):(\d+):(\d+)\)/) || 
-                  relevantLine.match(/at (.+):(\d+):(\d+)/)
-    
+    const match =
+      relevantLine.match(/at .* \((.+):(\d+):(\d+)\)/) || relevantLine.match(/at (.+):(\d+):(\d+)/)
+
     if (match) {
       const [, file, line] = match
       const filename = file.split('/').pop() || file
       return `${filename}:${line}`
     }
-    
+
     return 'unknown'
   }
 
   // Public logging methods
-  debug(message: string, extra?: Record<string, any>): Promise<void> {
-    return this.log('debug', message, undefined, extra)
+  debug(message: string): Promise<void> {
+    return this.log('debug', message)
   }
 
-  info(message: string, extra?: Record<string, any>): Promise<void> {
-    return this.log('info', message, undefined, extra)
+  info(message: string): Promise<void> {
+    return this.log('info', message)
   }
 
-  warn(message: string, stack?: string, extra?: Record<string, any>): Promise<void> {
-    return this.log('warn', message, stack, extra)
+  warn(message: string, stack?: string): Promise<void> {
+    return this.log('warn', message, stack)
   }
 
-  error(message: string, stack?: string, extra?: Record<string, any>): Promise<void> {
-    return this.log('error', message, stack, extra)
+  error(message: string, stack?: string, additionalData?: Record<string, string> | string): Promise<void> {
+    return this.log('error', message, stack, additionalData)
   }
 
   // Log an error object directly
-  logError(error: Error | unknown, message?: string, extra?: Record<string, any>): Promise<void> {
+  logError(error: Error | unknown, message?: string): Promise<void> {
     const errorMessage = message || (error instanceof Error ? error.message : String(error))
     const stack = error instanceof Error ? error.stack : undefined
-    
-    const errorExtra = {
-      errorName: error instanceof Error ? error.name : 'Unknown',
-      errorObj: JSON.stringify(error, Object.getOwnPropertyNames(error)),
-      ...extra
-    }
 
-    return this.log('error', errorMessage, stack, errorExtra)
-  }
-
-  // Get recent logs (useful for debugging)
-  async getRecentLogs(limit: number = 50, level?: LogLevel): Promise<LogEntry[]> {
-    try {
-      let query = db.logs.orderBy('timestamp').reverse().limit(limit)
-      
-      if (level) {
-        query = db.logs.where('level').equals(level).reverse().limit(limit)
-      }
-
-      const logs = await query.toArray()
-      return logs.map(log => JSON.parse(log.data))
-    } catch (error) {
-      console.error('Failed to retrieve logs:', error)
-      return []
-    }
-  }
-
-  // Clear old logs (for cleanup)
-  async clearOldLogs(daysToKeep: number = 7): Promise<void> {
-    try {
-      const cutoffDate = new Date()
-      cutoffDate.setDate(cutoffDate.getDate() - daysToKeep)
-      
-      await db.logs.where('timestamp').below(cutoffDate.toISOString()).delete()
-    } catch (error) {
-      console.error('Failed to clear old logs:', error)
-    }
+    return this.log('error', errorMessage, stack)
   }
 }
 
@@ -147,9 +113,9 @@ export const logger = new Logger()
 
 // Export convenience functions
 export const log = {
-  debug: (message: string, extra?: Record<string, any>) => logger.debug(message, extra),
-  info: (message: string, extra?: Record<string, any>) => logger.info(message, extra),
-  warn: (message: string, stack?: string, extra?: Record<string, any>) => logger.warn(message, stack, extra),
-  error: (message: string, stack?: string, extra?: Record<string, any>) => logger.error(message, stack, extra),
-  logError: (error: Error | unknown, message?: string, extra?: Record<string, any>) => logger.logError(error, message, extra),
+  debug: (message: string) => logger.debug(message),
+  info: (message: string) => logger.info(message),
+  warn: (message: string, stack?: string) => logger.warn(message, stack),
+  error: (message: string, stack?: string) => logger.error(message, stack),
+  logError: (error: Error | unknown, message?: string) => logger.logError(error, message)
 }

@@ -41,7 +41,7 @@
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
                 @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
-                @toggle-reorder="handleToggleReorder"
+                @toggle-reorder="isReorderMode = !isReorderMode"
               />
             </div>
           </template>
@@ -150,10 +150,6 @@ const restoreScrollPosition = async () => {
   })
 }
 
-const handleToggleReorder = () => {
-  isReorderMode.value = !isReorderMode.value
-}
-
 const handleToggleExerciseVisibility = (exerciseId: number) => {
   if (!activeDayId.value) return
   workoutStateStore.toggleExerciseVisibility(activeDayId.value, exerciseId)
@@ -240,7 +236,12 @@ watch(isReorderMode, async (newValue, oldValue) => {
         exercise.order = index + 1
       })
 
-      await exerciseService.bulkUpdate(exercises.value)
+      const exercisesToUpdate = exercises.value.map((exercise) => ({
+        id: exercise.id,
+        order: exercise.order,
+      }))
+      console.log('Saving new order:', exercisesToUpdate)
+      await exerciseService.bulkUpdate(exercisesToUpdate)
       flashStore.success('Order saved successfully!')
     } catch (error) {
       console.log('Failed to save order:', error)
