@@ -34,14 +34,14 @@ export class TrackGainzDB extends Dexie {
   constructor() {
     super('TrackGainzDB')
 
-    this.version(3).stores({
+    this.version(4).stores({
       users: '++id, name, email',
       trainingPlans: '++id, userId, name',
       exerciseDays: '++id, trainingPlanId, name',
       exercises: '++id, exerciseTemplateId, userId, exerciseDayId',
       progressTracks: '++id, exerciseId',
       progressData: '++id, progressTrackId, [exerciseId+createdAt]',
-      exerciseTemplates: '++id, userId, gifUrl, name, *targetMuscles, *secondaryMuscles, *bodyParts, *equipments, isCustom',
+      exerciseTemplates: '++id, userId, gifUrl, name, *targetMuscles, *secondaryMuscles, *bodyParts, *equipments, isCustom, instructions',
       muscles: '++id, name',
       bodyParts: '++id, name',
       equipments: '++id, name',

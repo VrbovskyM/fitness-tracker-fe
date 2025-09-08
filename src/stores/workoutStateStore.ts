@@ -11,7 +11,7 @@ export const useWorkoutStateStore = defineStore(
     type ExerciseId = number
     type TrackId = number
 
-    const expiryDurationMs = 100000 // 2 * 60 * 60 * 1000 // 2 hours
+    const expiryDurationMs = 2 * 60 * 60 * 1000 // 2 * 60 * 60 * 1000 // 2 hours
     const defaultVisibility = true
     const defaultScrollPosition = 0
 
@@ -40,9 +40,6 @@ export const useWorkoutStateStore = defineStore(
       const newVisibility = state[exerciseDayId].fullVisibility
       Object.keys(state[exerciseDayId].exerciseVisibility).forEach((exerciseId) => {
         state[exerciseDayId].exerciseVisibility[Number(exerciseId)] = newVisibility
-      })
-      Object.keys(state[exerciseDayId].trackVisibility).forEach((trackId) => {
-        state[exerciseDayId].trackVisibility[Number(trackId)] = newVisibility
       })
     }
 

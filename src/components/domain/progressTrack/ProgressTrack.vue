@@ -191,7 +191,7 @@
     </div>
   </div>
 
-  <ProgressDataHistory :trackId="props.track.id" />
+  <ProgressDataHistory :trackId="props.track.id" @data-updated="handleDataUpdated" />
 </template>
 
 <script setup lang="ts">
@@ -292,8 +292,14 @@ function moveCursorToEnd(event: FocusEvent) {
   // Delay is sometimes needed for Vue updates
   setTimeout(() => input.setSelectionRange(length, length), 0)
 }
-</script>
 
+function handleDataUpdated(updatedData: ProgressData) {
+  // Update local values with the latest data
+  localWeight.value = updatedData.weight
+  localReps.value = updatedData.reps
+  localNote.value = updatedData.note ?? ''
+}
+</script>
 <style scoped>
 /* Hide number input spinners/arrows for Chrome, Safari, Edge, Opera */
 input.no-spinner::-webkit-outer-spin-button,

@@ -112,8 +112,11 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
-router.afterEach(() => {
+router.afterEach((to, from) => {
   const modalStore = useModalStore()
-  modalStore.closeAll()
+  // Only close modals if the route path actually changed (not just query params)
+  if (to.path !== from.path) {
+    modalStore.closeAll()
+  }
 })
 export default router

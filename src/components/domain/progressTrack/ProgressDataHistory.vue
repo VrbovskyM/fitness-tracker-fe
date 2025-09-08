@@ -271,6 +271,7 @@ import { ref, computed, watch } from 'vue'
 import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { emit } from 'process'
 
 let LineChart: any = null
 let ChartJS: any = null
@@ -307,7 +308,9 @@ const modalStore = useModalStore()
 const props = defineProps<{
   trackId: number
 }>()
-
+const emit = defineEmits<{
+  (e: 'data-updated', updatedData: ProgressData): void
+}>()
 const history = ref<ProgressData[]>([])
 //const isLoading = ref(true)
 const activeTab = ref<'table' | 'graph'>('table')
@@ -423,6 +426,7 @@ const saveEdit = async (data: ProgressData) => {
       // Clear form and close modal
       delete editForms.value[data.id]
       modalStore.close(`edit-data-${data.id}`)
+      emit('data-updated', updatedData)
     },
     {
       successMessage: 'Progress data updated successfully',

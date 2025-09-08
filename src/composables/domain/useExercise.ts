@@ -39,7 +39,7 @@ export function useExercise() {
           exerciseTemplate: exercise.exerciseTemplate,
           exerciseDayId: exercise.exerciseDayId ?? undefined,
           order: currentExerciseCount + 1,
-          color: undefined,
+          color: exercise.color || undefined,
           note: exercise.note || '',
           progressTracks: exercise.progressTracks || [],
         }

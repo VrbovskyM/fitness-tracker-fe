@@ -4,6 +4,7 @@ import { db } from '@/db/dexie'
 import type Dexie from 'dexie'
 import type { ExerciseFilters } from '@/types/index.ts'
 import { logger } from '@/utils/logger'
+import Fuse from 'fuse.js'
 
 export class DexieExerciseTemplateRepository {
   async add(item: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
@@ -22,7 +23,9 @@ export class DexieExerciseTemplateRepository {
       return await db.exerciseTemplates.add(plainItem as ExerciseTemplate)
     })
 
-    logger.info(`ExerciseTemplate: Exercise template added successfully (templateId: ${result}, name: ${item.name})`)
+    logger.info(
+      `ExerciseTemplate: Exercise template added successfully (templateId: ${result}, name: ${item.name})`,
+    )
     return result
   }
 
@@ -37,13 +40,17 @@ export class DexieExerciseTemplateRepository {
   }
 
   async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<void> {
-    logger.info(`ExerciseTemplate: Updating exercise template (templateId: ${exerciseTemplate.id}, name: ${exerciseTemplate.name})`)
+    logger.info(
+      `ExerciseTemplate: Updating exercise template (templateId: ${exerciseTemplate.id}, name: ${exerciseTemplate.name})`,
+    )
 
     await db.transaction('rw', db.exerciseTemplates, async () => {
       await db.exerciseTemplates.update(exerciseTemplate.id as number, exerciseTemplate)
     })
 
-    logger.info(`ExerciseTemplate: Exercise template updated successfully (templateId: ${exerciseTemplate.id})`)
+    logger.info(
+      `ExerciseTemplate: Exercise template updated successfully (templateId: ${exerciseTemplate.id})`,
+    )
   }
 
   async delete(id: number): Promise<void> {
@@ -59,9 +66,7 @@ export class DexieExerciseTemplateRepository {
       await db.exerciseTemplates.delete(id)
     })
 
-    logger.info(`ExerciseTemplate: Exercise template deleted successfully (templateId: ${id})`
-    )
-  
+    logger.info(`ExerciseTemplate: Exercise template deleted successfully (templateId: ${id})`)
 
     await db.transaction('rw', db.exerciseTemplates, async () => {
       await db.exerciseTemplates.delete(id)
@@ -78,7 +83,7 @@ export class DexieExerciseTemplateRepository {
       let query = db.exerciseTemplates.orderBy('name')
 
       // Apply all filters
-      query = this.applyFilters(query as Dexie.Collection<ExerciseTemplate, number>, filters)
+      query = await this.applyFilters(query as Dexie.Collection<ExerciseTemplate, number>, filters)
 
       // Get total count for pagination info
       const total = await query.count()
@@ -103,7 +108,7 @@ export class DexieExerciseTemplateRepository {
     }
   }
 
-  private applyFilters(
+  private async applyFilters(
     query: Dexie.Collection<ExerciseTemplate, number>,
     filters: ExerciseFilters,
   ) {
@@ -116,17 +121,72 @@ export class DexieExerciseTemplateRepository {
       secondaryMuscleFilters,
     } = filters
 
-    // Search filter - searches in name and muscle names
+    // Search filter - hybrid exact + fuzzy search in name and instructions
     if (searchQuery && searchQuery.trim()) {
-      const searchLower = searchQuery.toLowerCase().trim()
-      query = query.filter((exercise) => {
-        // Search in exercise name
-        if (exercise.name.toLowerCase().includes(searchLower)) {
-          return true
+      const searchTerm = searchQuery.trim().toLowerCase()
+
+      // Get all exercises for search
+      const allExercises = await query.toArray()
+
+      // Prepare data with searchable text
+      const searchableExercises = allExercises.map((exercise) => {
+        // Handle instructions as either string or array
+        let exerciseInstructions = ''
+        if (exercise.instructions) {
+          if (Array.isArray(exercise.instructions)) {
+            exerciseInstructions = exercise.instructions.join(' ')
+          } else {
+            exerciseInstructions = exercise.instructions
+          }
         }
 
-        return false
+        return {
+          ...exercise,
+          searchableText: `${exercise.name} ${exerciseInstructions}`.trim().toLowerCase(),
+        }
       })
+
+      const matchedIds = new Set<number>()
+
+      // First, try exact substring matching for better precision
+      const exactMatches = searchableExercises.filter((exercise) => {
+        const searchWords = searchTerm.split(/\s+/).filter((word) => word.length > 0)
+
+        // For single word searches, use simple substring matching
+        if (searchWords.length === 1) {
+          return (
+            exercise.name.toLowerCase().includes(searchTerm) ||
+            exercise.searchableText.includes(searchTerm)
+          )
+        }
+
+        // For multi-word searches, all words must be present
+        return searchWords.every((word) => exercise.searchableText.includes(word))
+      })
+
+      // Add exact matches
+      exactMatches.forEach((exercise) => matchedIds.add(exercise.id))
+
+      // If we have few exact matches, also do fuzzy search for additional results
+      if (exactMatches.length < 10) {
+        const fuseOptions = {
+          keys: ['name', 'searchableText'],
+          threshold: 0.3, // More strict threshold
+          distance: 50, // Shorter distance for more precision
+          minMatchCharLength: 2,
+          includeScore: true,
+          ignoreLocation: true,
+        }
+
+        const fuse = new Fuse(searchableExercises, fuseOptions)
+        const fuzzyResults = fuse.search(searchTerm)
+
+        // Add fuzzy matches that aren't already in exact matches
+        fuzzyResults.forEach((result) => matchedIds.add(result.item.id))
+      }
+
+      // Filter the original query to only include matched exercises
+      query = query.filter((exercise) => matchedIds.has(exercise.id))
     }
 
     // Type filter (system vs custom exercises)
