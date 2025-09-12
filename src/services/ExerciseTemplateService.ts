@@ -55,8 +55,8 @@ export class ExerciseTemplateService {
     if (!name || name.trim().length === 0) {
       throw new Error('ExerciseTemplate name is required')
     }
-    if (name.trim().length < 2) {
-      throw new Error('ExerciseTemplate name must be at least 2 characters long')
+    if (name.trim().length < 1) {
+      throw new Error('ExerciseTemplate name must be at least 1 character long')
     }
     if (name.trim().length > 100) {
       throw new Error('ExerciseTemplate name must be less than 100 characters')

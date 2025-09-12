@@ -79,6 +79,7 @@
     "useDaySelection": true,
     "useExercise": true,
     "useExerciseDay": true,
+    "useExerciseTemplate": true,
     "useFilterLogic": true,
     "useI18n": true,
     "useId": true,

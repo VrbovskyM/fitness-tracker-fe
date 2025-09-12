@@ -70,25 +70,18 @@
       <!-- Custom Color Picker -->
       <div>
         <h3 class="text-sm font-medium text-gray-300 mb-3">Custom Color</h3>
-        <div class="space-y-3">
-          <!-- Color input -->
-          <div class="flex gap-3 items-center">
-            <input
-              v-model="customColor"
-              type="color"
-              class="w-12 h-12 rounded-md border-2 border-gray-600 bg-transparent cursor-pointer"
-              @input="selectCustomColor"
-            />
-            <div class="flex-1">
-              <input
-                v-model="customColor"
-                type="text"
-                placeholder="#FF5722"
-                class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                @input="selectCustomColor"
-              />
-            </div>
-          </div>
+        <!-- Color input -->
+        <div class="flex gap-3 items-center" 
+        @click="selectCustomColor">
+          <input
+            ref="colorPickerElement"
+            v-model="customColor"
+            type="text"
+            readonly
+            class="w-full h-12 rounded-md border-2 border-gray-600 cursor-pointer flex items-center px-3 text-white"
+            :style="{ backgroundColor: customColor + '75', borderColor: customColor }"
+            placeholder="Click to choose color"
+          />
         </div>
       </div>
 
@@ -118,6 +111,8 @@ import type { Exercise } from '@/models/ExerciseModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import { useExercise } from '@/composables/domain/useExercise'
+import { Color } from "jsuites/vue";
+import 'jsuites/dist/jsuites.css'
 
 const modalStore = useModalStore()
 const { updateExercise } = useExercise()
@@ -152,7 +147,7 @@ const customColor = ref('#FF5722')
 const previewGradient = computed(() => {
   const color = selectedColor.value
   return {
-    background: `linear-gradient(to right, ${color}99 0%, ${color}40 50%, transparent 100%)`,
+    background: `linear-gradient(to right, ${color}BF 0%, ${color}40 65%, transparent 100%)`,
   }
 })
 
@@ -162,7 +157,7 @@ const selectPresetColor = (color: string) => {
 }
 
 const selectCustomColor = () => {
-  selectedColor.value = customColor.value
+  Color.open();
 }
 
 const applyColor = async () => {
@@ -173,14 +168,14 @@ const applyColor = async () => {
   localExercise.color = selectedColor.value ?? undefined
 
   await updateExercise(
-    localExercise, 
+    localExercise,
     () => {
       modalStore.close('color-picker')
     },
     {
       successMessage: 'Color updated successfully!',
-      errorMessage: 'Failed to update color'
-    }
+      errorMessage: 'Failed to update color',
+    },
   )
 }
 

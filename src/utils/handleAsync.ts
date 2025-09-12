@@ -21,8 +21,9 @@ export async function handleAsync<T>(
 
   try {
     const result = await action()
-    if (successMessage) flashStore.success(successMessage)
-
+    if (successMessage) {
+      flashStore.success(successMessage)
+    }
     return result
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : String(err)
@@ -38,7 +39,9 @@ export async function handleAsync<T>(
       await onError(err)
     }
 
-    flashStore.error(errorMessage || 'An error occurred')
+    if (errorMessage) {
+      flashStore.error(errorMessage)
+    }
   } finally {
     if (isLoading) isLoading.value = false
   }

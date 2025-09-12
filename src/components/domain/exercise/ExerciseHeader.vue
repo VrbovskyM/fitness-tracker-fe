@@ -57,7 +57,7 @@
         class="absolute inset-0 rounded-lg"
         :style="
           color
-            ? `background: linear-gradient(to right, ${color}99 0%, ${color}40 50%, transparent 100%)`
+            ? `background: linear-gradient(to right, ${color}BF 0%, ${color}40 65%, transparent 100%)`
             : `background: linear-gradient(to right, #0f172a 0%, #1e293b 50%, transparent 100%)`
         "
       />
@@ -71,13 +71,45 @@
 
         <!-- Edit/View mode content -->
         <template v-else>
-          <!-- Name -->
-          <h3 class="text-sm truncate font-semibold text-white">
-            {{ (name || 'No name').replace(/\b\w/g, (c) => c.toUpperCase()) }}
+          <!-- Name Input for Edit/Create mode -->
+          <div v-if="mode === 'edit'" class="mb-1 relative group">
+            <input
+            ref="nameInput"
+              v-model="name"
+              @input="emit('nameChanged', name)"
+              @click.stop
+              class="text-sm font-semibold text-white bg-transparent border-0 border-b border-b-purple-400/40  pr-8 py-1 focus:outline-none w-full transition-all duration-200 focus:border-b-purple-400"
+              :placeholder="name"
+            />
+            <!-- Edit icon indicator -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-3 w-3 text-purple-400 absolute right-1 top-1/2 transform -translate-y-1/2 opacity-60"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              />
+            </svg>
+          </div>
+
+          <!-- Name Display for View mode -->
+          <h3 v-else class="text-sm truncate font-semibold text-white mb-1">
+            {{ (name || 'No name').replace(/\b\w/g, (c: string) => c.toUpperCase()) }}
           </h3>
 
-          <!-- Edit mode hint -->
-          <p v-if="mode === 'edit'" class="text-purple-300 text-xs">Tap to change template</p>
+          <!-- Template info and hint -->
+          <p
+            v-if="mode === 'edit'"
+            class="text-purple-300 text-xs flex items-center justify-between"
+          >
+            <span class="text-gray-400">Tap to change template</span>
+          </p>
 
           <!-- Note (only in view mode) -->
           <div v-if="note && mode === 'view'" class="relative">
@@ -145,9 +177,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   click: [exercise?: Omit<Exercise, 'id'>]
   selectTemplate: [] // For create mode
-  changeTemplate: [exercise: Omit<Exercise, 'id'>] // For edit mode
+  nameChanged: [newName: string]
 }>()
-
+defineExpose({
+  focus: () => {
+    nameInput.value?.focus();
+  }
+});
 // Reactive display variables
 const name = ref<string>('')
 const gifUrl = ref<string>('')
@@ -156,6 +192,7 @@ const color = ref<string>('')
 const showNoteTooltip = ref(false)
 const noteElement = ref<HTMLElement | null>(null)
 const tooltipRef = ref<HTMLElement | null>(null)
+const nameInput = ref<HTMLInputElement | null>(null)
 
 // Computed classes based on mode
 const cardClasses = computed(() => ({

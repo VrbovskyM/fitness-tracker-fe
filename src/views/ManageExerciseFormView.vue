@@ -97,10 +97,11 @@
             <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
             <span class="text-xs font-medium text-gray-300">Template</span>
           </div>
-          <ExerciseHeader
+          <ExerciseHeader ref="exerciseHeaderRef"
             :mode="currentExercise.exerciseTemplate ? 'edit' : 'create'"
             :exercise="currentExercise as Exercise"
             @selectTemplate="modalStore.open('exercise-library-modal')"
+            @nameChanged="newName = $event.trim()"
           />
         </div>
 
@@ -178,6 +179,7 @@ const exerciseDayService = new ExerciseDayService()
 const exerciseService = new ExerciseService()
 const progressTrackService = new ProgressTrackService()
 const { createExercise, updateExercise } = useExercise()
+const { createExerciseTemplate } = useExerciseTemplate()
 interface Props {
   id?: number
 }
@@ -199,6 +201,8 @@ const trainingPlans = ref<TrainingPlan[]>([])
 const selectedTrainingPlan = ref<TrainingPlan | null>(null)
 const selectedExerciseDay = ref<ExerciseDay | null>(null)
 const assignToggle = ref(true)
+const newName = ref('')
+const exerciseHeaderRef = ref<{ focus: () => void } | null>(null);
 
 const handleSave = async (): Promise<void> => {
   if (!currentExercise.value?.exerciseTemplate) {
@@ -217,9 +221,30 @@ const handleSave = async (): Promise<void> => {
     }
   } else selectedExerciseDay.value = null
 
+  if (newName.value.trim() === '') {
+    flashStore.error('Please provide a name for the exercise.')
+    return
+  }
   // Set the exerciseDayId on the exercise object
   currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
 
+  if (newName.value !== currentExercise.value.exerciseTemplate.name) {
+    const { id: _id, ...templateWithoutId } = currentExercise.value.exerciseTemplate
+    const newTemplate = {
+      ...templateWithoutId,
+      name: newName.value,
+      isCustom: true,
+    }
+    await createExerciseTemplate(
+      newTemplate,
+      (id) => {
+        currentExercise.value.exerciseTemplateId = id as number
+        if (currentExercise.value.exerciseTemplate) {
+          currentExercise.value.exerciseTemplate.id = id as number
+        }
+      },
+    )
+  }
   if (props.id) {
     await updateExercise(currentExercise.value, () => {
       router.back()
@@ -274,8 +299,9 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
     currentExercise.value.exerciseTemplateId = exercise.id
     currentExercise.value.exerciseTemplate = exercise as ExerciseTemplate
   }
-  console.log('Selected exercise:', currentExercise.value)
+
   modalStore.close('exercise-library-modal')
+  exerciseHeaderRef.value?.focus();
 }
 
 async function deepCopyProgressTracks(exercise: Exercise, originExerciseId: number) {
@@ -342,6 +368,7 @@ onMounted(async () => {
     const exercise = await exerciseService.get(props.id)
     if (exercise) {
       currentExercise.value = exercise
+      newName.value = exercise.exerciseTemplate?.name || ''
     }
   } else {
     addNewTrack()

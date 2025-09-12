@@ -24,3 +24,7 @@ export function getAppVersion(): string {
 export function getAppName(): string {
   return import.meta.env.VITE_APP_NAME || 'Track Gainz'
 }
+
+export function normalizeModel(model: object): object {
+  return JSON.parse(JSON.stringify(model))
+}
