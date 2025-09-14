@@ -101,7 +101,7 @@
             :mode="currentExercise.exerciseTemplate ? 'edit' : 'create'"
             :exercise="currentExercise as Exercise"
             @selectTemplate="modalStore.open('exercise-library-modal')"
-            @nameChanged="newName = $event.trim()"
+            @nameChanged="customName = $event.trim()"
           />
         </div>
 
@@ -173,6 +173,7 @@ import LibraryView from '@/views/LibraryView.vue'
 import { ProgressTrackService } from '@/services/ProgressTrackService'
 import type { ProgressData } from '@/models/ProgressTrackModel'
 import { useExercise } from '@/composables/domain/useExercise'
+import { name } from 'happy-dom/lib/PropertySymbol.js'
 
 const trainingPlanService = new TrainingPlanService()
 const exerciseDayService = new ExerciseDayService()
@@ -201,7 +202,7 @@ const trainingPlans = ref<TrainingPlan[]>([])
 const selectedTrainingPlan = ref<TrainingPlan | null>(null)
 const selectedExerciseDay = ref<ExerciseDay | null>(null)
 const assignToggle = ref(true)
-const newName = ref('')
+const customName = ref('')
 const exerciseHeaderRef = ref<{ focus: () => void } | null>(null);
 
 const handleSave = async (): Promise<void> => {
@@ -221,18 +222,18 @@ const handleSave = async (): Promise<void> => {
     }
   } else selectedExerciseDay.value = null
 
-  if (newName.value.trim() === '') {
+  if (customName.value.trim() === '') {
     flashStore.error('Please provide a name for the exercise.')
     return
   }
   // Set the exerciseDayId on the exercise object
   currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
 
-  if (newName.value !== currentExercise.value.exerciseTemplate.name) {
+  if (customName.value !== currentExercise.value.exerciseTemplate.name) {
     const { id: _id, ...templateWithoutId } = currentExercise.value.exerciseTemplate
     const newTemplate = {
       ...templateWithoutId,
-      name: newName.value,
+      name: customName.value,
       isCustom: true,
     }
     await createExerciseTemplate(
@@ -300,6 +301,7 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
     currentExercise.value.exerciseTemplate = exercise as ExerciseTemplate
   }
 
+  customName.value = currentExercise.value.exerciseTemplate?.name || ''
   modalStore.close('exercise-library-modal')
   exerciseHeaderRef.value?.focus();
 }
@@ -368,7 +370,7 @@ onMounted(async () => {
     const exercise = await exerciseService.get(props.id)
     if (exercise) {
       currentExercise.value = exercise
-      newName.value = exercise.exerciseTemplate?.name || ''
+      customName.value = exercise.exerciseTemplate?.name || ''
     }
   } else {
     addNewTrack()

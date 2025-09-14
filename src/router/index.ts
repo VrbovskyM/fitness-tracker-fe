@@ -111,7 +111,46 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    // If there's a saved position (when using browser back/forward), use it
+    if (savedPosition) {
+      return savedPosition
+    }
+    
+    // If navigating to a hash (anchor), scroll to that element
+    if (to.hash) {
+      return {
+        el: to.hash,
+        behavior: 'smooth'
+      }
+    }
+    
+    // For all other navigation, scroll to top
+    return { top: 0, left: 0 }
+  }
 })
+
+// Before route navigation - handle modal closure on back button
+router.beforeEach((to, from, next) => {
+  const modalStore = useModalStore()
+  
+  // Check if any modals are open
+  const hasOpenModals = modalStore.hasOpenModals()
+  
+  // If there are open modals and we're navigating back (not forward)
+  if (hasOpenModals && to.path !== from.path) {
+    // Close all modals
+    modalStore.closeAll()
+    
+    // Prevent navigation by staying on current route
+    next(false)
+    return
+  }
+  
+  // Allow navigation to proceed
+  next()
+})
+
 router.afterEach((to, from) => {
   const modalStore = useModalStore()
   // Only close modals if the route path actually changed (not just query params)

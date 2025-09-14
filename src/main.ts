@@ -6,10 +6,13 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import router from './router'
 import i18n from './locales'
-
-// Import log upload service to auto-start it
 import '@/api/ApiLogs.ts'
 import { logger } from './utils/logger'
+
+// Import Vuetify components and directives (styles are in main.css)
+import { createVuetify } from 'vuetify'
+import * as components from 'vuetify/components'
+import * as directives from 'vuetify/directives'
 
 // Helper function to check if error is related to DexieJS/IndexedDB
 function isDexieOrIndexedDBError(error: unknown, message?: string): boolean {
@@ -24,15 +27,20 @@ function isDexieOrIndexedDBError(error: unknown, message?: string): boolean {
       errorStr.includes(keyword) || messageStr.includes(keyword) || stackStr.includes(keyword),
   )
 }
-
+const vuetify = createVuetify({
+  components: {
+    VColorPicker: components.VColorPicker,
+  },
+  directives,
+})
 const app = createApp(App)
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.use(pinia)
+app.use(vuetify)
 app.use(router)
 app.use(i18n)
-
 // Vue error handler
 app.config.errorHandler = (err: unknown, instance, info: string) => {
   const message = err instanceof Error ? err.message : String(err)
