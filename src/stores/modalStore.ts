@@ -34,6 +34,10 @@ export const useModalStore = defineStore(
       return !!modals[id]
     }
 
+    const hasOpenModals = (): boolean => {
+      return Object.values(modals).some(isOpen => isOpen)
+    }
+
     return {
       // state
       modals,
@@ -43,6 +47,7 @@ export const useModalStore = defineStore(
       toggle,
       closeAll,
       isOpen,
+      hasOpenModals,
     }
   },
   {

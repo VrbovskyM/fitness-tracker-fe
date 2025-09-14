@@ -72,13 +72,13 @@
         <!-- Edit/View mode content -->
         <template v-else>
           <!-- Name Input for Edit/Create mode -->
-          <div v-if="mode === 'edit'" class="mb-1 relative group">
+          <div v-if="mode === 'edit'" class="relative group">
             <input
             ref="nameInput"
               v-model="name"
               @input="emit('nameChanged', name)"
               @click.stop
-              class="text-sm font-semibold text-white bg-transparent border-0 border-b border-b-purple-400/40  pr-8 py-1 focus:outline-none w-full transition-all duration-200 focus:border-b-purple-400"
+              class="text-sm font-semibold text-white bg-transparent border-0 border-b border-b-purple-400/40  pr-8 py-0 focus:outline-none w-full transition-all duration-200 focus:border-b-purple-400"
               :placeholder="name"
             />
             <!-- Edit icon indicator -->
@@ -115,10 +115,13 @@
           <div v-if="note && mode === 'view'" class="relative">
             <p
               ref="noteElement"
-              class="text-gray-400 text-xs truncate break-all transition-colors"
+              class="text-gray-300 text-xs truncate break-all transition-colors"
               :class="{
-                'cursor-pointer hover:text-gray-300': isOverflowing,
+                'cursor-pointer hover:text-gray-200': isOverflowing,
                 'pointer-events-none': !isOverflowing,
+              }"
+              :style="{
+                textShadow: '0 0.5px 1px rgba(0, 0, 0, 0.4)'
               }"
               @click.stop="isOverflowing && (showNoteTooltip = !showNoteTooltip)"
               :title="isOverflowing ? note : ''"

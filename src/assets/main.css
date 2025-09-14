@@ -1,5 +1,15 @@
-@import 'tailwindcss';
-@layer utilities {
+/* CSS Layers for proper ordering */
+@layer vuetify, tailwind;
+
+/* Import Vuetify in its own layer (will be overridden by Tailwind utilities) */
+@layer vuetify {
+  @import 'vuetify/styles';
+}
+
+/* Import Tailwind in its own layer (Tailwind 4.x syntax) */
+@layer tailwind {
+  @import 'tailwindcss';
+  
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -8,7 +18,8 @@
     scrollbar-width: none;
   }
 }
-/* Global CSS (e.g., main.css or App.vue <style>) */
+
+/* Global CSS - this will have higher specificity than both frameworks */
 *::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge */
 }

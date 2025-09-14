@@ -97,5 +97,6 @@ declare module 'vue' {
     TrashIcon: typeof import('./src/components/icons/TrashIcon.vue')['default']
     TypeFilters: typeof import('./src/components/domain/library/TypeFilters.vue')['default']
     UploadImageIcon: typeof import('./src/components/icons/UploadImageIcon.vue')['default']
+    VuetifyWrapper: typeof import('./src/components/ui/base/VuetifyWrapper.vue')['default']
   }
 }
