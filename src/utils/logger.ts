@@ -1,8 +1,7 @@
 import { db } from '@/db/dexie'
-import {getClientId, getClientVersion} from '@/utils/genericHelper'
-import {LogModel} from '@/models/LogModel'
+import { getClientId, getClientVersion } from '@/utils/genericHelper'
+import { LogModel } from '@/models/LogModel'
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
-
 
 class Logger {
   private sessionId: string
@@ -20,12 +19,11 @@ class Logger {
     level: LogLevel,
     message: string,
     stack?: string,
-    additionalData?: Record<string, string> | string
+    additionalData?: Record<string, string> | string,
   ): Promise<void> {
     if (additionalData && typeof additionalData === 'object') {
       additionalData = JSON.stringify(additionalData)
     }
-    console.log('Logging message:', { level, message, stack, additionalData })
     const logEntry: LogModel = {
       message,
       level,
@@ -37,7 +35,7 @@ class Logger {
       sessionId: this.sessionId,
       clientId: getClientId(),
       clientVersion: getClientVersion(),
-      additionalData: additionalData
+      additionalData: additionalData,
     }
 
     try {
@@ -66,17 +64,29 @@ class Logger {
     if (!stack) return 'unknown'
 
     const lines = stack.split('\n')
-    // Skip the first few lines (Error constructor, this method, etc.)
-    const relevantLine = lines[3] || lines[2] || 'unknown'
 
-    // Extract file and line number
-    const match =
-      relevantLine.match(/at .* \((.+):(\d+):(\d+)\)/) || relevantLine.match(/at (.+):(\d+):(\d+)/)
+    // Find the first line that's not from logger.ts and not from the convenience functions
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i]
 
-    if (match) {
-      const [, file, line] = match
-      const filename = file.split('/').pop() || file
-      return `${filename}:${line}`
+      // Skip logger.ts lines and also skip lines that are just calling the convenience functions
+      const isLoggerFile = line.includes('logger.ts')
+      const isLoggerClass = line.includes('Logger.')
+      const isConvenienceFunction = line.includes('Object.') && line.includes('logger.ts')
+
+      if (!isLoggerFile && !isLoggerClass && !isConvenienceFunction) {
+        // Extract file and line number
+        const match = line.match(/at .* \((.+):(\d+):(\d+)\)/) || line.match(/at (.+):(\d+):(\d+)/)
+
+        if (match) {
+          const [, file, lineNum] = match
+          // Get just the filename, not the full path, and remove Vite's query parameters
+          let filename = file.split('/').pop()?.split('\\').pop() || file
+          // Remove Vite's hot reload query parameters (e.g., ?t=1758055243516)
+          filename = filename.split('?')[0]
+          return `${filename}:${lineNum}`
+        }
+      }
     }
 
     return 'unknown'
@@ -95,7 +105,11 @@ class Logger {
     return this.log('warn', message, stack)
   }
 
-  error(message: string, stack?: string, additionalData?: Record<string, string> | string): Promise<void> {
+  error(
+    message: string,
+    stack?: string,
+    additionalData?: Record<string, string> | string,
+  ): Promise<void> {
     return this.log('error', message, stack, additionalData)
   }
 
@@ -117,5 +131,5 @@ export const log = {
   info: (message: string) => logger.info(message),
   warn: (message: string, stack?: string) => logger.warn(message, stack),
   error: (message: string, stack?: string) => logger.error(message, stack),
-  logError: (error: Error | unknown, message?: string) => logger.logError(error, message)
+  logError: (error: Error | unknown, message?: string) => logger.logError(error, message),
 }

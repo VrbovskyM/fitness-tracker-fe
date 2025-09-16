@@ -86,6 +86,7 @@ const handleBack = () => {
 const scrollProgress = ref(0)
 const headerHeight = ref(80) // Default height
 let ticking = false
+let heightUpdateQueued = false
 
 // Configuration
 const SCROLL_START = 0 // Start shrinking immediately
@@ -100,9 +101,37 @@ const lerp = (start: number, end: number, progress: number): number => {
   return start + (end - start) * progress
 }
 
+// Calculate theoretical header height based on current scroll progress
+const getTheoreticalHeaderHeight = (): number => {
+  const basePadding = lerp(MAX_PADDING_Y, MIN_PADDING_Y, scrollProgress.value)
+  const titleHeight = lerp(MAX_TITLE_SIZE, MIN_TITLE_SIZE, scrollProgress.value)
+  const subtitleHeight = props.subtitle ? 20 * (1 - scrollProgress.value) : 0
+  const subtitleMargin = props.subtitle ? 2 * (1 - scrollProgress.value) : 0
+  const progressBarHeight = 2 // 0.5 rem = 2px
+  const extraSpacing = 8 // Account for gaps and other spacing
+
+  return (
+    basePadding * 2 +
+    titleHeight +
+    subtitleHeight +
+    subtitleMargin +
+    progressBarHeight +
+    extraSpacing
+  )
+}
+
 const updateHeaderHeight = () => {
-  if (headerRef.value) {
-    headerHeight.value = headerRef.value.offsetHeight
+  if (!heightUpdateQueued) {
+    heightUpdateQueued = true
+    requestAnimationFrame(() => {
+      if (headerRef.value) {
+        // Use the larger of actual height or theoretical height to prevent content jumping
+        const actualHeight = headerRef.value.offsetHeight
+        const theoreticalHeight = getTheoreticalHeaderHeight()
+        headerHeight.value = Math.max(actualHeight, theoreticalHeight)
+      }
+      heightUpdateQueued = false
+    })
   }
 }
 
@@ -120,6 +149,8 @@ const handleScroll = () => {
       // Only update if there's a meaningful change
       if (Math.abs(scrollProgress.value - rawProgress) > 0.005) {
         scrollProgress.value = rawProgress
+        // Update header height when scroll progress changes significantly
+        updateHeaderHeight()
       }
 
       ticking = false
@@ -167,8 +198,12 @@ const subtitleStyles = computed(() => {
 
 // Dynamic spacer that matches the actual header height
 const spacerStyles = computed(() => {
+  // Always use theoretical height as minimum to prevent content jumping
+  const theoreticalHeight = getTheoreticalHeaderHeight()
+  const finalHeight = Math.max(headerHeight.value, theoreticalHeight)
+
   return {
-    height: `${headerHeight.value + 15}px`,
+    height: `${finalHeight + 8}px`, // Reduced from 15px to 8px for better spacing
   }
 })
 
@@ -178,10 +213,20 @@ watch(
   () => {
     scrollProgress.value = 0
     nextTick(() => {
+      updateHeaderHeight()
       handleScroll() // Update based on actual scroll position
     })
   },
   { immediate: true },
+)
+
+// Watch for scroll progress changes to update header height
+watch(
+  scrollProgress,
+  () => {
+    updateHeaderHeight()
+  },
+  { flush: 'post' }, // Run after DOM updates
 )
 
 onMounted(() => {
@@ -191,10 +236,15 @@ onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('resize', updateHeaderHeight, { passive: true })
 
-  // Initialize header height and scroll position
+  // Initialize header height and scroll position with multiple checks
   nextTick(() => {
     updateHeaderHeight()
     handleScroll() // Set correct initial state based on scroll position
+
+    // Double-check after a short delay to handle any layout shifts
+    setTimeout(() => {
+      updateHeaderHeight()
+    }, 100)
   })
 })
 
@@ -207,6 +257,10 @@ onUnmounted(() => {
 watch([() => props.title, () => props.subtitle, () => props.showBack], () => {
   nextTick(() => {
     updateHeaderHeight()
+    // Also ensure we account for the new content size in our calculations
+    setTimeout(() => {
+      updateHeaderHeight()
+    }, 50)
   })
 })
 </script>

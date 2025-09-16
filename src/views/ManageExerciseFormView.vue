@@ -97,7 +97,8 @@
             <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
             <span class="text-xs font-medium text-gray-300">Template</span>
           </div>
-          <ExerciseHeader ref="exerciseHeaderRef"
+          <ExerciseHeader
+            ref="exerciseHeaderRef"
             :mode="currentExercise.exerciseTemplate ? 'edit' : 'create'"
             :exercise="currentExercise as Exercise"
             @selectTemplate="modalStore.open('exercise-library-modal')"
@@ -136,13 +137,28 @@
 
           <!--  Sets List -->
           <div v-if="currentExercise?.progressTracks?.length" class="space-y-2">
-            <div v-for="(track, index) in currentExercise.progressTracks" :key="track.id">
-              <ProgressTrack
-                :track="track"
-                @pop-progress-track="removeTrack(index)"
-                :editSet="true"
-              />
-            </div>
+            <draggable
+              v-model="currentExercise.progressTracks"
+              item-key="id"
+              handle=".drag-handle"
+              ghost-class="ghost"
+              chosen-class="chosen"
+              drag-class="drag"
+              @start="console.log('Drag started', $event)"
+              @end="updateTrackOrder()"
+              :force-fallback="true"
+              class="space-y-2"
+            >
+              <template #item="{ element, index }">
+                <div>
+                  <ProgressTrack
+                    :track="element"
+                    @pop-progress-track="removeTrack(index)"
+                    :editSet="true"
+                  />
+                </div>
+              </template>
+            </draggable>
           </div>
 
           <!--  Empty State -->
@@ -159,6 +175,7 @@
 
 <script setup lang="ts">
 import type { Exercise } from '@/models/ExerciseModel.ts'
+import draggable from 'vuedraggable'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { PlusIcon, CheckIcon } from '@/components/icons'
 import { ExerciseService } from '@/services/ExerciseService.ts'
@@ -171,10 +188,9 @@ import router from '@/router'
 import { useModalStore } from '@/stores/modalStore'
 import LibraryView from '@/views/LibraryView.vue'
 import { ProgressTrackService } from '@/services/ProgressTrackService'
-import type { ProgressData } from '@/models/ProgressTrackModel'
+import { ProgressData } from '@/models/ProgressTrackModel'
 import { useExercise } from '@/composables/domain/useExercise'
-import { name } from 'happy-dom/lib/PropertySymbol.js'
-
+import { useExerciseTemplate } from '@/composables/domain/useExerciseTemplate'
 const trainingPlanService = new TrainingPlanService()
 const exerciseDayService = new ExerciseDayService()
 const exerciseService = new ExerciseService()
@@ -203,7 +219,7 @@ const selectedTrainingPlan = ref<TrainingPlan | null>(null)
 const selectedExerciseDay = ref<ExerciseDay | null>(null)
 const assignToggle = ref(true)
 const customName = ref('')
-const exerciseHeaderRef = ref<{ focus: () => void } | null>(null);
+const exerciseHeaderRef = ref<{ focus: () => void } | null>(null)
 
 const handleSave = async (): Promise<void> => {
   if (!currentExercise.value?.exerciseTemplate) {
@@ -236,16 +252,14 @@ const handleSave = async (): Promise<void> => {
       name: customName.value,
       isCustom: true,
     }
-    await createExerciseTemplate(
-      newTemplate,
-      (id) => {
-        currentExercise.value.exerciseTemplateId = id as number
-        if (currentExercise.value.exerciseTemplate) {
-          currentExercise.value.exerciseTemplate.id = id as number
-        }
-      },
-    )
+    await createExerciseTemplate(newTemplate, (id) => {
+      currentExercise.value.exerciseTemplateId = id as number
+      if (currentExercise.value.exerciseTemplate) {
+        currentExercise.value.exerciseTemplate.id = id as number
+      }
+    })
   }
+  console.log('Saving exercise:', currentExercise.value)
   if (props.id) {
     await updateExercise(currentExercise.value, () => {
       router.back()
@@ -263,28 +277,39 @@ const addNewTrack = () => {
   }
 
   const order = currentExercise.value.progressTracks?.length + 1
+  // Generate a unique temporary ID for new tracks
+  const tempId = -Date.now() - Math.random()
+
+  const progressData = new ProgressData()
+  progressData.id = -1
+  progressData.progressTrackId = tempId
+  progressData.weight = 0
+  progressData.reps = 0
+  progressData.note = ''
+  progressData.createdAt = new Date()
+  progressData.updatedAt = new Date()
+
   const newTrack = {
-    id: -1,
+    id: tempId,
     exerciseId: currentExercise.value.id || 0,
     name: `Set ${order}`,
     order: order,
-    progressData: [
-      {
-        id: -1,
-        progressTrackId: -1,
-        weight: 0,
-        reps: 0,
-        note: '',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    ],
+    progressData: [progressData],
   }
   currentExercise.value.progressTracks.push(newTrack)
 }
 
 const removeTrack = (index: number) => {
   currentExercise.value.progressTracks?.splice(index, 1)
+}
+
+const updateTrackOrder = () => {
+  console.log('Updating track order')
+  if (currentExercise.value.progressTracks) {
+    currentExercise.value.progressTracks.forEach((track, index) => {
+      track.order = index + 1
+    })
+  }
 }
 
 const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
@@ -303,7 +328,7 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
 
   customName.value = currentExercise.value.exerciseTemplate?.name || ''
   modalStore.close('exercise-library-modal')
-  exerciseHeaderRef.value?.focus();
+  exerciseHeaderRef.value?.focus()
 }
 
 async function deepCopyProgressTracks(exercise: Exercise, originExerciseId: number) {
@@ -390,5 +415,20 @@ onMounted(async () => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+.ghost {
+  opacity: 0.5;
+  background: #374151;
+  border: 2px dashed #3b82f6;
+}
+
+.chosen {
+  transform: scale(1.02);
+  box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+}
+
+.drag {
+  transform: rotate(2deg);
+  opacity: 0.8;
 }
 </style>
