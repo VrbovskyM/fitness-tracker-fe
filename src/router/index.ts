@@ -25,6 +25,7 @@ const routes = [
         meta: {
           title: 'My Workouts',
           subtitle: 'Build your perfect training routine',
+          showBack: false, // Hide back button on main training plans page
         },
       },
       {
@@ -34,6 +35,7 @@ const routes = [
         meta: {
           title: 'Library Exercises',
           subtitle: 'Explore exercises',
+          showBack: false, // Hide back button on main library page
         },
       },
       {
@@ -43,13 +45,16 @@ const routes = [
         meta: {
           title: 'Exercise Logs',
           subtitle: 'View your exercise logs',
+          showBack: false, // Hide back button on main logs page
         },
       },
       {
         path: 'training-plan/:id',
         name: 'TrainingPlanDetail',
         component: TrainingPlanDetailView,
-        props: (route: import('vue-router').RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+        props: (route: import('vue-router').RouteLocationNormalized) => ({
+          id: Number(route.params.id),
+        }),
         meta: {
           title: 'Workout',
           subtitle: 'Your workout details',
@@ -79,7 +84,9 @@ const routes = [
         path: '/exercise/:id(\\d+)/edit',
         name: 'ExerciseEdit',
         component: ManageExerciseFormView,
-        props: (route: import('vue-router').RouteLocationNormalized) => ({ id: Number(route.params.id) }),
+        props: (route: import('vue-router').RouteLocationNormalized) => ({
+          id: Number(route.params.id),
+        }),
         meta: {
           title: 'Edit Exercise',
           subtitle: 'Update exercise details',
@@ -94,6 +101,7 @@ const routes = [
         meta: {
           title: 'User Profile',
           subtitle: 'Manage your profile',
+          showBack: false, // Hide back button on profile page
         },
       },
     ],
@@ -116,37 +124,37 @@ const router = createRouter({
     if (savedPosition) {
       return savedPosition
     }
-    
+
     // If navigating to a hash (anchor), scroll to that element
     if (to.hash) {
       return {
         el: to.hash,
-        behavior: 'smooth'
+        behavior: 'smooth',
       }
     }
-    
+
     // For all other navigation, scroll to top
     return { top: 0, left: 0 }
-  }
+  },
 })
 
 // Before route navigation - handle modal closure on back button
 router.beforeEach((to, from, next) => {
   const modalStore = useModalStore()
-  
+
   // Check if any modals are open
   const hasOpenModals = modalStore.hasOpenModals()
-  
+
   // If there are open modals and we're navigating back (not forward)
   if (hasOpenModals && to.path !== from.path) {
     // Close all modals
     modalStore.closeAll()
-    
+
     // Prevent navigation by staying on current route
     next(false)
     return
   }
-  
+
   // Allow navigation to proceed
   next()
 })

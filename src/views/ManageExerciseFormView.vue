@@ -313,6 +313,7 @@ const updateTrackOrder = () => {
 }
 
 const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
+  console.log('Selected exercise:', exercise)
   if ('exerciseTemplate' in exercise) {
     const originExerciseId = exercise.id
     currentExercise.value = exercise
@@ -334,8 +335,9 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
 async function deepCopyProgressTracks(exercise: Exercise, originExerciseId: number) {
   if (exercise.progressTracks) {
     const tracks = await progressTrackService.getByExerciseIdWithAllData(originExerciseId)
-    for (const track of tracks) {
-      track.id = -1
+    for (let i = 0; i < tracks.length; i++) {
+      const track = tracks[i]
+      track.id = -(i + 1) // Generate unique negative ID
       // Deep copy all data by unassigning from selected exercise
       if (track.progressData) {
         track.progressData = track.progressData.map((data) => {
@@ -343,7 +345,9 @@ async function deepCopyProgressTracks(exercise: Exercise, originExerciseId: numb
           return rest as ProgressData
         })
         // sort progress data by createdAt descending
-        track.progressData.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        track.progressData.sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )
       }
     }
     exercise.progressTracks = tracks
