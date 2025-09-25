@@ -153,7 +153,7 @@
 
   <Pagination :pagination="pagination" @go-to-page="goToPage" @change-page-size="changePageSize" />
 
-  <div class="fixed bottom-20 right-4">
+  <div class="z-30 fixed bottom-20 right-6">
     <button
       :class="[
         'w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl',

@@ -54,76 +54,154 @@
         </div>
       </div>
 
-      <!-- Bottom row - Navigation -->
-      <div class="flex items-center justify-between gap-2">
-        <!-- Previous button -->
-        <button
-          @click="goToPage(pagination.page - 1)"
-          :disabled="!pagination.hasPrev"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 justify-center sm:flex-initial sm:justify-start"
-          :class="
-            !pagination.hasPrev
-              ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
-              : managingExercise
-                ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
-                : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
-          "
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            ></path>
-          </svg>
-          <span class="hidden sm:inline">Previous</span>
-        </button>
+      <!-- Navigation section - responsive layout -->
+      <div>
+        <!-- Large screens: single row with prev/page numbers/next -->
+        <div class="hidden min-[380px]:flex items-center justify-between gap-2">
+          <!-- Previous button -->
+          <button
+            @click="goToPage(pagination.page - 1)"
+            :disabled="!pagination.hasPrev"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            :class="
+              !pagination.hasPrev
+                ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                : managingExercise
+                  ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
+                  : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+            "
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              ></path>
+            </svg>
+            <span class="hidden sm:inline">Previous</span>
+          </button>
 
-        <!-- Page numbers - centered -->
-        <div class="flex items-center gap-1">
-          <template v-for="pageNum in compactVisiblePages" :key="pageNum">
-            <button
-              v-if="pageNum !== '...'"
-              @click="goToPage(Number(pageNum))"
-              class="w-8 h-8 rounded-md transition-all duration-200 font-medium text-xs flex items-center justify-center"
-              :class="
-                pageNum === pagination.page
-                  ? managingExercise
-                    ? 'bg-gradient-to-r from-purple-400 to-purple-500 text-white shadow-md border border-purple-400/50'
-                    : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md border border-blue-400/50'
-                  : 'bg-gray-700/30 text-gray-300 hover:bg-gray-600/40 hover:text-white border border-gray-600/30 hover:border-gray-500/50'
-              "
-            >
-              {{ pageNum }}
-            </button>
-            <span v-else class="px-1 text-gray-500 text-xs">…</span>
-          </template>
+          <!-- Page numbers - centered -->
+          <div class="flex items-center gap-1">
+            <template v-for="pageNum in compactVisiblePages" :key="pageNum">
+              <button
+                v-if="pageNum !== '...'"
+                @click="goToPage(Number(pageNum))"
+                class="w-8 h-8 rounded-md transition-all duration-200 font-medium text-xs flex items-center justify-center"
+                :class="
+                  pageNum === pagination.page
+                    ? managingExercise
+                      ? 'bg-gradient-to-r from-purple-400 to-purple-500 text-white shadow-md border border-purple-400/50'
+                      : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md border border-blue-400/50'
+                    : 'bg-gray-700/30 text-gray-300 hover:bg-gray-600/40 hover:text-white border border-gray-600/30 hover:border-gray-500/50'
+                "
+              >
+                {{ pageNum }}
+              </button>
+              <span v-else class="px-1 text-gray-500 text-xs">…</span>
+            </template>
+          </div>
+
+          <!-- Next button -->
+          <button
+            @click="goToPage(pagination.page + 1)"
+            :disabled="!pagination.hasNext"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            :class="
+              !pagination.hasNext
+                ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                : managingExercise
+                  ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
+                  : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+            "
+          >
+            <span class="hidden sm:inline">Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              ></path>
+            </svg>
+          </button>
         </div>
 
-        <!-- Next button -->
-        <button
-          @click="goToPage(pagination.page + 1)"
-          :disabled="!pagination.hasNext"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 justify-center sm:flex-initial sm:justify-end"
-          :class="
-            !pagination.hasNext
-              ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
-              : managingExercise
-                ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
-                : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
-          "
-        >
-          <span class="hidden sm:inline">Next</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 5l7 7-7 7"
-            ></path>
-          </svg>
-        </button>
+        <!-- Small screens: page numbers on top row, buttons below -->
+        <div class="min-[380px]:hidden space-y-2">
+          <!-- Page numbers row - stretch to full width -->
+          <div class="flex items-center justify-between gap-1">
+            <template v-for="pageNum in compactVisiblePages" :key="pageNum">
+              <button
+                v-if="pageNum !== '...'"
+                @click="goToPage(Number(pageNum))"
+                class="w-8 h-8 rounded-md transition-all duration-200 font-medium text-xs flex items-center justify-center"
+                :class="
+                  pageNum === pagination.page
+                    ? managingExercise
+                      ? 'bg-gradient-to-r from-purple-400 to-purple-500 text-white shadow-md border border-purple-400/50'
+                      : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md border border-blue-400/50'
+                    : 'bg-gray-700/30 text-gray-300 hover:bg-gray-600/40 hover:text-white border border-gray-600/30 hover:border-gray-500/50'
+                "
+              >
+                {{ pageNum }}
+              </button>
+              <span v-else class="px-1 text-gray-500 text-xs">…</span>
+            </template>
+          </div>
+
+          <!-- Navigation buttons below page numbers -->
+          <div class="flex items-center justify-center gap-2">
+            <!-- Previous button -->
+            <button
+              @click="goToPage(pagination.page - 1)"
+              :disabled="!pagination.hasPrev"
+              class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 justify-center"
+              :class="
+                !pagination.hasPrev
+                  ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                  : managingExercise
+                    ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
+                    : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+              "
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 19l-7-7 7-7"
+                ></path>
+              </svg>
+              <span>Previous</span>
+            </button>
+
+            <!-- Next button -->
+            <button
+              @click="goToPage(pagination.page + 1)"
+              :disabled="!pagination.hasNext"
+              class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 justify-center"
+              :class="
+                !pagination.hasNext
+                  ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                  : managingExercise
+                    ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
+                    : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+              "
+            >
+              <span>Next</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Progress bar -->
@@ -143,7 +221,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Exercise } from '@/models/ExerciseModel';
+import type { Exercise } from '@/models/ExerciseModel'
 import type { PaginationInfo } from '@/types'
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
 interface Props {
@@ -156,7 +234,7 @@ const emits = defineEmits<{
   changePageSize: [pageSize: number]
 }>()
 
-const pageSize = ref(20)
+const pageSize = ref(props.pagination.pageSize)
 
 // Compact page numbers - show fewer pages
 const compactVisiblePages = computed(() => {
@@ -188,6 +266,7 @@ const compactVisiblePages = computed(() => {
 
 const goToPage = (page: number) => {
   emits('goToPage', page)
+  window.scrollTo(0, 250)
 }
 
 const changePageSize = () => {
@@ -198,6 +277,7 @@ const changePageSize = () => {
 <style scoped>
 /* Remove spinner arrows from number inputs */
 input[type='number'] {
+  appearance: textfield;
   -moz-appearance: textfield;
 }
 

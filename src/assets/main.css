@@ -9,7 +9,7 @@
 /* Import Tailwind in its own layer (Tailwind 4.x syntax) */
 @layer tailwind {
   @import 'tailwindcss';
-  
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -20,11 +20,19 @@
 }
 
 /* Global CSS - this will have higher specificity than both frameworks */
+
+/* Prevent zooming and text size adjustments */
+html {
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
 *::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge */
 }
 
 * {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;     /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
