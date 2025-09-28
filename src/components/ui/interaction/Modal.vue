@@ -7,6 +7,7 @@
         class="fixed inset-0 flex items-center justify-center z-40 backdrop-blur-sm"
         style="background: rgba(0, 0, 0, 0.5)"
         @click.self="close"
+        data-modal-backdrop
       >
         <!-- Inner Modal - Regular -->
         <div
@@ -16,6 +17,7 @@
             modalClass,
           ]"
           @click.stop
+          data-modal-content
         >
           <!-- Regular Header -->
           <div class="flex p-2 justify-end">

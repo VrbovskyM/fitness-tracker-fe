@@ -9,12 +9,12 @@
     />
 
     <!-- Main Content Area -->
-    <main class="px-4 pb-16 max-w-2xl mx-auto no-scrollbar">
+    <main class="px-4 pb-16 max-w-2xl mx-auto no-scrollbar" :class="isIOS() ? 'pb-20' : ''">
       <router-view />
     </main>
 
     <!-- Bottom Navigation -->
-    <BottomNavigator v-if="showBottomNav" />
+    <BottomNavigator v-if="showBottomNav" :class="isIOS() ? 'pb-5' : ''"/>
 
     <!-- Flash Messages -->
     <FlashMessage />
@@ -27,7 +27,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/ui/layout/AppHeader.vue'
 import BottomNavigator from '@/components/ui/layout/BottomNavigator.vue'
 import FlashMessage from '@/components/ui/feedback/FlashMessage.vue'
-
+import { isIOS } from '@/utils/genericHelper.ts'
 const route = useRoute()
 const router = useRouter()
 

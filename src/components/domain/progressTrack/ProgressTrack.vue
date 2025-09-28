@@ -4,13 +4,13 @@
     :class="editSet ? 'p-2 mb-1.5' : trackVisibility ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
-    <div class="flex-1 flex flex-col">
+    <div class="flex-1 flex flex-col min-w-0">
       <div
-        class="flex items-center transition-all duration-300 ease-in-out"
+        class="flex items-center transition-all duration-300 ease-in-out min-w-0"
         :class="editSet ? 'gap-2 mb-1.5' : trackVisibility ? 'gap-2 mb-1.5' : 'gap-2 mb-0'"
       >
         <!-- Set name - editable or display -->
-        <div class="flex items-center gap-1.5 flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
           <div
             class="w-1.5 h-1.5 rounded-full"
             :class="editSet ? 'bg-purple-400' : 'bg-blue-400'"
@@ -26,31 +26,19 @@
           />
 
           <!-- Display set name with history icon -->
-          <div v-else class="flex items-center gap-1.5 flex-1 min-w-0">
+          <div v-else class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
             <span
-              class="grow font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
+              class="flex-1 font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
               @click="emits('toggle-track')"
               >{{ track.name }}</span
             >
             <!-- History icon - always visible in display mode -->
             <button
               @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
-              class="p-1 rounded-full hover:bg-gray-700/50 transition-colors group"
+              class="p-1 rounded-full hover:bg-gray-700/50 transition-colors group flex-shrink-0"
               title="View history"
             >
-              <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                ></path>
-              </svg>
+              <HistoryIcon class="text-gray-400 group-hover:text-blue-400 transition-colors" />
             </button>
           </div>
         </div>
@@ -66,6 +54,7 @@
             <input
               type="number"
               v-model="localWeight"
+              inputmode="numeric"
               class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
               :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
               placeholder="0"
@@ -110,7 +99,7 @@
               placeholder="0"
               min="0"
               value="0"
-              @focus="moveCursorToEnd"
+              @focus="($event.target as HTMLInputElement)?.select()"
             />
             <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
               >Reps</label
@@ -216,7 +205,7 @@
 defineOptions({ inheritAttrs: false })
 import { ref, watch } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
-import { CheckIcon, TrashIcon } from '../../icons'
+import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 
