@@ -28,3 +28,7 @@ export function getAppName(): string {
 export function normalizeModel(model: object): object {
   return JSON.parse(JSON.stringify(model))
 }
+
+export function isIOS(): boolean {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) 
+}

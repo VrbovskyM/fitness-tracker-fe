@@ -14,4 +14,4 @@ export { default as IconEcosystem } from './IconEcosystem.vue'
 export { default as IconSupport } from './IconSupport.vue'
 export { default as IconTooling } from './IconTooling.vue'
 export { default as PencilIcon } from './PencilIcon.vue'
-
+export { default as HistoryIcon } from './HistoryIcon.vue'

@@ -62,6 +62,7 @@ declare global {
   const useCssModule: typeof import('vue')['useCssModule']
   const useCssVars: typeof import('vue')['useCssVars']
   const useDaySelection: typeof import('./src/composables/domain/useDaySelection')['useDaySelection']
+  const useDeviceDetection: typeof import('./src/composables/useDeviceDetection')['useDeviceDetection']
   const useExercise: typeof import('./src/composables/domain/useExercise')['useExercise']
   const useExerciseDay: typeof import('./src/composables/domain/useExerciseDay')['useExerciseDay']
   const useExerciseTemplate: typeof import('./src/composables/domain/useExerciseTemplate')['useExerciseTemplate']

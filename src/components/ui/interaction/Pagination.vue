@@ -1,6 +1,7 @@
 <template>
   <!-- Compact Pagination -->
   <div
+    ref="paginationRef"
     class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-md border border-gray-700/30 shadow-sm transition-all duration-300"
     v-if="pagination.totalPages > 1"
   >
@@ -57,7 +58,7 @@
       <!-- Navigation section - responsive layout -->
       <div>
         <!-- Large screens: single row with prev/page numbers/next -->
-        <div class="hidden min-[380px]:flex items-center justify-between gap-2">
+        <div class="hidden min-[415px]:flex items-center justify-between gap-2">
           <!-- Previous button -->
           <button
             @click="goToPage(pagination.page - 1)"
@@ -129,7 +130,7 @@
         </div>
 
         <!-- Small screens: page numbers on top row, buttons below -->
-        <div class="min-[380px]:hidden space-y-2">
+        <div class="min-[415px]:hidden space-y-2">
           <!-- Page numbers row - stretch to full width -->
           <div class="flex items-center justify-between gap-1">
             <template v-for="pageNum in compactVisiblePages" :key="pageNum">
@@ -235,6 +236,7 @@ const emits = defineEmits<{
 }>()
 
 const pageSize = ref(props.pagination.pageSize)
+const paginationRef = ref<HTMLElement>()
 
 // Compact page numbers - show fewer pages
 const compactVisiblePages = computed(() => {
@@ -266,7 +268,13 @@ const compactVisiblePages = computed(() => {
 
 const goToPage = (page: number) => {
   emits('goToPage', page)
-  window.scrollTo(0, 250)
+  const modalContent = paginationRef.value?.closest('[data-modal-content]')
+
+  if (modalContent) {
+    modalContent.scrollTo({ top: 310, behavior: 'smooth' })
+  } else {
+    window.scrollTo({ top: 250, behavior: 'smooth' })
+  }
 }
 
 const changePageSize = () => {
