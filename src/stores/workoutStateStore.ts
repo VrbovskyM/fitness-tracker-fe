@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ExerciseService } from '@/services/ExerciseService'
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
@@ -23,7 +24,7 @@ export const useWorkoutStateStore = defineStore(
         {
           fullVisibility?: boolean
           exerciseVisibility: Record<ExerciseId, boolean>
-          trackVisibility: Record<TrackId, boolean>
+          trackVisibility: Record<TrackId, { visibility: boolean; updated: boolean }>
           scrollPosition: number
           expiresAt: Date
         }
@@ -68,7 +69,14 @@ export const useWorkoutStateStore = defineStore(
           expiresAt: new Date(Date.now() + expiryDurationMs),
         }
       }
-      state[exerciseDayId].trackVisibility[trackId] = !getTrackVisibility(exerciseDayId, trackId)
+      if (!state[exerciseDayId].trackVisibility[trackId]) {
+        initializeTrackState(exerciseDayId, trackId)
+      }
+
+      state[exerciseDayId].trackVisibility[trackId].visibility = !getTrackVisibility(
+        exerciseDayId,
+        trackId,
+      )
       state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs) // extend expiry
     }
 
@@ -85,11 +93,28 @@ export const useWorkoutStateStore = defineStore(
       state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs) // extend expiry
     }
 
+    const setTrackUpdated = (exerciseDayId: ExerciseDayId, trackId: TrackId, updated: boolean) => {
+      if (!state[exerciseDayId]) {
+        state[exerciseDayId] = {
+          exerciseVisibility: {},
+          trackVisibility: {},
+          scrollPosition: 0,
+          expiresAt: new Date(Date.now() + expiryDurationMs),
+        }
+      }
+      if (!state[exerciseDayId].trackVisibility[trackId]) {
+        initializeTrackState(exerciseDayId, trackId)
+      }
+
+      state[exerciseDayId].trackVisibility[trackId].updated = updated
+      state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs) // extend expiry
+    }
+
     const getExerciseVisibility = (
       exerciseDayId: ExerciseDayId,
       exerciseId: ExerciseId,
     ): boolean => {
-      if (state[exerciseDayId]?.expiresAt < new Date()) {
+      if (state[exerciseDayId]?.expiresAt && state[exerciseDayId]?.expiresAt < new Date()) {
         delete state[exerciseDayId]
         return defaultVisibility
       }
@@ -97,11 +122,11 @@ export const useWorkoutStateStore = defineStore(
     }
 
     const getTrackVisibility = (exerciseDayId: ExerciseDayId, trackId: TrackId): boolean => {
-      if (state[exerciseDayId]?.expiresAt < new Date()) {
+      if (state[exerciseDayId]?.expiresAt && state[exerciseDayId]?.expiresAt < new Date()) {
         delete state[exerciseDayId]
         return defaultVisibility
       }
-      return state[exerciseDayId]?.trackVisibility[trackId] ?? defaultVisibility
+      return state[exerciseDayId]?.trackVisibility[trackId]?.visibility ?? defaultVisibility
     }
 
     const getScrollPosition = (exerciseDayId: ExerciseDayId): number => {
@@ -110,6 +135,14 @@ export const useWorkoutStateStore = defineStore(
         return defaultScrollPosition
       }
       return state[exerciseDayId]?.scrollPosition ?? defaultScrollPosition
+    }
+
+    const getTrackUpdated = (exerciseDayId: ExerciseDayId, trackId: TrackId): boolean => {
+      if (state[exerciseDayId]?.expiresAt < new Date()) {
+        delete state[exerciseDayId]
+        return false
+      }
+      return state[exerciseDayId]?.trackVisibility[trackId]?.updated ?? false
     }
 
     // Helpers
@@ -145,7 +178,10 @@ export const useWorkoutStateStore = defineStore(
 
     const initializeTrackState = (exerciseDayId: ExerciseDayId, trackId: TrackId) => {
       if (!(trackId in state[exerciseDayId].trackVisibility)) {
-        state[exerciseDayId].trackVisibility[trackId] = defaultVisibility
+        state[exerciseDayId].trackVisibility[trackId] = {
+          visibility: defaultVisibility,
+          updated: false,
+        }
         state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs)
       }
     }
@@ -161,6 +197,8 @@ export const useWorkoutStateStore = defineStore(
       toggleTrackVisibility,
       setScrollPosition,
       getScrollPosition,
+      setTrackUpdated,
+      getTrackUpdated,
     }
   },
   {

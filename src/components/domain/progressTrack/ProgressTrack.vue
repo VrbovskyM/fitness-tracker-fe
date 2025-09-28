@@ -124,11 +124,14 @@
             :class="
               editSet
                 ? 'bg-red-600/80 hover:bg-red-600 text-red-100'
-                : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
+                : isTrackUpdated
+                  ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white'
+                  : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
             "
           >
-            <TrashIcon v-if="editSet" class="w-3 h-3" />
-            <CheckIcon v-else class="w-3 h-3" />
+            <TrashIcon v-if="editSet" className="w-3 h-3" />
+            <CheckIcon v-else-if="isTrackUpdated" className="w-3 h-3" />
+            <PlusIcon v-else className="w-3 h-3" />
           </button>
         </div>
       </div>
@@ -208,9 +211,13 @@ import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts
 import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { useWorkoutStateStore } from '@/stores/workoutStateStore'
+import { useDaySelection } from '@/composables/domain/useDaySelection'
 
 const { addProgressData } = useProgressTrack()
 const modalStore = useModalStore()
+const workoutStateStore = useWorkoutStateStore()
+const { activeDayId } = useDaySelection()
 const history = ref<ProgressData[]>([])
 
 const props = defineProps<{
@@ -232,7 +239,9 @@ const localSetName = ref(props.track.name || '')
 const localWeight = ref(0)
 const localReps = ref(0)
 const localNote = ref('')
-
+const isTrackUpdated = computed(() => {
+  return workoutStateStore.getTrackUpdated(activeDayId.value!, props.track.id)
+})
 // Function to update local values from props
 const updateLocalValues = () => {
   const latestProgress = props.track.progressData?.[0]
@@ -286,19 +295,13 @@ const handleUpdate = async (): Promise<void> => {
     progressData,
     (data) => {
       emits('update', data)
+      workoutStateStore.setTrackUpdated(activeDayId.value!, props.track.id, true)
     },
     {
       successMessage: 'Progress updated successfully!',
       errorMessage: 'Failed to update progress track',
     },
   )
-}
-
-function moveCursorToEnd(event: FocusEvent) {
-  const input = event.target as HTMLInputElement
-  const length = input.value.length
-  // Delay is sometimes needed for Vue updates
-  setTimeout(() => input.setSelectionRange(length, length), 0)
 }
 
 function handleDataUpdated(updatedData: ProgressData) {
