@@ -271,7 +271,6 @@ import { ref, computed, watch } from 'vue'
 import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
-import { emit } from 'process'
 
 let LineChart: any = null
 let ChartJS: any = null
@@ -426,6 +425,9 @@ const saveEdit = async (data: ProgressData) => {
       // Clear form and close modal
       delete editForms.value[data.id]
       modalStore.close(`edit-data-${data.id}`)
+      updatedData = history.value.reduce((prev, curr) =>
+        new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev
+      )
       emit('data-updated', updatedData)
     },
     {
@@ -436,17 +438,26 @@ const saveEdit = async (data: ProgressData) => {
 
 // Delete progress data
 const deleteProgressData = async (id: number) => {
+  if(history.value.length === 1){
+    alert('You cannot delete the only progress data entry. Please add another entry before deleting this one.')
+    return
+  }
   if (
     !confirm('Are you sure you want to delete this progress data? This action cannot be undone.')
   ) {
     return
   }
-
   await deleteProgressDataComposable(
     id,
     () => {
       // Remove from local data
       history.value = history.value.filter((item) => item.id !== id)
+
+      // Get the latest data based on createdAt
+      const updatedData = history.value.reduce((prev, curr) =>
+        new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev
+      )
+      emit('data-updated', updatedData)
     },
     {
       successMessage: 'Progress data deleted successfully',

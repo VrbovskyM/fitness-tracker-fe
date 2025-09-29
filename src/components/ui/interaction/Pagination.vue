@@ -268,13 +268,15 @@ const compactVisiblePages = computed(() => {
 
 const goToPage = (page: number) => {
   emits('goToPage', page)
-  const modalContent = paginationRef.value?.closest('[data-modal-content]')
+  nextTick(() => {
+    const modalContent = paginationRef.value?.closest('[data-modal-content]')
 
-  if (modalContent) {
-    modalContent.scrollTo({ top: 310, behavior: 'smooth' })
-  } else {
-    window.scrollTo({ top: 250, behavior: 'smooth' })
-  }
+    if (modalContent) {
+      modalContent.scrollTo({ top: 310, behavior: 'smooth' })
+    } else {
+      window.scrollTo({ top: 250, behavior: 'smooth' })
+    }
+  })
 }
 
 const changePageSize = () => {
