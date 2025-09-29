@@ -14,7 +14,7 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <BottomNavigator v-if="showBottomNav" :class="isIOS() ? 'pb-5' : ''"/>
+    <BottomNavigator v-if="showBottomNav" :class="isIOS() ? 'pb-9' : ''"/>
 
     <!-- Flash Messages -->
     <FlashMessage />

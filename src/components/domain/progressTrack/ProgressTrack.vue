@@ -211,14 +211,9 @@ import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts
 import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
-import { useWorkoutStateStore } from '@/stores/workoutStateStore'
-import { useDaySelection } from '@/composables/domain/useDaySelection'
 
 const { addProgressData } = useProgressTrack()
 const modalStore = useModalStore()
-const workoutStateStore = useWorkoutStateStore()
-const { activeDayId } = useDaySelection()
-const history = ref<ProgressData[]>([])
 
 const props = defineProps<{
   track: ProgressTrack
@@ -239,15 +234,24 @@ const localSetName = ref(props.track.name || '')
 const localWeight = ref(0)
 const localReps = ref(0)
 const localNote = ref('')
+const latestProgress = ref<ProgressData | null>(
+  props.track.progressData && props.track.progressData.length > 0
+    ? props.track.progressData[0]
+    : null,
+)
 const isTrackUpdated = computed(() => {
-  return workoutStateStore.getTrackUpdated(activeDayId.value!, props.track.id)
+  if (!latestProgress.value?.createdAt) return false
+
+  const today = new Date().toDateString()
+  const progressDate = new Date(latestProgress.value.createdAt).toDateString()
+
+  return progressDate === today
 })
 // Function to update local values from props
 const updateLocalValues = () => {
-  const latestProgress = props.track.progressData?.[0]
-  localWeight.value = latestProgress?.weight || 0
-  localReps.value = latestProgress?.reps || 0
-  localNote.value = latestProgress?.note || ''
+  localWeight.value = props.track.progressData?.[0]?.weight || 0
+  localReps.value = props.track.progressData?.[0]?.reps || 0
+  localNote.value = props.track.progressData?.[0]?.note || ''
 }
 
 // Initialize local values
@@ -295,7 +299,7 @@ const handleUpdate = async (): Promise<void> => {
     progressData,
     (data) => {
       emits('update', data)
-      workoutStateStore.setTrackUpdated(activeDayId.value!, props.track.id, true)
+      latestProgress.value = data
     },
     {
       successMessage: 'Progress updated successfully!',
@@ -306,6 +310,8 @@ const handleUpdate = async (): Promise<void> => {
 
 function handleDataUpdated(updatedData: ProgressData) {
   // Update local values with the latest data
+  latestProgress.value = updatedData
+  console.log('asda')
   localWeight.value = updatedData.weight
   localReps.value = updatedData.reps
   localNote.value = updatedData.note ?? ''

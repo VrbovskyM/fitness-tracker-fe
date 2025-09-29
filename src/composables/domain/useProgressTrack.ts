@@ -16,7 +16,8 @@ export function useProgressTrack() {
       async () => {
         // JSON serialize/parse to remove proxy objects and functions
         const cleanData = JSON.parse(JSON.stringify(progressData))
-        await progressTrackService.addData(cleanData)
+        const id = await progressTrackService.addData(cleanData)
+        progressData.id = typeof id === 'number' ? id : parseInt(id as string)
         onSuccess?.(progressData)
       },
       {

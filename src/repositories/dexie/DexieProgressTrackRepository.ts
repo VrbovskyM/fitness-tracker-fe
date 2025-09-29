@@ -31,21 +31,18 @@ export class DexieProgressTrackRepository {
     return result
   }
 
-  async addData(progressData: Partial<ProgressData>): Promise<void> {
+  async addData(progressData: Partial<ProgressData>): Promise<string | number | undefined> {
     logger.debug(
       `ProgressTrack: Adding progress data entry (progressTrackId: ${progressData.progressTrackId}, weight: ${progressData.weight}, reps: ${progressData.reps})`,
     )
 
-    await db.transaction('rw', db.progressData, async () => {
-      // Add the progress data to the progressData table
-      await db.progressData.add({
-        progressTrackId: progressData.progressTrackId!,
-        weight: progressData.weight!,
-        reps: progressData.reps!,
-        note: progressData.note,
-        createdAt: progressData.createdAt || new Date(),
-        updatedAt: progressData.updatedAt || new Date(),
-      })
+    return await db.progressData.add({
+      progressTrackId: progressData.progressTrackId!,
+      weight: progressData.weight!,
+      reps: progressData.reps!,
+      note: progressData.note,
+      createdAt: progressData.createdAt || new Date(),
+      updatedAt: progressData.updatedAt || new Date(),
     })
   }
 
@@ -175,20 +172,24 @@ export class DexieProgressTrackRepository {
       `ProgressTrack: Deleting all progress tracks for exercise with cascade (exerciseId: ${exerciseId})`,
     )
 
-    const result = await db.transaction('rw', [db.progressTracks, db.progressData, db.logs], async () => {
-      const tracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
+    const result = await db.transaction(
+      'rw',
+      [db.progressTracks, db.progressData, db.logs],
+      async () => {
+        const tracks = await db.progressTracks.where('exerciseId').equals(exerciseId).toArray()
 
-      logger.debug(
-        `ProgressTrack: Found tracks to delete (exerciseId: ${exerciseId}, trackCount: ${tracks.length})`,
-      )
+        logger.debug(
+          `ProgressTrack: Found tracks to delete (exerciseId: ${exerciseId}, trackCount: ${tracks.length})`,
+        )
 
-      for (const track of tracks) {
-        await db.progressData.where('progressTrackId').equals(track.id!).delete()
-      }
+        for (const track of tracks) {
+          await db.progressData.where('progressTrackId').equals(track.id!).delete()
+        }
 
-      await db.progressTracks.where('exerciseId').equals(exerciseId).delete()
-      return true
-    })
+        await db.progressTracks.where('exerciseId').equals(exerciseId).delete()
+        return true
+      },
+    )
 
     logger.info(
       `ProgressTrack: All progress tracks deleted successfully for exercise (exerciseId: ${exerciseId})`,
@@ -208,7 +209,9 @@ export class DexieProgressTrackRepository {
     )
 
     if (tracksToDelete.length > 0) {
-      logger.debug(`ProgressTrack: Deleting removed tracks (exerciseId: ${exerciseId}, trackCount: ${tracksToDelete.length})`)
+      logger.debug(
+        `ProgressTrack: Deleting removed tracks (exerciseId: ${exerciseId}, trackCount: ${tracksToDelete.length})`,
+      )
     }
 
     for (const trackToDelete of tracksToDelete) {

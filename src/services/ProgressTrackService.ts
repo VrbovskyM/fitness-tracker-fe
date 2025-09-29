@@ -4,9 +4,9 @@ import { ServiceContainer } from './ServiceContainer'
 export class ProgressTrackService {
   private repository = ServiceContainer.getProgressTrackRepository()
 
-  async addData(progressData: ProgressData): Promise<void> {
+  async addData(progressData: ProgressData): Promise<string | number | undefined> {
     this.validate(progressData)
-    await this.repository.addData(progressData)
+    return await this.repository.addData(progressData)
   }
 
   async getByExerciseIdWithAllData(exerciseId: number): Promise<ProgressTrack[]> {
