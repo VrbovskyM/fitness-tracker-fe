@@ -268,7 +268,7 @@ const compactVisiblePages = computed(() => {
 
 const goToPage = (page: number) => {
   emits('goToPage', page)
-  nextTick(() => {
+  setTimeout(() => {
     const modalContent = paginationRef.value?.closest('[data-modal-content]')
 
     if (modalContent) {
@@ -276,7 +276,7 @@ const goToPage = (page: number) => {
     } else {
       window.scrollTo({ top: 250, behavior: 'smooth' })
     }
-  })
+  }, 50)
 }
 
 const changePageSize = () => {

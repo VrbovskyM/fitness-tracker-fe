@@ -12,7 +12,7 @@ export const useWorkoutStateStore = defineStore(
     type ExerciseId = number
     type TrackId = number
 
-    const expiryDurationMs = import.meta.env.DEV ? 2000 : 2 * 60 * 60 * 1000
+    const expiryDurationMs = import.meta.env.DEV ? 100000 : 2 * 60 * 60 * 1000
     const defaultVisibility = true
     const defaultScrollPosition = 0
 
@@ -31,6 +31,22 @@ export const useWorkoutStateStore = defineStore(
       >
     >({})
 
+    const ensureDayState = (exerciseDayId: ExerciseDayId) => {
+      if (!state[exerciseDayId] || state[exerciseDayId].expiresAt < new Date()) {
+        state[exerciseDayId] = {
+          exerciseVisibility: {},
+          trackVisibility: {},
+          scrollPosition: 0,
+          expiresAt: new Date(Date.now() + expiryDurationMs),
+        }
+      }
+    }
+
+    const extendExpiry = (exerciseDayId: ExerciseDayId) => {
+      ensureDayState(exerciseDayId)
+      state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs)
+    }
+
     // actions
     const toggleFullVisibility = async (exerciseDayId: ExerciseDayId) => {
       await initializeStateForDay(exerciseDayId)
@@ -44,50 +60,41 @@ export const useWorkoutStateStore = defineStore(
       })
     }
 
-    const toggleExerciseVisibility = (exerciseDayId: ExerciseDayId, exerciseId: ExerciseId) => {
-      if (!state[exerciseDayId]) {
-        state[exerciseDayId] = {
-          exerciseVisibility: {},
-          trackVisibility: {},
-          scrollPosition: 0,
-          expiresAt: new Date(Date.now() + expiryDurationMs),
-        }
+    const toggleExerciseVisibility = (
+      exerciseDayId: ExerciseDayId,
+      exerciseId: ExerciseId,
+      visibility: boolean | null = null,
+    ) => {
+      // Get current visibility before ensuring state (to avoid expiry reset)
+      const currentVisibility =
+        state[exerciseDayId]?.exerciseVisibility[exerciseId] ?? defaultVisibility
+
+      ensureDayState(exerciseDayId)
+      if (visibility === null) {
+        state[exerciseDayId].exerciseVisibility[exerciseId] = !currentVisibility
+      } else {
+        state[exerciseDayId].exerciseVisibility[exerciseId] = visibility
       }
-      state[exerciseDayId].exerciseVisibility[exerciseId] = !getExerciseVisibility(
-        exerciseDayId,
-        exerciseId,
-      )
-      state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs) // extend expiry
+      extendExpiry(exerciseDayId)
     }
 
     const toggleTrackVisibility = (exerciseDayId: ExerciseDayId, trackId: TrackId) => {
-      if (!state[exerciseDayId]) {
-        state[exerciseDayId] = {
-          exerciseVisibility: {},
-          trackVisibility: {},
-          scrollPosition: 0,
-          expiresAt: new Date(Date.now() + expiryDurationMs),
-        }
-      }
+      // Get current visibility before ensuring state (to avoid expiry reset)
+      const currentVisibility = state[exerciseDayId]?.trackVisibility[trackId] ?? defaultVisibility
+
+      ensureDayState(exerciseDayId)
       if (!state[exerciseDayId].trackVisibility[trackId]) {
         initializeTrackState(exerciseDayId, trackId)
       }
 
-      state[exerciseDayId].trackVisibility[trackId] = !getTrackVisibility(exerciseDayId, trackId)
-      state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs) // extend expiry
+      state[exerciseDayId].trackVisibility[trackId] = !currentVisibility
+      extendExpiry(exerciseDayId)
     }
 
     const setScrollPosition = (exerciseDayId: ExerciseDayId, position: number) => {
-      if (!state[exerciseDayId]) {
-        state[exerciseDayId] = {
-          exerciseVisibility: {},
-          trackVisibility: {},
-          scrollPosition: 0,
-          expiresAt: new Date(Date.now() + expiryDurationMs),
-        }
-      }
+      ensureDayState(exerciseDayId)
       state[exerciseDayId].scrollPosition = position
-      state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs) // extend expiry
+      extendExpiry(exerciseDayId)
     }
 
     const getExerciseVisibility = (
@@ -143,14 +150,14 @@ export const useWorkoutStateStore = defineStore(
     const initializeExerciseState = (exerciseDayId: ExerciseDayId, exerciseId: ExerciseId) => {
       if (!(exerciseId in state[exerciseDayId].exerciseVisibility)) {
         state[exerciseDayId].exerciseVisibility[exerciseId] = defaultVisibility
-        state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs)
+        extendExpiry(exerciseDayId)
       }
     }
 
     const initializeTrackState = (exerciseDayId: ExerciseDayId, trackId: TrackId) => {
       if (!(trackId in state[exerciseDayId].trackVisibility)) {
         state[exerciseDayId].trackVisibility[trackId] = defaultVisibility
-        state[exerciseDayId].expiresAt = new Date(Date.now() + expiryDurationMs)
+        extendExpiry(exerciseDayId)
       }
     }
 
