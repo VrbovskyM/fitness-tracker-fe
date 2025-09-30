@@ -52,10 +52,7 @@
               <td class="px-3 py-3">
                 <div class="text-white font-medium">
                   {{ data.weight }}kg
-                  <span
-                  v-if="isLatest(data)"
-                  class="ml-1 text-xs text-blue-400"
-                  >(Latest)</span>
+                  <span v-if="isLatest(data)" class="ml-1 text-xs text-blue-400">(Latest)</span>
                 </div>
               </td>
 
@@ -232,34 +229,34 @@
         <!-- Action Buttons -->
         <div class="flex space-x-3 pt-4">
           <button
-          type="button"
-          @click="modalStore.close(`edit-data-${data.id}`)"
-          :disabled="isSaving"
-          class="flex-1 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-800 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+            type="button"
+            @click="modalStore.close(`edit-data-${data.id}`)"
+            :disabled="isSaving"
+            class="flex-1 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-800 text-white py-2 px-4 rounded-lg font-medium transition-colors"
           >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          :disabled="isSaving"
-          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"
-        >
-          <svg
-            v-if="isSaving"
-            class="w-4 h-4 mr-2 animate-spin"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+            Cancel
+          </button>
+          <button
+            type="submit"
+            :disabled="isSaving"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"
           >
-            <circle cx="12" cy="12" r="10" stroke-width="4" class="opacity-25" />
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
-          {{ isSaving ? 'Saving...' : 'Save Changes' }}
-        </button>
+            <svg
+              v-if="isSaving"
+              class="w-4 h-4 mr-2 animate-spin"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="10" stroke-width="4" class="opacity-25" />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              />
+            </svg>
+            {{ isSaving ? 'Saving...' : 'Save Changes' }}
+          </button>
         </div>
       </form>
     </Modal>
@@ -318,6 +315,7 @@ const chartReady = ref(false)
 
 // Editing state
 const isSaving = ref(false)
+const dataModified = ref(false) // Track if data has been modified
 const editForms = ref<
   Record<
     number,
@@ -425,10 +423,9 @@ const saveEdit = async (data: ProgressData) => {
       // Clear form and close modal
       delete editForms.value[data.id]
       modalStore.close(`edit-data-${data.id}`)
-      updatedData = history.value.reduce((prev, curr) =>
-        new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev
-      )
-      emit('data-updated', updatedData)
+
+      // Mark data as modified instead of emitting immediately
+      dataModified.value = true
     },
     {
       successMessage: 'Progress data updated successfully',
@@ -438,8 +435,10 @@ const saveEdit = async (data: ProgressData) => {
 
 // Delete progress data
 const deleteProgressData = async (id: number) => {
-  if(history.value.length === 1){
-    alert('You cannot delete the only progress data entry. Please add another entry before deleting this one.')
+  if (history.value.length === 1) {
+    alert(
+      'You cannot delete the only progress data entry. Please add another entry before deleting this one.',
+    )
     return
   }
   if (
@@ -453,11 +452,8 @@ const deleteProgressData = async (id: number) => {
       // Remove from local data
       history.value = history.value.filter((item) => item.id !== id)
 
-      // Get the latest data based on createdAt
-      const updatedData = history.value.reduce((prev, curr) =>
-        new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev
-      )
-      emit('data-updated', updatedData)
+      // Mark data as modified instead of emitting immediately
+      dataModified.value = true
     },
     {
       successMessage: 'Progress data deleted successfully',
@@ -470,7 +466,7 @@ const isLatest = (data: ProgressData) => {
   if (!history.value.length) return false
   // Find the latest by createdAt date
   const latest = history.value.reduce((prev, curr) =>
-    new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev
+    new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev,
   )
   return data.id === latest.id
 }
@@ -620,11 +616,22 @@ const chartOptions = computed(() => ({
 
 watch(
   () => modalStore.isOpen(`progress-data-history-${props.trackId}`),
-  async (isOpen) => {
-    if (isOpen) {
+  async (isOpen, wasOpen) => {
+    if (isOpen && !wasOpen) {
+      // Modal is opening - fetch data and reset modification flag
+      dataModified.value = false
       await getProgressTrackWithData(props.trackId, (track: ProgressTrack | null) => {
         history.value = track?.progressData || []
       })
+    } else if (!isOpen && wasOpen && dataModified.value) {
+      // Modal is closing and data was modified - emit the latest data
+      if (history.value.length > 0) {
+        const updatedData = history.value.reduce((prev, curr) =>
+          new Date(curr.createdAt) > new Date(prev.createdAt) ? curr : prev,
+        )
+        emit('data-updated', updatedData)
+      }
+      dataModified.value = false
     }
   },
 )

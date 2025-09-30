@@ -50,10 +50,11 @@
         <div class="space-y-2">
           <ProgressTrack
             v-for="track in exercise.progressTracks"
-            :key="`${track.id}-${track.progressData?.[0]?.createdAt}`"
+            :key="`${track.id}-track`"
             :track="track"
             :track-visibility="workoutStateStore.getTrackVisibility(activeDayId!, track.id)"
             @toggle-track="handleToggleTrackVisibility(track.id)"
+            @data-updated="handleDataUpdated"
           />
         </div>
       </div>
@@ -81,6 +82,8 @@ import ExerciseHeader from './ExerciseHeader.vue'
 import ExerciseCardActions from './ExerciseCardActions.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
+import type { ProgressData } from '@/models/ProgressTrackModel.ts'
+
 defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{
@@ -103,9 +106,39 @@ const popupStore = usePopupStore()
 const workoutStateStore = useWorkoutStateStore()
 const { activeDayId } = useDaySelection()
 const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
+const hasAutoHidden = ref(false) // Flag to prevent double execution
 
 function handleToggleTrackVisibility(trackId: number) {
   if (!activeDayId) return
   workoutStateStore.toggleTrackVisibility(activeDayId.value!, trackId)
 }
+
+function handleDataUpdated(data: ProgressData) {
+  const track = props.exercise.progressTracks?.find((t) => t.id === data.progressTrackId)
+  if (track && track.progressData && track.progressData[0]) {
+    track.progressData[0] = data
+  }
+
+  handleAllSetsUpdated()
+}
+
+function handleAllSetsUpdated() {
+  const notUpdatedSets = props.exercise.progressTracks?.some((track) => {
+    const createdAt = track.progressData?.[0]?.createdAt
+    if (!createdAt) return true // Consider as not updated if no date
+
+    const today = new Date().toDateString()
+    const dataDate = new Date(createdAt).toDateString()
+    return dataDate !== today
+  })
+
+  if (!notUpdatedSets && !hasAutoHidden.value) {
+    hasAutoHidden.value = true // Prevent subsequent calls
+    workoutStateStore.toggleExerciseVisibility(activeDayId.value!, props.exercise.id, false)
+    //emit('toggle-exercise')
+  }
+}
+onMounted(() => {
+  handleAllSetsUpdated()
+})
 </script>

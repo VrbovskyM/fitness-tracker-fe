@@ -19,7 +19,7 @@
           <!-- Editable set name -->
           <input
             v-if="editSet"
-            v-model="localSetName"
+            v-model="localData.setName"
             class="flex-1 w-15 bg-gray-900/50 text-white text-sm font-medium px-2 py-1 rounded-lg border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
             :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
             placeholder="Set name"
@@ -53,8 +53,8 @@
           <div class="relative w-22">
             <input
               type="number"
-              v-model="localWeight"
-              inputmode="numeric"
+              v-model="localData.progressData.weight"
+              inputmode="decimal"
               class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
               :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
               placeholder="0"
@@ -92,7 +92,7 @@
           <div class="relative w-16">
             <input
               type="number"
-              v-model="localReps"
+              v-model="localData.progressData.reps"
               inputmode="numeric"
               class="w-full bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
               :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
@@ -153,7 +153,7 @@
         <div class="relative flex-1">
           <input
             type="text"
-            v-model="localNote"
+            v-model="localData.progressData.note"
             class="flex-1 flex w-full bg-gray-900/30 text-white text-sm pl-2 pr-6 py-1 rounded-md border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
             :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
             placeholder="Add note..."
@@ -206,7 +206,7 @@
 
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false })
-import { ref, watch } from 'vue'
+import { reactive, computed, watch, ref, nextTick } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
 import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
@@ -222,36 +222,40 @@ const props = defineProps<{
 }>()
 
 const emits = defineEmits<{
-  update: [progressData: ProgressData]
-  'update-progress-track': [track: ProgressTrack]
+  'data-updated': [data: ProgressData]
   'pop-progress-track': [id: number]
   'toggle-track': []
 }>()
 
-// Local reactive state for form inputs
-// Get the latest progress data or default values
-const localSetName = ref(props.track.name || '')
-const localWeight = ref(0)
-const localReps = ref(0)
-const localNote = ref('')
-const latestProgress = ref<ProgressData | null>(
-  props.track.progressData && props.track.progressData.length > 0
-    ? props.track.progressData[0]
-    : null,
-)
+// Local reactive state for form inputs - single object with nested data
+const localData = reactive({
+  setName: props.track.name || '',
+  progressData: {
+    weight: props.track.progressData?.[0]?.weight || 0,
+    reps: props.track.progressData?.[0]?.reps || 0,
+    note: props.track.progressData?.[0]?.note || '',
+    createdAt: props.track.progressData?.[0]?.createdAt || new Date(),
+    updatedAt: props.track.progressData?.[0]?.updatedAt || new Date(),
+  },
+})
+
 const isTrackUpdated = computed(() => {
-  if (!latestProgress.value?.createdAt) return false
+  if (!localData.progressData.createdAt) return false
 
   const today = new Date().toDateString()
-  const progressDate = new Date(latestProgress.value.createdAt).toDateString()
+  const progressDate = new Date(localData.progressData.createdAt).toDateString()
 
   return progressDate === today
 })
+
 // Function to update local values from props
 const updateLocalValues = () => {
-  localWeight.value = props.track.progressData?.[0]?.weight || 0
-  localReps.value = props.track.progressData?.[0]?.reps || 0
-  localNote.value = props.track.progressData?.[0]?.note || ''
+  localData.setName = props.track.name || ''
+  localData.progressData.weight = props.track.progressData?.[0]?.weight || 0
+  localData.progressData.reps = props.track.progressData?.[0]?.reps || 0
+  localData.progressData.note = props.track.progressData?.[0]?.note || ''
+  localData.progressData.createdAt = props.track.progressData?.[0]?.createdAt || new Date()
+  localData.progressData.updatedAt = props.track.progressData?.[0]?.updatedAt || new Date()
 }
 
 // Initialize local values
@@ -266,15 +270,6 @@ watch(
   { deep: true },
 )
 
-watch([localSetName, localWeight, localReps, localNote], ([name, weight, reps, note]) => {
-  props.track.name = name
-  if (props.track.progressData && props.track.progressData[0]) {
-    props.track.progressData[0].weight = weight
-    props.track.progressData[0].reps = reps
-    props.track.progressData[0].note = note
-  }
-})
-
 function handleAction() {
   if (props.editSet) {
     emits('pop-progress-track', props.track.id)
@@ -287,9 +282,9 @@ const handleUpdate = async (): Promise<void> => {
   const progressData: ProgressData = {
     id: -1,
     progressTrackId: props.track.id,
-    weight: localWeight.value,
-    reps: localReps.value,
-    note: localNote.value,
+    weight: localData.progressData.weight,
+    reps: localData.progressData.reps,
+    note: localData.progressData.note,
     createdAt: new Date(),
     updatedAt: new Date(),
     formatDate: (date: Date) => date.toLocaleDateString(),
@@ -298,8 +293,12 @@ const handleUpdate = async (): Promise<void> => {
   await addProgressData(
     progressData,
     (data) => {
-      emits('update', data)
-      latestProgress.value = data
+      localData.progressData.weight = data.weight
+      localData.progressData.reps = data.reps
+      localData.progressData.note = data.note ?? ''
+      localData.progressData.createdAt = data.createdAt
+      localData.progressData.updatedAt = data.updatedAt
+      emits('data-updated', data)
     },
     {
       successMessage: 'Progress updated successfully!',
@@ -309,12 +308,12 @@ const handleUpdate = async (): Promise<void> => {
 }
 
 function handleDataUpdated(updatedData: ProgressData) {
-  // Update local values with the latest data
-  latestProgress.value = updatedData
-  console.log('asda')
-  localWeight.value = updatedData.weight
-  localReps.value = updatedData.reps
-  localNote.value = updatedData.note ?? ''
+  localData.progressData.weight = updatedData.weight
+  localData.progressData.reps = updatedData.reps
+  localData.progressData.note = updatedData.note ?? ''
+  localData.progressData.createdAt = updatedData.createdAt
+  localData.progressData.updatedAt = updatedData.updatedAt
+  emits('data-updated', updatedData)
 }
 </script>
 <style scoped>
