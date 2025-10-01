@@ -154,6 +154,7 @@
                   <ProgressTrack
                     :track="element"
                     @pop-progress-track="removeTrack(index)"
+                    @track-changed="updateTrack(index, $event)"
                     :editSet="true"
                   />
                 </div>
@@ -309,6 +310,23 @@ const updateTrackOrder = () => {
     currentExercise.value.progressTracks.forEach((track, index) => {
       track.order = index + 1
     })
+  }
+}
+
+const updateTrack = (
+  index: number,
+  localData: { setName: string; progressData: { weight: number; reps: number; note: string } },
+) => {
+  if (currentExercise.value.progressTracks && currentExercise.value.progressTracks[index]) {
+    const track = currentExercise.value.progressTracks[index]
+    // Update track name
+    track.name = localData.setName
+    // Update progress data
+    if (track.progressData && track.progressData[0]) {
+      track.progressData[0].weight = localData.progressData.weight
+      track.progressData[0].reps = localData.progressData.reps
+      track.progressData[0].note = localData.progressData.note
+    }
   }
 }
 

@@ -12,7 +12,7 @@ export const useWorkoutStateStore = defineStore(
     type ExerciseId = number
     type TrackId = number
 
-    const expiryDurationMs = import.meta.env.DEV ? 100000 : 2 * 60 * 60 * 1000
+    const expiryDurationMs = import.meta.env.DEV ? 3000 : 2 * 60 * 60 * 1000
     const defaultVisibility = true
     const defaultScrollPosition = 0
 

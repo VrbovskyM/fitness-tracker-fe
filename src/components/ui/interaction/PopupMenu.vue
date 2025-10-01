@@ -1,18 +1,20 @@
 <template>
   <Teleport to="body">
-    <div
-      v-if="popupStore.isOpen(popupId)"
-      class="fixed inset-0 z-50"
-      @click="popupStore.close(popupId)"
-    >
+    <Transition name="modal-fade">
       <div
-        class="absolute bg-gray-800 border border-gray-700 rounded-md shadow-xl py-1 min-w-48"
-        :style="menuPosition"
-        @click.stop
+        v-if="popupStore.isOpen(popupId)"
+        class="fixed inset-0 z-50"
+        @click="popupStore.close(popupId)"
       >
-        <slot />
+        <div
+          class="absolute bg-gray-800 border border-gray-700 rounded-md shadow-xl py-1 min-w-48"
+          :style="menuPosition"
+          @click.stop
+        >
+          <slot />
+        </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>
 
@@ -126,3 +128,34 @@ const menuPosition = computed(() => {
   }
 })
 </script>
+
+<style scoped>
+/* Modal fade transition */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-fade-enter-active .absolute {
+  transition: all 0.2s ease;
+}
+
+.modal-fade-leave-active .absolute {
+  transition: all 0.2s ease;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-from .absolute {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.modal-fade-leave-to .absolute {
+  opacity: 0;
+  transform: scale(0.9);
+}
+</style>

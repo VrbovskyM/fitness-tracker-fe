@@ -206,7 +206,6 @@
 
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false })
-import { reactive, computed, watch, ref, nextTick } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
 import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
@@ -225,6 +224,7 @@ const emits = defineEmits<{
   'data-updated': [data: ProgressData]
   'pop-progress-track': [id: number]
   'toggle-track': []
+  'track-changed': [localData: typeof localData]
 }>()
 
 // Local reactive state for form inputs - single object with nested data
@@ -268,6 +268,17 @@ watch(
     updateLocalValues()
   },
   { deep: true },
+)
+
+// Simple watch: if editSet, emit the updated track when localData changes
+watch(
+  () => localData,
+  () => {
+    if (props.editSet) {
+      emits('track-changed', localData)
+    }
+  },
+  { deep: true }
 )
 
 function handleAction() {
