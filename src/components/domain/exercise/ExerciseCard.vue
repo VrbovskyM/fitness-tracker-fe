@@ -96,7 +96,7 @@ const emit = defineEmits<{
   edit: []
   remove: []
   'change-color': [exercise: Exercise]
-  'toggle-exercise': []
+  'toggle-exercise': [visibility?: boolean]
   'toggle-track': []
   'toggle-reorder': []
 }>()
@@ -106,7 +106,6 @@ const popupStore = usePopupStore()
 const workoutStateStore = useWorkoutStateStore()
 const { activeDayId } = useDaySelection()
 const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
-const hasAutoHidden = ref(false) // Flag to prevent double execution
 
 function handleToggleTrackVisibility(trackId: number) {
   if (!activeDayId) return
@@ -132,10 +131,9 @@ function handleAllSetsUpdated() {
     return dataDate !== today
   })
 
-  if (!notUpdatedSets && !hasAutoHidden.value) {
-    hasAutoHidden.value = true // Prevent subsequent calls
-    workoutStateStore.toggleExerciseVisibility(activeDayId.value!, props.exercise.id, false)
-    //emit('toggle-exercise')
+  if (!notUpdatedSets) {
+    console.log('All sets updated for today, collapsing exercise')
+    emit('toggle-exercise', false)
   }
 }
 onMounted(() => {

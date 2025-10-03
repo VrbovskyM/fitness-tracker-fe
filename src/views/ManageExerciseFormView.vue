@@ -106,6 +106,44 @@
           />
         </div>
 
+        <!-- Copy Mode Toggle (only shown when selecting existing exercise) -->
+        <div v-if="showCopyModeToggle">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
+              <span class="text-xs font-medium text-gray-300">Copy Mode</span>
+            </div>
+            <button
+              @click="isDeepCopy = !isDeepCopy"
+              class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+              :class="isDeepCopy ? 'bg-purple-500' : 'bg-gray-600'"
+            >
+              <span
+                class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                :class="isDeepCopy ? 'translate-x-5' : 'translate-x-1'"
+              ></span>
+            </button>
+          </div>
+
+          <!-- Copy Mode Description -->
+          <div class="bg-gray-800/30 px-2.5 py-2 rounded-md">
+            <div v-if="isDeepCopy" class="text-xs text-gray-300">
+              <div class="font-medium text-green-400 mb-1">✓ Create independent copy</div>
+              <div class="text-gray-400">
+                Changes to this exercise won't affect the original. Your progress history will be
+                copied over.
+              </div>
+            </div>
+            <div v-else class="text-xs text-gray-300">
+              <div class="font-medium text-blue-400 mb-1">🔗 Keep linked to original</div>
+              <div class="text-gray-400">
+                This exercise will update automatically if the original exercise changes. Shared
+                progress tracking.
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Notes -->
         <div class="">
           <div class="flex items-center gap-1.5 mb-2">
@@ -222,6 +260,9 @@ const assignToggle = ref(true)
 const customName = ref('')
 const exerciseHeaderRef = ref<{ focus: () => void } | null>(null)
 
+const isDeepCopy = ref(true)
+const showCopyModeToggle = ref(false)
+
 const handleSave = async (): Promise<void> => {
   if (!currentExercise.value?.exerciseTemplate) {
     flashStore.error('Please select an exercise first.')
@@ -332,15 +373,30 @@ const updateTrack = (
 
 const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
   console.log('Selected exercise:', exercise)
+
+  // Reset copy mode toggle visibility
+  showCopyModeToggle.value = false
+
   if ('exerciseTemplate' in exercise) {
+    // This is an existing Exercise (not just a template)
+    showCopyModeToggle.value = true // Show the copy mode toggle
+
     const originExerciseId = exercise.id
     currentExercise.value = exercise
-    deepCopyProgressTracks(currentExercise.value as Exercise, originExerciseId)
+
+    // For now, always do deep copy (dummy logic - actual implementation will use isDeepCopy.value)
+    if (isDeepCopy.value) {
+      deepCopyProgressTracks(currentExercise.value as Exercise, originExerciseId)
+    } else {
+      // TODO: Implement shallow copy logic
+      console.log('Shallow copy selected - this will be implemented later')
+    }
+
     if (props.id) {
       currentExercise.value.id = props.id
-      //shallowCopyProgressTracks() TODO as a feature in future
     }
   } else {
+    // This is an ExerciseTemplate (not an existing exercise)
     currentExercise.value.exerciseTemplateId = exercise.id
     currentExercise.value.exerciseTemplate = exercise as ExerciseTemplate
   }

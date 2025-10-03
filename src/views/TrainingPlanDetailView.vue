@@ -26,7 +26,7 @@
             <div class="relative">
               <ExerciseCard
                 :exercise="element"
-                :key="`${element.id}-${element.progressTracks?.[0]?.progressData?.[0]?.createdAt}`"
+                :key="`exercise-card-${element.id}`"
                 :show-progress="getShowProgress()"
                 :exercise-visibility="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
@@ -39,8 +39,8 @@
                   })
                 "
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
-                @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
+                @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id, $event)"
                 @toggle-reorder="isReorderMode = !isReorderMode"
               />
             </div>
@@ -150,9 +150,9 @@ const restoreScrollPosition = async () => {
   })
 }
 
-const handleToggleExerciseVisibility = (exerciseId: number) => {
+const handleToggleExerciseVisibility = (exerciseId: number, visibility?: boolean) => {
   if (!activeDayId.value) return
-  workoutStateStore.toggleExerciseVisibility(activeDayId.value, exerciseId)
+  workoutStateStore.toggleExerciseVisibility(activeDayId.value, exerciseId, visibility)
 }
 
 const getExerciseVisibility = (exerciseId: number): boolean => {
