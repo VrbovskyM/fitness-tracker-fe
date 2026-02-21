@@ -22,10 +22,15 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
-
 import type { Component } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   title?: string
   description?: string
@@ -34,12 +39,18 @@ interface Props {
   icon?: string | Component
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   variant: 'default',
   icon: undefined,
 })
 
+// ======================
+// COMPUTED
+// ======================
 const containerClasses = computed(() => {
   const baseClasses = 'flex flex-col items-center justify-center text-center'
 
@@ -56,5 +67,4 @@ const containerClasses = computed(() => {
 
   return [baseClasses, sizeClasses[props.size], variantClasses[props.variant]].join(' ')
 })
-
 </script>

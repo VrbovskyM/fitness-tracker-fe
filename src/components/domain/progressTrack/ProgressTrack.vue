@@ -205,21 +205,37 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ inheritAttrs: false })
+// ======================
+// IMPORTS
+// ======================
+import { ref, reactive, computed, watch } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
-import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 
-const { addProgressData } = useProgressTrack()
-const modalStore = useModalStore()
+// ======================
+// COMPONENT OPTIONS
+// ======================
+defineOptions({ inheritAttrs: false })
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   track: ProgressTrack
   editSet?: boolean
   trackVisibility?: boolean
-}>()
+}
 
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emits = defineEmits<{
   'data-updated': [data: ProgressData]
   'pop-progress-track': [id: number]
@@ -227,7 +243,15 @@ const emits = defineEmits<{
   'track-changed': [localData: typeof localData]
 }>()
 
-// Local reactive state for form inputs - single object with nested data
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const modalStore = useModalStore()
+const { addProgressData } = useProgressTrack()
+
+// ======================
+// REACTIVE STATE
+// ======================
 const localData = reactive({
   setName: props.track.name || '',
   progressData: {
@@ -239,6 +263,9 @@ const localData = reactive({
   },
 })
 
+// ======================
+// COMPUTED
+// ======================
 const isTrackUpdated = computed(() => {
   if (!localData.progressData.createdAt) return false
 
@@ -248,7 +275,9 @@ const isTrackUpdated = computed(() => {
   return progressDate === today
 })
 
-// Function to update local values from props
+// ======================
+// METHODS
+// ======================
 const updateLocalValues = () => {
   localData.setName = props.track.name || ''
   localData.progressData.weight = props.track.progressData?.[0]?.weight || 0
@@ -258,28 +287,7 @@ const updateLocalValues = () => {
   localData.progressData.updatedAt = props.track.progressData?.[0]?.updatedAt || new Date()
 }
 
-// Initialize local values
 updateLocalValues()
-
-// Watch for changes in the track prop and update local values
-watch(
-  () => props.track.progressData?.[0],
-  () => {
-    updateLocalValues()
-  },
-  { deep: true },
-)
-
-// Simple watch: if editSet, emit the updated track when localData changes
-watch(
-  () => localData,
-  () => {
-    if (props.editSet) {
-      emits('track-changed', localData)
-    }
-  },
-  { deep: true }
-)
 
 function handleAction() {
   if (props.editSet) {
@@ -326,6 +334,27 @@ function handleDataUpdated(updatedData: ProgressData) {
   localData.progressData.updatedAt = updatedData.updatedAt
   emits('data-updated', updatedData)
 }
+
+// ======================
+// WATCHERS
+// ======================
+watch(
+  () => props.track.progressData?.[0],
+  () => {
+    updateLocalValues()
+  },
+  { deep: true },
+)
+
+watch(
+  () => localData,
+  () => {
+    if (props.editSet) {
+      emits('track-changed', localData)
+    }
+  },
+  { deep: true },
+)
 </script>
 <style scoped>
 /* Hide number input spinners/arrows for Chrome, Safari, Edge, Opera */

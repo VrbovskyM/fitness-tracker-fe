@@ -45,31 +45,45 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import Modal from '@/components/ui/interaction/Modal.vue'
-import { useModalStore } from '@/stores/modalStore.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
+import { useModalStore } from '@/stores/modalStore.ts'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import { useExerciseDay } from '@/composables/domain/useExerciseDay'
+import Modal from '@/components/ui/interaction/Modal.vue'
 
-// ===== COMPOSABLES & SERVICES =====
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const route = useRoute()
 const modalStore = useModalStore()
 const { selectDay } = useDaySelection()
 const { createExerciseDay } = useExerciseDay()
 
-// ===== PROPS & EMITS =====
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   exerciseDays: ExerciseDay[]
 }
 
+// ======================
+// PROPS
+// ======================
 const props = defineProps<Props>()
 
-// ===== REACTIVE STATE =====
+// ======================
+// REACTIVE STATE
+// ======================
 const dayName = ref('')
 
-// ===== FORM METHODS =====
+// ======================
+// METHODS
+// ======================
 const createDay = async () => {
   if (!dayName.value.trim()) return
 
@@ -81,7 +95,7 @@ const createDay = async () => {
     },
     (createdDay) => {
       dayName.value = ''
-      selectDay(createdDay.id) // Select the newly created day
+      selectDay(createdDay.id)
       props.exerciseDays.push(createdDay)
       modalStore.close('create-day')
     },

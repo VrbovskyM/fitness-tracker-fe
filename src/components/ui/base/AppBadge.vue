@@ -5,8 +5,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   variant?: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info'
   size?: 'sm' | 'md' | 'lg'
@@ -14,6 +20,9 @@ interface Props {
   pill?: boolean
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   variant: 'default',
   size: 'md',
@@ -21,6 +30,9 @@ const props = withDefaults(defineProps<Props>(), {
   pill: false,
 })
 
+// ======================
+// COMPUTED
+// ======================
 const badgeClasses = computed(() => {
   const baseClasses = 'inline-flex items-center font-medium transition-colors'
 

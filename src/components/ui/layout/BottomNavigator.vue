@@ -63,17 +63,24 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { useRoute } from 'vue-router'
 import { DumbbellIcon, DiscoverIcon } from '@/components/icons'
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const route = useRoute()
 
+// ======================
+// METHODS
+// ======================
 const isActiveRoute = (paths: string | string[]): boolean => {
   const current = route.path
   const match = (p: string) => {
-    // Support dynamic segments like /training-plan/:id
     if (p.includes(':')) {
-      // Convert /training-plan/:id to regex
       const regex = new RegExp('^' + p.replace(/:[^/]+/g, '[^/]+') + '$')
       return regex.test(current)
     }

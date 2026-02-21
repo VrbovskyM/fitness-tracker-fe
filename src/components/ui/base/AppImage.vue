@@ -26,8 +26,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, computed, watch } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   src?: string
   alt?: string
@@ -38,6 +44,9 @@ interface Props {
   loading?: 'lazy' | 'eager'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   alt: '',
   size: 'md',
@@ -46,25 +55,14 @@ const props = withDefaults(defineProps<Props>(), {
   loading: 'lazy',
 })
 
+// ======================
+// REACTIVE STATE
+// ======================
 const hasError = ref(false)
 
-const handleError = () => {
-  if (props.fallbackSrc && !hasError.value) {
-    hasError.value = true
-    // Try fallback src
-    return
-  }
-  hasError.value = true
-}
-
-// Reset error state when src changes
-watch(
-  () => props.src,
-  () => {
-    hasError.value = false
-  },
-)
-
+// ======================
+// COMPUTED
+// ======================
 const containerClasses = computed(() => {
   const baseClasses = 'relative flex items-center justify-center overflow-hidden bg-gray-700'
 
@@ -96,4 +94,25 @@ const imageClasses = computed(() => {
 const fallbackClasses = computed(() => {
   return 'w-full h-full flex items-center justify-center text-gray-400'
 })
+
+// ======================
+// METHODS
+// ======================
+const handleError = () => {
+  if (props.fallbackSrc && !hasError.value) {
+    hasError.value = true
+    return
+  }
+  hasError.value = true
+}
+
+// ======================
+// WATCHERS
+// ======================
+watch(
+  () => props.src,
+  () => {
+    hasError.value = false
+  },
+)
 </script>

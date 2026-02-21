@@ -57,20 +57,43 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import type { Exercise } from '@/models/ExerciseModel'
 import { useModalStore } from '@/stores/modalStore'
 import { useExercise } from '@/composables/domain/useExercise'
+import Modal from '@/components/ui/interaction/Modal.vue'
+import TrashIcon from '@/components/icons/TrashIcon.vue'
 
-const modalStore = useModalStore()
-const { deleteExercise } = useExercise()
-
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   exercise: Exercise | null
-}>()
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'pop-exercise': [exerciseId: number]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const modalStore = useModalStore()
+const { deleteExercise } = useExercise()
+
+// ======================
+// METHODS
+// ======================
 async function handleDeleteExercise(): Promise<void> {
   if (!props.exercise) return
 

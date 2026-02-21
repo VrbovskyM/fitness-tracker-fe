@@ -264,11 +264,69 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, computed, watch } from 'vue'
 import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import Modal from '@/components/ui/interaction/Modal.vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
+  trackId: number
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
+const emit = defineEmits<{
+  (e: 'data-updated', updatedData: ProgressData): void
+}>()
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const modalStore = useModalStore()
+const {
+  updateProgressData: updateProgressDataComposable,
+  deleteProgressData: deleteProgressDataComposable,
+  getProgressTrackWithData,
+  isLoading,
+} = useProgressTrack()
+
+// ======================
+// REACTIVE STATE
+// ======================
+const history = ref<ProgressData[]>([])
+const activeTab = ref<'table' | 'graph'>('table')
+const graphMetric = ref<'weight' | 'volume'>('weight')
+const chartReady = ref(false)
+const isSaving = ref(false)
+const dataModified = ref(false)
+const editForms = ref<
+  Record<
+    number,
+    {
+      weight: number
+      reps: number
+      note: string
+      createdAt: string
+    }
+  >
+>({})
+
+// ======================
+// CHART INITIALIZATION
+// ======================
 let LineChart: any = null
 let ChartJS: any = null
 
@@ -279,7 +337,6 @@ const initializeChart = async () => {
     LineChart = Line
     ChartJS = chartModule.Chart
 
-    // Register Chart.js components
     ChartJS.register(
       chartModule.CategoryScale,
       chartModule.LinearScale,
@@ -292,41 +349,6 @@ const initializeChart = async () => {
     )
   }
 }
-
-const {
-  updateProgressData: updateProgressDataComposable,
-  deleteProgressData: deleteProgressDataComposable,
-  getProgressTrackWithData,
-  isLoading,
-} = useProgressTrack()
-const modalStore = useModalStore()
-
-const props = defineProps<{
-  trackId: number
-}>()
-const emit = defineEmits<{
-  (e: 'data-updated', updatedData: ProgressData): void
-}>()
-const history = ref<ProgressData[]>([])
-//const isLoading = ref(true)
-const activeTab = ref<'table' | 'graph'>('table')
-const graphMetric = ref<'weight' | 'volume'>('weight')
-const chartReady = ref(false)
-
-// Editing state
-const isSaving = ref(false)
-const dataModified = ref(false) // Track if data has been modified
-const editForms = ref<
-  Record<
-    number,
-    {
-      weight: number
-      reps: number
-      note: string
-      createdAt: string
-    }
-  >
->({})
 
 // Helper function to format dates
 const formatDate = (dateString: string) => {

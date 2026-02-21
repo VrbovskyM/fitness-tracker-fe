@@ -142,6 +142,9 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, computed } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
@@ -149,24 +152,34 @@ import TrainingPlanActions from './TrainingPlanActions.vue'
 import { useFlashStore } from '@/stores/flashStore.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
 import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
-// ===== COMPONENT OPTIONS =====
+
+// ======================
+// COMPONENT OPTIONS
+// ======================
 defineOptions({
   inheritAttrs: false,
 })
 
-// ===== TYPES & INTERFACES =====
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   isReorderMode?: boolean
   class?: string
 }
-// ===== PROPS & MODELS =====
+
+// ======================
+// PROPS & MODELS
+// ======================
 const trainingPlan = defineModel('trainingPlan', {
   type: Object as () => TrainingPlan,
   required: true,
 })
 const props = defineProps<Props>()
 
-// ===== EMITS =====
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   click: []
   edit: []
@@ -176,38 +189,36 @@ const emit = defineEmits<{
   'edit-days': [trainingPlanId: number]
 }>()
 
-// ===== COMPOSABLES & SERVICES =====
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const flashStore = useFlashStore()
 const popupStore = usePopupStore()
 const { updateTrainingPlan } = useTrainingPlan()
 
-// ===== COMPUTED =====
+// ======================
+// COMPUTED
+// ======================
 const popupId = computed(() => `training-plan-actions-${trainingPlan.value.id}`)
 
-// ===== REACTIVE STATE =====
-
-// UI State
+// ======================
+// REACTIVE STATE
+// ======================
 const isEditing = ref<boolean>(false)
-
-// Form State
 const editName = ref<string>('')
 const editNote = ref<string>('')
-
-// Template Refs
 const menuButton = ref<HTMLElement | null>(null)
 
-// ===== EDIT METHODS =====
+// ======================
+// METHODS
+// ======================
 const handleEditTrainingPlan = () => {
-  // Initialize edit state with current values
   editName.value = trainingPlan.value.name
   editNote.value = trainingPlan.value.note || ''
-
-  // Enter edit mode
   isEditing.value = true
 }
 
 const handleSave = async () => {
-  // Validate inputs
   if (!editName.value.trim()) {
     flashStore.error('Training plan name is required')
     return
@@ -230,8 +241,6 @@ const handleSave = async () => {
     },
   )
 }
-
-// ===== ACTION METHODS =====
 
 const reorderPlans = () => {
   emit('reorder-mode', true)

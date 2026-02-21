@@ -9,10 +9,16 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
-import { useTheme, type ButtonColorVariant } from '@/composables/useTheme.ts'
 import type { Component } from 'vue'
+import { useTheme, type ButtonColorVariant } from '@/composables/useTheme.ts'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   variant?: 'primary' | 'secondary'
   color?: ButtonColorVariant
@@ -22,6 +28,9 @@ interface Props {
   iconOnly?: boolean
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   variant: 'primary',
   color: 'blue',
@@ -30,20 +39,21 @@ const props = withDefaults(defineProps<Props>(), {
   iconOnly: false,
 })
 
-// Define emits
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   click: [event: Event]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const { getPrimaryButtonColors, getSecondaryButtonColors } = useTheme()
 
-// Handle click events explicitly
-const handleClick = (event: Event) => {
-  if (props.disabled) return
-  // Emit the click event to parent
-  emit('click', event)
-}
-
+// ======================
+// COMPUTED
+// ======================
 const buttonClasses = computed(() => {
   const baseClasses = 'font-medium rounded-md transition-colors flex items-center justify-center'
 
@@ -54,14 +64,13 @@ const buttonClasses = computed(() => {
     colorClasses = getSecondaryButtonColors(props.color)
   }
 
-  // Add spacing classes based on content
   let spacingClasses = ''
   if (props.iconOnly) {
-    spacingClasses = 'p-2' // Square button for icon-only
+    spacingClasses = 'p-2'
   } else if (props.icon) {
-    spacingClasses = 'px-4 py-2 gap-2' // Button with icon and text
+    spacingClasses = 'px-4 py-2 gap-2'
   } else {
-    spacingClasses = 'px-4 py-2' // Text-only button
+    spacingClasses = 'px-4 py-2'
   }
 
   return `${baseClasses} ${colorClasses} ${spacingClasses}`.trim()
@@ -76,8 +85,16 @@ const iconClasses = computed(() => {
 
 const textClasses = computed(() => {
   if (props.iconOnly) {
-    return 'sr-only' // Hide text for icon-only buttons (accessibility)
+    return 'sr-only'
   }
   return ''
 })
+
+// ======================
+// METHODS
+// ======================
+const handleClick = (event: Event) => {
+  if (props.disabled) return
+  emit('click', event)
+}
 </script>

@@ -28,14 +28,23 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   isReorderActive: boolean
 }
 
+// ======================
+// PROPS
+// ======================
 withDefaults(defineProps<Props>(), {
   isReorderActive: false,
 })
 
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'update:isReorderActive': [value: boolean]
 }>()

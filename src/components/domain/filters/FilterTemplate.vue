@@ -85,7 +85,20 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { inject } from 'vue'
+import type { Exercise } from '@/models/ExerciseModel.ts'
+
+// ======================
+// PROVIDE / INJECT
+// ======================
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   title?: string
   itemKey?: string
@@ -93,18 +106,18 @@ interface Props {
   showSearch?: boolean
   searchPlaceholder?: string
   showFilters: boolean
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   selectedItems: any[]
   searchQuery: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   filteredItems: any[]
   toggleFilters: () => void
   clearSelection: () => void
   isItemSelected: (id: number) => boolean
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   toggleItem: (item: any) => void
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   itemKey: 'id',
   displayProperty: 'name',
@@ -120,7 +133,14 @@ const props = withDefaults(defineProps<Props>(), {
   toggleItem: () => {},
 })
 
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits(['update:searchQuery'])
+
+// ======================
+// METHODS
+// ======================
 function onInput(event: Event) {
   emit('update:searchQuery', (event.target as HTMLInputElement).value)
 }

@@ -6,8 +6,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   for?: string
   required?: boolean
@@ -15,11 +21,17 @@ interface Props {
   variant?: 'default' | 'inline'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   variant: 'default',
 })
 
+// ======================
+// COMPUTED
+// ======================
 const labelClasses = computed(() => {
   const baseClasses = 'font-medium text-gray-300'
 

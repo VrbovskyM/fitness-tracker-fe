@@ -118,6 +118,9 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref } from 'vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import { TrashIcon } from '@/components/icons'
@@ -125,19 +128,40 @@ import { useModalStore } from '@/stores/modalStore'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   trainingPlanToEdit: TrainingPlan | null
-}>()
+}
 
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'pop-training-plan': [id: number]
 }>()
 
-const selectedOption = ref('')
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 const { deleteTrainingPlanFullCascade, deleteTrainingPlanTillExerciseDayCascade } =
   useTrainingPlan()
 
+// ======================
+// REACTIVE STATE
+// ======================
+const selectedOption = ref('')
+
+// ======================
+// METHODS
+// ======================
 const deleteTrainingPlan = async () => {
   if (!props.trainingPlanToEdit || props.trainingPlanToEdit.id === undefined) {
     return

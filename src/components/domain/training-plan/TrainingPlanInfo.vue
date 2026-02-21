@@ -72,8 +72,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface ExerciseDay {
   id: number
   name: string
@@ -98,12 +104,18 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   showDetailed: false,
   totalWorkouts: 0,
   size: 'md',
 })
 
+// ======================
+// COMPUTED
+// ======================
 const containerClasses = computed(() => {
   const baseClasses = 'bg-gray-900/30 rounded-lg'
   const sizeClasses = {
@@ -127,6 +139,9 @@ const totalExercises = computed(() => {
   }, 0)
 })
 
+// ======================
+// METHODS
+// ======================
 const formatDate = (date: string | Date): string => {
   const d = new Date(date)
   return d.toLocaleDateString(undefined, {

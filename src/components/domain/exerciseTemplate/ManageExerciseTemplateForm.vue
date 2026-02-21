@@ -108,12 +108,17 @@
 </template>
 
 <script setup lang="ts">
-import AppButton from '@/components/ui/base/AppButton.vue'
+// ======================
+// IMPORTS
+// ======================
 import { ref, watch, onMounted } from 'vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { Muscle } from '@/models/MuscleModel.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
+import type { Equipment } from '@/models/EquipmentModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { MuscleService } from '@/services/MuscleService.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
@@ -123,17 +128,29 @@ import AppInput from '../../ui/base/AppInput.vue'
 import FormTextArea from '@/components/ui/form/FormTextArea.vue'
 import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
 import { handleAsync } from '@/utils/handleAsync.ts'
-import type { BodyPart } from '@/models/BodyPartModel.ts'
-import type { Equipment } from '@/models/EquipmentModel.ts'
+import BodyPartFilter from '@/components/domain/filters/BodyPartFilter.vue'
+import TargetMuscleFilter from '@/components/domain/filters/TargetMuscleFilter.vue'
+import SecondaryMuscleFilter from '@/components/domain/filters/SecondaryMuscleFilter.vue'
+import EquipmentFilter from '@/components/domain/filters/EquipmentFilter.vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   exerciseTemplate?: ExerciseTemplate | null
   modalId?: string
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   exerciseTemplate: null,
 })
+
+// ======================
+// EMITS
+// ======================
 const emits = defineEmits<{
   'push-exercise-template': [ExerciseTemplate]
   'secondary-muscle-change': [Muscle[]]
@@ -142,9 +159,14 @@ const emits = defineEmits<{
   'equipment-change': [Equipment[]]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 
-// Form state
+// ======================
+// REACTIVE STATE
+// ======================
 const form = ref({
   name: '',
   instructions: '',
@@ -154,11 +176,11 @@ const form = ref({
   equipments: [] as string[],
   bodyParts: [] as string[],
 })
-
-// Available muscle groups
 const availableMuscles = ref<Muscle[]>([])
 
-// Load muscle groups on component mount
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(async () => {
   try {
     availableMuscles.value = await new MuscleService().getAll()
@@ -167,7 +189,9 @@ onMounted(async () => {
   }
 })
 
-// Initialize form with existing exerciseTemplate data
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => props.exerciseTemplate,
   (exerciseTemplate) => {
@@ -190,6 +214,9 @@ watch(
   { immediate: true },
 )
 
+// ======================
+// METHODS
+// ======================
 const handleFileChange = (event: Event) => {
   const fileInput = event.target as HTMLInputElement
   const file = fileInput.files?.[0]
@@ -263,7 +290,6 @@ const handleSave = async () => {
       },
     )
   }
-  // clear form
   form.value = {
     name: '',
     instructions: '',

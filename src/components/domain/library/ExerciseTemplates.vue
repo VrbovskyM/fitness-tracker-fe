@@ -2,7 +2,7 @@
 <template>
   <div class="space-y-2">
     <template v-if="isLoading">
-      <ExerciseTemplateSkeleton/>
+      <ExerciseTemplateSkeleton />
     </template>
     <div
       v-for="exerciseTemplate in filteredExerciseTemplates"
@@ -97,7 +97,10 @@
           <PopupItem
             label="Delete Exercise"
             variant="danger"
-            @click="exerciseTemplateToEdit = exerciseTemplate; modalStore.open(`delete-exercise-template-${exerciseTemplate.id}`)"
+            @click="
+              exerciseTemplateToEdit = exerciseTemplate
+              modalStore.open(`delete-exercise-template-${exerciseTemplate.id}`)
+            "
           >
             <template #icon>
               <DeleteIcon />
@@ -133,14 +136,26 @@
     title="No exercise templates found"
     description="Try adjusting your filters"
   />
-  <ManageExerciseTemplateForm :exerciseTemplate="exerciseTemplateToEdit" :modalId="`create-exercise-template-${exerciseTemplateToEdit?.id}`" @push-exercise-template="pushExerciseTemplate" />
+  <ManageExerciseTemplateForm
+    :exerciseTemplate="exerciseTemplateToEdit"
+    :modalId="`create-exercise-template-${exerciseTemplateToEdit?.id}`"
+    @push-exercise-template="pushExerciseTemplate"
+  />
 
   <ManageExerciseTemplateForm @push-exercise-template="pushExerciseTemplate" />
 
-  <ExerciseTemplateDelete :exerciseTemplate="exerciseTemplateToEdit" :modalId="`delete-exercise-template-${exerciseTemplateToEdit?.id}`" @pop-exercise-template="popExerciseTemplate" />
+  <ExerciseTemplateDelete
+    :exerciseTemplate="exerciseTemplateToEdit"
+    :modalId="`delete-exercise-template-${exerciseTemplateToEdit?.id}`"
+    @pop-exercise-template="popExerciseTemplate"
+  />
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, computed, watch, onMounted, inject } from 'vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
 import LightBulb from '@/components/icons/LightBulb.vue'
@@ -152,30 +167,21 @@ import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { handleAsync } from '@/utils/handleAsync.ts'
+import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
+import Pagination from '@/components/ui/interaction/Pagination.vue'
+import PopupMenu from '@/components/ui/interaction/PopupMenu.vue'
+import PopupItem from '@/components/ui/interaction/PopupItem.vue'
+import PopupDivider from '@/components/ui/interaction/PopupDivider.vue'
+import EditIcon from '@/components/icons/EditIcon.vue'
+import DeleteIcon from '@/components/icons/DeleteIcon.vue'
+import PlusIcon from '@/components/icons/PlusIcon.vue'
+import EmptyState from '@/components/ui/feedback/EmptyState.vue'
+import ManageExerciseTemplateForm from '@/components/domain/exerciseTemplate/ManageExerciseTemplateForm.vue'
+import ExerciseTemplateDelete from '@/components/domain/exerciseTemplate/ExerciseTemplateDelete.vue'
 
-const exerciseTemplatesService = new ExerciseTemplateService()
-const modalStore = useModalStore()
-const popupStore = usePopupStore()
-
-const menuButtons = ref<Record<string, HTMLElement>>({})
-const exerciseTemplateToEdit = ref<ExerciseTemplate | null>(null)
-const isLoading = ref<boolean>(true)
-const filteredExerciseTemplates = ref<ExerciseTemplate[]>([])
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
-const currentPage = ref<number>(1)
-const pagination = ref<PaginationInfo>({
-  page: 1,
-  pageSize: 10,
-  total: 0,
-  totalPages: 0,
-  hasNext: false,
-  hasPrev: false,
-})
-
-const emit = defineEmits<{
-  'exercise-selected': [exercise: ExerciseTemplate]
-}>()
-
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   activeTab: 'templates' | 'workouts'
   searchQuery?: string
@@ -186,6 +192,9 @@ interface Props {
   secondaryMuscleFilters?: Muscle[]
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   searchQuery: '',
   typeFilter: 'all',
@@ -193,6 +202,42 @@ const props = withDefaults(defineProps<Props>(), {
   bodyPartFilters: () => [],
   targetMuscleFilters: () => [],
   secondaryMuscleFilters: () => [],
+})
+
+// ======================
+// EMITS
+// ======================
+const emit = defineEmits<{
+  'exercise-selected': [exercise: ExerciseTemplate]
+}>()
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const exerciseTemplatesService = new ExerciseTemplateService()
+const modalStore = useModalStore()
+const popupStore = usePopupStore()
+
+// ======================
+// PROVIDE / INJECT
+// ======================
+const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+
+// ======================
+// REACTIVE STATE
+// ======================
+const menuButtons = ref<Record<string, HTMLElement>>({})
+const exerciseTemplateToEdit = ref<ExerciseTemplate | null>(null)
+const isLoading = ref<boolean>(true)
+const filteredExerciseTemplates = ref<ExerciseTemplate[]>([])
+const currentPage = ref<number>(1)
+const pagination = ref<PaginationInfo>({
+  page: 1,
+  pageSize: 10,
+  total: 0,
+  totalPages: 0,
+  hasNext: false,
+  hasPrev: false,
 })
 
 function handleEditExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
@@ -296,9 +341,8 @@ onMounted(() => {
 function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
   filteredExerciseTemplates.value.push(exerciseTemplate)
   emit('exercise-selected', exerciseTemplate)
-
 }
 function popExerciseTemplate(id: number) {
-  filteredExerciseTemplates.value = filteredExerciseTemplates.value.filter(et => et.id !== id)
+  filteredExerciseTemplates.value = filteredExerciseTemplates.value.filter((et) => et.id !== id)
 }
 </script>

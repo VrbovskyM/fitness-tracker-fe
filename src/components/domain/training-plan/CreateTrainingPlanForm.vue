@@ -60,32 +60,52 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, inject } from 'vue'
-import Modal from '@/components/ui/interaction/Modal.vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
+import Modal from '@/components/ui/interaction/Modal.vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface FormData {
   name: string
   note: string
 }
 
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'push-training-plan': [trainingPlan: TrainingPlan]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 const { createTrainingPlan } = useTrainingPlan()
 
-// Form state
+// ======================
+// PROVIDE / INJECT
+// ======================
+const trainingPlans = inject<TrainingPlan[]>('trainingPlans') as TrainingPlan[]
+
+// ======================
+// REACTIVE STATE
+// ======================
 const formData = ref<FormData>({
   name: '',
   note: '',
 })
 
-const trainingPlans = inject<TrainingPlan[]>('trainingPlans') as TrainingPlan[]
-
+// ======================
+// METHODS
+// ======================
 const saveTrainingPlan = async () => {
   if (!formData.value.name.trim()) return
 

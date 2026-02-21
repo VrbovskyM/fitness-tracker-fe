@@ -15,8 +15,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   id?: string
   modelValue?: string
@@ -31,21 +37,30 @@ interface Props {
   class?: string
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   variant: 'default',
-  rows: "3",
+  rows: '3',
 })
 
+// ======================
+// EMITS
+// ======================
 defineEmits<{
   'update:modelValue': [value: string]
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
 
+// ======================
+// COMPUTED
+// ======================
 const textareaClasses = computed(() => {
   const baseClasses =
-  'transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none'
+    'transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none'
 
   const sizeClasses = {
     sm: 'px-2 py-1 text-sm rounded',

@@ -206,6 +206,9 @@
   </Modal>
 </template>
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, watch } from 'vue'
 import draggable from 'vuedraggable'
 import Modal from '@/components/ui/interaction/Modal.vue'
@@ -217,29 +220,43 @@ import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import { useExerciseDay } from '@/composables/domain/useExerciseDay'
 
-// ===== COMPOSABLES & SERVICES =====
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 const { clearActiveDay } = useDaySelection()
 const { deleteExerciseDay, deleteExerciseDayWithExercises, bulkUpdateExerciseDays } =
   useExerciseDay()
 
-// ===== PROPS =====
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   trainingPlan: TrainingPlan | null
 }
 
+// ======================
+// PROPS
+// ======================
 const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'exercise-days-updated': [trainingPlanId: number, days: ExerciseDay[]]
 }>()
 
-// ===== REACTIVE STATE =====
+// ======================
+// REACTIVE STATE
+// ======================
 const localDays = ref<ExerciseDay[]>([])
-
-// ADD THESE NEW REACTIVE VARIABLES
 const pendingDelete = ref<number | null>(null)
 const deleteOptions = ref<string | null>(null)
-// ===== WATCHERS =====
+
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => props.trainingPlan?.exerciseDays ?? [],
   (newDays) => {
@@ -248,7 +265,19 @@ watch(
   { immediate: true },
 )
 
-// ===== METHODS =====
+watch(
+  () => modalStore.isOpen('edit-exercise-days'),
+  (isOpen) => {
+    if (isOpen) {
+      pendingDelete.value = null
+      deleteOptions.value = null
+    }
+  },
+)
+
+// ======================
+// METHODS
+// ======================
 const toggleDeleteConfirmation = (dayId: number) => {
   if (pendingDelete.value === dayId) {
     cancelDelete()
@@ -273,7 +302,6 @@ const confirmDelete = async (day: ExerciseDay) => {
     await deleteExerciseDayWithExercises(
       day.id,
       () => {
-        // Remove from local state
         localDays.value = localDays.value.filter((d) => d.id !== day.id)
         cancelDelete()
         clearActiveDay(day.trainingPlanId)
@@ -288,7 +316,6 @@ const confirmDelete = async (day: ExerciseDay) => {
     await deleteExerciseDay(
       day.id,
       () => {
-        // Remove from local state
         localDays.value = localDays.value.filter((d) => d.id !== day.id)
         cancelDelete()
         clearActiveDay(day.trainingPlanId)
@@ -319,16 +346,6 @@ const handleSave = async () => {
     },
   )
 }
-
-watch(
-  () => modalStore.isOpen('edit-exercise-days'),
-  (isOpen) => {
-    if (isOpen) {
-      pendingDelete.value = null
-      deleteOptions.value = null
-    }
-  },
-)
 </script>
 
 <style scoped>

@@ -16,7 +16,6 @@
 
           <!-- Target Muscles Pills Skeleton -->
           <div class="flex flex-wrap gap-1 mb-1">
-            
             <!-- Secondary muscle pills -->
             <div class="h-4 bg-gray-500/20 border border-gray-500/30 rounded-full w-8"></div>
             <div class="h-4 bg-gray-500/20 border border-gray-500/30 rounded-full w-8"></div>
@@ -25,20 +24,26 @@
 
         <!-- Action Button Skeleton -->
         <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-            />
-          </svg>
+          <path
+            d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+          />
+        </svg>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   skeletonCount?: number
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   skeletonCount: 5,
 })
@@ -51,7 +56,8 @@ const props = withDefaults(defineProps<Props>(), {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {

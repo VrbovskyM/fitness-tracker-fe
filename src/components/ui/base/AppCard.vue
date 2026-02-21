@@ -18,12 +18,21 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// COMPONENT OPTIONS
+// ======================
 defineOptions({
   inheritAttrs: false,
 })
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   variant?: 'default' | 'outlined' | 'elevated' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
@@ -32,6 +41,9 @@ interface Props {
   clickable?: boolean
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   variant: 'default',
   size: 'md',
@@ -40,6 +52,9 @@ const props = withDefaults(defineProps<Props>(), {
   clickable: false,
 })
 
+// ======================
+// COMPUTED
+// ======================
 const cardClasses = computed(() => {
   const baseClasses = 'rounded-md transition-colors'
 

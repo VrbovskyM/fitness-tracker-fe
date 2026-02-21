@@ -19,8 +19,15 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { computed } from 'vue'
 import ExerciseIcon from '../../icons/ExerciseIcon.vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   gifUrl?: string
   name: string
@@ -28,11 +35,17 @@ interface Props {
   class?: string
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'medium',
   class: '',
 })
 
+// ======================
+// COMPUTED
+// ======================
 const sizeClasses = computed(() => {
   switch (props.size) {
     case 'small':

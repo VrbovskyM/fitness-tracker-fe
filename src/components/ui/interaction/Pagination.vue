@@ -222,43 +222,62 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, computed, inject } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel'
 import type { PaginationInfo } from '@/types'
+
+// ======================
+// PROVIDE / INJECT
+// ======================
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   pagination: PaginationInfo
 }
 
+// ======================
+// PROPS
+// ======================
 const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emits = defineEmits<{
   goToPage: [page: number]
   changePageSize: [pageSize: number]
 }>()
 
+// ======================
+// REACTIVE STATE
+// ======================
 const pageSize = ref(props.pagination.pageSize)
 const paginationRef = ref<HTMLElement>()
 
-// Compact page numbers - show fewer pages
+// ======================
+// COMPUTED
+// ======================
 const compactVisiblePages = computed(() => {
   const current = props.pagination.page
   const total = props.pagination.totalPages
   const pages: (number | string)[] = []
 
   if (total <= 5) {
-    // Show all pages if total is small
     for (let i = 1; i <= total; i++) {
       pages.push(i)
     }
   } else {
-    // Show current page and immediate neighbors
     if (current <= 3) {
-      // Near beginning
       pages.push(1, 2, 3, '...', total)
     } else if (current >= total - 2) {
-      // Near end
       pages.push(1, '...', total - 2, total - 1, total)
     } else {
-      // In middle
       pages.push(1, '...', current - 1, current, current + 1, '...', total)
     }
   }
@@ -266,6 +285,9 @@ const compactVisiblePages = computed(() => {
   return pages
 })
 
+// ======================
+// METHODS
+// ======================
 const goToPage = (page: number) => {
   emits('goToPage', page)
   setTimeout(() => {

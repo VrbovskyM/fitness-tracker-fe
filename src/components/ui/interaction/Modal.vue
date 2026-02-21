@@ -41,24 +41,50 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, computed } from 'vue'
+// ======================
+// IMPORTS
+// ======================
+import { onMounted, onUnmounted, computed, watch } from 'vue'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { CloseIcon } from '@/components/icons'
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   modalId: string
   modalClass?: string
   isView?: boolean
   closeButtonAriaLabel?: string
   title?: string
   subtitle?: string
-}>()
+}
 
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 
+// ======================
+// REACTIVE STATE
+// ======================
+let previousBodyOverflow: string | null = null
+let previousBodyPaddingRight: string | null = null
+
+// ======================
+// COMPUTED
+// ======================
 const isOpen = computed(() => modalStore.isOpen(props.modalId))
 const closeButtonAriaLabel = computed(() => props.closeButtonAriaLabel || 'Close modal')
 
+// ======================
+// METHODS
+// ======================
 function close() {
   modalStore.close(props.modalId)
 }
@@ -69,11 +95,9 @@ function handleEscape(event: KeyboardEvent) {
   }
 }
 
-import { watch } from 'vue'
-
-let previousBodyOverflow: string | null = null
-let previousBodyPaddingRight: string | null = null
-
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(() => {
   document.addEventListener('keydown', handleEscape)
   watch(
@@ -96,7 +120,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('keydown', handleEscape)
-  // Restore body scroll when modal is destroyed
   if (previousBodyOverflow !== null) document.body.style.overflow = previousBodyOverflow
   if (previousBodyPaddingRight !== null) document.body.style.paddingRight = previousBodyPaddingRight
 })

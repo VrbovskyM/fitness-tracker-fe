@@ -56,109 +56,67 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import BackIcon from '@/components/icons/BackIcon.vue'
+
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   title: string
   subtitle?: string
   showBack?: boolean
 }
 
+// ======================
+// PROPS
+// ======================
 const props = defineProps<Props>()
 
+// ======================
+// SLOTS
+// ======================
 defineSlots<{
   actions(): any
 }>()
 
+// ======================
+// EMITS
+// ======================
 defineEmits(['back'])
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const router = useRouter()
 const route = useRoute()
+
+// ======================
+// REACTIVE STATE
+// ======================
 const headerRef = ref<HTMLElement>()
-
-const handleBack = () => {
-  if (window.history.length > 1) {
-    router.go(-1)
-  } else {
-    router.push('/')
-  }
-}
-
-// Scroll progress (0 = not scrolled, 1 = fully shrunk)
 const scrollProgress = ref(0)
-const headerHeight = ref(80) // Default height
+const headerHeight = ref(80)
 let ticking = false
 let heightUpdateQueued = false
 
-// Configuration
-const SCROLL_START = 0 // Start shrinking immediately
-const SCROLL_COMPLETE = 80 // Fully shrunk at 80px scroll
-const MIN_PADDING_Y = 8 // Smaller padding when shrunk
-const MAX_PADDING_Y = 16 // 4 * 4px (py-4)
-const MIN_TITLE_SIZE = 15 // Smaller title when shrunk
-const MAX_TITLE_SIZE = 18 // text-lg
+// ======================
+// CONSTANTS
+// ======================
+const SCROLL_START = 0
+const SCROLL_COMPLETE = 80
+const MIN_PADDING_Y = 8
+const MAX_PADDING_Y = 16
+const MIN_TITLE_SIZE = 15
+const MAX_TITLE_SIZE = 18
 
-// Linear interpolation - keep simple
-const lerp = (start: number, end: number, progress: number): number => {
-  return start + (end - start) * progress
-}
-
-// Calculate theoretical header height based on current scroll progress
-const getTheoreticalHeaderHeight = (): number => {
-  const basePadding = lerp(MAX_PADDING_Y, MIN_PADDING_Y, scrollProgress.value)
-  const titleHeight = lerp(MAX_TITLE_SIZE, MIN_TITLE_SIZE, scrollProgress.value)
-  const subtitleHeight = props.subtitle ? 20 * (1 - scrollProgress.value) : 0
-  const subtitleMargin = props.subtitle ? 2 * (1 - scrollProgress.value) : 0
-  const progressBarHeight = 2 // 0.5 rem = 2px
-  const extraSpacing = 8 // Account for gaps and other spacing
-
-  return (
-    basePadding * 2 +
-    titleHeight +
-    subtitleHeight +
-    subtitleMargin +
-    progressBarHeight +
-    extraSpacing
-  )
-}
-
-const updateHeaderHeight = () => {
-  if (!heightUpdateQueued) {
-    heightUpdateQueued = true
-    requestAnimationFrame(() => {
-      if (headerRef.value) {
-        // Use the larger of actual height or theoretical height to prevent content jumping
-        const actualHeight = headerRef.value.offsetHeight
-        const theoreticalHeight = getTheoreticalHeaderHeight()
-        headerHeight.value = Math.max(actualHeight, theoreticalHeight)
-      }
-      heightUpdateQueued = false
-    })
-  }
-}
-
-const handleScroll = () => {
-  if (!ticking) {
-    requestAnimationFrame(() => {
-      const scrollY = window.scrollY
-
-      // Simple, direct calculation
-      const rawProgress = Math.max(
-        0,
-        Math.min(1, (scrollY - SCROLL_START) / (SCROLL_COMPLETE - SCROLL_START)),
-      )
-
-      // Only update if there's a meaningful change
-      if (Math.abs(scrollProgress.value - rawProgress) > 0.005) {
-        scrollProgress.value = rawProgress
-        // Update header height when scroll progress changes significantly
-        updateHeaderHeight()
-      }
-
-      ticking = false
-    })
-    ticking = true
-  }
-}
-
+// ======================
+// COMPUTED
+// ======================
 const containerStyles = computed(() => {
   const paddingY = lerp(MAX_PADDING_Y, MIN_PADDING_Y, scrollProgress.value)
   return {
@@ -196,52 +154,128 @@ const subtitleStyles = computed(() => {
   }
 })
 
-// Dynamic spacer that matches the actual header height
 const spacerStyles = computed(() => {
-  // Always use theoretical height as minimum to prevent content jumping
   const theoreticalHeight = getTheoreticalHeaderHeight()
   const finalHeight = Math.max(headerHeight.value, theoreticalHeight)
 
   return {
-    height: `${finalHeight + 8}px`, // Reduced from 15px to 8px for better spacing
+    height: `${finalHeight + 8}px`,
   }
 })
 
-// Watch for route changes and reset scroll progress
+// ======================
+// METHODS
+// ======================
+const handleBack = () => {
+  if (window.history.length > 1) {
+    router.go(-1)
+  } else {
+    router.push('/')
+  }
+}
+
+const lerp = (start: number, end: number, progress: number): number => {
+  return start + (end - start) * progress
+}
+
+const getTheoreticalHeaderHeight = (): number => {
+  const basePadding = lerp(MAX_PADDING_Y, MIN_PADDING_Y, scrollProgress.value)
+  const titleHeight = lerp(MAX_TITLE_SIZE, MIN_TITLE_SIZE, scrollProgress.value)
+  const subtitleHeight = props.subtitle ? 20 * (1 - scrollProgress.value) : 0
+  const subtitleMargin = props.subtitle ? 2 * (1 - scrollProgress.value) : 0
+  const progressBarHeight = 2
+  const extraSpacing = 8
+
+  return (
+    basePadding * 2 +
+    titleHeight +
+    subtitleHeight +
+    subtitleMargin +
+    progressBarHeight +
+    extraSpacing
+  )
+}
+
+const updateHeaderHeight = () => {
+  if (!heightUpdateQueued) {
+    heightUpdateQueued = true
+    requestAnimationFrame(() => {
+      if (headerRef.value) {
+        const actualHeight = headerRef.value.offsetHeight
+        const theoreticalHeight = getTheoreticalHeaderHeight()
+        headerHeight.value = Math.max(actualHeight, theoreticalHeight)
+      }
+      heightUpdateQueued = false
+    })
+  }
+}
+
+const handleScroll = () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY
+
+      const rawProgress = Math.max(
+        0,
+        Math.min(1, (scrollY - SCROLL_START) / (SCROLL_COMPLETE - SCROLL_START)),
+      )
+
+      if (Math.abs(scrollProgress.value - rawProgress) > 0.005) {
+        scrollProgress.value = rawProgress
+        updateHeaderHeight()
+      }
+
+      ticking = false
+    })
+    ticking = true
+  }
+}
+
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => route.fullPath,
   () => {
     scrollProgress.value = 0
     nextTick(() => {
       updateHeaderHeight()
-      handleScroll() // Update based on actual scroll position
+      handleScroll()
     })
   },
   { immediate: true },
 )
 
-// Watch for scroll progress changes to update header height
 watch(
   scrollProgress,
   () => {
     updateHeaderHeight()
   },
-  { flush: 'post' }, // Run after DOM updates
+  { flush: 'post' },
 )
 
+watch([() => props.title, () => props.subtitle, () => props.showBack], () => {
+  nextTick(() => {
+    updateHeaderHeight()
+    setTimeout(() => {
+      updateHeaderHeight()
+    }, 50)
+  })
+})
+
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(() => {
-  // Reset scroll progress for new route
   scrollProgress.value = 0
 
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('resize', updateHeaderHeight, { passive: true })
 
-  // Initialize header height and scroll position with multiple checks
   nextTick(() => {
     updateHeaderHeight()
-    handleScroll() // Set correct initial state based on scroll position
+    handleScroll()
 
-    // Double-check after a short delay to handle any layout shifts
     setTimeout(() => {
       updateHeaderHeight()
     }, 100)
@@ -251,16 +285,5 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', updateHeaderHeight)
-})
-
-// Watch for changes in content that might affect header height
-watch([() => props.title, () => props.subtitle, () => props.showBack], () => {
-  nextTick(() => {
-    updateHeaderHeight()
-    // Also ensure we account for the new content size in our calculations
-    setTimeout(() => {
-      updateHeaderHeight()
-    }, 50)
-  })
 })
 </script>

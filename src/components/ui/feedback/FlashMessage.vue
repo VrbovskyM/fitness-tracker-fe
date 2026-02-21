@@ -38,10 +38,19 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { useFlashStore } from '@/stores/flashStore.ts'
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const flashStore = useFlashStore()
 
+// ======================
+// METHODS
+// ======================
 const getMessageClasses = (type: string) => {
   const classes = {
     success: 'bg-green-900 border-green-700 text-green-100',

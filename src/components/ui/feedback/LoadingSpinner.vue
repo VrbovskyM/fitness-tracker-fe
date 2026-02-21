@@ -14,8 +14,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   color?: 'default' | 'primary' | 'secondary' | 'white'
@@ -23,12 +29,18 @@ interface Props {
   centered?: boolean
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   color: 'default',
   centered: false,
 })
 
+// ======================
+// COMPUTED
+// ======================
 const spinnerClasses = computed(() => {
   const baseClasses = 'inline-flex items-center'
   const centerClasses = props.centered ? 'justify-center' : ''

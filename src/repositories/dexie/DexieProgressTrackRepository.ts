@@ -9,7 +9,7 @@ export class DexieProgressTrackRepository {
     logger.info(`ProgressTrack: Adding new progress track (exerciseId: ${item.exerciseId})`)
 
     const result = await db.transaction('rw', [db.progressTracks, db.progressData], async () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+       
       const { progressData, id: tempId, ...trackData } = item
       const trackId = await db.progressTracks.add(trackData as Omit<ProgressTrack, 'id'>)
 

@@ -1,5 +1,8 @@
 <template>
-  <Modal :modal-id="modalId ? modalId : 'delete-exercise-template'" modal-class="max-w-md w-full mx-4">
+  <Modal
+    :modal-id="modalId ? modalId : 'delete-exercise-template'"
+    modal-class="max-w-md w-full mx-4"
+  >
     <!-- Header -->
     <div class="flex items-center gap-3 mb-4">
       <div class="w-10 h-10 bg-red-600/20 rounded-md flex items-center justify-center">
@@ -57,20 +60,44 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { handleAsync } from '@/utils/handleAsync.ts'
+import Modal from '@/components/ui/interaction/Modal.vue'
+import TrashIcon from '@/components/icons/TrashIcon.vue'
 
-const modalStore = useModalStore()
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   exerciseTemplate: ExerciseTemplate | null
   modalId?: string
-}>()
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'pop-exercise-template': [exerciseTemplateId: number]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const modalStore = useModalStore()
+
+// ======================
+// METHODS
+// ======================
 async function handleDeleteExerciseTemplate(): Promise<void> {
   console.log('Deleting exercise template:', props.exerciseTemplate)
   if (!props.exerciseTemplate) {

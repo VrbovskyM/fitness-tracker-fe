@@ -15,7 +15,7 @@
           <div class="flex items-center gap-2 mb-3">
             <!-- Exercise name skeleton -->
             <div class="h-4 bg-gray-700/30 rounded-md w-28 flex-shrink-0"></div>
-            
+
             <!-- Status badge skeleton -->
             <div class="h-4 bg-green-600/20 rounded-full w-12 flex-shrink-0"></div>
           </div>
@@ -26,19 +26,19 @@
               <!-- Plan name skeleton -->
               <div class="h-3 bg-blue-300/20 rounded-md w-16"></div>
               <!-- Arrow skeleton -->
-               <svg
-                  class="w-2.5 h-2.5 text-gray-500"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="3"
-                    d="M9 5l7 7-7 7"
-                  ></path>
-                </svg>
+              <svg
+                class="w-2.5 h-2.5 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                  d="M9 5l7 7-7 7"
+                ></path>
+              </svg>
               <!-- Day name skeleton -->
               <div class="h-3 bg-gray-300/20 rounded-md w-20"></div>
             </div>
@@ -66,20 +66,26 @@
 
         <!-- Action Arrow Skeleton -->
         <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-            />
-          </svg>
+          <path
+            d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+          />
+        </svg>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   skeletonCount?: number
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   skeletonCount: 5,
 })
@@ -92,7 +98,8 @@ const props = withDefaults(defineProps<Props>(), {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {

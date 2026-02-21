@@ -15,8 +15,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   id?: string
   type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search' | 'file'
@@ -31,18 +37,27 @@ interface Props {
   class?: string
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   type: 'text',
   size: 'md',
   variant: 'default',
 })
 
+// ======================
+// EMITS
+// ======================
 defineEmits<{
   'update:modelValue': [value: string | number]
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
 
+// ======================
+// COMPUTED
+// ======================
 const inputClasses = computed(() => {
   const baseClasses =
     'transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent'

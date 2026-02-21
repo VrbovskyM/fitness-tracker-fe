@@ -169,6 +169,11 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, computed, watch, onMounted, inject } from 'vue'
+import { useRouter } from 'vue-router'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import { LibraryEnum } from '@/components/domain/library/LibraryEnum.ts'
@@ -181,15 +186,53 @@ import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
 import { handleAsync } from '@/utils/handleAsync.ts'
 import ExercisesActions from '@/components/domain/library/ExercisesActions.vue'
-import { useRouter } from 'vue-router'
 import { usePopupStore } from '@/stores/popupStore.ts'
 import { useModalStore } from '@/stores/modalStore'
+import Pagination from '@/components/ui/interaction/Pagination.vue'
+import PlusIcon from '@/components/icons/PlusIcon.vue'
+import ExerciseDelete from '@/components/domain/exercise/ExerciseDelete.vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
+  activeTab: 'templates' | 'workouts'
+  searchQuery?: string
+  typeFilter?: TypeFilter
+  equipmentFilters?: Equipment[]
+  bodyPartFilters?: BodyPart[]
+  targetMuscleFilters?: Muscle[]
+  secondaryMuscleFilters?: Muscle[]
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
+const emit = defineEmits<{
+  'exercise-selected': [exercise: Exercise]
+}>()
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const exerciseService = new ExerciseService()
 const popupStore = usePopupStore()
 const modalStore = useModalStore()
 const router = useRouter()
+
+// ======================
+// PROVIDE / INJECT
+// ======================
 const managingExercise = inject<Partial<Exercise> | null>('managingExercise', null)
+
+// ======================
+// REACTIVE STATE
+// ======================
 const selectedExercise = ref<Exercise | null>(null)
 const popupTrigger = ref<HTMLElement | null>(null)
 const filteredExercises = ref<Exercise[]>([])
@@ -204,19 +247,9 @@ const pagination = ref<PaginationInfo>({
   hasPrev: false,
 })
 
-const emit = defineEmits<{
-  'exercise-selected': [exercise: Exercise]
-}>()
-
-const props = defineProps<{
-  activeTab: 'templates' | 'workouts'
-  searchQuery?: string
-  typeFilter?: TypeFilter
-  equipmentFilters?: Equipment[]
-  bodyPartFilters?: BodyPart[]
-  targetMuscleFilters?: Muscle[]
-  secondaryMuscleFilters?: Muscle[]
-}>()
+// ======================
+// COMPUTED
+// ======================
 const filters = computed(() => ({
   searchQuery: props.searchQuery,
   typeFilter: props.typeFilter,
@@ -311,9 +344,7 @@ function handleEditExercise() {
 }
 
 function handlePopExercise(exerciseId: number) {
-  filteredExercises.value = filteredExercises.value.filter(
-    (exercise) => exercise.id !== exerciseId
-  )
+  filteredExercises.value = filteredExercises.value.filter((exercise) => exercise.id !== exerciseId)
 }
 // Initial load
 onMounted(() => {

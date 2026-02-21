@@ -20,24 +20,42 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 import { useTheme } from '@/composables/useTheme.ts'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
-// ===== COMPOSABLES & SERVICES =====
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const { getSecondaryButtonColors } = useTheme()
 const { selectDay, isActiveDay } = useDaySelection()
 const workoutStateStore = useWorkoutStateStore()
-// ===== PROPS =====
-const props = defineProps<{
-  day: ExerciseDay
-}>()
 
-// ===== COMPUTED =====
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
+  day: ExerciseDay
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// COMPUTED
+// ======================
 const isActive = computed(() => isActiveDay(props.day.id || 0))
 
-// ===== EVENT HANDLERS =====
+// ======================
+// METHODS
+// ======================
 const handleSelect = () => {
   if (isActiveDay(props.day.id)) {
     workoutStateStore.toggleFullVisibility(props.day.id)

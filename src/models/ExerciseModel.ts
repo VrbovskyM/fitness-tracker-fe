@@ -23,6 +23,7 @@ export class Exercise {
   userId?: number
   exerciseTemplateId: number
   exerciseDayId?: number
+  sharingDataWith?: number[]
   order: number
   note?: string
   color?: string

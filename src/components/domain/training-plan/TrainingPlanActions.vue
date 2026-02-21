@@ -30,6 +30,9 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import PopupMenu from '@/components/ui/interaction/PopupMenu.vue'
 import PopupItem from '@/components/ui/interaction/PopupItem.vue'
 import PopupDivider from '@/components/ui/interaction/PopupDivider.vue'
@@ -37,12 +40,22 @@ import EditIcon from '@/components/icons/EditIcon.vue'
 import ReorderIcon from '@/components/icons/ReorderIcon.vue'
 import EditDaysIcon from '@/components/icons/EditDaysIcon.vue'
 import DeleteIcon from '@/components/icons/DeleteIcon.vue'
+
+// ======================
+// COMPONENT OPTIONS
+// ======================
 defineOptions({ inheritAttrs: false })
-// ===== PROPS =====
-defineProps<{
+
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   popupId: string
   triggerElement: HTMLElement | null
-}>()
+}
 
-// ===== EMITS =====
+// ======================
+// PROPS
+// ======================
+defineProps<Props>()
 </script>

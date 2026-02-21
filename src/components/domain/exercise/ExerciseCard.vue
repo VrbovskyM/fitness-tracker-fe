@@ -73,25 +73,42 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+// ======================
+// IMPORTS
+// ======================
+import { ref, computed, onMounted } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
-import ProgressTrack from '@/components/domain/progressTrack/ProgressTrack.vue'
-import DragHandle from '@/components/ui/base/DragHandle.vue'
+import type { ProgressData } from '@/models/ProgressTrackModel.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
-import ExerciseHeader from './ExerciseHeader.vue'
-import ExerciseCardActions from './ExerciseCardActions.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
-import type { ProgressData } from '@/models/ProgressTrackModel.ts'
+import ProgressTrack from '@/components/domain/progressTrack/ProgressTrack.vue'
+import DragHandle from '@/components/ui/base/DragHandle.vue'
+import ExerciseHeader from './ExerciseHeader.vue'
+import ExerciseCardActions from './ExerciseCardActions.vue'
 
+// ======================
+// COMPONENT OPTIONS
+// ======================
 defineOptions({ inheritAttrs: false })
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   exercise: Exercise
   exerciseVisibility?: boolean
   isReorderMode?: boolean
-}>()
+}
 
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   edit: []
   remove: []
@@ -101,12 +118,26 @@ const emit = defineEmits<{
   'toggle-reorder': []
 }>()
 
-const menuButton = ref<HTMLElement | null>(null)
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const popupStore = usePopupStore()
 const workoutStateStore = useWorkoutStateStore()
 const { activeDayId } = useDaySelection()
+
+// ======================
+// REACTIVE STATE
+// ======================
+const menuButton = ref<HTMLElement | null>(null)
+
+// ======================
+// COMPUTED
+// ======================
 const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
 
+// ======================
+// METHODS
+// ======================
 function handleToggleTrackVisibility(trackId: number) {
   if (!activeDayId) return
   workoutStateStore.toggleTrackVisibility(activeDayId.value!, trackId)
@@ -124,7 +155,7 @@ function handleDataUpdated(data: ProgressData) {
 function handleAllSetsUpdated() {
   const notUpdatedSets = props.exercise.progressTracks?.some((track) => {
     const createdAt = track.progressData?.[0]?.createdAt
-    if (!createdAt) return true // Consider as not updated if no date
+    if (!createdAt) return true
 
     const today = new Date().toDateString()
     const dataDate = new Date(createdAt).toDateString()
@@ -136,6 +167,10 @@ function handleAllSetsUpdated() {
     emit('toggle-exercise', false)
   }
 }
+
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(() => {
   handleAllSetsUpdated()
 })

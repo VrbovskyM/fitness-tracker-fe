@@ -10,10 +10,16 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   className?: string
 }
 
+// ======================
+// PROPS
+// ======================
 withDefaults(defineProps<Props>(), {
   className: 'w-4 h-4',
 })
