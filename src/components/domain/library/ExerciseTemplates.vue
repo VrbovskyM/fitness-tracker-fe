@@ -98,7 +98,7 @@
             label="Delete Exercise"
             variant="danger"
             @click="
-              exerciseTemplateToEdit = exerciseTemplate
+              exerciseTemplateToEdit = exerciseTemplate,
               modalStore.open(`delete-exercise-template-${exerciseTemplate.id}`)
             "
           >
