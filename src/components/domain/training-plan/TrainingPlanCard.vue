@@ -5,7 +5,7 @@
     :class="[
       props.class,
       {
-        'border-blue-400/50 bg-gray-800/80': isEditing,
+        'border-blue-500/50 bg-gray-800/80': isEditing,
         'cursor-pointer hover:border-gray-600/50': !isReorderMode && !isEditing,
         'cursor-grab active:cursor-grabbing': isReorderMode && !isEditing,
       },
@@ -33,11 +33,11 @@
                 @click.stop
                 @keydown.enter="handleSave"
                 @keydown.escape="isEditing = false"
-                class="w-full text-base font-medium text-white bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+                class="w-full text-base font-medium text-primary bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 focus:outline-none focus:border-blue-500/50 transition-all placeholder:text-muted"
                 placeholder="Training plan name"
               />
             </div>
-            <h3 v-else class="text-base font-medium text-white truncate">
+            <h3 v-else class="text-base font-medium text-primary truncate">
               {{ trainingPlan.name }}
             </h3>
           </div>
@@ -48,12 +48,12 @@
               v-model="editNote"
               @click.stop
               @keydown.escape="isEditing = false"
-              class="w-full text-sm text-gray-300 bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+              class="w-full text-sm text-secondary bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-blue-500/50 transition-all placeholder:text-muted"
               placeholder="Add description..."
               rows="2"
             ></textarea>
           </div>
-          <p v-else class="text-gray-400 text-sm truncate">
+          <p v-else class="text-muted text-sm truncate">
             {{ trainingPlan.note || 'No description' }}
           </p>
         </div>
@@ -65,7 +65,7 @@
             <span class="text-sm font-medium text-purple-400">
               {{ (trainingPlan.exerciseDays || []).length }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-xs text-muted">
               {{ (trainingPlan.exerciseDays || []).length === 1 ? 'day' : 'days' }}
             </span>
           </div>
@@ -76,7 +76,7 @@
             <span class="text-sm font-medium text-blue-400">
               {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-xs text-muted">
               {{
                 (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length === 1
                   ? 'exercise'
@@ -122,7 +122,7 @@
     </div>
 
     <!-- Progress bar -->
-    <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
+    <div class="h-0.5 bg-gray-700/50 rounded-full overflow-hidden">
       <div
         class="h-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-500"
         :style="{ width: Math.min((trainingPlan.exerciseDays || []).length * 20, 100) + '%' }"

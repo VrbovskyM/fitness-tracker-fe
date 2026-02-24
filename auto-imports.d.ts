@@ -77,6 +77,7 @@ declare global {
   const useSlots: typeof import('vue')['useSlots']
   const useTemplateRef: typeof import('vue')['useTemplateRef']
   const useTheme: typeof import('./src/composables/useTheme')['useTheme']
+  const useThemeSwitcher: typeof import('./src/composables/useThemeSwitcher')['useThemeSwitcher']
   const useTrainingPlan: typeof import('./src/composables/domain/useTrainingPlan')['useTrainingPlan']
   const watch: typeof import('vue')['watch']
   const watchEffect: typeof import('vue')['watchEffect']

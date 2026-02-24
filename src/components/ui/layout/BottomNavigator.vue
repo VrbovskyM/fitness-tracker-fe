@@ -7,12 +7,12 @@
         class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute(['/training-plans', '/training-plan/:id'])
-            ? 'bg-blue-900/30 text-blue-400'
-            : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'
+            ? 'bg-blue-500/10 text-blue-400'
+            : 'text-muted hover:text-secondary hover:bg-gray-800'
         "
       >
         <DumbbellIcon
-          :class-name="`w-7.5 h-7.5 ${isActiveRoute(['/training-plans', '/training-plan/:id']) ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-7.5 h-7.5 ${isActiveRoute(['/training-plans', '/training-plan/:id']) ? 'text-blue-400' : 'text-muted hover:text-secondary'}`"
         />
       </router-link>
 
@@ -21,12 +21,12 @@
         class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute('/logs')
-            ? 'bg-blue-900/30 text-blue-400'
-            : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'
+            ? 'bg-blue-500/10 text-blue-400'
+            : 'text-muted hover:text-secondary hover:bg-gray-800'
         "
       >
         <DiscoverIcon
-          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/logs') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/logs') ? 'text-blue-400' : 'text-muted hover:text-secondary'}`"
         />
       </router-link>
 
@@ -36,12 +36,12 @@
         class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute('/library')
-            ? 'bg-blue-900/30 text-blue-400'
-            : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'
+            ? 'bg-blue-500/10 text-blue-400'
+            : 'text-muted hover:text-secondary hover:bg-gray-800'
         "
       >
         <LibraryIcon
-          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/library') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/library') ? 'text-blue-400' : 'text-muted hover:text-secondary'}`"
         />
       </router-link>
 
@@ -50,12 +50,12 @@
         class="rounded-md p-1 transition-colors"
         :class="
           isActiveRoute('/profile')
-            ? 'bg-blue-900/30 text-blue-400'
-            : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'
+            ? 'bg-blue-500/10 text-blue-400'
+            : 'text-muted hover:text-secondary hover:bg-gray-800'
         "
       >
         <ProfileIcon
-          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/profile') ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`"
+          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/profile') ? 'text-blue-400' : 'text-muted hover:text-secondary'}`"
         />
       </router-link>
     </div>

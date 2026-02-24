@@ -2,7 +2,6 @@
   <div class="h-full flex flex-col">
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-y-auto">
-
       <!-- Reorder Mode Header -->
       <ReorderHeader v-model:isReorderActive="isReorderMode" v-if="!isLoading" />
 
