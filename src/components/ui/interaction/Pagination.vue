@@ -2,7 +2,7 @@
   <!-- Compact Pagination -->
   <div
     ref="paginationRef"
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-md border border-gray-700/30 shadow-sm transition-all duration-300"
+    class="gradient-surface-br rounded-md border border-muted shadow-sm transition-all duration-300"
     v-if="pagination.totalPages > 1"
   >
     <!-- Mobile-first responsive layout -->
@@ -13,23 +13,23 @@
           <div
             :class="[
               'w-1.5 h-1.5 rounded-full',
-              managingExercise ? 'bg-purple-400' : 'bg-blue-400',
+              managingExercise ? 'bg-accent-secondary-stats' : 'bg-accent-stats',
             ]"
           ></div>
-          <span class="font-medium text-white">
+          <span class="font-medium text-primary">
             {{ pagination.page }} / {{ pagination.totalPages }}
           </span>
-          <span class="text-gray-400 text-xs"> ({{ pagination.total }} total) </span>
+          <span class="text-muted text-xs"> ({{ pagination.total }} total) </span>
         </div>
 
         <!-- Page size selector -->
         <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-400 hidden sm:inline">Show:</span>
+          <span class="text-xs text-muted hidden sm:inline">Show:</span>
           <div class="relative">
             <select
               v-model="pageSize"
               @change="changePageSize"
-              class="appearance-none bg-gray-900/50 text-white text-xs font-medium pl-2 pr-6 py-1 rounded-md border border-gray-600/50 focus:border-blue-400 focus:outline-none transition-all cursor-pointer"
+              class="appearance-none bg-main text-primary text-xs font-medium pl-2 pr-6 py-1 rounded-md border border-default focus:border-accent focus:outline-none transition-all cursor-pointer"
             >
               <option value="10">10</option>
               <option value="20">20</option>
@@ -38,7 +38,7 @@
             </select>
             <div class="absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none">
               <svg
-                class="w-2.5 h-2.5 text-gray-400"
+                class="w-2.5 h-2.5 text-muted"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -66,10 +66,10 @@
             class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :class="
               !pagination.hasPrev
-                ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                ? 'bg-surface text-muted border border-muted'
                 : managingExercise
-                  ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
-                  : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+                  ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
+                  : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
             "
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,14 +93,14 @@
                 :class="
                   pageNum === pagination.page
                     ? managingExercise
-                      ? 'bg-gradient-to-r from-purple-400 to-purple-500 text-white shadow-md border border-purple-400/50'
-                      : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md border border-blue-400/50'
-                    : 'bg-gray-700/30 text-gray-300 hover:bg-gray-600/40 hover:text-white border border-gray-600/30 hover:border-gray-500/50'
+                      ? 'bg-accent-secondary text-on-accent border border-accent-secondary'
+                      : 'bg-accent text-on-accent border border-accent'
+                    : 'bg-surface text-secondary hover:bg-hover border border-muted'
                 "
               >
                 {{ pageNum }}
               </button>
-              <span v-else class="px-1 text-gray-500 text-xs">…</span>
+              <span v-else class="px-1 text-subtle text-xs">…</span>
             </template>
           </div>
 
@@ -111,10 +111,10 @@
             class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :class="
               !pagination.hasNext
-                ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                ? 'bg-surface text-muted border border-muted'
                 : managingExercise
-                  ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
-                  : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+                  ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
+                  : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
             "
           >
             <span class="hidden sm:inline">Next</span>
@@ -141,14 +141,14 @@
                 :class="
                   pageNum === pagination.page
                     ? managingExercise
-                      ? 'bg-gradient-to-r from-purple-400 to-purple-500 text-white shadow-md border border-purple-400/50'
-                      : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md border border-blue-400/50'
-                    : 'bg-gray-700/30 text-gray-300 hover:bg-gray-600/40 hover:text-white border border-gray-600/30 hover:border-gray-500/50'
+                      ? 'bg-accent-secondary text-on-accent border border-accent-secondary'
+                      : 'bg-accent text-on-accent border border-accent'
+                    : 'bg-surface text-secondary hover:bg-hover border border-muted'
                 "
               >
                 {{ pageNum }}
               </button>
-              <span v-else class="px-1 text-gray-500 text-xs">…</span>
+              <span v-else class="px-1 text-subtle text-xs">…</span>
             </template>
           </div>
 
@@ -161,10 +161,10 @@
               class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 justify-center"
               :class="
                 !pagination.hasPrev
-                  ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                  ? 'bg-surface text-muted border border-muted'
                   : managingExercise
-                    ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
-                    : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+                    ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
+                    : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
               "
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,10 +185,10 @@
               class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 justify-center"
               :class="
                 !pagination.hasNext
-                  ? 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+                  ? 'bg-surface text-muted border border-muted'
                   : managingExercise
-                    ? 'bg-gradient-to-r from-purple-400/20 to-purple-500/20 hover:from-purple-400/30 hover:to-purple-500/30 text-purple-400 border border-purple-400/30 hover:border-purple-400/50 hover:shadow-md'
-                    : 'bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-300 border border-blue-500/30 hover:border-blue-400/50 hover:shadow-md'
+                    ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
+                    : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
               "
             >
               <span>Next</span>
@@ -206,13 +206,11 @@
       </div>
 
       <!-- Progress bar -->
-      <div class="h-1 bg-gray-700/50 rounded-full overflow-hidden">
+      <div class="h-1 bg-elevated rounded-full overflow-hidden">
         <div
           :class="[
             'h-full transition-all duration-500 ease-out',
-            managingExercise
-              ? 'bg-gradient-to-r from-purple-400 to-purple-500'
-              : 'bg-gradient-to-r from-blue-400 to-blue-500',
+            managingExercise ? 'bg-accent-secondary-stats' : 'bg-accent-stats',
           ]"
           :style="{ width: `${(pagination.page / pagination.totalPages) * 100}%` }"
         ></div>

@@ -1,7 +1,7 @@
 <template>
   <div :class="cardClasses" v-bind="$attrs">
     <!-- Header Section -->
-    <div v-if="$slots.header" class="p-4 border-b border-gray-700">
+    <div v-if="$slots.header" class="p-4 border-b border-default">
       <slot name="header" />
     </div>
 
@@ -11,7 +11,7 @@
     </div>
 
     <!-- Footer Section -->
-    <div v-if="$slots.footer" class="p-4 border-t border-gray-700">
+    <div v-if="$slots.footer" class="p-4 border-t border-default">
       <slot name="footer" />
     </div>
   </div>
@@ -59,14 +59,14 @@ const cardClasses = computed(() => {
   const baseClasses = 'rounded-md transition-colors'
 
   const variantClasses = {
-    default: 'bg-gray-800 border border-gray-700',
-    outlined: 'bg-transparent border border-gray-600',
-    elevated: 'bg-gray-800 shadow-lg shadow-black/20',
+    default: 'bg-surface border border-default',
+    outlined: 'bg-transparent border border-subtle',
+    elevated: 'bg-surface shadow-lg',
     ghost: 'bg-transparent',
   }
 
-  const hoverClasses = props.hover ? 'hover:bg-gray-700/50' : ''
-  const clickableClasses = props.clickable ? 'cursor-pointer hover:border-blue-500/50' : ''
+  const hoverClasses = props.hover ? 'hover:bg-hover' : ''
+  const clickableClasses = props.clickable ? 'cursor-pointer hover:border-accent' : ''
 
   return [baseClasses, variantClasses[props.variant], hoverClasses, clickableClasses].join(' ')
 })

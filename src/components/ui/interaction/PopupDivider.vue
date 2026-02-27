@@ -1,5 +1,5 @@
 <template>
-    <div class="border-t border-gray-700 my-1"></div>
+  <div class="border-t border-muted my-1"></div>
 </template>
 
 <script setup lang="ts">

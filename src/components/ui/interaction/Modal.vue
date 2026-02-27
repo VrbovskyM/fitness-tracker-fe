@@ -12,8 +12,8 @@
         <!-- Inner Modal - Regular -->
         <div
           :class="[
-            'relative z-50 text-white max-h-[90%] overflow-auto rounded-lg shadow-lg box-border',
-            props.isView ? 'bg-gray-900' : 'bg-gray-800',
+            'relative z-50 text-primary max-h-[90%] overflow-auto rounded-lg shadow-lg box-border',
+            props.isView ? 'bg-main' : 'bg-surface',
             modalClass,
           ]"
           @click.stop
@@ -23,10 +23,10 @@
           <div class="flex p-2 justify-end">
             <button
               @click="close"
-              class="text-gray-400 hover:text-white transition-colors rounded-lg p-1 hover:bg-gray-700/50"
+              class="text-muted hover:text-primary transition-colors rounded-lg p-1 hover:bg-hover"
               :aria-label="closeButtonAriaLabel"
             >
-              <CloseIcon class="w-6 h-6" />
+              <CloseIcon class-name="w-6 h-6" />
             </button>
           </div>
 

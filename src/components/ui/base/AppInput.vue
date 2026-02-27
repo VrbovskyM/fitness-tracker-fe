@@ -60,7 +60,7 @@ defineEmits<{
 // ======================
 const inputClasses = computed(() => {
   const baseClasses =
-    'transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+    'transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent'
 
   const sizeClasses = {
     sm: 'px-2 py-1 text-sm rounded',
@@ -69,12 +69,12 @@ const inputClasses = computed(() => {
   }
 
   const variantClasses = {
-    default: 'bg-gray-700 border border-gray-600 text-white',
-    outline: 'bg-transparent border border-gray-600 text-white',
-    ghost: 'bg-transparent border-0 text-white',
+    default: 'bg-elevated border border-default text-primary',
+    outline: 'bg-transparent border border-default text-primary',
+    ghost: 'bg-transparent border-0 text-primary',
   }
 
-  const errorClasses = props.error ? 'border-red-500 focus:ring-red-500' : ''
+  const errorClasses = props.error ? 'border-danger focus:ring-danger' : ''
   const disabledClasses = props.disabled ? 'opacity-50 cursor-not-allowed' : ''
 
   return [

@@ -3,15 +3,15 @@
     <!-- Icon -->
     <div class="">
       <slot name="icon">
-        <component v-if="icon" :is="icon" class="w-12 h-12 mx-auto opacity-50" />
+        <component v-if="icon" :is="icon" class="w-12 h-12 mx-auto text-muted" />
         <div v-else class="text-6xl mb-4 opacity-50">💪</div>
       </slot>
     </div>
 
     <!-- Content -->
     <div class="text-center">
-      <h3 v-if="title" class="text-lg font-medium text-gray-400 mb-2">{{ title }}</h3>
-      <p v-if="description" class="text-gray-500 text-sm mb-4">{{ description }}</p>
+      <h3 v-if="title" class="text-lg font-medium text-muted mb-2">{{ title }}</h3>
+      <p v-if="description" class="text-subtle text-sm mb-4">{{ description }}</p>
 
       <!-- Action slot -->
       <div v-if="$slots.action">
@@ -62,7 +62,7 @@ const containerClasses = computed(() => {
 
   const variantClasses = {
     default: '',
-    card: 'bg-gray-800 border border-gray-700 rounded-lg',
+    card: 'bg-surface border border-muted rounded-lg',
   }
 
   return [baseClasses, sizeClasses[props.size], variantClasses[props.variant]].join(' ')

@@ -1,6 +1,6 @@
 <template>
   <header
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-md text-primary border-b border-gray-700/30 fixed top-0 left-0 right-0 z-20"
+    class="gradient-surface-br backdrop-blur-md text-primary border-b border-muted fixed top-0 left-0 right-0 z-20"
     :style="headerStyles"
     ref="headerRef"
   >
@@ -11,7 +11,7 @@
         <button
           v-if="showBack"
           @click="handleBack"
-          class="w-8 h-8 flex items-center justify-center text-muted hover:text-primary hover:bg-gray-700/50 rounded-md transition-all duration-200 flex-shrink-0 border border-gray-600/30 hover:border-gray-500/50"
+          class="w-8 h-8 flex items-center justify-center text-muted hover:text-primary hover:bg-hover rounded-md transition-all duration-200 flex-shrink-0 border border-subtle hover:border-default"
         >
           <BackIcon class="w-4 h-4" />
         </button>
@@ -31,7 +31,7 @@
           <!-- Subtitle -->
           <p
             v-if="props.subtitle"
-            class="text-secondary text-sm ml-3.5 truncate overflow-hidden"
+            class="text-muted text-sm ml-3.5 truncate overflow-hidden"
             :style="subtitleStyles"
           >
             {{ subtitle }}
@@ -46,8 +46,8 @@
 
       <!-- Progress bar accent -->
     </div>
-    <div class="h-0.5 bg-gray-700/50 overflow-hidden">
-      <div class="h-full bg-gradient-to-r from-blue-400 to-blue-500 w-full"></div>
+    <div class="h-0.5 bg-subtle overflow-hidden">
+      <div class="h-full bg-accent-stats w-full"></div>
     </div>
   </header>
 

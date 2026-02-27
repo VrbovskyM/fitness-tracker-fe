@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-primary" v-cloak>
+  <div class="min-h-screen bg-main" v-cloak>
     <!-- Dynamic Header -->
     <AppHeader
       :title="headerTitle"

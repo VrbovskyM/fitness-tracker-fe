@@ -1,7 +1,7 @@
 <template>
   <label :for="props.for" :class="labelClasses">
     <slot />
-    <span v-if="required" class="text-red-500 ml-1">*</span>
+    <span v-if="required" class="text-danger ml-1">*</span>
   </label>
 </template>
 
@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<Props>(), {
 // COMPUTED
 // ======================
 const labelClasses = computed(() => {
-  const baseClasses = 'font-medium text-gray-300'
+  const baseClasses = 'font-medium text-secondary'
 
   const sizeClasses = {
     sm: 'text-xs',

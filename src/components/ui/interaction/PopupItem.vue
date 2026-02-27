@@ -13,9 +13,9 @@
     <div class="flex-1 min-w-0">
       <div class="flex items-center justify-between">
         <span class="text-sm font-medium">{{ label }}</span>
-        <span v-if="shortcut" class="text-xs opacity-60 ml-2">{{ shortcut }}</span>
+        <span v-if="shortcut" class="text-xs text-muted ml-2">{{ shortcut }}</span>
       </div>
-      <p v-if="description" class="opacity-75 mt-0.5">{{ description }}</p>
+      <p v-if="description" class="text-muted text-xs mt-0.5">{{ description }}</p>
     </div>
   </button>
 </template>
@@ -67,13 +67,11 @@ const popupId = inject<string>('popupId', '')
 // COMPUTED
 // ======================
 const itemClasses = computed(() => {
-  const baseClasses = 'hover:bg-gray-700 focus:bg-gray-700 focus:outline-none'
-
   if (props.variant === 'danger') {
-    return `${baseClasses} text-red-400 hover:text-red-300 hover:bg-red-900/20`
+    return 'hover:bg-danger-bg-hover focus:bg-danger-bg-hover focus:outline-none text-danger-text hover:text-danger-hover'
   }
 
-  return `${baseClasses} text-gray-300 hover:text-white`
+  return 'hover:bg-hover focus:bg-hover focus:outline-none text-secondary hover:text-primary'
 })
 
 // ======================

@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Track Gainz - Dark Theme (Default)
+   Semantic token mappings for dark theme
+   Note: colors.css is imported by index.css before this file
+   ========================================================================== */
+
+:root {
+  /* 
+   * SURFACE COLORS
+   * Dark theme: Dark backgrounds with lighter text
+   */
+
+  /* Main app background - the lowest layer */
+  --surface-main: var(--color-gray-900);
+
+  /* Primary surface - cards, panels, modals */
+  --surface-primary: var(--color-gray-800);
+
+  /* Elevated surface - inputs, buttons, raised elements */
+  --surface-elevated: var(--color-gray-700);
+
+  /* Hover state - interactive elements on hover */
+  --surface-hover: oklch(32% 0.033 256.848 / 0.7);
+
+  /* Active/Selected state - pressed or selected items */
+  --surface-active: oklch(37.3% 0.034 259.733 / 0.8);
+
+  /* Subtle background - secondary containers, disabled areas */
+  --surface-subtle: oklch(27.8% 0.033 256.848 / 0.3);
+
+  /* Muted background - very subtle highlights */
+  --surface-muted: oklch(27.8% 0.033 256.848 / 0.15);
+
+  /* 
+   * ACCENT COLORS - PRIMARY (Blue-500)
+   */
+  --accent-primary: var(--color-blue-500);
+  --accent-primary-hover: var(--color-blue-600);
+  --accent-primary-active: var(--color-blue-700);
+  --accent-primary-subtle: oklch(62.3% 0.214 259.815 / 0.2);
+  --accent-primary-muted: oklch(62.3% 0.214 259.815 / 0.1);
+  --accent-primary-border: oklch(62.3% 0.214 259.815 / 0.3);
+
+  /* 
+   * ACCENT COLORS - SECONDARY (Purple-500)
+   */
+  --accent-secondary: var(--color-purple-500);
+  --accent-secondary-hover: var(--color-purple-600);
+  --accent-secondary-active: var(--color-purple-700);
+  --accent-secondary-subtle: oklch(62.7% 0.265 303.9 / 0.2);
+  --accent-secondary-muted: oklch(62.7% 0.265 303.9 / 0.1);
+  --accent-secondary-border: oklch(62.7% 0.265 303.9 / 0.3);
+
+  /* 
+   * ACCENT STATS - BRIGHTER VERSIONS FOR STATS/DISPLAY (400 level)
+   */
+  --accent-primary-stats: var(--color-blue-400);
+  --accent-secondary-stats: var(--color-purple-400);
+
+  /* 
+   * SEMANTIC STATUS COLORS
+   */
+  --status-success: var(--color-green-500);
+  --status-success-hover: var(--color-green-600);
+  --status-success-subtle: oklch(72.3% 0.219 149.579 / 0.2);
+  --status-success-muted: oklch(72.3% 0.219 149.579 / 0.1);
+  --status-success-text: var(--color-green-400);
+
+  --status-warning: var(--color-yellow-500);
+  --status-warning-hover: var(--color-yellow-600);
+  --status-warning-subtle: oklch(79.5% 0.184 86.047 / 0.2);
+  --status-warning-muted: oklch(68.1% 0.162 75.834 / 0.1);
+  --status-warning-text: var(--color-yellow-400);
+
+  --status-danger: var(--color-red-600);
+  --status-danger-hover: var(--color-red-700);
+  --status-danger-subtle: oklch(57.7% 0.245 27.325 / 0.2);
+  --status-danger-muted: oklch(57.7% 0.245 27.325 / 0.1);
+  --status-danger-text: var(--color-red-400);
+  --status-danger-hover-text: var(--color-red-300);
+  --status-danger-bg-hover: oklch(70.4% 0.191 22.216 / 0.15);
+
+  --status-info: var(--color-cyan-600);
+  --status-info-hover: var(--color-cyan-700);
+  --status-info-subtle: oklch(60.9% 0.126 221.723 / 0.2);
+  --status-info-text: var(--color-cyan-400);
+
+  /* 
+   * TEXT COLORS
+   */
+  --text-primary: var(--color-white);
+  --text-secondary: var(--color-gray-300);
+  --text-muted: var(--color-gray-400);
+  --text-subtle: var(--color-gray-500);
+  --text-disabled: var(--color-gray-600);
+
+  /* Text on accent backgrounds */
+  --text-on-accent: var(--color-white);
+  --text-on-accent-subtle: var(--color-blue-100);
+
+  /* 
+   * BORDER COLORS
+   */
+  --border-default: var(--color-gray-600);
+  --border-subtle: oklch(44.6% 0.03 256.802 / 0.6);
+  --border-muted: oklch(44.6% 0.03 256.802 / 0.3);
+  --border-accent: var(--accent-primary);
+  --border-focus: var(--accent-primary);
+
+  /* 
+   * SHADOW COLORS
+   */
+  --shadow-color: oklch(0% 0 0 / 0.3);
+  --shadow-color-accent: oklch(62.3% 0.214 259.815 / 0.2);
+
+  /* 
+   * GRADIENT DEFINITIONS
+   */
+  --gradient-surface: linear-gradient(to right, var(--surface-hover), var(--surface-subtle));
+  --gradient-surface-br: linear-gradient(
+    to bottom right,
+    oklch(27.8% 0.033 256.848 / 0.6),
+    oklch(27.8% 0.033 256.848 / 0.3)
+  );
+  --gradient-primary: linear-gradient(to right, var(--accent-primary), var(--accent-primary-hover));
+  --gradient-primary-br: linear-gradient(
+    to bottom right,
+    var(--accent-primary),
+    var(--accent-primary-hover)
+  );
+  --gradient-secondary: linear-gradient(
+    to right,
+    var(--accent-secondary),
+    var(--accent-secondary-hover)
+  );
+  --gradient-secondary-br: linear-gradient(
+    to bottom right,
+    var(--accent-secondary),
+    var(--accent-secondary-hover)
+  );
+  --gradient-danger: linear-gradient(to right, var(--status-danger), var(--status-danger-hover));
+  --gradient-danger-br: linear-gradient(
+    to bottom right,
+    var(--status-danger),
+    var(--status-danger-hover)
+  );
+  --gradient-danger-subtle: linear-gradient(
+    to right,
+    var(--status-danger-muted),
+    oklch(50.5% 0.213 27.518 / 0.05)
+  );
+}

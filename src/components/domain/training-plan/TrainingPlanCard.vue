@@ -1,12 +1,12 @@
 <template>
   <div
     v-bind="$attrs"
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200"
+    class="gradient-surface-br backdrop-blur-sm rounded-md p-2 mb-1.5 border border-muted shadow-sm hover:shadow-md transition-all duration-200"
     :class="[
       props.class,
       {
-        'border-blue-500/50 bg-gray-800/80': isEditing,
-        'cursor-pointer hover:border-gray-600/50': !isReorderMode && !isEditing,
+        'border-default': isEditing,
+        'cursor-pointer hover:border-subtle': !isReorderMode && !isEditing,
         'cursor-grab active:cursor-grabbing': isReorderMode && !isEditing,
       },
     ]"
@@ -17,7 +17,7 @@
       <!-- Drag Handle -->
       <div
         v-if="isReorderMode"
-        class="drag-handle text-gray-500 hover:text-gray-400 transition-colors cursor-grab active:cursor-grabbing flex-shrink-0"
+        class="drag-handle text-muted hover:text-secondary transition-colors cursor-grab active:cursor-grabbing flex-shrink-0"
       >
         <DragHandle />
       </div>
@@ -33,7 +33,7 @@
                 @click.stop
                 @keydown.enter="handleSave"
                 @keydown.escape="isEditing = false"
-                class="w-full text-base font-medium text-primary bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 focus:outline-none focus:border-blue-500/50 transition-all placeholder:text-muted"
+                class="w-full text-base font-medium text-primary bg-hover border border-default rounded-md px-2 py-1.5 focus:outline-none focus:border-accent transition-all placeholder:text-muted"
                 placeholder="Training plan name"
               />
             </div>
@@ -48,7 +48,7 @@
               v-model="editNote"
               @click.stop
               @keydown.escape="isEditing = false"
-              class="w-full text-sm text-secondary bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-blue-500/50 transition-all placeholder:text-muted"
+              class="w-full text-sm text-secondary bg-hover border border-default rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-accent transition-all placeholder:text-muted"
               placeholder="Add description..."
               rows="2"
             ></textarea>
@@ -61,22 +61,22 @@
         <div class="flex items-center gap-4 mt-2 ml-3.5">
           <!-- Days Count -->
           <div class="flex items-center gap-1">
-            <div class="w-1 h-1 bg-purple-400 rounded-full"></div>
-            <span class="text-sm font-medium text-purple-400">
+            <div class="w-1 h-1 bg-accent-secondary-stats rounded-full"></div>
+            <span class="text-sm font-medium text-accent-secondary-stats">
               {{ (trainingPlan.exerciseDays || []).length }}
             </span>
-            <span class="text-xs text-muted">
+            <span class="text-xs text-subtle">
               {{ (trainingPlan.exerciseDays || []).length === 1 ? 'day' : 'days' }}
             </span>
           </div>
 
           <!-- Exercises Count -->
           <div class="flex items-center gap-1">
-            <div class="w-1 h-1 bg-blue-400 rounded-full"></div>
-            <span class="text-sm font-medium text-blue-400">
+            <div class="w-1 h-1 bg-accent-stats rounded-full"></div>
+            <span class="text-sm font-medium text-accent-stats">
               {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length }}
             </span>
-            <span class="text-xs text-muted">
+            <span class="text-xs text-subtle">
               {{
                 (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length === 1
                   ? 'exercise'
@@ -94,7 +94,7 @@
           v-if="!isEditing"
           ref="menuButton"
           @click.stop="popupStore.toggle(popupId)"
-          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
+          class="w-8 h-10 flex items-center justify-center text-muted hover:text-secondary hover:bg-hover rounded-md transition-all duration-200"
         >
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path
@@ -105,26 +105,25 @@
 
         <!-- Edit Actions -->
         <div v-if="isEditing" class="flex gap-2">
-          <button
-            @click.stop="handleSave"
-            class="px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded-md transition-all duration-200"
-          >
+          <AppButton @click.stop="handleSave" variant="primary" intent="default" class="text-sm">
             Save
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             @click.stop="isEditing = false"
-            class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm font-medium rounded-md transition-all duration-200"
+            variant="secondary"
+            intent="neutral"
+            class="text-sm"
           >
             Cancel
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
 
     <!-- Progress bar -->
-    <div class="h-0.5 bg-gray-700/50 rounded-full overflow-hidden">
+    <div class="h-0.5 bg-elevated rounded-full overflow-hidden">
       <div
-        class="h-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-500"
+        class="h-full bg-accent-stats transition-all duration-500"
         :style="{ width: Math.min((trainingPlan.exerciseDays || []).length * 20, 100) + '%' }"
       ></div>
     </div>
@@ -148,6 +147,7 @@
 import { ref, computed } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
 import TrainingPlanActions from './TrainingPlanActions.vue'
 import { useFlashStore } from '@/stores/flashStore.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'

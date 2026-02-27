@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Track Gainz - Theme System Index
+   Import this file to load the complete theme system
+   ========================================================================== */
+
+/* 
+ * 1. Base Color Definitions (OKLCH values)
+ * Shared across all themes
+ */
+@import './colors.css';
+
+/* 
+ * 2. Default Theme (Dark)
+ * Applied to :root, no data-attribute needed
+ */
+@import './theme-dark.css';
+
+
+/* 
+ * 4. Utility Classes
+ * Semantic utility classes that use the CSS variables
+ */
+@import './utilities.css';

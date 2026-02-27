@@ -1,0 +1,759 @@
+/* ==========================================================================
+   Track Gainz - Semantic Utility Classes
+   Tailwind-compatible utility classes using semantic tokens
+   
+   Note: This file assumes CSS variables are already defined by the theme
+   files (colors.css + theme-*.css). Import via index.css for proper setup.
+   
+   Wrapped in body selector for higher specificity to override Vuetify
+   ========================================================================== */
+
+body {
+  /* ==========================================================================
+   BACKGROUND UTILITIES
+   ========================================================================== */
+
+  /* Surface Backgrounds */
+  .bg-main {
+    background-color: var(--surface-main) !important;
+  }
+  .bg-surface {
+    background-color: var(--surface-primary) !important;
+  }
+  .bg-elevated {
+    background-color: var(--surface-elevated) !important;
+  }
+  .bg-hover {
+    background-color: var(--surface-hover) !important;
+  }
+  .bg-active {
+    background-color: var(--surface-active) !important;
+  }
+  .bg-subtle {
+    background-color: var(--surface-subtle) !important;
+  }
+  .bg-muted {
+    background-color: var(--surface-muted) !important;
+  }
+
+  /* Accent Backgrounds - Primary (Blue) */
+  .bg-accent {
+    background-color: var(--accent-primary) !important;
+  }
+  .bg-accent-hover {
+    background-color: var(--accent-primary-hover) !important;
+  }
+  .bg-accent-active {
+    background-color: var(--accent-primary-active) !important;
+  }
+  .bg-accent-subtle {
+    background-color: var(--accent-primary-subtle) !important;
+  }
+  .bg-accent-muted {
+    background-color: var(--accent-primary-muted) !important;
+  }
+
+  /* Accent Backgrounds - Secondary (Purple) */
+  .bg-accent-secondary {
+    background-color: var(--accent-secondary) !important;
+  }
+  .bg-accent-secondary-hover {
+    background-color: var(--accent-secondary-hover) !important;
+  }
+  .bg-accent-secondary-active {
+    background-color: var(--accent-secondary-active) !important;
+  }
+  .bg-accent-secondary-subtle {
+    background-color: var(--accent-secondary-subtle) !important;
+  }
+  .bg-accent-secondary-muted {
+    background-color: var(--accent-secondary-muted) !important;
+  }
+
+  /* Accent Backgrounds - Stats (Brighter 400 level) */
+  .bg-accent-stats {
+    background-color: var(--accent-primary-stats) !important;
+  }
+  .bg-accent-secondary-stats {
+    background-color: var(--accent-secondary-stats) !important;
+  }
+
+  /* Status Backgrounds */
+  .bg-success {
+    background-color: var(--status-success);
+  }
+  .bg-success-hover {
+    background-color: var(--status-success-hover);
+  }
+  .bg-success-subtle {
+    background-color: var(--status-success-subtle);
+  }
+  .bg-success-muted {
+    background-color: var(--status-success-muted);
+  }
+
+  .bg-warning {
+    background-color: var(--status-warning);
+  }
+  .bg-warning-hover {
+    background-color: var(--status-warning-hover);
+  }
+  .bg-warning-subtle {
+    background-color: var(--status-warning-subtle);
+  }
+  .bg-warning-muted {
+    background-color: var(--status-warning-muted);
+  }
+
+  .bg-danger {
+    background-color: var(--status-danger);
+  }
+  .bg-danger-hover {
+    background-color: var(--status-danger-hover);
+  }
+  .bg-danger-subtle {
+    background-color: var(--status-danger-subtle);
+  }
+  .bg-danger-muted {
+    background-color: var(--status-danger-muted);
+  }
+
+  .bg-info {
+    background-color: var(--status-info);
+  }
+  .bg-info-hover {
+    background-color: var(--status-info-hover);
+  }
+  .bg-info-subtle {
+    background-color: var(--status-info-subtle);
+  }
+
+  /* Special Backgrounds */
+  .bg-transparent {
+    background-color: transparent;
+  }
+
+  /* ==========================================================================
+   HOVER BACKGROUND UTILITIES
+   ========================================================================== */
+
+  /* Surface Hover */
+  .hover\:bg-main:hover {
+    background-color: var(--surface-main) !important;
+  }
+  .hover\:bg-surface:hover {
+    background-color: var(--surface-primary) !important;
+  }
+  .hover\:bg-elevated:hover {
+    background-color: var(--surface-elevated) !important;
+  }
+  .hover\:bg-hover:hover {
+    background-color: var(--surface-hover) !important;
+  }
+  .hover\:bg-active:hover {
+    background-color: var(--surface-active) !important;
+  }
+  .hover\:bg-subtle:hover {
+    background-color: var(--surface-subtle) !important;
+  }
+  .hover\:bg-muted:hover {
+    background-color: var(--surface-muted) !important;
+  }
+
+  /* Accent Primary Hover */
+  .hover\:bg-accent:hover {
+    background-color: var(--accent-primary) !important;
+  }
+  .hover\:bg-accent-hover:hover {
+    background-color: var(--accent-primary-hover) !important;
+  }
+  .hover\:bg-accent-active:hover {
+    background-color: var(--accent-primary-active) !important;
+  }
+  .hover\:bg-accent-subtle:hover {
+    background-color: var(--accent-primary-subtle) !important;
+  }
+  .hover\:bg-accent-muted:hover {
+    background-color: var(--accent-primary-muted) !important;
+  }
+
+  /* Accent Secondary Hover */
+  .hover\:bg-accent-secondary:hover {
+    background-color: var(--accent-secondary) !important;
+  }
+  .hover\:bg-accent-secondary-hover:hover {
+    background-color: var(--accent-secondary-hover) !important;
+  }
+  .hover\:bg-accent-secondary-active:hover {
+    background-color: var(--accent-secondary-active) !important;
+  }
+  .hover\:bg-accent-secondary-subtle:hover {
+    background-color: var(--accent-secondary-subtle) !important;
+  }
+  .hover\:bg-accent-secondary-muted:hover {
+    background-color: var(--accent-secondary-muted) !important;
+  }
+
+  /* Status Hover */
+  .hover\:bg-success:hover {
+    background-color: var(--status-success) !important;
+  }
+  .hover\:bg-success-hover:hover {
+    background-color: var(--status-success-hover) !important;
+  }
+  .hover\:bg-success-subtle:hover {
+    background-color: var(--status-success-subtle) !important;
+  }
+  .hover\:bg-success-muted:hover {
+    background-color: var(--status-success-muted) !important;
+  }
+
+  .hover\:bg-warning:hover {
+    background-color: var(--status-warning) !important;
+  }
+  .hover\:bg-warning-hover:hover {
+    background-color: var(--status-warning-hover) !important;
+  }
+  .hover\:bg-warning-subtle:hover {
+    background-color: var(--status-warning-subtle) !important;
+  }
+  .hover\:bg-warning-muted:hover {
+    background-color: var(--status-warning-muted) !important;
+  }
+
+  .hover\:bg-danger:hover {
+    background-color: var(--status-danger) !important;
+  }
+  .hover\:bg-danger-hover:hover {
+    background-color: var(--status-danger-hover) !important;
+  }
+  .hover\:bg-danger-subtle:hover {
+    background-color: var(--status-danger-subtle) !important;
+  }
+  .hover\:bg-danger-muted:hover {
+    background-color: var(--status-danger-muted) !important;
+  }
+  .hover\:bg-danger-bg-hover:hover {
+    background-color: var(--status-danger-bg-hover) !important;
+  }
+
+  .hover\:bg-info:hover {
+    background-color: var(--status-info) !important;
+  }
+  .hover\:bg-info-hover:hover {
+    background-color: var(--status-info-hover) !important;
+  }
+  .hover\:bg-info-subtle:hover {
+    background-color: var(--status-info-subtle) !important;
+  }
+
+  /* ==========================================================================
+   TEXT UTILITIES
+   ========================================================================== */
+
+  /* Text Hierarchy - Using !important to override Vuetify */
+  .text-primary {
+    color: var(--text-primary) !important;
+  }
+  .text-secondary {
+    color: var(--text-secondary) !important;
+  }
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+  .text-subtle {
+    color: var(--text-subtle) !important;
+  }
+  .text-disabled {
+    color: var(--text-disabled) !important;
+  }
+
+  /* Text on Accent Backgrounds */
+  .text-on-accent {
+    color: var(--text-on-accent) !important;
+  }
+  .text-on-accent-subtle {
+    color: var(--text-on-accent-subtle) !important;
+  }
+
+  /* Accent Text */
+  .text-accent {
+    color: var(--accent-primary) !important;
+  }
+  .text-accent-hover {
+    color: var(--accent-primary-hover) !important;
+  }
+  .text-accent-secondary {
+    color: var(--accent-secondary) !important;
+  }
+
+  /* Status Text */
+  .text-success {
+    color: var(--status-success) !important;
+  }
+  .text-warning {
+    color: var(--status-warning) !important;
+  }
+  .text-danger {
+    color: var(--status-danger) !important;
+  }
+  .text-info {
+    color: var(--status-info) !important;
+  }
+
+  /* Status Text - 400 level for secondary buttons */
+  .text-success-text {
+    color: var(--status-success-text) !important;
+  }
+  .text-warning-text {
+    color: var(--status-warning-text) !important;
+  }
+  .text-danger-text {
+    color: var(--status-danger-text) !important;
+  }
+  .text-danger-hover-text {
+    color: var(--status-danger-hover-text) !important;
+  }
+  .text-info-text {
+    color: var(--status-info-text) !important;
+  }
+
+  /* Stats Text - Brighter 400 level colors */
+  .text-accent-stats {
+    color: var(--accent-primary-stats) !important;
+  }
+  .text-accent-secondary-stats {
+    color: var(--accent-secondary-stats) !important;
+  }
+
+  /* ==========================================================================
+   HOVER TEXT UTILITIES
+   ========================================================================== */
+
+  /* Text Hierarchy Hover */
+  .hover\:text-primary:hover {
+    color: var(--text-primary) !important;
+  }
+  .hover\:text-secondary:hover {
+    color: var(--text-secondary) !important;
+  }
+  .hover\:text-muted:hover {
+    color: var(--text-muted) !important;
+  }
+  .hover\:text-subtle:hover {
+    color: var(--text-subtle) !important;
+  }
+
+  /* Accent Text Hover */
+  .hover\:text-accent:hover {
+    color: var(--accent-primary) !important;
+  }
+  .hover\:text-accent-hover:hover {
+    color: var(--accent-primary-hover) !important;
+  }
+  .hover\:text-accent-secondary:hover {
+    color: var(--accent-secondary) !important;
+  }
+
+  /* Status Text Hover */
+  .hover\:text-success:hover {
+    color: var(--status-success) !important;
+  }
+  .hover\:text-warning:hover {
+    color: var(--status-warning) !important;
+  }
+  .hover\:text-danger:hover {
+    color: var(--status-danger) !important;
+  }
+  .hover\:text-danger-hover:hover {
+    color: var(--status-danger-hover-text) !important;
+  }
+  .hover\:text-info:hover {
+    color: var(--status-info) !important;
+  }
+
+  /* ==========================================================================
+   BORDER UTILITIES
+   ========================================================================== */
+
+  /* Border Colors */
+  .border-default {
+    border-color: var(--border-default);
+  }
+  .border-subtle {
+    border-color: var(--border-subtle);
+  }
+  .border-muted {
+    border-color: var(--border-muted);
+  }
+  .border-accent {
+    border-color: var(--border-accent);
+  }
+  .border-focus {
+    border-color: var(--border-focus);
+  }
+
+  /* Status Border Colors */
+  .border-success {
+    border-color: var(--status-success);
+  }
+  .border-warning {
+    border-color: var(--status-warning);
+  }
+  .border-danger {
+    border-color: var(--status-danger);
+  }
+  .border-info {
+    border-color: var(--status-info);
+  }
+
+  /* Subtle Accent Border Colors */
+  .border-accent-subtle {
+    border-color: var(--accent-primary-border);
+  }
+  .border-accent-secondary-subtle {
+    border-color: var(--accent-secondary-border);
+  }
+  .border-success-subtle {
+    border-color: var(--status-success-subtle);
+  }
+  .border-warning-subtle {
+    border-color: var(--status-warning-subtle);
+  }
+  .border-danger-subtle {
+    border-color: var(--status-danger-subtle);
+  }
+  .border-info-subtle {
+    border-color: var(--status-info-subtle);
+  }
+
+  /* ==========================================================================
+   HOVER BORDER UTILITIES
+   ========================================================================== */
+
+  .hover\:border-default:hover {
+    border-color: var(--border-default) !important;
+  }
+  .hover\:border-subtle:hover {
+    border-color: var(--border-subtle) !important;
+  }
+  .hover\:border-muted:hover {
+    border-color: var(--border-muted) !important;
+  }
+  .hover\:border-accent:hover {
+    border-color: var(--border-accent) !important;
+  }
+  .hover\:border-success:hover {
+    border-color: var(--status-success) !important;
+  }
+  .hover\:border-warning:hover {
+    border-color: var(--status-warning) !important;
+  }
+  .hover\:border-danger:hover {
+    border-color: var(--status-danger) !important;
+  }
+  .hover\:border-info:hover {
+    border-color: var(--status-info) !important;
+  }
+
+  /* Border Widths (commonly used) */
+  .border {
+    border-width: 1px;
+    border-style: solid;
+  }
+  .border-0 {
+    border-width: 0;
+  }
+  .border-2 {
+    border-width: 2px;
+    border-style: solid;
+  }
+  .border-t {
+    border-top-width: 1px;
+    border-top-style: solid;
+  }
+  .border-b {
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+  }
+  .border-l {
+    border-left-width: 1px;
+    border-left-style: solid;
+  }
+  .border-r {
+    border-right-width: 1px;
+    border-right-style: solid;
+  }
+  .border-x {
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-left-style: solid;
+    border-right-style: solid;
+  }
+  .border-y {
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-top-style: solid;
+    border-bottom-style: solid;
+  }
+
+  /* Border Styles */
+  .border-solid {
+    border-style: solid;
+  }
+  .border-dashed {
+    border-style: dashed;
+  }
+  .border-transparent {
+    border-color: transparent;
+  }
+
+  /* ==========================================================================
+   RING UTILITIES (Focus States)
+   ========================================================================== */
+
+  .ring-accent {
+    --tw-ring-color: var(--accent-primary);
+  }
+  .ring-accent-focus:focus {
+    --tw-ring-color: var(--accent-primary);
+  }
+  .ring-danger {
+    --tw-ring-color: var(--status-danger);
+  }
+  .ring-danger-focus:focus {
+    --tw-ring-color: var(--status-danger);
+  }
+
+  /* ==========================================================================
+   SHADOW UTILITIES
+   ========================================================================== */
+
+  .shadow-sm {
+    --tw-shadow: 0 1px 2px 0 var(--shadow-color);
+    --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+    --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-md {
+    --tw-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+    --tw-shadow-colored:
+      0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-lg {
+    --tw-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+    --tw-shadow-colored:
+      0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-xl {
+    --tw-shadow: 0 20px 25px -5px var(--shadow-color), 0 8px 10px -6px var(--shadow-color);
+    --tw-shadow-colored:
+      0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-accent {
+    --tw-shadow-color: var(--shadow-color-accent);
+    --tw-shadow: var(--tw-shadow-colored);
+  }
+
+  /* ==========================================================================
+   GRADIENT UTILITIES
+   ========================================================================== */
+
+  .gradient-surface {
+    background-image: var(--gradient-surface);
+  }
+  .gradient-surface-br {
+    background-image: var(--gradient-surface-br);
+  }
+  .gradient-primary {
+    background-image: var(--gradient-primary);
+  }
+  .gradient-primary-br {
+    background-image: var(--gradient-primary-br);
+  }
+  .gradient-secondary {
+    background-image: var(--gradient-secondary);
+  }
+  .gradient-secondary-br {
+    background-image: var(--gradient-secondary-br);
+  }
+  .gradient-danger {
+    background-image: var(--gradient-danger);
+  }
+  .gradient-danger-br {
+    background-image: var(--gradient-danger-br);
+  }
+  .gradient-danger-subtle {
+    background-image: var(--gradient-danger-subtle);
+  }
+
+  /* Gradient Direction Helpers */
+  .bg-gradient-to-r {
+    background-image: linear-gradient(to right, var(--tw-gradient-stops));
+  }
+  .bg-gradient-to-br {
+    background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
+  }
+
+  /* ==========================================================================
+   DIVIDE UTILITIES (Borders between flex/grid children)
+   ========================================================================== */
+
+  .divide-default > :not([hidden]) ~ :not([hidden]) {
+    --tw-divide-y-reverse: 0;
+    border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+    border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+    border-color: var(--border-default);
+  }
+
+  .divide-subtle > :not([hidden]) ~ :not([hidden]) {
+    --tw-divide-y-reverse: 0;
+    border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+    border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+    border-color: var(--border-subtle);
+  }
+
+  .divide-muted > :not([hidden]) ~ :not([hidden]) {
+    --tw-divide-y-reverse: 0;
+    border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+    border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+    border-color: var(--border-muted);
+  }
+
+  /* ==========================================================================
+   PLACEHOLDER UTILITIES
+   ========================================================================== */
+
+  .placeholder-muted::placeholder {
+    color: var(--text-muted);
+  }
+  .placeholder-subtle::placeholder {
+    color: var(--text-subtle);
+  }
+
+  /* ==========================================================================
+   SVG FILL/STROKE UTILITIES
+   ========================================================================== */
+
+  .fill-current {
+    fill: currentColor;
+  }
+  .fill-accent {
+    fill: var(--accent-primary);
+  }
+  .fill-success {
+    fill: var(--status-success);
+  }
+  .fill-warning {
+    fill: var(--status-warning);
+  }
+  .fill-danger {
+    fill: var(--status-danger);
+  }
+
+  .stroke-current {
+    stroke: currentColor;
+  }
+  .stroke-accent {
+    stroke: var(--accent-primary);
+  }
+  .stroke-default {
+    stroke: var(--border-default);
+  }
+
+  /* ==========================================================================
+   SELECTION UTILITIES
+   ========================================================================== */
+
+  .selection-accent::selection {
+    background-color: var(--accent-primary-subtle);
+    color: var(--text-primary);
+  }
+
+  /* ==========================================================================
+   CARET UTILITIES (Cursor color in inputs)
+   ========================================================================== */
+
+  .caret-accent {
+    caret-color: var(--accent-primary);
+  }
+  .caret-default {
+    caret-color: var(--text-muted);
+  }
+
+  /* ==========================================================================
+   SCROLLBAR UTILITIES (Webkit)
+   ========================================================================== */
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-elevated) var(--surface-primary);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: var(--surface-primary);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--surface-elevated);
+    border-radius: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: var(--border-default);
+  }
+
+  /* ==========================================================================
+   FOCUS VISIBLE UTILITIES
+   ========================================================================== */
+
+  .focus\:ring-accent:focus {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width)
+      var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width))
+      var(--tw-ring-color);
+    --tw-ring-color: var(--accent-primary);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  }
+
+  .focus\:ring-danger:focus {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width)
+      var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width))
+      var(--tw-ring-color);
+    --tw-ring-color: var(--status-danger);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  }
+
+  .focus\:border-accent:focus {
+    border-color: var(--border-accent);
+  }
+
+  .focus\:border-danger:focus {
+    border-color: var(--status-danger);
+  }
+
+  /* Close body wrapper for higher specificity */
+}

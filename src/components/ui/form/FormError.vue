@@ -36,7 +36,7 @@ const props = withDefaults(defineProps<Props>(), {
 // COMPUTED
 // ======================
 const errorClasses = computed(() => {
-  const baseClasses = 'flex items-start text-red-400 mt-1'
+  const baseClasses = 'flex items-start text-danger mt-1'
 
   const sizeClasses = {
     sm: 'text-xs',

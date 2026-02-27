@@ -35,12 +35,14 @@
                   router.push({
                     name: 'ExerciseEdit',
                     params: { id: element.id },
-                    query: { 'trainingPlanId': trainingPlanId, 'exerciseDayId': activeDayId },
+                    query: { trainingPlanId: trainingPlanId, exerciseDayId: activeDayId },
                   })
                 "
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
-                @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id, $event)"
+                @toggle-exercise="
+                  !isReorderMode && handleToggleExerciseVisibility(element.id, $event)
+                "
                 @toggle-reorder="isReorderMode = !isReorderMode"
               />
             </div>
@@ -52,10 +54,15 @@
       <div v-if="activeDayId && !isReorderMode && !isLoading">
         <AppButton
           variant="secondary"
-          color="blue"
+          intent="default"
           :icon="PlusIcon"
           icon-position="left"
-          @click="router.push({ name: 'ExerciseCreate', query: { 'trainingPlanId': trainingPlanId, 'exerciseDayId': activeDayId } })"
+          @click="
+            router.push({
+              name: 'ExerciseCreate',
+              query: { trainingPlanId: trainingPlanId, exerciseDayId: activeDayId },
+            })
+          "
           class="w-full text-sm mt-6"
         >
           Add Exercise
@@ -254,8 +261,8 @@ watch(isReorderMode, async (newValue, oldValue) => {
 <style scoped>
 .ghost-exercise {
   opacity: 0.5;
-  background: rgba(59, 130, 246, 0.1);
-  border: 2px dashed rgba(59, 130, 246, 0.3);
+  background: var(--accent-primary-muted);
+  border: 2px dashed var(--accent-primary-subtle);
 }
 
 .chosen-exercise {

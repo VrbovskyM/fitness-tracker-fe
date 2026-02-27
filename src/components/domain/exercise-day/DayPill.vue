@@ -3,7 +3,7 @@
     @click="handleSelect"
     :class="[
       'flex-shrink-0 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 whitespace-nowrap',
-      isActive ? getSecondaryButtonColors('blue') : getSecondaryButtonColors('gray'),
+      isActive ? activeClasses : inactiveClasses,
     ]"
   >
     {{ day.name }}
@@ -11,7 +11,7 @@
       v-if="day.exercises && day.exercises.length > 0"
       :class="[
         'ml-2 px-1.5 py-0.5 rounded-full text-xs',
-        isActive ? 'bg-blue-400/30 text-blue-200' : 'bg-gray-400/30 text-gray-300',
+        isActive ? 'bg-accent-subtle text-on-accent' : 'bg-muted text-secondary',
       ]"
     >
       {{ day.exercises.length }}
@@ -30,13 +30,6 @@ import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 
 // ======================
-// COMPOSABLES & SERVICES
-// ======================
-const { getSecondaryButtonColors } = useTheme()
-const { selectDay, isActiveDay } = useDaySelection()
-const workoutStateStore = useWorkoutStateStore()
-
-// ======================
 // TYPES & INTERFACES
 // ======================
 interface Props {
@@ -49,9 +42,19 @@ interface Props {
 const props = defineProps<Props>()
 
 // ======================
+// COMPOSABLES & SERVICES
+// ======================
+const { getButtonClasses } = useTheme()
+const { selectDay, isActiveDay } = useDaySelection()
+const workoutStateStore = useWorkoutStateStore()
+
+// ======================
 // COMPUTED
 // ======================
 const isActive = computed(() => isActiveDay(props.day.id || 0))
+
+const activeClasses = computed(() => getButtonClasses('secondary', 'default'))
+const inactiveClasses = computed(() => getButtonClasses('ghost', 'default'))
 
 // ======================
 // METHODS

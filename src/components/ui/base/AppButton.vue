@@ -14,17 +14,23 @@
 // ======================
 import { computed } from 'vue'
 import type { Component } from 'vue'
-import { useTheme, type ButtonColorVariant } from '@/composables/useTheme.ts'
+import { useTheme, type ButtonVariant, type ButtonIntent } from '@/composables/useTheme'
 
 // ======================
 // TYPES & INTERFACES
 // ======================
 interface Props {
-  variant?: 'primary' | 'secondary'
-  color?: ButtonColorVariant
+  /** Button visual style variant */
+  variant?: ButtonVariant
+  /** Semantic intent/color of the button */
+  intent?: ButtonIntent
+  /** Disabled state */
   disabled?: boolean
+  /** Icon component to display */
   icon?: Component
+  /** Position of the icon */
   iconPosition?: 'left' | 'right'
+  /** Icon-only button (hides text visually but keeps it for screen readers) */
   iconOnly?: boolean
 }
 
@@ -33,7 +39,7 @@ interface Props {
 // ======================
 const props = withDefaults(defineProps<Props>(), {
   variant: 'primary',
-  color: 'blue',
+  intent: 'default',
   disabled: false,
   iconPosition: 'left',
   iconOnly: false,
@@ -49,21 +55,18 @@ const emit = defineEmits<{
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
-const { getPrimaryButtonColors, getSecondaryButtonColors } = useTheme()
+const { getButtonClasses } = useTheme()
 
 // ======================
 // COMPUTED
 // ======================
 const buttonClasses = computed(() => {
-  const baseClasses = 'font-medium rounded-md transition-colors flex items-center justify-center'
+  const baseClasses = 'font-medium text-sm rounded-md flex items-center justify-center'
 
-  let colorClasses = ''
-  if (props.variant === 'primary') {
-    colorClasses = getPrimaryButtonColors(props.color)
-  } else {
-    colorClasses = getSecondaryButtonColors(props.color)
-  }
+  // Get semantic color classes from theme system
+  const colorClasses = getButtonClasses(props.variant, props.intent)
 
+  // Spacing based on content
   let spacingClasses = ''
   if (props.iconOnly) {
     spacingClasses = 'p-2'
@@ -73,7 +76,12 @@ const buttonClasses = computed(() => {
     spacingClasses = 'px-4 py-2'
   }
 
-  return `${baseClasses} ${colorClasses} ${spacingClasses}`.trim()
+  // Disabled state classes
+  const disabledClasses = props.disabled
+    ? 'opacity-50 cursor-not-allowed'
+    : 'cursor-pointer transition-colors'
+
+  return `${baseClasses} ${colorClasses} ${spacingClasses} ${disabledClasses}`.trim()
 })
 
 const iconClasses = computed(() => {

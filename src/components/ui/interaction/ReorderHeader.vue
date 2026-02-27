@@ -1,9 +1,12 @@
 <!-- Reusable Reorder Header Component -->
 <template>
-  <div v-if="isReorderActive" class="mb-4 p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
+  <div
+    v-if="isReorderActive"
+    class="mb-4 p-4 bg-accent-muted border border-accent-subtle rounded-lg"
+  >
     <div class="flex items-center justify-between">
       <div>
-        <div class="flex items-center gap-2 text-blue-400 mb-1">
+        <div class="flex items-center gap-2 text-accent mb-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -14,20 +17,21 @@
           </svg>
           <span class="font-medium">Reorder Mode Active</span>
         </div>
-        <p class="text-blue-300/70 text-sm">Drag and drop to reorder items</p>
+        <p class="text-accent-stats text-sm">Drag and drop to reorder items</p>
       </div>
-      <button
-        type="button"
-        @click="emit('update:isReorderActive', false)"
-        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
-      >
+      <AppButton variant="primary" intent="default" @click="emit('update:isReorderActive', false)">
         Done
-      </button>
+      </AppButton>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import AppButton from '@/components/ui/base/AppButton.vue'
+
 // ======================
 // TYPES & INTERFACES
 // ======================

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="max-w-md w-full mx-auto bg-gray-900 text-white"
-    :class="managingExercise ? 'p-4' : ''"
-  >
+  <div class="max-w-md w-full mx-auto bg-main text-primary" :class="managingExercise ? 'p-4' : ''">
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="relative">
@@ -10,10 +7,10 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search exercises..."
-          class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-md border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
+          class="w-full bg-surface text-primary text-sm px-4 py-2 pl-10 rounded-md border border-muted focus:outline-none focus:border-accent transition-all"
         />
         <SearchIcon
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
+          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted"
         />
       </div>
     </div>

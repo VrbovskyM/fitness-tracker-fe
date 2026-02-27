@@ -93,6 +93,6 @@ declare global {
   export type { FilterItem } from './src/composables/domain/useFilterLogic'
   import('./src/composables/domain/useFilterLogic')
   // @ts-ignore
-  export type { HighlightCardColors, ColorVariant, ButtonColorVariant } from './src/composables/useTheme'
+  export type { ButtonVariant, ButtonIntent, CardVariant, CardColors } from './src/composables/useTheme'
   import('./src/composables/useTheme')
 }
