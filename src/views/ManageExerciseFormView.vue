@@ -1,19 +1,19 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <template>
   <transition name="fade">
-    <div v-if="!isPrefilling" class="flex flex-col bg-gray-900 h-full">
+    <div v-if="!isPrefilling" class="flex flex-col bg-main h-full">
       <!--  Save Button -->
       <div class="">
         <button
           @click="handleSave"
-          class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white px-4 py-2 rounded-md transition-all duration-200 font-medium text-sm flex items-center justify-center gap-2"
+          class="w-full gradient-secondary hover:gradient-secondary-br text-on-accent px-4 py-2 rounded-md transition-all duration-200 font-medium text-sm flex items-center justify-center gap-2"
         >
           <CheckIcon class="w-4 h-4" />
           {{ props.id ? 'Update' : 'Save' }}
         </button>
       </div>
 
-      <div class="border-b border-gray-800 my-3" />
+      <div class="border-b border-muted my-3" />
       <!--  Content -->
       <div class="flex-1 space-y-3 overflow-y-auto">
         <!-- Exercise Template -->
@@ -22,16 +22,16 @@
         <div>
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-1.5">
-              <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-              <span class="text-xs font-medium text-gray-300">Assign to Plan</span>
+              <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
+              <span class="text-xs font-medium text-secondary">Assign to Plan</span>
             </div>
             <button
               @click="assignToggle = !assignToggle"
               class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-              :class="assignToggle ? 'bg-purple-500' : 'bg-gray-600'"
+              :class="assignToggle ? 'bg-accent-secondary' : 'bg-elevated'"
             >
               <span
-                class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                class="inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform"
                 :class="assignToggle ? 'translate-x-5' : 'translate-x-1'"
               ></span>
             </button>
@@ -43,7 +43,7 @@
               <select
                 v-model="selectedTrainingPlan"
                 @change="selectedExerciseDay = null"
-                class="w-full bg-gray-900/30 text-white px-2.5 py-2 rounded-md border border-gray-600/30 focus:border-purple-400 focus:outline-none text-xs appearance-none"
+                class="w-full bg-main text-primary px-2.5 py-2 rounded-md border border-subtle focus:border-accent-secondary focus:outline-none text-xs appearance-none"
               >
                 <option :value="null">Training plan...</option>
                 <option v-for="plan in trainingPlans" :key="plan.id" :value="plan">
@@ -54,7 +54,7 @@
               <select
                 v-model="selectedExerciseDay"
                 :disabled="!selectedTrainingPlan"
-                class="w-full bg-gray-900/30 text-white px-2.5 py-2 rounded-md border border-gray-600/30 focus:border-purple-400 focus:outline-none text-xs appearance-none"
+                class="w-full bg-main text-primary px-2.5 py-2 rounded-md border border-subtle focus:border-accent-secondary focus:outline-none text-xs appearance-none"
                 :class="{ 'opacity-50': !selectedTrainingPlan }"
               >
                 <option :value="null">
@@ -72,7 +72,7 @@
             <!--  Warning -->
             <div
               v-if="selectedTrainingPlan && !selectedExerciseDay"
-              class="text-xs text-amber-400 flex items-center gap-1"
+              class="text-xs text-warning flex items-center gap-1"
             >
               <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -86,7 +86,7 @@
           </div>
 
           <!-- Unassigned State -->
-          <div v-else class="text-xs text-gray-400 bg-gray-800/30 px-2.5 py-2 rounded-md">
+          <div v-else class="text-xs text-muted bg-surface px-2.5 py-2 rounded-md">
             Unassigned - can be assigned later
           </div>
         </div>
@@ -94,8 +94,8 @@
         <!-- Exercise header -->
         <div>
           <div class="flex items-center gap-1.5 mb-2">
-            <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-            <span class="text-xs font-medium text-gray-300">Template</span>
+            <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
+            <span class="text-xs font-medium text-secondary">Template</span>
           </div>
           <ExerciseHeader
             ref="exerciseHeaderRef"
@@ -110,33 +110,33 @@
         <div v-if="showCopyModeToggle">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-1.5">
-              <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-              <span class="text-xs font-medium text-gray-300">Copy Mode</span>
+              <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
+              <span class="text-xs font-medium text-secondary">Copy Mode</span>
             </div>
             <button
               @click="isDeepCopy = !isDeepCopy"
               class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-              :class="isDeepCopy ? 'bg-purple-500' : 'bg-gray-600'"
+              :class="isDeepCopy ? 'bg-accent-secondary' : 'bg-elevated'"
             >
               <span
-                class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform"
+                class="inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform"
                 :class="isDeepCopy ? 'translate-x-5' : 'translate-x-1'"
               ></span>
             </button>
           </div>
 
           <!-- Copy Mode Description -->
-          <div class="bg-gray-800/30 px-2.5 py-2 rounded-md">
-            <div v-if="isDeepCopy" class="text-xs text-gray-300">
-              <div class="font-medium text-green-400 mb-1">✓ Create independent copy</div>
-              <div class="text-gray-400">
+          <div class="bg-surface px-2.5 py-2 rounded-md">
+            <div v-if="isDeepCopy" class="text-xs text-secondary">
+              <div class="font-medium text-success mb-1">✓ Create independent copy</div>
+              <div class="text-muted">
                 Changes to this exercise won't affect the original. Your progress history will be
                 copied over.
               </div>
             </div>
-            <div v-else class="text-xs text-gray-300">
-              <div class="font-medium text-blue-400 mb-1">🔗 Keep linked to original</div>
-              <div class="text-gray-400">
+            <div v-else class="text-xs text-secondary">
+              <div class="font-medium text-accent mb-1">🔗 Keep linked to original</div>
+              <div class="text-muted">
                 This exercise will update automatically if the original exercise changes. Shared
                 progress tracking.
               </div>
@@ -147,12 +147,14 @@
         <!-- Notes -->
         <div class="">
           <div class="flex items-center gap-1.5 mb-2">
-            <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-            <span class="text-xs font-medium text-gray-300">Note</span>
+            <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
+            <span class="text-xs font-medium text-secondary">Note</span>
           </div>
-          <input
+          <AppInput
             v-model="currentExercise.note"
-            class="w-full bg-gray-900/30 text-white text-xs px-2.5 py-2 rounded-md border border-gray-600/30 focus:outline-none focus:border-purple-400 transition-all placeholder-gray-500"
+            size="sm"
+            background="main"
+            class="w-full"
             placeholder="Add notes..."
           />
         </div>
@@ -161,12 +163,12 @@
         <div>
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-1.5">
-              <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-              <span class="text-xs font-medium text-gray-300">Sets</span>
+              <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
+              <span class="text-xs font-medium text-secondary">Sets</span>
             </div>
             <button
               @click="addNewTrack"
-              class="bg-purple-500 hover:bg-purple-600 text-white px-2.5 py-1 rounded-md text-xs flex items-center gap-1 transition-colors"
+              class="bg-accent-secondary hover:bg-accent-secondary-hover text-on-accent px-2.5 py-1 rounded-md text-xs flex items-center gap-1 transition-colors"
             >
               <PlusIcon class="w-2 h-2" />
               Add
@@ -201,7 +203,7 @@
           </div>
 
           <!--  Empty State -->
-          <div v-else class="text-center py-3 text-xs text-gray-500">No sets added yet</div>
+          <div v-else class="text-center py-3 text-xs text-muted">No sets added yet</div>
         </div>
       </div>
     </div>
@@ -230,6 +232,7 @@ import { ProgressTrackService } from '@/services/ProgressTrackService'
 import { ProgressData } from '@/models/ProgressTrackModel'
 import { useExercise } from '@/composables/domain/useExercise'
 import { useExerciseTemplate } from '@/composables/domain/useExerciseTemplate'
+import AppInput from '@/components/ui/base/AppInput.vue'
 const trainingPlanService = new TrainingPlanService()
 const exerciseDayService = new ExerciseDayService()
 const exerciseService = new ExerciseService()
@@ -496,13 +499,13 @@ onMounted(async () => {
 }
 .ghost {
   opacity: 0.5;
-  background: #374151;
-  border: 2px dashed #3b82f6;
+  background: var(--surface-elevated);
+  border: 2px dashed var(--accent-primary);
 }
 
 .chosen {
   transform: scale(1.02);
-  box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 5px 15px var(--shadow-color-accent);
 }
 
 .drag {

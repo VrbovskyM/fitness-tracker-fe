@@ -26,7 +26,7 @@
               :class="{ 'border-danger-subtle': pendingDelete === element.id }"
             >
               <!-- Main Day Row -->
-              <div class="flex items-center gap-3 p-3">
+              <div class="flex items-center gap-3 px-3 py-1">
                 <!-- Drag Handle -->
                 <div
                   class="drag-handle cursor-grab active:cursor-grabbing text-muted hover:text-secondary flex-shrink-0"
@@ -37,10 +37,13 @@
 
                 <!-- Day Name Input with Exercise Count Badge -->
                 <div class="flex-1 relative">
-                  <input
+                  <AppInput
                     v-model="element.name"
                     :disabled="pendingDelete === element.id"
-                    class="w-full bg-elevated text-primary rounded-md px-3 py-2 pr-16 border border-default focus:border-accent focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    size="md"
+                    background="surface"
+                    border-style="none"
+                    class="w-full pr-16"
                     :placeholder="`Day ${index + 1}`"
                   />
                   <div
@@ -214,6 +217,7 @@ import draggable from 'vuedraggable'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
 import { useModalStore } from '@/stores/modalStore.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import TrashIcon from '../../icons/TrashIcon.vue'

@@ -1,17 +1,17 @@
 <template>
   <div class="w-full p-6">
     <div class="mb-6">
-      <h2 class="text-2xl font-bold text-white mb-4">Application Logs</h2>
+      <h2 class="text-2xl font-bold text-primary mb-4">Application Logs</h2>
 
       <!-- Filters -->
-      <div class="bg-gray-800 rounded-lg p-4 mb-6">
+      <div class="bg-surface rounded-lg p-4 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <!-- Level Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Level</label>
+            <label class="block text-sm font-medium text-secondary mb-2">Level</label>
             <select
               v-model="filters.level"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="w-full bg-elevated border border-default text-primary rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
             >
               <option value="">All Levels</option>
               <option value="debug">Debug</option>
@@ -23,34 +23,37 @@
 
           <!-- User ID Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-            <input
+            <label class="block text-sm font-medium text-secondary mb-2">User ID</label>
+            <AppInput
               v-model="filters.userId"
               type="text"
+              size="md"
+              class="w-full"
               placeholder="Filter by User ID"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <!-- Session ID Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Session ID</label>
-            <input
+            <label class="block text-sm font-medium text-secondary mb-2">Session ID</label>
+            <AppInput
               v-model="filters.sessionId"
               type="text"
+              size="md"
+              class="w-full"
               placeholder="Filter by Session ID"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <!-- Client ID Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Client ID</label>
-            <input
+            <label class="block text-sm font-medium text-secondary mb-2">Client ID</label>
+            <AppInput
               v-model="filters.clientId"
               type="text"
+              size="md"
+              class="w-full"
               placeholder="Filter by Client ID"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -58,34 +61,37 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <!-- Message Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Message</label>
-            <input
+            <label class="block text-sm font-medium text-secondary mb-2">Message</label>
+            <AppInput
               v-model="filters.message"
               type="text"
+              size="md"
+              class="w-full"
               placeholder="Search messages..."
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <!-- Source Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Source</label>
-            <input
+            <label class="block text-sm font-medium text-secondary mb-2">Source</label>
+            <AppInput
               v-model="filters.source"
               type="text"
+              size="md"
+              class="w-full"
               placeholder="Filter by Source"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           <!-- Client Version Filter -->
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">Client Version</label>
-            <input
+            <label class="block text-sm font-medium text-secondary mb-2">Client Version</label>
+            <AppInput
               v-model="filters.clientVersion"
               type="text"
+              size="md"
+              class="w-full"
               placeholder="Filter by Version"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -93,20 +99,12 @@
         <!-- Date Range Filter -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">From Date</label>
-            <input
-              v-model="filters.fromDate"
-              type="datetime-local"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <label class="block text-sm font-medium text-secondary mb-2">From Date</label>
+            <AppInput v-model="filters.fromDate" type="datetime-local" size="md" class="w-full" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-2">To Date</label>
-            <input
-              v-model="filters.toDate"
-              type="datetime-local"
-              class="w-full bg-gray-700 border border-gray-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <label class="block text-sm font-medium text-secondary mb-2">To Date</label>
+            <AppInput v-model="filters.toDate" type="datetime-local" size="md" class="w-full" />
           </div>
         </div>
 
@@ -114,11 +112,11 @@
         <div class="flex flex-wrap gap-2">
           <button
             @click="clearFilters"
-            class="px-4 py-2 bg-gray-600 hover:bg-gray-500 text-white rounded-md transition-colors"
+            class="px-4 py-2 bg-elevated hover:bg-hover text-primary rounded-md transition-colors"
           >
             Clear Filters
           </button>
-          <div class="text-sm text-gray-400 flex items-center">
+          <div class="text-sm text-muted flex items-center">
             Showing {{ filteredLogs.length }} of {{ logs.length }} logs
           </div>
         </div>
@@ -126,88 +124,88 @@
     </div>
 
     <!-- Loading State -->
-    <div v-if="loading" class="text-center text-gray-400 py-8">Loading logs...</div>
+    <div v-if="loading" class="text-center text-muted py-8">Loading logs...</div>
 
     <!-- No Logs State -->
-    <div v-else-if="logs.length === 0" class="text-center text-gray-400 py-8">No logs found.</div>
+    <div v-else-if="logs.length === 0" class="text-center text-muted py-8">No logs found.</div>
 
     <!-- No Filtered Results -->
-    <div v-else-if="filteredLogs.length === 0" class="text-center text-gray-400 py-8">
+    <div v-else-if="filteredLogs.length === 0" class="text-center text-muted py-8">
       No logs match the current filters.
     </div>
 
     <!-- Logs Table -->
-    <div v-else class="bg-gray-800 rounded-lg overflow-hidden">
+    <div v-else class="bg-surface rounded-lg overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="bg-gray-900">
+          <thead class="bg-main">
             <tr>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-700 transition-colors"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider cursor-pointer hover:bg-hover transition-colors"
                 @click="sortBy('timestamp')"
               >
                 <div class="flex items-center space-x-1">
                   <span>Timestamp</span>
-                  <span v-if="sortField === 'timestamp'" class="text-blue-400">
+                  <span v-if="sortField === 'timestamp'" class="text-accent">
                     {{ sortOrder === 'desc' ? '↓' : '↑' }}
                   </span>
                 </div>
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-700 transition-colors"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider cursor-pointer hover:bg-hover transition-colors"
                 @click="sortBy('level')"
               >
                 <div class="flex items-center space-x-1">
                   <span>Level</span>
-                  <span v-if="sortField === 'level'" class="text-blue-400">
+                  <span v-if="sortField === 'level'" class="text-accent">
                     {{ sortOrder === 'desc' ? '↓' : '↑' }}
                   </span>
                 </div>
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 Message
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 Source
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 User ID
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 Session ID
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 Client ID
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 Version
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-medium text-secondary uppercase tracking-wider"
               >
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-700">
+          <tbody class="divide-y divide-muted">
             <tr
               v-for="(log, index) in paginatedLogs"
               :key="log.id || index"
-              class="hover:bg-gray-700 transition-colors"
+              class="hover:bg-hover transition-colors"
             >
-              <td class="px-4 py-4 whitespace-nowrap text-gray-300">
+              <td class="px-4 py-4 whitespace-nowrap text-secondary">
                 {{ formatTimestamp(log.timestamp) }}
               </td>
               <td class="px-4 py-4 whitespace-nowrap">
@@ -219,35 +217,35 @@
                 </span>
               </td>
               <td class="px-4 py-4">
-                <div class="max-w-xs truncate text-gray-300" :title="log.message">
+                <div class="max-w-xs truncate text-secondary" :title="log.message">
                   {{ log.message }}
                 </div>
               </td>
-              <td class="px-4 py-4 whitespace-nowrap text-gray-400">
+              <td class="px-4 py-4 whitespace-nowrap text-muted">
                 {{ log.source || '-' }}
               </td>
-              <td class="px-4 py-4 whitespace-nowrap text-gray-400">
+              <td class="px-4 py-4 whitespace-nowrap text-muted">
                 {{ log.userId || '-' }}
               </td>
-              <td class="px-4 py-4 whitespace-nowrap text-gray-400">
+              <td class="px-4 py-4 whitespace-nowrap text-muted">
                 <span v-if="log.sessionId" class="font-mono text-xs">
                   {{ log.sessionId.substring(0, 8) }}...
                 </span>
                 <span v-else>-</span>
               </td>
-              <td class="px-4 py-4 whitespace-nowrap text-gray-400">
+              <td class="px-4 py-4 whitespace-nowrap text-muted">
                 <span v-if="log.clientId" class="font-mono text-xs">
                   {{ log.clientId.substring(0, 8) }}...
                 </span>
                 <span v-else>-</span>
               </td>
-              <td class="px-4 py-4 whitespace-nowrap text-gray-400 text-xs">
+              <td class="px-4 py-4 whitespace-nowrap text-muted text-xs">
                 {{ log.clientVersion || '-' }}
               </td>
               <td class="px-4 py-4 whitespace-nowrap">
                 <button
                   @click="showDetails(log, index)"
-                  class="text-blue-400 hover:text-blue-300 text-xs font-medium"
+                  class="text-accent hover:text-accent-hover text-xs font-medium"
                 >
                   View Details
                 </button>
@@ -258,12 +256,12 @@
       </div>
 
       <!-- Pagination -->
-      <div class="bg-gray-900 px-4 py-3 flex items-center justify-between border-t border-gray-700">
-        <div class="flex items-center text-sm text-gray-400">
+      <div class="bg-main px-4 py-3 flex items-center justify-between border-t border-muted">
+        <div class="flex items-center text-sm text-muted">
           <span>Show</span>
           <select
             v-model="pageSize"
-            class="mx-2 bg-gray-700 border border-gray-600 text-white rounded px-2 py-1"
+            class="mx-2 bg-elevated border border-default text-primary rounded px-2 py-1"
           >
             <option :value="10">10</option>
             <option :value="25">25</option>
@@ -274,21 +272,21 @@
         </div>
 
         <div class="flex items-center space-x-2">
-          <span class="text-sm text-gray-400">
+          <span class="text-sm text-muted">
             {{ (currentPage - 1) * pageSize + 1 }} -
             {{ Math.min(currentPage * pageSize, filteredLogs.length) }} of {{ filteredLogs.length }}
           </span>
           <button
             @click="currentPage = Math.max(1, currentPage - 1)"
             :disabled="currentPage === 1"
-            class="px-3 py-1 text-sm bg-gray-700 text-white rounded hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="px-3 py-1 text-sm bg-elevated text-primary rounded hover:bg-hover disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
           </button>
           <button
             @click="currentPage = Math.min(totalPages, currentPage + 1)"
             :disabled="currentPage === totalPages"
-            class="px-3 py-1 text-sm bg-gray-700 text-white rounded hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="px-3 py-1 text-sm bg-elevated text-primary rounded hover:bg-hover disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next
           </button>
@@ -302,11 +300,11 @@
       class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
       @click="closeDetails"
     >
-      <div class="bg-gray-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto" @click.stop>
+      <div class="bg-surface rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto" @click.stop>
         <div class="p-6">
           <div class="flex justify-between items-center mb-4">
-            <h3 class="text-lg font-semibold text-white">Log Details</h3>
-            <button @click="closeDetails" class="text-gray-400 hover:text-white">
+            <h3 class="text-lg font-semibold text-primary">Log Details</h3>
+            <button @click="closeDetails" class="text-muted hover:text-primary">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -321,11 +319,11 @@
           <div class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Timestamp</h4>
-                <p class="text-gray-400">{{ formatTimestamp(selectedLog.timestamp) }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">Timestamp</h4>
+                <p class="text-muted">{{ formatTimestamp(selectedLog.timestamp) }}</p>
               </div>
               <div>
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Level</h4>
+                <h4 class="text-sm font-medium text-secondary mb-2">Level</h4>
                 <span
                   class="inline-flex px-2 py-1 text-xs font-medium rounded-full"
                   :class="getLevelBadgeClass(selectedLog.level)"
@@ -336,67 +334,67 @@
             </div>
 
             <div>
-              <h4 class="text-sm font-medium text-gray-300 mb-2">Message</h4>
-              <p class="text-gray-400">{{ selectedLog.message }}</p>
+              <h4 class="text-sm font-medium text-secondary mb-2">Message</h4>
+              <p class="text-muted">{{ selectedLog.message }}</p>
             </div>
 
             <div v-if="selectedLog.stack" class="space-y-2">
-              <h4 class="text-sm font-medium text-gray-300">Stack Trace</h4>
-              <pre class="bg-gray-900 p-4 rounded text-xs text-gray-400 overflow-x-auto">{{
+              <h4 class="text-sm font-medium text-secondary">Stack Trace</h4>
+              <pre class="bg-main p-4 rounded text-xs text-muted overflow-x-auto">{{
                 selectedLog.stack
               }}</pre>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div v-if="selectedLog.source">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Source</h4>
-                <p class="text-gray-400">{{ selectedLog.source }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">Source</h4>
+                <p class="text-muted">{{ selectedLog.source }}</p>
               </div>
               <div v-if="selectedLog.userId">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">User ID</h4>
-                <p class="text-gray-400">{{ selectedLog.userId }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">User ID</h4>
+                <p class="text-muted">{{ selectedLog.userId }}</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div v-if="selectedLog.sessionId">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Session ID</h4>
-                <p class="text-gray-400 font-mono text-sm">{{ selectedLog.sessionId }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">Session ID</h4>
+                <p class="text-muted font-mono text-sm">{{ selectedLog.sessionId }}</p>
               </div>
               <div v-if="selectedLog.clientId">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Client ID</h4>
-                <p class="text-gray-400 font-mono text-sm">{{ selectedLog.clientId }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">Client ID</h4>
+                <p class="text-muted font-mono text-sm">{{ selectedLog.clientId }}</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div v-if="selectedLog.clientVersion">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">Client Version</h4>
-                <p class="text-gray-400">{{ selectedLog.clientVersion }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">Client Version</h4>
+                <p class="text-muted">{{ selectedLog.clientVersion }}</p>
               </div>
               <div v-if="selectedLog.url">
-                <h4 class="text-sm font-medium text-gray-300 mb-2">URL</h4>
-                <p class="text-gray-400 break-all">{{ selectedLog.url }}</p>
+                <h4 class="text-sm font-medium text-secondary mb-2">URL</h4>
+                <p class="text-muted break-all">{{ selectedLog.url }}</p>
               </div>
             </div>
 
             <div v-if="selectedLog.userAgent">
-              <h4 class="text-sm font-medium text-gray-300 mb-2">User Agent</h4>
-              <p class="text-gray-400 text-sm">{{ selectedLog.userAgent }}</p>
+              <h4 class="text-sm font-medium text-secondary mb-2">User Agent</h4>
+              <p class="text-muted text-sm">{{ selectedLog.userAgent }}</p>
             </div>
 
             <!-- Additional Data -->
             <div v-if="selectedLog.additionalData">
-              <h4 class="text-sm font-medium text-gray-300 mb-2">Additional Data</h4>
-              <pre class="bg-gray-900 p-4 rounded text-xs text-gray-400 overflow-x-auto">{{
+              <h4 class="text-sm font-medium text-secondary mb-2">Additional Data</h4>
+              <pre class="bg-main p-4 rounded text-xs text-muted overflow-x-auto">{{
                 formatAdditionalData(selectedLog.additionalData)
               }}</pre>
             </div>
 
             <!-- Legacy Additional Fields (for backward compatibility) -->
             <div v-if="hasLegacyAdditionalFields(selectedLog)">
-              <h4 class="text-sm font-medium text-gray-300 mb-2">Legacy Additional Data</h4>
-              <pre class="bg-gray-900 p-4 rounded text-xs text-gray-400 overflow-x-auto">{{
+              <h4 class="text-sm font-medium text-secondary mb-2">Legacy Additional Data</h4>
+              <pre class="bg-main p-4 rounded text-xs text-muted overflow-x-auto">{{
                 formatLegacyAdditionalFields(selectedLog)
               }}</pre>
             </div>
@@ -411,6 +409,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { db } from '@/db/dexie'
 import LogModel from '@/models/LogModel.ts'
+import AppInput from '@/components/ui/base/AppInput.vue'
 
 interface Filters {
   level: string
@@ -473,8 +472,7 @@ const filteredLogs = computed(() => {
     // Client ID filter
     if (
       filters.value.clientId &&
-      (!log.clientId ||
-        !log.clientId.toLowerCase().includes(filters.value.clientId.toLowerCase()))
+      (!log.clientId || !log.clientId.toLowerCase().includes(filters.value.clientId.toLowerCase()))
     )
       return false
 
@@ -542,10 +540,10 @@ const formatTimestamp = (timestamp: string): string => {
 
 const getLevelBadgeClass = (level: string): string => {
   const classes = {
-    debug: 'bg-gray-600 text-gray-200',
-    info: 'bg-blue-600 text-blue-100',
-    warn: 'bg-yellow-600 text-yellow-100',
-    error: 'bg-red-600 text-red-100',
+    debug: 'bg-elevated text-muted',
+    info: 'bg-info text-on-accent',
+    warn: 'bg-warning text-on-accent',
+    error: 'bg-danger text-on-accent',
   }
   return classes[level as keyof typeof classes] || classes.info
 }
@@ -648,7 +646,7 @@ onMounted(async () => {
   try {
     const dbLogs = await db.logs.toArray()
     console.log('Raw DB logs:', dbLogs) // Debug logging
-    
+
     logs.value = dbLogs.map((entry: any, index: number) => {
       try {
         // The logs are stored directly as objects, not nested under 'data'

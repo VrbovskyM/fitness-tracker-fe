@@ -1,13 +1,13 @@
 <template>
   <!-- Main Card -->
-  <div class="min-h-screen bg-gray-900">
+  <div class="min-h-screen bg-main">
     <!-- Header Section -->
     <div class="p-4 sm:p-6">
       <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
         <!-- Exercise Image -->
         <div class="relative group">
           <div
-            class="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-xl overflow-hidden border border-gray-700/50 bg-gray-800/80 shadow-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+            class="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-xl overflow-hidden border border-muted bg-surface shadow-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
           >
             <img
               v-if="exerciseTemplate?.gifUrl"
@@ -17,7 +17,7 @@
             />
             <div v-else class="w-full h-full flex items-center justify-center">
               <svg
-                class="w-8 h-8 sm:w-12 sm:h-12 text-gray-500"
+                class="w-8 h-8 sm:w-12 sm:h-12 text-muted"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -36,14 +36,14 @@
         <!-- Name and Badge -->
         <div class="text-center sm:text-left flex-1">
           <h1
-            class="text-xl sm:text-2xl md:text-3xl font-bold mb-2 sm:mb-3 bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent leading-tight"
+            class="text-xl sm:text-2xl md:text-3xl font-bold mb-2 sm:mb-3 text-primary leading-tight"
           >
             {{ exerciseTemplate?.name }}
           </h1>
           <div class="flex justify-center sm:justify-start">
             <span
               v-if="exerciseTemplate?.isCustom"
-              class="inline-flex items-center px-2 py-1 bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 text-xs rounded-full border border-purple-500/40 font-medium shadow-sm"
+              class="inline-flex items-center px-2 py-1 bg-accent-secondary-muted text-accent-secondary text-xs rounded-full border border-accent-secondary-subtle font-medium shadow-sm"
             >
               <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -54,7 +54,7 @@
             </span>
             <span
               v-else
-              class="inline-flex items-center px-2 py-1 bg-gradient-to-r from-blue-600/30 to-cyan-600/30 text-blue-200 text-xs rounded-full border border-blue-500/40 font-medium shadow-sm"
+              class="inline-flex items-center px-2 py-1 bg-accent-muted text-accent text-xs rounded-full border border-accent-subtle font-medium shadow-sm"
             >
               <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -76,14 +76,14 @@
       <div class="space-y-3 mb-6">
         <!-- Target Muscles -->
         <div v-if="exerciseTemplate?.targetMuscles?.length" class="space-y-1.5">
-          <h3 class="text-xs font-medium text-blue-300 uppercase tracking-wide opacity-75">
+          <h3 class="text-xs font-medium text-accent uppercase tracking-wide opacity-75">
             Primary Muscles
           </h3>
           <div class="flex flex-wrap gap-1">
             <span
               v-for="muscle in exerciseTemplate.targetMuscles"
               :key="muscle"
-              class="inline-block px-2 py-0.5 bg-blue-600/20 text-blue-200 text-xs rounded border border-blue-500/30 font-medium"
+              class="inline-block px-2 py-0.5 bg-accent-muted text-accent text-xs rounded border border-accent-subtle font-medium"
             >
               {{ muscle }}
             </span>
@@ -92,14 +92,14 @@
 
         <!-- Secondary Muscles -->
         <div v-if="exerciseTemplate?.secondaryMuscles?.length" class="space-y-1.5">
-          <h3 class="text-xs font-medium text-gray-400 uppercase tracking-wide opacity-75">
+          <h3 class="text-xs font-medium text-muted uppercase tracking-wide opacity-75">
             Secondary Muscles
           </h3>
           <div class="flex flex-wrap gap-1">
             <span
               v-for="muscle in exerciseTemplate.secondaryMuscles"
               :key="muscle"
-              class="inline-block px-2 py-0.5 bg-gray-600/20 text-gray-200 text-xs rounded border border-gray-500/30 font-medium"
+              class="inline-block px-2 py-0.5 bg-elevated text-secondary text-xs rounded border border-muted font-medium"
             >
               {{ muscle }}
             </span>
@@ -110,14 +110,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Body Parts -->
           <div v-if="exerciseTemplate?.bodyParts?.length" class="space-y-1.5">
-            <h3 class="text-xs font-medium text-green-400 uppercase tracking-wide opacity-75">
+            <h3 class="text-xs font-medium text-success uppercase tracking-wide opacity-75">
               Body Parts
             </h3>
             <div class="flex flex-wrap gap-1">
               <span
                 v-for="part in exerciseTemplate.bodyParts"
                 :key="part"
-                class="inline-block px-2 py-0.5 bg-green-600/20 text-green-200 text-xs rounded border border-green-500/30 font-medium"
+                class="inline-block px-2 py-0.5 bg-success-muted text-success text-xs rounded border border-success-subtle font-medium"
               >
                 {{ part }}
               </span>
@@ -126,14 +126,14 @@
 
           <!-- Equipment -->
           <div v-if="exerciseTemplate?.equipments?.length" class="space-y-1.5">
-            <h3 class="text-xs font-medium text-yellow-400 uppercase tracking-wide opacity-75">
+            <h3 class="text-xs font-medium text-warning uppercase tracking-wide opacity-75">
               Equipment
             </h3>
             <div class="flex flex-wrap gap-1">
               <span
                 v-for="eq in exerciseTemplate.equipments"
                 :key="eq"
-                class="inline-block px-2 py-0.5 bg-yellow-600/20 text-yellow-200 text-xs rounded border border-yellow-500/30 font-medium"
+                class="inline-block px-2 py-0.5 bg-warning-muted text-warning text-xs rounded border border-warning-subtle font-medium"
               >
                 {{ eq }}
               </span>
@@ -143,25 +143,25 @@
       </div>
 
       <!-- Instructions Section -->
-      <div v-if="exerciseTemplate?.instructions" class="bg-gray-800/40 rounded-lg p-4 border border-gray-700/50">
+      <div
+        v-if="exerciseTemplate?.instructions"
+        class="bg-surface rounded-lg p-4 border border-muted"
+      >
         <div class="flex items-center mb-3">
-          <svg class="w-4 h-4 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+          <svg class="w-4 h-4 mr-2 text-accent-secondary" fill="currentColor" viewBox="0 0 20 20">
             <path
               fill-rule="evenodd"
               d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
               clip-rule="evenodd"
             />
           </svg>
-          <h3 class="text-sm font-semibold text-indigo-300 uppercase tracking-wide">
+          <h3 class="text-sm font-semibold text-accent-secondary uppercase tracking-wide">
             Instructions
           </h3>
         </div>
 
         <!-- Custom Exercise Instructions (String) -->
-        <div
-          v-if="exerciseTemplate.isCustom"
-          class="text-gray-200 text-sm leading-relaxed"
-        >
+        <div v-if="exerciseTemplate.isCustom" class="text-secondary text-sm leading-relaxed">
           <p class="whitespace-pre-line">{{ exerciseTemplate.instructions }}</p>
         </div>
 
@@ -174,14 +174,14 @@
           >
             <!-- Step Number -->
             <div
-              class="flex-shrink-0 w-6 h-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xs"
+              class="flex-shrink-0 w-6 h-6 gradient-secondary rounded-full flex items-center justify-center text-on-accent font-bold text-xs"
             >
               {{ index + 1 }}
             </div>
 
             <!-- Step Content -->
             <div class="flex-1 pt-0.5">
-              <p class="text-gray-200 leading-relaxed text-sm">
+              <p class="text-secondary leading-relaxed text-sm">
                 {{ instruction }}
               </p>
             </div>

@@ -168,7 +168,8 @@ Text Colors:
 
 ### Domain Components
 
-- [x] TrainingPlanCard
+- [x] TrainingPlanCard (now uses AppInput for editing)
+- [x] ManageExerciseDaysForm (now uses AppInput for day names)
 - [x] TrainingPlansView
 - [x] DayPill
 - [x] DaysNavigation
@@ -196,16 +197,17 @@ Text Colors:
 ### UI Base Components
 
 - [x] AppInput
+- [x] AppTextarea
 
 ### Views
 
 - [x] TrainingPlansView
 - [x] TrainingPlanDetailView
 - [x] LibraryView
-- [ ] ProfileView
-- [ ] LogsView
-- [ ] ManageExerciseFormView
-- [ ] ExerciseTemplateView
+- [x] ProfileView
+- [x] LogsView
+- [x] ManageExerciseFormView
+- [x] ExerciseTemplateView
 
 ---
 
@@ -265,4 +267,4 @@ Text Colors:
 
 ---
 
-Last Updated: 2026-02-27 (Batch 2)
+Last Updated: 2026-02-27 (Batch 3 - All Views Complete)

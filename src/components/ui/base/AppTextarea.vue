@@ -34,6 +34,8 @@ interface Props {
   rows?: number
   size?: 'sm' | 'md' | 'lg'
   variant?: 'default' | 'outline' | 'ghost'
+  background?: 'surface' | 'main'
+  borderStyle?: 'full' | 'bottom' | 'none'
   resize?: 'none' | 'vertical' | 'horizontal' | 'both'
 }
 
@@ -44,6 +46,8 @@ const props = withDefaults(defineProps<Props>(), {
   rows: 3,
   size: 'md',
   variant: 'default',
+  background: 'surface',
+  borderStyle: 'full',
   resize: 'vertical',
 })
 
@@ -61,18 +65,53 @@ defineEmits<{
 // ======================
 const textareaClasses = computed(() => {
   const baseClasses =
-    'transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+    'transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent'
+
+  const backgroundClasses = {
+    surface: 'bg-surface',
+    main: 'bg-main',
+  }
+
+  const fullBorderClasses = {
+    surface: 'border-default',
+    main: 'border-subtle',
+  }
+
+  const bottomBorderClasses = {
+    surface: 'border-b border-default',
+    main: 'border-b border-subtle',
+  }
+
+  const noBorderClasses = {
+    surface: 'border-0',
+    main: 'border-0',
+  }
+
+  const borderClasses =
+    props.borderStyle === 'bottom'
+      ? bottomBorderClasses
+      : props.borderStyle === 'none'
+        ? noBorderClasses
+        : fullBorderClasses
+
+  const borderRadiusClasses =
+    props.borderStyle === 'bottom' || props.borderStyle === 'none' ? 'rounded-none' : 'rounded-lg'
 
   const sizeClasses = {
-    sm: 'px-2 py-1 text-sm rounded',
-    md: 'px-3 py-2 text-sm rounded-lg',
-    lg: 'px-4 py-3 text-filters rounded-lg',
+    sm: `px-2 py-1 text-sm ${borderRadiusClasses}`,
+    md: `px-3 py-2 text-sm ${borderRadiusClasses}`,
+    lg: `px-4 py-3 text-filters ${borderRadiusClasses}`,
   }
 
   const variantClasses = {
-    default: 'bg-gray-700 border border-gray-600 text-white',
-    outline: 'bg-transparent border border-gray-600 text-white',
-    ghost: 'bg-transparent border-0 text-white',
+    default: `${backgroundClasses[props.background]} ${borderClasses[props.background]} text-primary`,
+    outline: `bg-transparent ${borderClasses[props.background]} text-primary`,
+    ghost:
+      props.borderStyle === 'bottom'
+        ? 'bg-transparent border-0 border-b border-subtle text-primary'
+        : props.borderStyle === 'none'
+          ? 'bg-transparent border-0 text-primary'
+          : 'bg-transparent border-0 text-primary',
   }
 
   const resizeClasses = {
@@ -82,7 +121,7 @@ const textareaClasses = computed(() => {
     both: 'resize',
   }
 
-  const errorClasses = props.error ? 'border-red-500 focus:ring-red-500' : ''
+  const errorClasses = props.error ? 'border-danger focus:ring-danger' : ''
   const disabledClasses = props.disabled ? 'opacity-50 cursor-not-allowed' : ''
 
   return [

@@ -28,12 +28,14 @@
           <!-- Training Plan Name -->
           <div class="flex items-center gap-1.5 mb-1">
             <div v-if="isEditing" class="flex-1">
-              <input
+              <AppInput
                 v-model="editName"
                 @click.stop
                 @keydown.enter="handleSave"
                 @keydown.escape="isEditing = false"
-                class="w-full text-base font-medium text-primary bg-hover border border-default rounded-md px-2 py-1.5 focus:outline-none focus:border-accent transition-all placeholder:text-muted"
+                size="md"
+                background="main"
+                class="w-full text-base font-medium"
                 placeholder="Training plan name"
               />
             </div>
@@ -44,14 +46,17 @@
 
           <!-- Note/Description -->
           <div v-if="isEditing" class="mt-1">
-            <textarea
+            <AppTextarea
               v-model="editNote"
               @click.stop
               @keydown.escape="isEditing = false"
-              class="w-full text-sm text-secondary bg-hover border border-default rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-accent transition-all placeholder:text-muted"
-              placeholder="Add description..."
+              size="sm"
+              background="main"
+              resize="none"
               rows="2"
-            ></textarea>
+              class="w-full text-sm text-secondary"
+              placeholder="Add description..."
+            />
           </div>
           <p v-else class="text-muted text-sm truncate">
             {{ trainingPlan.note || 'No description' }}
@@ -148,6 +153,8 @@ import { ref, computed } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import TrainingPlanActions from './TrainingPlanActions.vue'
 import { useFlashStore } from '@/stores/flashStore.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
