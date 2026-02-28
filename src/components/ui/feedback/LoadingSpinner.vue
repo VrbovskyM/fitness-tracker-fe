@@ -45,10 +45,10 @@ const spinnerClasses = computed(() => {
   const baseClasses = 'inline-flex items-center'
   const centerClasses = props.centered ? 'justify-center' : ''
   const colorClasses = {
-    default: 'text-gray-400',
-    primary: 'text-blue-500',
-    secondary: 'text-gray-600',
-    white: 'text-white',
+    default: 'text-muted',
+    primary: 'text-accent',
+    secondary: 'text-subtle',
+    white: 'text-primary',
   }
 
   return [baseClasses, centerClasses, colorClasses[props.color]].join(' ')
@@ -67,7 +67,7 @@ const sizeClasses = computed(() => {
 })
 
 const labelClasses = computed(() => {
-  const baseClasses = 'ml-2 text-sm text-gray-400'
+  const baseClasses = 'ml-2 text-sm text-muted'
   return baseClasses
 })
 </script>

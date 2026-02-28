@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'bg-gray-700 rounded-md flex items-center justify-center flex-shrink-0',
+      'bg-elevated rounded-md flex items-center justify-center flex-shrink-0',
       sizeClasses,
       $props.class,
     ]"
@@ -12,7 +12,7 @@
       :alt="name"
       class="w-full h-full object-cover rounded-lg"
     />
-    <div v-else class="flex items-center justify-center text-gray-400">
+    <div v-else class="flex items-center justify-center text-muted">
       <ExerciseIcon :class="iconSizeClasses" />
     </div>
   </div>

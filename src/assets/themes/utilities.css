@@ -13,116 +13,172 @@ body {
    BACKGROUND UTILITIES
    ========================================================================== */
 
-  /* Surface Backgrounds */
+  /* Surface Backgrounds - Gray Scale Mapping:
+     bg-main       → bg-gray-900
+     bg-main-50    → bg-gray-900/50
+     bg-surface    → bg-gray-800
+     bg-elevated   → bg-gray-700
+     bg-hover      → bg-gray-800/60
+     bg-active     → bg-gray-800/40
+     bg-subtle     → bg-gray-800/30
+     bg-muted      → bg-gray-500/15
+  */
   .bg-main {
-    background-color: var(--surface-main) !important;
+    background-color: var(--surface-main) !important; /* gray-900 */
+  }
+  .bg-main-50 {
+    background-color: var(--surface-main-50) !important; /* gray-900/50 */
   }
   .bg-surface {
-    background-color: var(--surface-primary) !important;
+    background-color: var(--surface-primary) !important; /* gray-800 */
   }
   .bg-elevated {
-    background-color: var(--surface-elevated) !important;
+    background-color: var(--surface-elevated) !important; /* gray-700 */
   }
   .bg-hover {
-    background-color: var(--surface-hover) !important;
+    background-color: var(--surface-hover) !important; /* gray-800/60 */
   }
   .bg-active {
-    background-color: var(--surface-active) !important;
+    background-color: var(--surface-active) !important; /* gray-800/40 */
   }
   .bg-subtle {
-    background-color: var(--surface-subtle) !important;
+    background-color: var(--surface-subtle) !important; /* gray-800/30 */
   }
   .bg-muted {
-    background-color: var(--surface-muted) !important;
+    background-color: var(--surface-muted) !important; /* gray-500/15 */
+  }
+  .bg-gray-subtle {
+    background-color: var(--surface-gray-subtle) !important; /* gray-500/20 */
   }
 
-  /* Accent Backgrounds - Primary (Blue) */
+  /* Skeleton Backgrounds - Theme-aware opacity variants */
+  .bg-skeleton-base {
+    background-color: oklch(27.8% 0.033 256.848 / 0.6) !important; /* surface with 60% opacity */
+  }
+  .bg-skeleton-surface {
+    background-color: oklch(27.8% 0.033 256.848 / 0.3) !important; /* surface with 30% opacity */
+  }
+  .bg-skeleton-elevated {
+    background-color: oklch(37.3% 0.034 259.733 / 0.3) !important; /* elevated with 30% opacity */
+  }
+  .bg-skeleton-muted {
+    background-color: oklch(55.1% 0.027 264.364 / 0.3) !important; /* muted with 30% opacity */
+  }
+  .bg-skeleton-border {
+    background-color: oklch(44.6% 0.03 256.802 / 0.3) !important; /* border with 30% opacity */
+  }
+
+  /* Text on Accent Backgrounds */
+  .bg-on-accent {
+    background-color: var(--text-on-accent) !important; /* white */
+  }
+
+  /* Accent Backgrounds - Primary (Blue Scale):
+     bg-accent              → bg-blue-500
+     bg-accent-hover        → bg-blue-600
+     bg-accent-active       → bg-blue-700
+     bg-accent-subtle       → bg-blue-500/20
+     bg-accent-muted        → bg-blue-500/10
+     bg-accent-stats        → bg-blue-400
+  */
   .bg-accent {
-    background-color: var(--accent-primary) !important;
+    background-color: var(--accent-primary) !important; /* blue-500 */
   }
   .bg-accent-hover {
-    background-color: var(--accent-primary-hover) !important;
+    background-color: var(--accent-primary-hover) !important; /* blue-600 */
   }
   .bg-accent-active {
-    background-color: var(--accent-primary-active) !important;
+    background-color: var(--accent-primary-active) !important; /* blue-700 */
   }
   .bg-accent-subtle {
-    background-color: var(--accent-primary-subtle) !important;
+    background-color: var(--accent-primary-subtle) !important; /* blue-500/20 */
   }
   .bg-accent-muted {
-    background-color: var(--accent-primary-muted) !important;
+    background-color: var(--accent-primary-muted) !important; /* blue-500/10 */
   }
 
-  /* Accent Backgrounds - Secondary (Purple) */
+  /* Accent Backgrounds - Secondary (Purple Scale):
+     bg-accent-secondary              → bg-purple-500
+     bg-accent-secondary-hover        → bg-purple-600
+     bg-accent-secondary-active       → bg-purple-700
+     bg-accent-secondary-subtle       → bg-purple-500/20
+     bg-accent-secondary-muted        → bg-purple-500/10
+     bg-accent-secondary-stats        → bg-purple-400
+  */
   .bg-accent-secondary {
-    background-color: var(--accent-secondary) !important;
+    background-color: var(--accent-secondary) !important; /* purple-500 */
   }
   .bg-accent-secondary-hover {
-    background-color: var(--accent-secondary-hover) !important;
+    background-color: var(--accent-secondary-hover) !important; /* purple-600 */
   }
   .bg-accent-secondary-active {
-    background-color: var(--accent-secondary-active) !important;
+    background-color: var(--accent-secondary-active) !important; /* purple-700 */
   }
   .bg-accent-secondary-subtle {
-    background-color: var(--accent-secondary-subtle) !important;
+    background-color: var(--accent-secondary-subtle) !important; /* purple-500/20 */
   }
   .bg-accent-secondary-muted {
-    background-color: var(--accent-secondary-muted) !important;
+    background-color: var(--accent-secondary-muted) !important; /* purple-500/10 */
   }
 
   /* Accent Backgrounds - Stats (Brighter 400 level) */
   .bg-accent-stats {
-    background-color: var(--accent-primary-stats) !important;
+    background-color: var(--accent-primary-stats) !important; /* blue-400 */
   }
   .bg-accent-secondary-stats {
-    background-color: var(--accent-secondary-stats) !important;
+    background-color: var(--accent-secondary-stats) !important; /* purple-400 */
   }
 
-  /* Status Backgrounds */
+  /* Status Backgrounds - Semantic Colors:
+     Success (Green):  bg-success → bg-green-600, bg-success-subtle → bg-green-600/20
+     Warning (Yellow): bg-warning → bg-yellow-600, bg-warning-subtle → bg-yellow-600/20
+     Danger (Red):     bg-danger → bg-red-600, bg-danger-subtle → bg-red-600/20
+     Info (Blue):      bg-info → bg-blue-600, bg-info-subtle → bg-blue-600/20
+  */
   .bg-success {
-    background-color: var(--status-success);
+    background-color: var(--status-success); /* green-600 */
   }
   .bg-success-hover {
-    background-color: var(--status-success-hover);
+    background-color: var(--status-success-hover); /* green-700 */
   }
   .bg-success-subtle {
-    background-color: var(--status-success-subtle);
+    background-color: var(--status-success-subtle); /* green-600/20 */
   }
   .bg-success-muted {
-    background-color: var(--status-success-muted);
+    background-color: var(--status-success-muted); /* green-600/10 */
   }
 
   .bg-warning {
-    background-color: var(--status-warning);
+    background-color: var(--status-warning); /* yellow-600 */
   }
   .bg-warning-hover {
-    background-color: var(--status-warning-hover);
+    background-color: var(--status-warning-hover); /* yellow-700 */
   }
   .bg-warning-subtle {
-    background-color: var(--status-warning-subtle);
+    background-color: var(--status-warning-subtle); /* yellow-600/20 */
   }
   .bg-warning-muted {
-    background-color: var(--status-warning-muted);
+    background-color: var(--status-warning-muted); /* yellow-600/10 */
   }
 
   .bg-danger {
-    background-color: var(--status-danger);
+    background-color: var(--status-danger); /* red-600 */
   }
   .bg-danger-hover {
-    background-color: var(--status-danger-hover);
+    background-color: var(--status-danger-hover); /* red-700 */
   }
   .bg-danger-subtle {
-    background-color: var(--status-danger-subtle);
+    background-color: var(--status-danger-subtle); /* red-600/20 */
   }
   .bg-danger-muted {
-    background-color: var(--status-danger-muted);
+    background-color: var(--status-danger-muted); /* red-600/10 */
   }
 
   .bg-info {
-    background-color: var(--status-info);
+    background-color: var(--status-info); /* blue-600 */
   }
   .bg-info-hover {
-    background-color: var(--status-info-hover);
+    background-color: var(--status-info-hover); /* blue-700 */
   }
   .bg-info-subtle {
     background-color: var(--status-info-subtle);
@@ -251,29 +307,35 @@ body {
    TEXT UTILITIES
    ========================================================================== */
 
-  /* Text Hierarchy - Using !important to override Vuetify */
+  /* Text Hierarchy - Gray Scale Mapping:
+     text-primary   → text-white or text-gray-100
+     text-secondary → text-gray-300
+     text-muted     → text-gray-400
+     text-subtle    → text-gray-500
+     text-disabled  → text-gray-600
+  */
   .text-primary {
-    color: var(--text-primary) !important;
+    color: var(--text-primary) !important; /* white/gray-100 */
   }
   .text-secondary {
-    color: var(--text-secondary) !important;
+    color: var(--text-secondary) !important; /* gray-300 */
   }
   .text-muted {
-    color: var(--text-muted) !important;
+    color: var(--text-muted) !important; /* gray-400 */
   }
   .text-subtle {
-    color: var(--text-subtle) !important;
+    color: var(--text-subtle) !important; /* gray-500 */
   }
   .text-disabled {
-    color: var(--text-disabled) !important;
+    color: var(--text-disabled) !important; /* gray-600 */
   }
 
   /* Text on Accent Backgrounds */
   .text-on-accent {
-    color: var(--text-on-accent) !important;
+    color: var(--text-on-accent) !important; /* white */
   }
   .text-on-accent-subtle {
-    color: var(--text-on-accent-subtle) !important;
+    color: var(--text-on-accent-subtle) !important; /* blue-100/gray-100 */
   }
 
   /* Accent Text */
@@ -283,8 +345,14 @@ body {
   .text-accent-hover {
     color: var(--accent-primary-hover) !important;
   }
+  .text-accent-subtle {
+    color: var(--accent-primary-subtle-text) !important; /* blue-300 */
+  }
   .text-accent-secondary {
     color: var(--accent-secondary) !important;
+  }
+  .text-accent-secondary-subtle {
+    color: var(--accent-secondary-subtle-text) !important; /* purple-300 */
   }
 
   /* Status Text */
@@ -376,21 +444,27 @@ body {
    BORDER UTILITIES
    ========================================================================== */
 
-  /* Border Colors */
+  /* Border Colors - Gray Scale Mapping:
+     border-default → border-gray-600
+     border-subtle  → border-gray-600/50
+     border-muted   → border-gray-900/30
+     border-accent  → border-blue-500
+     border-focus   → border-blue-400
+  */
   .border-default {
-    border-color: var(--border-default);
+    border-color: var(--border-default); /* gray-600 */
   }
   .border-subtle {
-    border-color: var(--border-subtle);
+    border-color: var(--border-subtle); /* gray-600/50 */
   }
   .border-muted {
-    border-color: var(--border-muted);
+    border-color: var(--border-muted); /* gray-900/30 */
   }
   .border-accent {
-    border-color: var(--border-accent);
+    border-color: var(--border-accent); /* blue-500 */
   }
   .border-focus {
-    border-color: var(--border-focus);
+    border-color: var(--border-focus); /* blue-400 */
   }
 
   /* Status Border Colors */

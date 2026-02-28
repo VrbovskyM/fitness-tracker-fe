@@ -34,7 +34,7 @@ interface Props {
   rows?: number
   size?: 'sm' | 'md' | 'lg'
   variant?: 'default' | 'outline' | 'ghost'
-  background?: 'surface' | 'main'
+  background?: 'surface' | 'main' | 'main-50' | 'hover' | 'subtle'
   borderStyle?: 'full' | 'bottom' | 'none'
   resize?: 'none' | 'vertical' | 'horizontal' | 'both'
 }
@@ -65,26 +65,45 @@ defineEmits<{
 // ======================
 const textareaClasses = computed(() => {
   const baseClasses =
-    'transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent'
+    'transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent'
 
   const backgroundClasses = {
     surface: 'bg-surface',
     main: 'bg-main',
+    'main-50': 'bg-main-50',
+    hover: 'bg-hover',
+    subtle: 'bg-main/30',
   }
 
+  /* Border color automatically selected based on background:
+     - surface  → border-default (gray-600)
+     - main     → border-subtle (gray-600/50)
+     - main-50  → border-muted (gray-900/30) - for inputs on cards
+     - hover    → border-muted (gray-900/30) - for inputs on cards
+     - subtle   → border-default (gray-600)
+  */
   const fullBorderClasses = {
-    surface: 'border-default',
-    main: 'border-subtle',
+    surface: 'border border-default',
+    main: 'border border-subtle',
+    'main-50': 'border border-muted',
+    hover: 'border border-muted',
+    subtle: 'border border-default',
   }
 
   const bottomBorderClasses = {
     surface: 'border-b border-default',
     main: 'border-b border-subtle',
+    'main-50': 'border-b border-muted',
+    hover: 'border-b border-muted',
+    subtle: 'border-b border-default',
   }
 
   const noBorderClasses = {
     surface: 'border-0',
     main: 'border-0',
+    'main-50': 'border-0',
+    hover: 'border-0',
+    subtle: 'border-0',
   }
 
   const borderClasses =

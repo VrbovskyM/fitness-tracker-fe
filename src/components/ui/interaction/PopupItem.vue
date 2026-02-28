@@ -71,7 +71,7 @@ const itemClasses = computed(() => {
     return 'hover:bg-danger-bg-hover focus:bg-danger-bg-hover focus:outline-none text-danger-text hover:text-danger-hover'
   }
 
-  return 'hover:bg-hover focus:bg-hover focus:outline-none text-secondary hover:text-primary'
+  return 'hover:bg-elevated focus:bg-elevated focus:outline-none text-secondary hover:text-primary'
 })
 
 // ======================

@@ -1,15 +1,15 @@
 <template>
   <Modal :modalId="`progress-data-history-${props.trackId}`" modalClass="w-full mx-4">
-    <div class="bg-gray-800 rounded-lg shadow-lg max-w-6xl mx-auto">
+    <div class="bg-surface rounded-lg shadow-lg max-w-6xl mx-auto">
       <!-- Tab Navigation -->
-      <div class="flex mb-6 border-b border-gray-700">
+      <div class="flex mb-6 border-b border-default">
         <button
           @click="activeTab = 'table'"
           :class="[
             'px-4 py-2 font-medium text-sm transition-colors border-b-2',
             activeTab === 'table'
-              ? 'text-blue-400 border-blue-400'
-              : 'text-gray-400 border-transparent hover:text-gray-200',
+              ? 'text-accent border-accent'
+              : 'text-muted border-transparent hover:text-secondary',
           ]"
         >
           Table View
@@ -19,8 +19,8 @@
           :class="[
             'px-4 py-2 font-medium text-sm transition-colors border-b-2 ml-4',
             activeTab === 'graph'
-              ? 'text-blue-400 border-blue-400'
-              : 'text-gray-400 border-transparent hover:text-gray-200',
+              ? 'text-accent border-accent'
+              : 'text-muted border-transparent hover:text-secondary',
           ]"
         >
           Graph View
@@ -31,46 +31,46 @@
       <div v-if="activeTab === 'table'" class="overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead>
-            <tr class="bg-gray-750 border-b border-gray-600">
-              <th class="px-3 py-3 text-left font-medium text-gray-200">Weight</th>
-              <th class="px-3 py-3 text-left font-medium text-gray-200">Reps</th>
-              <th class="px-3 py-3 text-left font-medium text-gray-200 hidden sm:table-cell">
+            <tr class="bg-elevated border-b border-default">
+              <th class="px-3 py-3 text-left font-medium text-secondary">Weight</th>
+              <th class="px-3 py-3 text-left font-medium text-secondary">Reps</th>
+              <th class="px-3 py-3 text-left font-medium text-secondary hidden sm:table-cell">
                 Note
               </th>
-              <th class="px-3 py-3 text-left font-medium text-gray-200">Date</th>
-              <th class="px-3 py-3 text-left font-medium text-gray-200 w-24">Actions</th>
+              <th class="px-3 py-3 text-left font-medium text-secondary">Date</th>
+              <th class="px-3 py-3 text-left font-medium text-secondary w-24">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-600">
+          <tbody class="divide-y divide-default">
             <tr
               v-for="(data, index) in history"
               :key="data.id"
-              class="hover:bg-gray-700 transition-colors"
-              :class="[index === 0 ? 'bg-gray-700/50' : '']"
+              class="hover:bg-hover transition-colors"
+              :class="[index === 0 ? 'bg-hover/50' : '']"
             >
               <!-- Weight Column -->
               <td class="px-3 py-3">
-                <div class="text-white font-medium">
+                <div class="text-primary font-medium">
                   {{ data.weight }}kg
-                  <span v-if="isLatest(data)" class="ml-1 text-xs text-blue-400">(Latest)</span>
+                  <span v-if="isLatest(data)" class="ml-1 text-xs text-accent">(Latest)</span>
                 </div>
               </td>
 
               <!-- Reps Column -->
               <td class="px-3 py-3">
-                <div class="text-white">{{ data.reps }}</div>
+                <div class="text-primary">{{ data.reps }}</div>
               </td>
 
               <!-- Note Column -->
               <td class="px-3 py-3 hidden sm:table-cell">
-                <div class="text-gray-200 max-w-32 truncate" :title="data.note">
+                <div class="text-secondary max-w-32 truncate" :title="data.note">
                   {{ data.note || '-' }}
                 </div>
               </td>
 
               <!-- Created At Column -->
               <td class="px-3 py-3">
-                <div class="text-gray-200 text-sm">
+                <div class="text-secondary text-sm">
                   {{ formatDate(data.createdAt?.toString()) }}
                 </div>
               </td>
@@ -80,7 +80,7 @@
                 <div class="flex items-center space-x-2">
                   <button
                     @click="modalStore.open(`edit-data-${data.id}`)"
-                    class="text-blue-400 hover:text-blue-300 p-1 rounded hover:bg-gray-600 transition-colors"
+                    class="text-accent hover:text-accent-hover p-1 rounded hover:bg-hover transition-colors"
                     :disabled="isSaving"
                     title="Edit"
                   >
@@ -95,24 +95,17 @@
                   </button>
                   <button
                     @click="deleteProgressData(data.id)"
-                    class="text-red-400 hover:text-red-300 p-1 rounded hover:bg-gray-600 transition-colors"
+                    class="w-8 h-8 flex items-center justify-center rounded-md transition-colors text-danger-text hover:text-danger-hover hover:bg-danger-muted"
                     :disabled="isSaving"
                     title="Delete"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                      />
-                    </svg>
+                    <TrashIcon class-name="w-5 h-5" />
                   </button>
                 </div>
               </td>
             </tr>
             <tr v-if="history.length === 0">
-              <td colspan="6" class="px-3 py-8 text-center text-gray-400">
+              <td colspan="6" class="px-3 py-8 text-center text-muted">
                 No progress data recorded yet
               </td>
             </tr>
@@ -125,10 +118,10 @@
         <!-- Graph Controls -->
         <div class="flex flex-wrap gap-4 items-center mb-4">
           <label class="flex items-center space-x-2">
-            <span class="text-gray-200 text-sm font-medium">Y-Axis:</span>
+            <span class="text-secondary text-sm font-medium">Y-Axis:</span>
             <select
               v-model="graphMetric"
-              class="bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              class="bg-elevated border border-default rounded px-3 py-2 text-primary text-sm focus:ring-2 focus:ring-accent focus:border-accent"
             >
               <option value="weight">Weight (kg)</option>
               <option value="volume">Volume (weight × reps)</option>
@@ -137,7 +130,7 @@
         </div>
 
         <!-- Chart Container -->
-        <div v-if="history.length > 0" class="bg-gray-900 p-4 rounded-lg">
+        <div v-if="history.length > 0" class="bg-main p-4 rounded-lg">
           <div class="h-96 w-full">
             <component
               v-if="chartReady && LineChart"
@@ -148,25 +141,23 @@
             <div v-else class="flex items-center justify-center h-full">
               <div class="text-center">
                 <div
-                  class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400 mb-2"
+                  class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-accent mb-2"
                 ></div>
-                <p class="text-gray-400">Loading chart...</p>
+                <p class="text-muted">Loading chart...</p>
               </div>
             </div>
           </div>
         </div>
 
         <div v-if="history.length === 0" class="text-center py-12">
-          <p class="text-gray-400">No progress data to display</p>
+          <p class="text-muted">No progress data to display</p>
         </div>
       </div>
 
       <!-- Loading State -->
       <div v-if="isLoading" class="text-center py-8">
-        <div
-          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400"
-        ></div>
-        <p class="text-gray-400 mt-2">Loading progress data...</p>
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-accent"></div>
+        <p class="text-muted mt-2">Loading progress data...</p>
       </div>
     </div>
 
@@ -177,69 +168,73 @@
       :modalId="`edit-data-${data.id}`"
       modalClass="w-full max-w-md mx-4"
     >
-      <h3 class="text-lg font-semibold text-white">Edit Progress Data</h3>
+      <h3 class="text-lg font-semibold text-primary">Edit Progress Data</h3>
 
       <form @submit.prevent="saveEdit(data)" class="space-y-4">
         <!-- Weight Input -->
         <div>
-          <label class="block text-sm font-medium text-gray-200 mb-2">Weight (kg)</label>
+          <label class="block text-sm font-medium text-secondary mb-2">Weight (kg)</label>
           <input
             v-model.number="getEditForm(data.id).weight"
             type="number"
             step="0.01"
             min="0"
-            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
             placeholder="Enter weight"
           />
         </div>
 
         <!-- Reps Input -->
         <div>
-          <label class="block text-sm font-medium text-gray-200 mb-2">Reps</label>
+          <label class="block text-sm font-medium text-secondary mb-2">Reps</label>
           <input
             v-model.number="getEditForm(data.id).reps"
             type="number"
             min="0"
-            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
             placeholder="Enter reps"
           />
         </div>
 
         <!-- Note Input -->
         <div>
-          <label class="block text-sm font-medium text-gray-200 mb-2">Note (optional)</label>
+          <label class="block text-sm font-medium text-secondary mb-2">Note (optional)</label>
           <input
             v-model="getEditForm(data.id).note"
             type="text"
-            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
             placeholder="Add a note"
           />
         </div>
 
         <!-- Created At Input -->
         <div>
-          <label class="block text-sm font-medium text-gray-200 mb-2">Date</label>
+          <label class="block text-sm font-medium text-secondary mb-2">Date</label>
           <input
             v-model="getEditForm(data.id).createdAt"
             type="datetime-local"
-            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
           />
         </div>
 
         <!-- Action Buttons -->
         <div class="flex space-x-3 pt-4">
-          <button
+          <AppButton
             type="button"
             @click="modalStore.close(`edit-data-${data.id}`)"
             :disabled="isSaving"
-            class="flex-1 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-800 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+            variant="secondary"
+            intent="neutral"
+            class="flex-1"
           >
             Cancel
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             type="submit"
             :disabled="isSaving"
-            class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center"
+            variant="primary"
+            intent="default"
+            class="flex-1"
           >
             <svg
               v-if="isSaving"
@@ -256,7 +251,7 @@
               />
             </svg>
             {{ isSaving ? 'Saving...' : 'Save Changes' }}
-          </button>
+          </AppButton>
         </div>
       </form>
     </Modal>
@@ -272,6 +267,8 @@ import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 import Modal from '@/components/ui/interaction/Modal.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import TrashIcon from '@/components/icons/TrashIcon.vue'
 
 // ======================
 // TYPES & INTERFACES

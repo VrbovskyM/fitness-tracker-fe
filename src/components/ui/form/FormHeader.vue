@@ -1,9 +1,9 @@
 <template>
   <div class="text-center">
-    <h2 class="text-xl font-semibold text-white mb-2">
+    <h2 class="text-xl font-semibold text-primary mb-2">
       {{ props.title }}
     </h2>
-    <p class="text-gray-400 text-sm">
+    <p class="text-muted text-sm">
       {{ props.subtitle }}
     </p>
   </div>

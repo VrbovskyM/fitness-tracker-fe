@@ -25,16 +25,7 @@
               <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
               <span class="text-xs font-medium text-secondary">Assign to Plan</span>
             </div>
-            <button
-              @click="assignToggle = !assignToggle"
-              class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-              :class="assignToggle ? 'bg-accent-secondary' : 'bg-elevated'"
-            >
-              <span
-                class="inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform"
-                :class="assignToggle ? 'translate-x-5' : 'translate-x-1'"
-              ></span>
-            </button>
+            <AppToggle v-model="assignToggle" />
           </div>
 
           <!--  Assignment Fields -->
@@ -113,16 +104,7 @@
               <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
               <span class="text-xs font-medium text-secondary">Copy Mode</span>
             </div>
-            <button
-              @click="isDeepCopy = !isDeepCopy"
-              class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-              :class="isDeepCopy ? 'bg-accent-secondary' : 'bg-elevated'"
-            >
-              <span
-                class="inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform"
-                :class="isDeepCopy ? 'translate-x-5' : 'translate-x-1'"
-              ></span>
-            </button>
+            <AppToggle v-model="isDeepCopy" />
           </div>
 
           <!-- Copy Mode Description -->
@@ -233,6 +215,7 @@ import { ProgressData } from '@/models/ProgressTrackModel'
 import { useExercise } from '@/composables/domain/useExercise'
 import { useExerciseTemplate } from '@/composables/domain/useExerciseTemplate'
 import AppInput from '@/components/ui/base/AppInput.vue'
+import AppToggle from '@/components/ui/base/AppToggle.vue'
 const trainingPlanService = new TrainingPlanService()
 const exerciseDayService = new ExerciseDayService()
 const exerciseService = new ExerciseService()

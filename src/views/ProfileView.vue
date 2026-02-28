@@ -97,41 +97,6 @@
       </div>
     </div>
 
-    <!-- Stats Section -->
-    <div class="grid grid-cols-2 gap-3">
-      <div class="gradient-surface-br rounded-md p-4 border border-muted">
-        <div class="flex items-center gap-2 mb-2">
-          <div class="w-2 h-2 bg-accent-stats rounded-full"></div>
-          <span class="text-muted text-xs">Total Sets Logged</span>
-        </div>
-        <div class="text-2xl font-bold text-primary">--</div>
-      </div>
-
-      <div class="gradient-surface-br rounded-md p-4 border border-muted">
-        <div class="flex items-center gap-2 mb-2">
-          <div class="w-2 h-2 bg-success rounded-full"></div>
-          <span class="text-muted text-xs">Training Plans</span>
-        </div>
-        <div class="text-2xl font-bold text-primary">--</div>
-      </div>
-
-      <div class="gradient-surface-br rounded-md p-4 border border-muted">
-        <div class="flex items-center gap-2 mb-2">
-          <div class="w-2 h-2 bg-accent-secondary-stats rounded-full"></div>
-          <span class="text-muted text-xs">Active Days</span>
-        </div>
-        <div class="text-2xl font-bold text-primary">--</div>
-      </div>
-
-      <div class="gradient-surface-br rounded-md p-4 border border-muted">
-        <div class="flex items-center gap-2 mb-2">
-          <div class="w-2 h-2 bg-warning rounded-full"></div>
-          <span class="text-muted text-xs">Personal Records</span>
-        </div>
-        <div class="text-2xl font-bold text-primary">--</div>
-      </div>
-    </div>
-
     <!-- Settings Section -->
     <div class="gradient-surface-br rounded-md p-4 border border-muted space-y-4">
       <div class="flex items-center gap-3">
@@ -144,23 +109,29 @@
         <div class="flex items-center justify-between">
           <span class="text-secondary text-sm">Units</span>
           <div class="flex bg-main rounded-md border border-subtle">
-            <button class="px-3 py-1 text-xs bg-accent text-on-accent rounded-l">KG</button>
-            <button class="px-3 py-1 text-xs text-muted rounded-r" disabled>LBS</button>
+            <AppButton
+              variant="primary"
+              intent="default"
+              size="sm"
+              class="!px-3 !py-1 text-xs rounded-l rounded-r-none"
+            >
+              KG
+            </AppButton>
+            <AppButton
+              variant="ghost"
+              intent="neutral"
+              size="sm"
+              class="!px-3 !py-1 text-xs rounded-l-none rounded-r"
+              disabled
+            >
+              LBS
+            </AppButton>
           </div>
         </div>
 
         <div class="flex items-center justify-between">
           <span class="text-secondary text-sm">Dark Theme</span>
-          <div class="w-10 h-6 bg-accent rounded-full relative">
-            <div class="absolute right-1 top-1 w-4 h-4 bg-on-accent rounded-full"></div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <span class="text-secondary text-sm">Notifications</span>
-          <div class="w-10 h-6 bg-elevated rounded-full relative">
-            <div class="absolute left-1 top-1 w-4 h-4 bg-muted rounded-full"></div>
-          </div>
+          <AppToggle v-model="darkTheme" />
         </div>
       </div>
     </div>
@@ -175,20 +146,31 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-secondary text-sm">Status</span>
-          <span class="text-xs px-2 py-1 bg-elevated text-muted rounded-full">Local Only</span>
+          <AppPill variant="gray" size="xs">Local Only</AppPill>
         </div>
 
-        <button
-          class="w-full px-4 py-2 gradient-primary hover:gradient-primary-br text-on-accent rounded-md transition-all duration-200 hover:shadow-md"
-          disabled
-        >
+        <AppButton variant="primary" intent="default" class="w-full" disabled>
           Create Account & Sync
-        </button>
+        </AppButton>
       </div>
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref } from 'vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppToggle from '@/components/ui/base/AppToggle.vue'
+import AppPill from '@/components/ui/base/AppPill.vue'
 import { getAppVersion } from '@/utils/genericHelper'
+
+// ======================
+// REACTIVE STATE
+// ======================
+const darkTheme = ref(true)
+const notifications = ref(false)
 </script>

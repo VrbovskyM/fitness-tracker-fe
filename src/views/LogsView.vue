@@ -297,7 +297,7 @@
     <!-- Detail Modal -->
     <div
       v-if="selectedLog"
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+      class="fixed inset-0 bg-main/80 flex items-center justify-center p-4 z-50"
       @click="closeDetails"
     >
       <div class="bg-surface rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto" @click.stop>

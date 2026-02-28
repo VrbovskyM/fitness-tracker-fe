@@ -5,7 +5,7 @@
     <div class="mb-2 flex justify-between">
       <button
         @click="props.toggleFilters"
-        class="flex items-center gap-2 text-xs text-gray-400 hover:text-gray-300 transition-all"
+        class="flex items-center gap-2 text-xs text-muted hover:text-secondary transition-all"
       >
         <svg
           class="w-3 h-3 transition-transform duration-200"
@@ -22,15 +22,15 @@
           ></path>
         </svg>
         <span>{{ props.title }}</span>
-        <span class="text-[10px] text-gray-500">({{ props.selectedItems.length }} selected)</span>
+        <span class="text-[10px] text-subtle">({{ props.selectedItems.length }} selected)</span>
       </button>
       <button
         @click="props.clearSelection"
         :class="[
           'text-xs transition-colors',
           managingExercise
-            ? 'text-purple-400 hover:text-purple-300'
-            : 'text-blue-500 hover:text-blue-300',
+            ? 'text-accent-secondary hover:text-accent-secondary-hover'
+            : 'text-accent hover:text-accent-hover',
           { 'opacity-50 cursor-not-allowed': !props.selectedItems.length },
         ]"
         :disabled="!props.selectedItems.length"
@@ -42,15 +42,18 @@
     <!-- Search Bar -->
     <div v-if="props.showFilters && props.showSearch" class="mb-2">
       <div class="relative">
-        <input
-          :value="props.searchQuery"
-          @input="onInput"
+        <AppInput
+          :modelValue="props.searchQuery"
+          @update:modelValue="$emit('update:searchQuery', $event)"
           type="text"
           :placeholder="props.searchPlaceholder"
-          class="w-full px-3 py-2 text-xs bg-gray-700/50 border border-gray-600/50 rounded-md text-gray-300 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          size="md"
+          borderStyle="none"
+          background="surface"
+          class="w-full text-xs"
         />
         <svg
-          class="absolute right-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-gray-400"
+          class="absolute right-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-muted pointer-events-none"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -74,8 +77,10 @@
         class="px-2 py-1 rounded-full text-xs font-medium transition-colors"
         :class="
           props.isItemSelected(item[props.itemKey])
-            ? 'bg-blue-500 text-white'
-            : 'bg-gray-700/50 text-gray-300 border-gray-600/50 hover:bg-gray-600/50'
+            ? managingExercise
+              ? 'bg-accent-secondary text-on-accent'
+              : 'bg-accent text-on-accent'
+            : 'bg-surface text-secondary hover:bg-hover'
         "
       >
         {{ item[props.displayProperty] }}
@@ -90,6 +95,7 @@
 // ======================
 import { inject } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
+import AppInput from '@/components/ui/base/AppInput.vue'
 
 // ======================
 // PROVIDE / INJECT
@@ -137,11 +143,4 @@ const props = withDefaults(defineProps<Props>(), {
 // EMITS
 // ======================
 const emit = defineEmits(['update:searchQuery'])
-
-// ======================
-// METHODS
-// ======================
-function onInput(event: Event) {
-  emit('update:searchQuery', (event.target as HTMLInputElement).value)
-}
 </script>

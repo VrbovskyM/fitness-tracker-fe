@@ -34,7 +34,7 @@
                 @keydown.enter="handleSave"
                 @keydown.escape="isEditing = false"
                 size="md"
-                background="main"
+                background="main-50"
                 class="w-full text-base font-medium"
                 placeholder="Training plan name"
               />
@@ -51,7 +51,7 @@
               @click.stop
               @keydown.escape="isEditing = false"
               size="sm"
-              background="main"
+              background="main-50"
               resize="none"
               rows="2"
               class="w-full text-sm text-secondary"

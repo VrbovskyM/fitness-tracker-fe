@@ -27,8 +27,9 @@
           @click="modalStore.open('create-day')"
           variant="secondary"
           intent="success"
+          border="none"
           :icon="PlusIcon"
-          class="flex-shrink-0 whitespace-nowrap"
+          class="text-sm flex-shrink-0 whitespace-nowrap py-1.5 px-3 gap-2"
         >
           Add Day
         </AppButton>

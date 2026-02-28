@@ -5,7 +5,7 @@
       <!-- Drag Handle (only visible in reorder mode) -->
       <div
         v-if="isReorderMode"
-        class="drag-handle text-gray-400 hover:text-gray-300 mt-4 cursor-grab"
+        class="drag-handle text-muted hover:text-secondary mt-4 cursor-grab"
       >
         <DragHandle />
       </div>
@@ -22,7 +22,7 @@
           <button
             ref="menuButton"
             @click.stop="popupStore.toggle(popupId)"
-            class="text-gray-400 hover:text-gray-300 p-3 rounded-md hover:bg-gray-700 transition-colors h-10 w-10 flex items-center justify-center"
+            class="text-muted hover:text-secondary p-3 rounded-md hover:bg-hover transition-colors h-10 w-10 flex items-center justify-center"
           >
             ⋯
           </button>
@@ -45,7 +45,7 @@
       <div
         v-if="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
         key="progress-container"
-        class="bg-gray-900/50 rounded-md overflow-hidden"
+        class="bg-main rounded-md overflow-hidden"
       >
         <div class="space-y-2">
           <ProgressTrack

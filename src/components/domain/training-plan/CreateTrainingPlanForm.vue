@@ -1,58 +1,61 @@
 <template>
   <Modal :modal-id="'create-training-plan'" modal-class="w-full max-w-md mx-4">
     <div class="space-y-6">
-      <div>
-        <h2 class="text-xl font-semibold text-white mb-2">Create Training Plan</h2>
-        <p class="text-gray-400 text-sm">Add a new training plan to organize your workouts</p>
-      </div>
+      <FormHeader
+        title="Create Training Plan"
+        subtitle="Add a new training plan to organize your workouts"
+      />
 
       <form class="space-y-4">
         <!-- Name Input -->
-        <div>
-          <label for="planName" class="block text-sm font-medium text-gray-300 mb-2">
-            Training Plan Name *
-          </label>
-          <input
+        <FormGroup>
+          <FormLabel for="planName" required>Training Plan Name</FormLabel>
+          <AppInput
+            id="planName"
             v-model="formData.name"
             type="text"
-            id="planName"
             required
-            class="w-full text-white bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            size="md"
+            background="main-50"
+            class="w-full"
             placeholder="e.g., Upper Body Strength"
           />
-        </div>
+        </FormGroup>
 
         <!-- Note Input -->
-        <div>
-          <label for="planNote" class="block text-sm font-medium text-gray-300 mb-2">
-            Description
-          </label>
-          <textarea
-            v-model="formData.note"
+        <FormGroup>
+          <FormLabel for="planNote">Description</FormLabel>
+          <AppTextarea
             id="planNote"
+            v-model="formData.note"
             rows="3"
-            class="w-full text-white bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            size="md"
+            background="main-50"
+            resize="none"
+            class="w-full"
             placeholder="Brief description of this training plan..."
-          ></textarea>
-        </div>
+          />
+        </FormGroup>
 
         <!-- Form Actions -->
         <div class="flex gap-3 pt-4">
-          <button
-            type="button"
+          <AppButton
+            variant="secondary"
+            intent="neutral"
+            class="flex-1"
             @click="modalStore.close('create-training-plan')"
-            class="flex-1 px-4 py-2 text-gray-400 bg-gray-700 hover:bg-gray-600 border border-gray-600 rounded-md transition-colors"
           >
             Cancel
-          </button>
-          <button
-            type="button"
+          </AppButton>
+          <AppButton
+            variant="primary"
+            intent="default"
+            class="flex-1"
             :disabled="!formData.name.trim()"
             @click="saveTrainingPlan()"
-            class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-md transition-colors"
           >
             Create Plan
-          </button>
+          </AppButton>
         </div>
       </form>
     </div>
@@ -68,6 +71,12 @@ import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
 import Modal from '@/components/ui/interaction/Modal.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
+import FormHeader from '@/components/ui/form/FormHeader.vue'
+import FormLabel from '@/components/ui/form/FormLabel.vue'
+import FormGroup from '@/components/ui/form/FormGroup.vue'
 
 // ======================
 // TYPES & INTERFACES

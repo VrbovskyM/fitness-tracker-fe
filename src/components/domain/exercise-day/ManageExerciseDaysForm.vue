@@ -89,7 +89,7 @@
                         :name="`delete-option-${element.id}`"
                         value="day-only"
                         v-model="deleteOptions"
-                        class="mt-0.5 text-accent bg-main border-default focus:ring-accent focus:ring-2"
+                        class="mt-0.5 text-accent bg-main border-default focus:ring-accent focus:ring-2 cursor-pointer"
                       />
                       <div class="flex-1">
                         <div class="text-primary font-medium text-sm mb-1">Preserve Exercises</div>
@@ -132,7 +132,7 @@
                         :name="`delete-option-${element.id}`"
                         value="day-and-exercises"
                         v-model="deleteOptions"
-                        class="mt-0.5 text-danger bg-main border-default focus:ring-danger focus:ring-2"
+                        class="mt-0.5 text-danger bg-main border-default focus:ring-danger focus:ring-2 cursor-pointer"
                       />
                       <div class="flex-1">
                         <div class="text-primary font-medium text-sm mb-1">
@@ -143,7 +143,7 @@
                         </div>
                       </div>
                       <div
-                        class="w-6 h-6 bg-red-600/20 rounded-md flex items-center justify-center"
+                        class="w-6 h-6 bg-danger-muted rounded-md flex items-center justify-center"
                       >
                         <TrashIcon class-name="w-5 h-5 text-danger-text" />
                       </div>
@@ -181,7 +181,7 @@
 
       <!-- Empty State -->
       <div v-if="localDays.length === 0" class="text-center py-8">
-        <div class="text-4xl mb-2 opacity-50">📅</div>
+        <div class="text-4xl mb-2 text-muted opacity-50">📅</div>
         <p class="text-muted">No exercise days found</p>
       </div>
 

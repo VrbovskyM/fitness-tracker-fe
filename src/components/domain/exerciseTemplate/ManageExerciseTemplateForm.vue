@@ -22,7 +22,7 @@
           <div class="flex-1">
             <FormLabel
               for="exerciseTemplate-image-upload"
-              class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md cursor-pointer transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-on-accent text-sm font-medium rounded-md cursor-pointer transition-colors"
               variant="inline"
             >
               <UploadImageIcon />
@@ -35,7 +35,7 @@
                 @change="handleFileChange"
               />
             </FormLabel>
-            <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 1MB</p>
+            <p class="text-xs text-muted mt-1">PNG, JPG up to 1MB</p>
           </div>
         </div>
       </div>
@@ -50,7 +50,7 @@
           placeholder="Enter exercise template name"
           required
           size="md"
-          variant="default"
+          background="main-50"
           class="w-full"
         />
       </div>
@@ -58,12 +58,12 @@
       <!-- Exercise Instructions -->
       <div class="space-y-2">
         <FormLabel for="exerciseTemplate-instructions" size="md">Instructions</FormLabel>
-        <FormTextArea
+        <AppTextarea
           id="exerciseTemplate-instructions"
           v-model="form.instructions"
           placeholder="Describe the exercise template (optional)"
           size="md"
-          variant="default"
+          background="main-50"
           rows="3"
           class="w-full"
         />
@@ -93,13 +93,19 @@
       <div class="flex gap-3 pt-4">
         <AppButton
           class="flex-1"
-          color="gray"
           variant="secondary"
+          intent="neutral"
           @click="modalStore.close(modalId ? modalId : 'create-exerciseTemplate')"
         >
           Cancel
         </AppButton>
-        <AppButton class="flex-1" color="blue" :disabled="!form.name.trim()" @click="handleSave">
+        <AppButton
+          class="flex-1"
+          variant="primary"
+          intent="default"
+          :disabled="!form.name.trim()"
+          @click="handleSave"
+        >
           {{ exerciseTemplate ? 'Update' : 'Create' }}
         </AppButton>
       </div>
@@ -113,8 +119,17 @@
 // ======================
 import { ref, watch, onMounted } from 'vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
+import FormHeader from '@/components/ui/form/FormHeader.vue'
+import FormLabel from '@/components/ui/form/FormLabel.vue'
+import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
+import BodyPartFilter from '@/components/domain/filters/BodyPartFilter.vue'
+import TargetMuscleFilter from '@/components/domain/filters/TargetMuscleFilter.vue'
+import SecondaryMuscleFilter from '@/components/domain/filters/SecondaryMuscleFilter.vue'
+import EquipmentFilter from '@/components/domain/filters/EquipmentFilter.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
@@ -122,16 +137,7 @@ import type { Equipment } from '@/models/EquipmentModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { MuscleService } from '@/services/MuscleService.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
-import FormHeader from '@/components/ui/form/FormHeader.vue'
-import FormLabel from '../../ui/form/FormLabel.vue'
-import AppInput from '../../ui/base/AppInput.vue'
-import FormTextArea from '@/components/ui/form/FormTextArea.vue'
-import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
 import { handleAsync } from '@/utils/handleAsync.ts'
-import BodyPartFilter from '@/components/domain/filters/BodyPartFilter.vue'
-import TargetMuscleFilter from '@/components/domain/filters/TargetMuscleFilter.vue'
-import SecondaryMuscleFilter from '@/components/domain/filters/SecondaryMuscleFilter.vue'
-import EquipmentFilter from '@/components/domain/filters/EquipmentFilter.vue'
 
 // ======================
 // TYPES & INTERFACES

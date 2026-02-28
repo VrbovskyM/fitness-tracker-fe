@@ -8,6 +8,7 @@
           type="search"
           size="md"
           background="surface"
+          border-style="none"
           class="w-full pl-10"
           placeholder="Search exercises..."
         />

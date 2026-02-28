@@ -10,6 +10,9 @@
    * Dark theme: Dark backgrounds with lighter text
    */
 
+  /* Gray subtle background - for pills/tags (gray-500/20) */
+  --surface-gray-subtle: oklch(55.1% 0.027 264.364 / 0.2);
+
   /* Main app background - the lowest layer */
   --surface-main: var(--color-gray-900);
 
@@ -19,8 +22,8 @@
   /* Elevated surface - inputs, buttons, raised elements */
   --surface-elevated: var(--color-gray-700);
 
-  /* Hover state - interactive elements on hover */
-  --surface-hover: oklch(32% 0.033 256.848 / 0.7);
+  /* Hover state - interactive elements on hover (gray-800/60) */
+  --surface-hover: oklch(27.8% 0.033 256.848 / 0.6);
 
   /* Active/Selected state - pressed or selected items */
   --surface-active: oklch(37.3% 0.034 259.733 / 0.8);
@@ -30,6 +33,9 @@
 
   /* Muted background - very subtle highlights */
   --surface-muted: oklch(27.8% 0.033 256.848 / 0.15);
+
+  /* Semi-transparent main - for inputs on cards */
+  --surface-main-50: oklch(21% 0.034 264.708 / 0.5); /* gray-900/50 */
 
   /* 
    * ACCENT COLORS - PRIMARY (Blue-500)
@@ -56,6 +62,12 @@
    */
   --accent-primary-stats: var(--color-blue-400);
   --accent-secondary-stats: var(--color-purple-400);
+
+  /* 
+   * ACCENT SUBTLE TEXT - For pills/tags (300 level)
+   */
+  --accent-primary-subtle-text: var(--color-blue-300);
+  --accent-secondary-subtle-text: var(--color-purple-300);
 
   /* 
    * SEMANTIC STATUS COLORS
@@ -103,7 +115,7 @@
    */
   --border-default: var(--color-gray-600);
   --border-subtle: oklch(44.6% 0.03 256.802 / 0.6);
-  --border-muted: oklch(44.6% 0.03 256.802 / 0.3);
+  --border-muted: oklch(21% 0.034 264.665 / 0.3); /* gray-900/30 */
   --border-accent: var(--accent-primary);
   --border-focus: var(--accent-primary);
 

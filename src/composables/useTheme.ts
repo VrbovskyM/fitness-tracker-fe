@@ -6,7 +6,14 @@
 
 // Type definitions
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
-export type ButtonIntent = 'default' | 'danger' | 'success' | 'warning' | 'info' | 'neutral'
+export type ButtonIntent =
+  | 'default'
+  | 'secondary'
+  | 'danger'
+  | 'success'
+  | 'warning'
+  | 'info'
+  | 'neutral'
 export type CardVariant =
   | 'default'
   | 'primary'
@@ -35,6 +42,8 @@ export function useTheme() {
    */
   const getPrimaryButtonClasses = (intent: ButtonIntent = 'default'): string => {
     switch (intent) {
+      case 'secondary':
+        return `bg-accent-secondary text-on-accent hover:bg-accent-secondary-hover disabled:bg-accent-secondary/70`
       case 'danger':
         return `bg-danger text-on-accent hover:bg-danger-hover disabled:bg-danger/70`
       case 'success':
@@ -57,6 +66,8 @@ export function useTheme() {
    */
   const getSecondaryButtonClasses = (intent: ButtonIntent = 'default'): string => {
     switch (intent) {
+      case 'secondary':
+        return `bg-accent-secondary-muted text-accent-secondary hover:bg-accent-secondary-subtle disabled:bg-accent-secondary-muted border border-accent-secondary-subtle`
       case 'danger':
         return `bg-danger-muted text-danger-text hover:bg-danger-subtle disabled:bg-danger-muted border border-danger-subtle`
       case 'success':
@@ -66,7 +77,7 @@ export function useTheme() {
       case 'info':
         return `bg-info-muted text-info-text disabled:bg-info-muted border border-info-subtle`
       case 'neutral':
-        return `bg-surface text-muted hover:bg-hover disabled:bg-surface/70 border border-subtle`
+        return `bg-surface text-secondary hover:bg-elevated disabled:bg-surface/70 border border-default`
       case 'default':
       default:
         return `bg-accent-muted text-accent-stats hover:bg-accent-subtle disabled:bg-accent-muted border border-accent-subtle`
@@ -80,8 +91,10 @@ export function useTheme() {
     const baseClasses = 'border-transparent bg-transparent'
 
     switch (intent) {
+      case 'secondary':
+        return `${baseClasses} text-accent-secondary hover:bg-accent-secondary-muted`
       case 'danger':
-        return `${baseClasses} text-danger hover:bg-danger-muted`
+        return `${baseClasses} text-danger-text hover:text-danger-hover hover:bg-danger-muted`
       case 'success':
         return `${baseClasses} text-success hover:bg-success-muted`
       case 'warning':

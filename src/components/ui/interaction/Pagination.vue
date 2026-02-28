@@ -68,8 +68,8 @@
               !pagination.hasPrev
                 ? 'bg-surface text-muted border border-muted'
                 : managingExercise
-                  ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
-                  : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
+                  ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
+                  : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
             "
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,8 +113,8 @@
               !pagination.hasNext
                 ? 'bg-surface text-muted border border-muted'
                 : managingExercise
-                  ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
-                  : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
+                  ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
+                  : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
             "
           >
             <span class="hidden sm:inline">Next</span>
@@ -163,8 +163,8 @@
                 !pagination.hasPrev
                   ? 'bg-surface text-muted border border-muted'
                   : managingExercise
-                    ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
-                    : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
+                    ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
+                    : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
               "
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,8 +187,8 @@
                 !pagination.hasNext
                   ? 'bg-surface text-muted border border-muted'
                   : managingExercise
-                    ? 'bg-accent-secondary-muted text-accent-secondary border border-accent-secondary-subtle hover:border-accent-secondary'
-                    : 'bg-accent-muted text-accent border border-accent-subtle hover:border-accent'
+                    ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
+                    : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
               "
             >
               <span>Next</span>

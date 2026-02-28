@@ -1,10 +1,10 @@
 <template>
   <button :class="buttonClasses" :disabled="disabled" @click="handleClick">
-    <component v-if="icon && iconPosition === 'left'" :is="icon" :class="iconClasses" />
+    <component v-if="icon && iconPosition === 'left'" :is="icon" :class-name="iconClasses" />
     <span v-if="$slots.default" :class="textClasses">
       <slot />
     </span>
-    <component v-if="icon && iconPosition === 'right'" :is="icon" :class="iconClasses" />
+    <component v-if="icon && iconPosition === 'right'" :is="icon" :class-name="iconClasses" />
   </button>
 </template>
 
@@ -32,6 +32,14 @@ interface Props {
   iconPosition?: 'left' | 'right'
   /** Icon-only button (hides text visually but keeps it for screen readers) */
   iconOnly?: boolean
+  /** Border style - 'full' (default) or 'none' */
+  border?: 'full' | 'none'
+  /** Icon size - 'sm' (3.5), 'md' (4), 'lg' (5) */
+  iconSize?: 'sm' | 'md' | 'lg'
+  /** Gap between icon and text - 'sm' (1.5), 'md' (2), 'lg' (3) */
+  gap?: 'sm' | 'md' | 'lg'
+  /** Additional CSS classes (for custom spacing, etc.) */
+  class?: string
 }
 
 // ======================
@@ -43,6 +51,9 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   iconPosition: 'left',
   iconOnly: false,
+  border: 'full',
+  iconSize: 'md',
+  gap: 'md',
 })
 
 // ======================
@@ -64,16 +75,37 @@ const buttonClasses = computed(() => {
   const baseClasses = 'font-medium text-sm rounded-md flex items-center justify-center'
 
   // Get semantic color classes from theme system
-  const colorClasses = getButtonClasses(props.variant, props.intent)
+  let colorClasses = getButtonClasses(props.variant, props.intent)
 
-  // Spacing based on content
+  // Remove border classes if border="none"
+  if (props.border === 'none') {
+    colorClasses = colorClasses
+      .replace(/\bborder\s+\S+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
+  // Check if custom class contains padding/spacing classes
+  const hasCustomSpacing = props.class && /(p-[0-9]|px-|py-|pt-|pb-|pl-|pr-)/.test(props.class)
+  const hasCustomGap = props.class && /gap-/.test(props.class)
+
+  // Gap size mapping
+  const gapClasses = {
+    sm: 'gap-1.5',
+    md: 'gap-2',
+    lg: 'gap-3',
+  }
+
+  // Spacing based on content (only if no custom spacing provided)
   let spacingClasses = ''
-  if (props.iconOnly) {
-    spacingClasses = 'p-2'
-  } else if (props.icon) {
-    spacingClasses = 'px-4 py-2 gap-2'
-  } else {
-    spacingClasses = 'px-4 py-2'
+  if (!hasCustomSpacing) {
+    if (props.iconOnly) {
+      spacingClasses = 'p-2'
+    } else if (props.icon) {
+      spacingClasses = `px-4 py-2 ${hasCustomGap ? '' : gapClasses[props.gap]}`
+    } else {
+      spacingClasses = 'px-4 py-2'
+    }
   }
 
   // Disabled state classes
@@ -81,14 +113,16 @@ const buttonClasses = computed(() => {
     ? 'opacity-50 cursor-not-allowed'
     : 'cursor-pointer transition-colors'
 
-  return `${baseClasses} ${colorClasses} ${spacingClasses} ${disabledClasses}`.trim()
+  return `${baseClasses} ${colorClasses} ${spacingClasses} ${disabledClasses} ${props.class || ''}`.trim()
 })
 
 const iconClasses = computed(() => {
-  if (props.iconOnly) {
-    return 'w-5 h-5'
+  const sizeClasses = {
+    sm: 'w-3 h-3',
+    md: 'w-4 h-4',
+    lg: 'w-5 h-5',
   }
-  return 'w-4 h-4'
+  return sizeClasses[props.iconSize]
 })
 
 const textClasses = computed(() => {

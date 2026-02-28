@@ -1,43 +1,43 @@
 <template>
   <Modal modal-id="create-day" modal-class="w-full max-w-md mx-4">
     <div class="space-y-6">
-      <div>
-        <h2 class="text-xl font-semibold text-white mb-2">Add New Day</h2>
-        <p class="text-gray-400 text-sm">Add a new training day to your workout plan</p>
-      </div>
+      <FormHeader title="Add New Day" subtitle="Add a new training day to your workout plan" />
 
       <form class="space-y-4">
         <!-- Day Name Input -->
-        <div>
-          <label for="dayName" class="block text-sm font-medium text-gray-300 mb-2">
-            Day Name *
-          </label>
-          <input
+        <FormGroup>
+          <FormLabel for="dayName" required>Day Name</FormLabel>
+          <AppInput
+            id="dayName"
             v-model="dayName"
             type="text"
-            id="dayName"
             required
-            class="w-full text-white bg-gray-700 border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            size="md"
+            background="main-50"
+            class="w-full"
             placeholder="e.g., Push Day, Pull Day, Legs..."
           />
-        </div>
+        </FormGroup>
 
         <!-- Form Actions -->
         <div class="flex gap-3 pt-4">
-          <button
-            type="button"
+          <AppButton
+            variant="secondary"
+            intent="neutral"
+            class="flex-1"
             @click="modalStore.close('create-day')"
-            class="flex-1 px-4 py-2 text-gray-400 bg-gray-700 hover:bg-gray-600 border border-gray-600 rounded-md transition-colors"
           >
             Cancel
-          </button>
-          <button
-            type="button"
+          </AppButton>
+          <AppButton
+            variant="primary"
+            intent="default"
+            class="flex-1"
+            :disabled="!dayName.trim()"
             @click.prevent="createDay()"
-            class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-md transition-colors"
           >
             Add Day
-          </button>
+          </AppButton>
         </div>
       </form>
     </div>
@@ -55,14 +55,11 @@ import { useModalStore } from '@/stores/modalStore.ts'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import { useExerciseDay } from '@/composables/domain/useExerciseDay'
 import Modal from '@/components/ui/interaction/Modal.vue'
-
-// ======================
-// COMPOSABLES & SERVICES
-// ======================
-const route = useRoute()
-const modalStore = useModalStore()
-const { selectDay } = useDaySelection()
-const { createExerciseDay } = useExerciseDay()
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import FormHeader from '@/components/ui/form/FormHeader.vue'
+import FormLabel from '@/components/ui/form/FormLabel.vue'
+import FormGroup from '@/components/ui/form/FormGroup.vue'
 
 // ======================
 // TYPES & INTERFACES
@@ -75,6 +72,14 @@ interface Props {
 // PROPS
 // ======================
 const props = defineProps<Props>()
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const route = useRoute()
+const modalStore = useModalStore()
+const { selectDay } = useDaySelection()
+const { createExerciseDay } = useExerciseDay()
 
 // ======================
 // REACTIVE STATE

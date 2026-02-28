@@ -7,7 +7,7 @@
     <div
       v-for="exerciseTemplate in filteredExerciseTemplates"
       :key="exerciseTemplate.id"
-      class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md p-2 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200 hover:border-gray-600/50 cursor-pointer"
+      class="gradient-surface-br backdrop-blur-sm rounded-md p-2 border border-muted shadow-sm hover:shadow-md transition-all duration-200 hover:border-subtle cursor-pointer"
       @click="
         !managingExercise
           ? $router.push(`/exercise-template/${exerciseTemplate.id}`)
@@ -25,47 +25,46 @@
 
         <!-- Template Info -->
         <div class="flex-1 min-w-0">
-          <h3 class="font-medium text-white text-sm mb-1">
+          <h3 class="font-medium text-primary text-sm mb-1">
             {{ exerciseTemplate.name.replace(/\b\w/g, (c) => c.toUpperCase()) }}
           </h3>
 
           <!-- Target Muscles as Pills -->
           <div class="flex flex-wrap gap-1 mb-1">
-            <span
+            <AppPill
               v-for="muscle in exerciseTemplate.targetMuscles?.slice(0, 3) || []"
               :key="`muscle${Date.now()}${muscle}`"
-              :class="[
-                'px-1.5 py-0.5 text-[10px] rounded-full border',
-                managingExercise
-                  ? 'bg-purple-400/20 text-purple-400 border-purple-400/30'
-                  : 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-              ]"
+              :variant="managingExercise ? 'primary' : 'default'"
+              size="xs"
             >
               {{ muscle }}
-            </span>
-            <span
+            </AppPill>
+            <AppPill
               v-if="exerciseTemplate.targetMuscles && exerciseTemplate.targetMuscles.length > 3"
-              class="px-1.5 py-0.5 text-[10px] rounded-full bg-gray-700/50 text-gray-300 border border-gray-600/50"
+              variant="gray"
+              size="xs"
             >
               +{{ exerciseTemplate.targetMuscles ? exerciseTemplate.targetMuscles.length - 3 : 0 }}
-            </span>
-            <span
+            </AppPill>
+            <AppPill
               v-for="muscle in exerciseTemplate.secondaryMuscles?.slice(0, 3) || []"
               :key="`muscle${Date.now()}${muscle}`"
-              class="px-1.5 py-0.5 text-[10px] rounded-full border bg-gray-500/20 text-gray-300 border-gray-500/30"
+              variant="gray"
+              size="xs"
             >
               {{ muscle }}
-            </span>
-            <span
+            </AppPill>
+            <AppPill
               v-if="
                 exerciseTemplate.secondaryMuscles && exerciseTemplate.secondaryMuscles.length > 3
               "
-              class="px-1.5 py-0.5 text-[10px] rounded-full bg-gray-700/50 text-gray-300 border border-gray-600/50"
+              variant="gray"
+              size="xs"
             >
               +{{
                 exerciseTemplate.secondaryMuscles ? exerciseTemplate.secondaryMuscles.length - 3 : 0
               }}
-            </span>
+            </AppPill>
           </div>
         </div>
 
@@ -73,7 +72,7 @@
         <button
           :ref="(el) => setMenuButtonRef(el as HTMLElement | null, String(exerciseTemplate.id))"
           @click.stop="togglePopup(String(exerciseTemplate.id), $event)"
-          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
+          class="w-8 h-10 flex items-center justify-center text-muted hover:text-secondary hover:bg-hover rounded-md transition-all duration-200"
         >
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path
@@ -98,8 +97,8 @@
             label="Delete Exercise"
             variant="danger"
             @click="
-              exerciseTemplateToEdit = exerciseTemplate,
-              modalStore.open(`delete-exercise-template-${exerciseTemplate.id}`)
+              ((exerciseTemplateToEdit = exerciseTemplate),
+              modalStore.open(`delete-exercise-template-${exerciseTemplate.id}`))
             "
           >
             <template #icon>
@@ -116,17 +115,14 @@
     />
   </div>
   <div class="z-30 fixed bottom-20 right-6">
-    <button
-      :class="[
-        'w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl',
-        managingExercise
-          ? 'bg-purple-500 hover:bg-purple-500'
-          : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
-      ]"
+    <AppButton
+      :variant="managingExercise ? 'primary' : 'primary'"
+      :intent="managingExercise ? 'secondary' : 'default'"
+      class="w-12 h-12 rounded-full shadow-lg hover:shadow-xl !p-0 flex items-center justify-center"
       @click="modalStore.open('create-exerciseTemplate')"
     >
-      <PlusIcon class="w-6 h-6 text-white" />
-    </button>
+      <PlusIcon class="w-6 h-6" />
+    </AppButton>
   </div>
 
   <!-- Empty State -->
@@ -167,6 +163,8 @@ import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { handleAsync } from '@/utils/handleAsync.ts'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppPill from '@/components/ui/base/AppPill.vue'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import Pagination from '@/components/ui/interaction/Pagination.vue'
 import PopupMenu from '@/components/ui/interaction/PopupMenu.vue'
@@ -240,6 +238,9 @@ const pagination = ref<PaginationInfo>({
   hasPrev: false,
 })
 
+// ======================
+// METHODS
+// ======================
 function handleEditExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
   exerciseTemplateToEdit.value = exerciseTemplate
   modalStore.open(`create-exercise-template-${exerciseTemplate.id}`)

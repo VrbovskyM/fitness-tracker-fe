@@ -6,13 +6,13 @@
         v-for="type in props.types"
         :key="type"
         @click="emit('type-filter-change', type as TypeFilter)"
-        class="px-3 py-1.5 text-xs font-medium rounded-full transition-all border"
+        class="px-3 py-1.5 text-xs font-semibold rounded-full transition-all"
         :class="
           props.selectedType === type
             ? managingExercise
-              ? 'bg-purple-400/20 text-purple-400 border-purple-400/30'
-              : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-            : 'bg-gray-700/50 text-gray-300 border-gray-600/50 hover:bg-gray-600/50'
+              ? 'bg-accent-secondary-subtle text-accent-secondary-subtle'
+              : 'bg-accent-subtle text-accent-subtle'
+            : 'bg-gray-subtle text-secondary hover:bg-hover'
         "
       >
         {{ getDisplayText(type) }}
