@@ -1,5 +1,5 @@
 ---
-name: Add a "What's New" Announcement
+name: create-whats-new
 description: Learn how to create a new "What's New" announcement that surfaces to users after an update.
 ---
 

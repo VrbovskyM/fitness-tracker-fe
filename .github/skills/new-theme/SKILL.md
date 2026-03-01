@@ -1,5 +1,5 @@
 ---
-name: Add a New Theme
+name: new-theme
 description: A step-by-step guide to creating and integrating a new theme into the Track Gainz
 ---
 
