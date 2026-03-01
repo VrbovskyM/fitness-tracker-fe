@@ -75,6 +75,27 @@
                 </button>
               </div>
 
+              <!-- Weekday Chips -->
+              <div class="flex items-center gap-2 px-3 pb-2">
+                <div class="flex gap-1 flex-1">
+                  <button
+                    v-for="day in WEEK_DAYS"
+                    :key="day.value"
+                    type="button"
+                    :disabled="pendingDelete === element.id"
+                    @click="toggleWeekDay(element, day.value)"
+                    class="flex-1 py-1 rounded text-xs font-medium transition-colors border"
+                    :class="
+                      element.weekDays?.includes(day.value)
+                        ? 'bg-accent text-on-accent border-accent'
+                        : 'bg-surface text-muted border-subtle hover:border-default hover:text-secondary disabled:opacity-40 disabled:pointer-events-none'
+                    "
+                  >
+                    {{ day.label }}
+                  </button>
+                </div>
+              </div>
+
               <!-- Delete Confirmation Section -->
               <div v-if="pendingDelete === element.id" class="border-t border-muted p-4 bg-surface">
                 <div class="space-y-4">
@@ -259,6 +280,16 @@ const localDays = ref<ExerciseDay[]>([])
 const pendingDelete = ref<number | null>(null)
 const deleteOptions = ref<string | null>(null)
 
+const WEEK_DAYS = [
+  { label: 'Mo', value: 1 },
+  { label: 'Tu', value: 2 },
+  { label: 'We', value: 3 },
+  { label: 'Th', value: 4 },
+  { label: 'Fr', value: 5 },
+  { label: 'Sa', value: 6 },
+  { label: 'Su', value: 0 },
+]
+
 // ======================
 // WATCHERS
 // ======================
@@ -283,6 +314,16 @@ watch(
 // ======================
 // METHODS
 // ======================
+const toggleWeekDay = (day: ExerciseDay, value: number) => {
+  if (!day.weekDays) day.weekDays = []
+  const index = day.weekDays.indexOf(value)
+  if (index === -1) {
+    day.weekDays.push(value)
+  } else {
+    day.weekDays.splice(index, 1)
+  }
+}
+
 const toggleDeleteConfirmation = (dayId: number) => {
   if (pendingDelete.value === dayId) {
     cancelDelete()

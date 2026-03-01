@@ -2,6 +2,7 @@ import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import { ExerciseDayService } from '@/services/ExerciseDayService'
 import { handleAsync } from '@/utils/handleAsync'
 import type { AsyncOperationMessages } from '@/types'
+import { normalizeModel } from '@/utils/genericHelper'
 
 export function useExerciseDay() {
   const exerciseDayService = new ExerciseDayService()
@@ -82,7 +83,8 @@ export function useExerciseDay() {
   ): Promise<void> => {
     await handleAsync(
       async () => {
-        await exerciseDayService.bulkUpdate(exerciseDays)
+        const cleanDays = exerciseDays.map((day) => normalizeModel(day) as ExerciseDay)
+        await exerciseDayService.bulkUpdate(cleanDays)
         onSuccess?.()
       },
       {

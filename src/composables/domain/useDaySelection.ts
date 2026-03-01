@@ -7,6 +7,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDaySelectionStore } from '@/stores/daySelectionStore.ts'
 import { ExerciseDayService } from '@/services/ExerciseDayService.ts'
+import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 
 export function useDaySelection() {
   const route = useRoute()
@@ -54,6 +55,18 @@ export function useDaySelection() {
     }
   }
 
+  const selectDayForToday = async (days: ExerciseDay[]) => {
+    const today = new Date().getDay()
+    const sorted = [...days].sort((a, b) => a.order - b.order)
+    const todayDay = sorted.find((day) => day.weekDays?.includes(today))
+
+    if (todayDay) {
+      daySelectionStore.setActiveDayId(trainingPlanId.value, todayDay.id)
+    } else {
+      await selectFirstDay()
+    }
+  }
+
   const cleanupTrainingPlan = () => {
     daySelectionStore.cleanupTrainingPlan(trainingPlanId.value)
   }
@@ -65,6 +78,7 @@ export function useDaySelection() {
     clearActiveDay,
     isActiveDay,
     selectFirstDay,
+    selectDayForToday,
     cleanupTrainingPlan,
   }
 }

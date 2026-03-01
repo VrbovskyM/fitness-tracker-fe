@@ -287,7 +287,7 @@ const darkThemes: { value: Theme; label: string; swatches: string[] }[] = [
   {
     value: Theme.DARK_PLUM,
     label: 'Dark Plum',
-    swatches: ['#e879f9', '#8b5cf6', '#1a0f1e'],
+    swatches: ['#c026d3', '#8b5cf6', '#1a0f1e'],
   },
   {
     value: Theme.DARK_SAKURA_NIGHT,
@@ -325,7 +325,7 @@ const lightThemes: { value: Theme; label: string; swatches: string[] }[] = [
   {
     value: Theme.LIGHT_LAVENDER,
     label: 'Light Lavender',
-    swatches: ['#a78bfa', '#f472b6', '#f8f5ff'],
+    swatches: ['#8b5cf6', '#f472b6', '#f8f5ff'],
   },
 ]
 

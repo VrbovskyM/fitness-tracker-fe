@@ -5,28 +5,24 @@ description: Learn how to create a new "What's New" announcement that surfaces t
 
 # Skill: Add a What's New Announcement
 
-This skill covers every step required to add a new "What's New" entry that surfaces automatically to users after the next app update.
+Simple, fun, and automatic — drop a little note that pops up when the app
+updates.
 
-## Overview
+### Where it shows
 
-Announcements are displayed in two places:
+- **WhatsNewModal** (`src/components/domain/announcements/WhatsNewModal.vue`)
+  – auto-opens if the user hasn’t seen it yet
+- **Profile → What’s New** (`src/views/ProfileView.vue`) – list with “New” badges
 
-1. **WhatsNewModal** (`src/components/domain/announcements/WhatsNewModal.vue`) — auto-opens on app load when the user has unseen announcements
-2. **ProfileView** (`src/views/ProfileView.vue`) — collapsible list showing all announcements with a "New" badge on unseen ones
+All the heavy lifting happens via a glob. You just add a folder; the loader
+finds it and the UI does the rest.
 
-Each announcement lives in its own folder under `src/whatsNew/`, exports a typed `Announcement` object, and stores its rendered HTML content in a sibling `.html` file imported via `?raw`.
+### Quick checklist
 
-Announcements are discovered automatically by `src/config/announcements/index.ts` using `import.meta.glob`, sorted newest-first by `date`.
+- [ ] `src/whatsNew/<slug>/` directory
+- [ ] `content.html` (raw HTML message)
+- [ ] `index.ts` (exports the announcement)
 
-**Files to create (checklist):**
-
-- [ ] Create folder `src/whatsNew/<slug>/`
-- [ ] Create `src/whatsNew/<slug>/content.html`
-- [ ] Create `src/whatsNew/<slug>/index.ts`
-
-No other files need to be edited — the glob loader picks up the new entry automatically.
-
----
 
 ## Step 1 — Choose a slug
 
@@ -48,137 +44,96 @@ src/whatsNew/<slug>/
 
 ---
 
-## Step 3 — Write `content.html`
+## write the HTML
 
-The HTML is injected as `v-html` inside the modal and in `ProfileView`. It is styled by scoped `:deep()` CSS already present in both components.
+The content file is rendered with `v-html` and scoped CSS lives in the
+modal/profile components. Only these tags are styled:
 
-**Supported elements and how they render:**
+- `<h1>` — section title
+- `<h2>` — subsection
+- `<p>` — normal paragraph
+- `<ul>/<li>` — bullet lists
 
-| Element | Rendered as                                                           |
-| ------- | --------------------------------------------------------------------- |
-| `<h1>`  | Large section heading (font-weight 600, 1.125rem)                     |
-| `<h2>`  | Sub-section heading (font-weight 600, 1rem)                           |
-| `<p>`   | Body paragraph (0.875rem, 1.6 line-height, 0.5–0.75rem bottom margin) |
-| `<ul>`  | Bulleted list (disc, 1.25rem padding-left)                            |
-| `<li>`  | List item (0.2–0.25rem bottom margin)                                 |
+No wrappers, no Tailwind. Treat it like a tiny web page.
 
-**Do not use** inline styles, Tailwind classes, or `<div>` wrappers — they have no effect inside `v-html` with scoped styles.
-
-**Example `content.html`:**
+**tiny example**:
 
 ```html
 <!doctype html>
 <html lang="en">
   <body>
-    <h1>Custom Exercises</h1>
-    <p>
-      You can now create fully custom exercises with your own name, muscles,
-      equipment, and instructions.
-    </p>
-
-    <h2>What's included</h2>
-    <ul>
-      <li>Create a custom exercise template from the Library</li>
-      <li>Add target muscles, secondary muscles, body parts, and equipment</li>
-      <li>Write step-by-step instructions</li>
-      <li>Upload a custom image or GIF</li>
-    </ul>
-
-    <h2>How to use it</h2>
-    <p>
-      Tap the <strong>+</strong> button in the Library Templates tab and fill in
-      the form.
-    </p>
+    <h1>Custom exercises</h1>
+    <p>Build your own moves with name, muscles and a GIF.</p>
   </body>
 </html>
 ```
 
 ---
 
-## Step 4 — Write `index.ts`
+## index.ts (the object)
 
-```typescript
-import type { Announcement } from "@/types";
-import content from "./content.html?raw";
+Paste this boilerplate and change the fields:
+
+```ts
+import type { Announcement } from '@/types'
+import content from './content.html?raw'
 
 const announcement: Announcement = {
-  id: "your-slug", // must match folder name and be unique
-  version: "0.12.0", // semver string matching the app release
-  date: "2026-04-01", // ISO date string (YYYY-MM-DD) — used for sort order
-  title: "Feature Title", // short label shown in Profile list and modal header
-  content, // raw HTML imported above
-};
-
-export default announcement;
+  id: 'your-slug',
+  version: '0.13.2',
+  date: '2026-03-01',
+  title: 'Short title',
+  content,
+}
+export default announcement
 ```
 
-### `Announcement` interface reference
+Fields:
 
-```typescript
+```ts
 interface Announcement {
-  id: string; // unique slug — used as the acknowledged key in user storage
-  version: string; // displayed as "v0.12.0" in the modal and profile list
-  date: string; // ISO date — newest date = shown first
-  title: string; // heading shown in modal and collapsible row
-  content: string; // raw HTML string rendered via v-html
+  id: string
+  version: string
+  date: string // ISO yyyy-mm-dd
+  title: string
+  content: string
 }
 ```
 
 ---
 
-## How acknowledgement works
+## testing & notes
 
-- On app load, `MainLayout` calls `loadUnacknowledged()` from `useAnnouncements`
-- If any announcements have `id` values not yet in `user.announcements` (an object map stored in IndexedDB), the modal opens automatically
-- When the user closes the modal, `acknowledgeAll()` is called, saving the ids to the user record
-- In `ProfileView`, a **"New"** badge appears next to any announcement the user has not acknowledged; acknowledged ones still appear but without the badge
+- `npm run lint && npm run type-check` first
+- open the app: modal pops if the id isn’t yet in
+  `user.announcements` (IndexedDB)
+- head to Profile → What’s New for the list; unseen items get a
+  **New** badge
 
----
+*Tip:* clear TrackGainzDB in DevTools to force the modal during dev.
 
-## How the glob loader works
+Loader magic lives here:
 
-`src/config/announcements/index.ts` discovers all entries automatically:
-
-```typescript
+```ts
 const modules = import.meta.glob<AnnouncementModule>(
   "../../whatsNew/*/index.ts",
   { eager: true },
-);
-
+)
 const ANNOUNCEMENTS: Announcement[] = Object.values(modules)
   .map((m) => m.default)
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 ```
 
-**No imports are needed elsewhere** — just creating the folder and files is sufficient.
+No other code changes required.
 
 ---
 
-## Validation after adding
+## naming cheat-sheet
 
-```bash
-npm run lint && npm run type-check
-```
-
-Then verify in the dev server:
-
-- Open the app — if the `id` has not been acknowledged by the current user, the WhatsNew modal appears automatically
-- Navigate to Profile → "What's New" section — the new entry appears at the top (newest date first)
-- A **"New"** badge is visible if unacknowledged
-- Expand the entry — the HTML content renders correctly
-
-### Force re-showing the modal (for testing)
-
-The acknowledged state is stored per-user in IndexedDB under `user.announcements`. To re-trigger the modal during development, clear the database via DevTools → Application → IndexedDB → TrackGainzDB, then reload.
-
----
-
-## Naming conventions summary
-
-| Field     | Convention                              | Example                          |
-| --------- | --------------------------------------- | -------------------------------- |
-| `id`      | Lowercase kebab-case, unique            | `custom-exercises`               |
-| folder    | Same as `id`                            | `src/whatsNew/custom-exercises/` |
-| `version` | Semver matching the release             | `0.12.0`                         |
-| `date`    | ISO 8601 (YYYY-MM-DD)                   | `2026-04-01`                     |
-| `title`   | Short human-readable label (title case) | `Custom Exercises`               |
+| field   | example             |
+|---------|---------------------|
+| id      | `custom-exercises`  |
+| folder  | same as id          |
+| version | `0.13.2`            |
+| date    | `2026-03-01`        |
+| title   | `Custom Exercises`  |

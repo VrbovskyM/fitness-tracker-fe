@@ -37,7 +37,7 @@ export class TrackGainzDB extends Dexie {
 
     this.version(7)
       .stores({
-        users: '++id, name, email, theme, units',
+        users: '++id, name, email, theme, units, announcements',
         trainingPlans: '++id, userId, name',
         exerciseDays: '++id, trainingPlanId, name',
         exercises: '++id, exerciseTemplateId, userId, exerciseDayId, *sharingDataWith',
@@ -51,6 +51,7 @@ export class TrackGainzDB extends Dexie {
         logs: '++id, timestamp, level, message, sessionId, userAgent, userId',
       })
       .upgrade((tx) => {
+        // ensure legacy users (from v7) continue to have defaults
         return tx
           .table('users')
           .toCollection()

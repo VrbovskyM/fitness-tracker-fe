@@ -119,7 +119,7 @@ const isReorderMode = ref<boolean>(false)
 const trainingPlan = ref<TrainingPlan | null>(null)
 const isLoading = ref(true)
 const error = ref<string | null>(null)
-const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
+const { activeDayId, trainingPlanId, selectDayForToday } = useDaySelection()
 
 // Modal state for exercise editing
 const editingExercise = ref<Exercise | null>(null)
@@ -201,7 +201,7 @@ const fetchTrainingPlan = async () => {
       const plan = await trainingPlanService.getCascade(trainingPlanId)
       if (!plan) throw new Error('Training plan not found')
       trainingPlan.value = plan
-      if (activeDayId.value === null) selectFirstDay()
+      if (activeDayId.value === null) selectDayForToday(plan.exerciseDays ?? [])
     },
     {
       isLoading,
