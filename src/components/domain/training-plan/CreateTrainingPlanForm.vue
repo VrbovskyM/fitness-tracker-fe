@@ -28,7 +28,7 @@
           <AppTextarea
             id="planNote"
             v-model="formData.note"
-            rows="3"
+            :rows="3"
             size="md"
             background="main-50"
             resize="none"

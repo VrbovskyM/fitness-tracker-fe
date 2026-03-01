@@ -53,7 +53,7 @@
               size="sm"
               background="main-50"
               resize="none"
-              rows="2"
+              :rows="2"
               class="w-full text-sm text-secondary"
               placeholder="Add description..."
             />

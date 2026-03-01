@@ -912,6 +912,7 @@ const cardColors = getHighlightCardColors('blue')
 ## Important Notes
 
 - **No Tailwind color classes in templates**: Never use raw Tailwind color classes (e.g. `bg-gray-800`, `text-white`, `border-gray-700`) in Vue templates or components. Always use the semantic utility classes from `src/assets/themes/utilities.css`. See `src/assets/themes/README.md` for the full reference.
+- **No inline SVGs in templates**: Never write `<svg>` elements directly in Vue templates. Always create a named icon component in `src/components/icons/` (following the `className` prop pattern of existing icons), export it from `src/components/icons/index.ts`, and use the component instead. Example: `<WarningIcon class-name="w-4 h-4 text-danger" />`.
 - **Auto-imports**: Vue APIs (ref, computed, watch, etc.), Vue Router (useRouter, useRoute), and vue-i18n (useI18n) are auto-imported
 - **Composables auto-import**: All composables from `src/composables/**` are auto-imported
 - **Components auto-register**: Components in `src/components/` are auto-registered via unplugin-vue-components

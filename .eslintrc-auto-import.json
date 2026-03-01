@@ -75,6 +75,8 @@
     "useAttrs": true,
     "useCssModule": true,
     "useCssVars": true,
+    "useDataExport": true,
+    "useDataImport": true,
     "useDaySelection": true,
     "useExercise": true,
     "useExerciseDay": true,

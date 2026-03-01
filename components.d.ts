@@ -64,6 +64,7 @@ declare module 'vue' {
     IconEcosystem: typeof import('./src/components/icons/IconEcosystem.vue')['default']
     IconSupport: typeof import('./src/components/icons/IconSupport.vue')['default']
     IconTooling: typeof import('./src/components/icons/IconTooling.vue')['default']
+    ImportDataModal: typeof import('./src/components/domain/profile/ImportDataModal.vue')['default']
     InfoIcon: typeof import('./src/components/icons/InfoIcon.vue')['default']
     IOSDetectionDemo: typeof import('./src/components/examples/IOSDetectionDemo.vue')['default']
     LibraryIcon: typeof import('./src/components/icons/LibraryIcon.vue')['default']
@@ -102,9 +103,11 @@ declare module 'vue' {
     TrainingPlansIcon: typeof import('./src/components/icons/TrainingPlansIcon.vue')['default']
     TrashIcon: typeof import('./src/components/icons/TrashIcon.vue')['default']
     TypeFilters: typeof import('./src/components/domain/library/TypeFilters.vue')['default']
+    UploadIcon: typeof import('./src/components/icons/UploadIcon.vue')['default']
     UploadImageIcon: typeof import('./src/components/icons/UploadImageIcon.vue')['default']
     UserIcon: typeof import('./src/components/icons/UserIcon.vue')['default']
     VuetifyWrapper: typeof import('./src/components/ui/base/VuetifyWrapper.vue')['default']
+    WarningIcon: typeof import('./src/components/icons/WarningIcon.vue')['default']
     WhatsNewModal: typeof import('./src/components/domain/announcements/WhatsNewModal.vue')['default']
   }
 }

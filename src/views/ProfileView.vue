@@ -234,6 +234,44 @@
         </AppButton>
       </div>
     </div>
+
+    <!-- Data Management Section -->
+    <div class="gradient-surface-br rounded-md p-4 border border-muted">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-1.5 h-1.5 bg-accent-secondary rounded-full"></div>
+        <span class="font-medium text-primary text-sm">Data Management</span>
+      </div>
+
+      <div class="space-y-3">
+        <p class="text-muted text-xs leading-relaxed">
+          Export all your training plans, exercises, and progress history as a JSON file. Use this
+          to back up your data or migrate to a different browser.
+        </p>
+
+        <div class="flex gap-2">
+          <AppButton
+            variant="primary"
+            intent="neutral"
+            class="flex-1"
+            :disabled="isExporting"
+            @click="exportData"
+          >
+            {{ isExporting ? 'Exporting...' : 'Export Data' }}
+          </AppButton>
+
+          <AppButton
+            variant="secondary"
+            intent="danger"
+            class="flex-1"
+            @click="modalStore.open('import-data')"
+          >
+            Import Data
+          </AppButton>
+        </div>
+      </div>
+    </div>
+
+    <ImportDataModal />
   </div>
 </template>
 
@@ -245,15 +283,19 @@ import { computed, onMounted, ref } from 'vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import AppPill from '@/components/ui/base/AppPill.vue'
+import ImportDataModal from '@/components/domain/profile/ImportDataModal.vue'
 import { getAppVersion } from '@/utils/genericHelper'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { useModalStore } from '@/stores/modalStore'
 import { Theme, Units } from '@/types'
 
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
 const settingsStore = useSettingsStore()
+const modalStore = useModalStore()
 const { allAnnouncements, loadAcknowledgedMap, isAcknowledged } = useAnnouncements()
+const { exportData, isExporting } = useDataExport()
 
 // ======================
 // REACTIVE STATE

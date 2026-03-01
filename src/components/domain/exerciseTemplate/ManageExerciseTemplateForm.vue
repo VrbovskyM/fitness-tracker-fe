@@ -64,7 +64,7 @@
           placeholder="Describe the exercise template (optional)"
           size="md"
           background="main-50"
-          rows="3"
+          :rows="3"
           class="w-full"
         />
       </div>
@@ -199,22 +199,22 @@ onMounted(async () => {
 // WATCHERS
 // ======================
 watch(
-  () => props.exerciseTemplate,
-  (exerciseTemplate) => {
-    if (exerciseTemplate) {
-      let instructions = exerciseTemplate.instructions || ''
-      if (Array.isArray(instructions)) {
-        instructions = instructions.join('\n')
-      }
-      form.value = {
-        name: exerciseTemplate.name || '',
-        instructions,
-        gifUrl: exerciseTemplate.gifUrl || '',
-        targetMuscles: exerciseTemplate.targetMuscles || [],
-        secondaryMuscles: exerciseTemplate.secondaryMuscles || [],
-        equipments: exerciseTemplate.equipments || [],
-        bodyParts: exerciseTemplate.bodyParts || [],
-      }
+  () => props.exerciseTemplate?.id,
+  (id) => {
+    if (!id) return
+    const exerciseTemplate = props.exerciseTemplate!
+    let instructions = exerciseTemplate.instructions || ''
+    if (Array.isArray(instructions)) {
+      instructions = instructions.join('\n')
+    }
+    form.value = {
+      name: exerciseTemplate.name || '',
+      instructions,
+      gifUrl: exerciseTemplate.gifUrl || '',
+      targetMuscles: exerciseTemplate.targetMuscles || [],
+      secondaryMuscles: exerciseTemplate.secondaryMuscles || [],
+      equipments: exerciseTemplate.equipments || [],
+      bodyParts: exerciseTemplate.bodyParts || [],
     }
   },
   { immediate: true },
