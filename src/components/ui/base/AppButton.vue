@@ -1,5 +1,5 @@
 <template>
-  <button :class="buttonClasses" :disabled="disabled" @click="handleClick">
+  <button :type="type" :class="buttonClasses" :disabled="disabled" @click="handleClick">
     <component v-if="icon && iconPosition === 'left'" :is="icon" :class-name="iconClasses" />
     <span v-if="$slots.default" :class="textClasses">
       <slot />
@@ -26,6 +26,8 @@ interface Props {
   intent?: ButtonIntent
   /** Disabled state */
   disabled?: boolean
+  /** Button type attribute */
+  type?: 'button' | 'submit' | 'reset'
   /** Icon component to display */
   icon?: Component
   /** Position of the icon */
@@ -49,6 +51,7 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'primary',
   intent: 'default',
   disabled: false,
+  type: 'button',
   iconPosition: 'left',
   iconOnly: false,
   border: 'full',
@@ -72,7 +75,7 @@ const { getButtonClasses } = useTheme()
 // COMPUTED
 // ======================
 const buttonClasses = computed(() => {
-  const baseClasses = 'font-medium text-sm rounded-md flex items-center justify-center'
+  const baseClasses = 'cursor-pointer font-medium text-sm rounded-md flex items-center justify-center'
 
   // Get semantic color classes from theme system
   let colorClasses = getButtonClasses(props.variant, props.intent)

@@ -27,7 +27,6 @@
               <ExerciseCard
                 :exercise="element"
                 :key="`exercise-card-${element.id}`"
-                :show-progress="getShowProgress()"
                 :exercise-visibility="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
                 @edit="
@@ -114,7 +113,6 @@ const props = defineProps<{
 const route = useRoute()
 
 // Reactive
-const showDayProgress = ref<Record<number, boolean>>({})
 const isReorderMode = ref<boolean>(false)
 const trainingPlan = ref<TrainingPlan | null>(null)
 const isLoading = ref(true)
@@ -165,11 +163,6 @@ const handleToggleExerciseVisibility = (exerciseId: number, visibility?: boolean
 const getExerciseVisibility = (exerciseId: number): boolean => {
   if (activeDayId === null) return true
   return workoutStateStore.getExerciseVisibility(activeDayId.value!, exerciseId)
-}
-
-// Function to get show progress state
-const getShowProgress = () => {
-  return activeDayId.value ? (showDayProgress.value[activeDayId.value] ?? true) : true
 }
 
 const popExercise = (exerciseId: number) => {
@@ -247,11 +240,9 @@ watch(isReorderMode, async (newValue, oldValue) => {
         id: exercise.id,
         order: exercise.order,
       }))
-      console.log('Saving new order:', exercisesToUpdate)
       await exerciseService.bulkUpdate(exercisesToUpdate)
       flashStore.success('Order saved successfully!')
-    } catch (error) {
-      console.log('Failed to save order:', error)
+    } catch {
       flashStore.error('Failed to save order')
     }
   }

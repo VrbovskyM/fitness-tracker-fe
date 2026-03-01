@@ -1,6 +1,6 @@
 <template>
   <Modal :modalId="`progress-data-history-${props.trackId}`" modalClass="w-full mx-4">
-    <div class="bg-surface rounded-lg shadow-lg max-w-6xl mx-auto">
+    <div class="bg-surface rounded-lg  max-w-6xl mx-auto">
       <!-- Tab Navigation -->
       <div class="flex mb-6 border-b border-default">
         <button
@@ -51,7 +51,7 @@
               <!-- Weight Column -->
               <td class="px-3 py-3">
                 <div class="text-primary font-medium">
-                  {{ data.weight }}kg
+                  {{ data.weight }}{{ weightUnit }}
                   <span v-if="isLatest(data)" class="ml-1 text-xs text-accent">(Latest)</span>
                 </div>
               </td>
@@ -123,7 +123,7 @@
               v-model="graphMetric"
               class="bg-elevated border border-default rounded px-3 py-2 text-primary text-sm focus:ring-2 focus:ring-accent focus:border-accent"
             >
-              <option value="weight">Weight (kg)</option>
+              <option value="weight">Weight ({{ weightUnit }})</option>
               <option value="volume">Volume (weight × reps)</option>
             </select>
           </label>
@@ -173,7 +173,9 @@
       <form @submit.prevent="saveEdit(data)" class="space-y-4">
         <!-- Weight Input -->
         <div>
-          <label class="block text-sm font-medium text-secondary mb-2">Weight (kg)</label>
+          <label class="block text-sm font-medium text-secondary mb-2"
+            >Weight ({{ weightUnit }})</label
+          >
           <input
             v-model.number="getEditForm(data.id).weight"
             type="number"
@@ -266,6 +268,8 @@ import { ref, computed, watch } from 'vue'
 import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { useSettingsStore } from '@/stores/settingsStore'
+import { Units } from '@/types'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import TrashIcon from '@/components/icons/TrashIcon.vue'
@@ -299,6 +303,7 @@ const {
   getProgressTrackWithData,
   isLoading,
 } = useProgressTrack()
+const settingsStore = useSettingsStore()
 
 // ======================
 // REACTIVE STATE
@@ -490,11 +495,25 @@ const isLatest = (data: ProgressData) => {
   return data.id === latest.id
 }
 
+// ======================
+// COMPUTED
+// ======================
+const weightUnit = computed(() => (settingsStore.units === Units.METRIC ? 'kg' : 'lbs'))
+
+const getChartColor = (varName: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(varName).trim()
+
 // Computed properties for chart data
 const chartData = computed(() => {
   if (!history.value || history.value.length === 0) {
     return { labels: [], datasets: [] }
   }
+
+  void settingsStore.theme
+
+  const accentColor = getChartColor('--accent-primary')
+  const accentHover = getChartColor('--accent-primary-hover')
+  const accentMuted = getChartColor('--accent-primary-muted')
 
   // Sort data by date for proper timeline
   const sortedData = [...history.value].sort((a, b) => {
@@ -518,11 +537,11 @@ const chartData = computed(() => {
   switch (graphMetric.value) {
     case 'weight':
       data = sortedData.map((item) => item.weight)
-      label = 'Weight (kg)'
+      label = `Weight (${weightUnit.value})`
       break
     case 'volume':
       data = sortedData.map((item) => item.weight * item.reps)
-      label = 'Volume (kg)'
+      label = `Volume (${weightUnit.value})`
       break
   }
 
@@ -532,12 +551,12 @@ const chartData = computed(() => {
       {
         label,
         data,
-        borderColor: '#60A5FA',
-        backgroundColor: 'rgba(96, 165, 250, 0.1)',
-        pointBackgroundColor: '#60A5FA',
-        pointBorderColor: '#1E40AF',
-        pointHoverBackgroundColor: '#93C5FD',
-        pointHoverBorderColor: '#1E40AF',
+        borderColor: accentColor,
+        backgroundColor: accentMuted,
+        pointBackgroundColor: accentColor,
+        pointBorderColor: accentHover,
+        pointHoverBackgroundColor: accentHover,
+        pointHoverBorderColor: accentHover,
         pointRadius: 6,
         pointHoverRadius: 8,
         borderWidth: 2,
@@ -559,7 +578,7 @@ const chartOptions = computed(() => ({
   plugins: {
     legend: {
       labels: {
-        color: '#E5E7EB',
+        color: getChartColor('--text-primary'),
       },
     },
     tooltip: {
@@ -604,7 +623,7 @@ const chartOptions = computed(() => ({
   scales: {
     x: {
       ticks: {
-        color: '#9CA3AF',
+        color: getChartColor('--text-muted'),
         maxRotation: 0,
         minRotation: 0,
         maxTicksLimit: window.innerWidth < 768 ? 4 : 8,
@@ -620,7 +639,7 @@ const chartOptions = computed(() => ({
       beginAtZero: true, // This ensures the y-axis starts at 0
       min: 0, // Explicitly set minimum value to 0
       ticks: {
-        color: '#9CA3AF',
+        color: getChartColor('--text-muted'),
       },
       grid: {
         color: 'rgba(156, 163, 175, 0.1)',

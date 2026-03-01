@@ -168,7 +168,6 @@ function handleAllSetsUpdated() {
   })
 
   if (!notUpdatedSets) {
-    console.log('All sets updated for today, collapsing exercise')
     emit('toggle-exercise', false)
   }
 }

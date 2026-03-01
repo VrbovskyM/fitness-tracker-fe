@@ -6,7 +6,7 @@
         subtitle="Add a new training plan to organize your workouts"
       />
 
-      <form class="space-y-4">
+      <form class="space-y-4" @submit.prevent>
         <!-- Name Input -->
         <FormGroup>
           <FormLabel for="planName" required>Training Plan Name</FormLabel>
