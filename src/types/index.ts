@@ -36,6 +36,7 @@ export enum Theme {
   DARK_PLUM = 'dark-plum',
   DARK_SAKURA_NIGHT = 'dark-sakura-night',
   DARK_CANDY = 'dark-candy',
+  DARK_LAVENDER = 'dark-lavender',
   LIGHT_SOLAR = 'light-solar',
   LIGHT_ARCTIC = 'light-arctic',
   LIGHT_BLOSSOM = 'light-blossom',

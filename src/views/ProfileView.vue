@@ -299,6 +299,11 @@ const darkThemes: { value: Theme; label: string; swatches: string[] }[] = [
     label: 'Dark Candy',
     swatches: ['#f472b6', '#fb7185', '#1e1820'],
   },
+  {
+    value: Theme.DARK_LAVENDER,
+    label: 'Dark Lavender',
+    swatches: ['#a78bfa', '#f472b6', '#1e1a2e'],
+  },
 ]
 
 const lightThemes: { value: Theme; label: string; swatches: string[] }[] = [

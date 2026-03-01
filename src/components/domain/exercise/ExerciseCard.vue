@@ -172,11 +172,4 @@ function handleAllSetsUpdated() {
     emit('toggle-exercise', false)
   }
 }
-
-// ======================
-// LIFECYCLE HOOKS
-// ======================
-onMounted(() => {
-  handleAllSetsUpdated()
-})
 </script>
