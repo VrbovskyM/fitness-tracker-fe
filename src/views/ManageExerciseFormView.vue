@@ -419,11 +419,11 @@ const prefillSelects = async () => {
   selectedExerciseDay.value = null
   selectedTrainingPlan.value = null
 
+  trainingPlans.value = await trainingPlanService.getAllWithExerciseDays()
+
   if (route.query.from === 'library' && !props.id) {
     return
   }
-
-  trainingPlans.value = await trainingPlanService.getAllWithExerciseDays()
 
   if (props.id && currentExercise.value.exerciseDayId) {
     const exerciseDay = await exerciseDayService.get(currentExercise.value.exerciseDayId)

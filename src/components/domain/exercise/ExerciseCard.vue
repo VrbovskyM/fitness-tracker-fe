@@ -30,35 +30,40 @@
       </ExerciseHeader>
     </div>
 
-    <!-- Progress Tracks with TransitionGroup -->
-    <TransitionGroup
-      name="progress-tracks"
-      tag="div"
-      class="mt-2"
+    <!-- Progress Tracks -->
+    <Transition
       enter-active-class="transition-all duration-200 ease-in-out"
       leave-active-class="transition-all duration-200 ease-in-out"
-      enter-from-class="opacity-0 max-h-0 -translate-y-2"
-      enter-to-class="opacity-100 max-h-screen translate-y-0"
-      leave-from-class="opacity-100 max-h-screen translate-y-0"
-      leave-to-class="opacity-0 max-h-0 -translate-y-2"
+      enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-from-class="opacity-100 translate-y-0"
+      leave-to-class="opacity-0 -translate-y-2"
     >
       <div
-        v-if="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
-        key="progress-container"
-        class="bg-main rounded-md overflow-hidden"
+        v-show="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
+        class="mt-2 bg-main rounded-md overflow-hidden"
       >
-        <div class="space-y-2">
-          <ProgressTrack
-            v-for="track in exercise.progressTracks"
-            :key="`${track.id}-track`"
-            :track="track"
-            :track-visibility="workoutStateStore.getTrackVisibility(activeDayId!, track.id)"
-            @toggle-track="handleToggleTrackVisibility(track.id)"
-            @data-updated="handleDataUpdated"
-          />
-        </div>
+        <TransitionGroup
+          tag="div"
+          class="space-y-2"
+          enter-active-class="transition-all duration-200 ease-in-out"
+          leave-active-class="transition-all duration-200 ease-in-out"
+          enter-from-class="opacity-0 -translate-y-2"
+          enter-to-class="opacity-100 translate-y-0"
+          leave-from-class="opacity-100 translate-y-0"
+          leave-to-class="opacity-0 -translate-y-2"
+        >
+          <div v-for="track in exercise.progressTracks" :key="`${track.id}-track`">
+            <ProgressTrack
+              :track="track"
+              :track-visibility="workoutStateStore.getTrackVisibility(activeDayId!, track.id)"
+              @toggle-track="handleToggleTrackVisibility(track.id)"
+              @data-updated="handleDataUpdated"
+            />
+          </div>
+        </TransitionGroup>
       </div>
-    </TransitionGroup>
+    </Transition>
 
     <!-- Dropdown Menu -->
     <ExerciseCardActions

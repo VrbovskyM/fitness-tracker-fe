@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- Exercises List -->
-    <template v-if="!isLoading">
+    <template v-if="isLoading">
       <ExerciseLibrarySkeleton />
     </template>
     <div class="space-y-3">
