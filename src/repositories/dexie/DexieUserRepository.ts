@@ -20,16 +20,21 @@ export class DexieUserRepository {
 
   async update(item: Partial<User>): Promise<number> {
     return await db.transaction('rw', db.users, async () => {
-      // Implement your update logic here
-      // For now, just return 1 for compatibility
+      if (!item.id) {
+        throw new Error('User ID is required for update')
+      }
+      await db.users.update(item.id, item)
+      console.log(`User with ID ${item.id} updated`)
       return 1
     })
   }
 
-  async bulkUpdate(items: Partial<User>[]): Promise<number> {
+  async getFirst(): Promise<User | undefined> {
+    return await db.users.toCollection().first()
+  }
+
+  async bulkUpdate(_items: Partial<User>[]): Promise<number> {
     return await db.transaction('rw', db.users, async () => {
-      // Implement your bulk update logic here
-      // For now, just return 1 for compatibility
       return 1
     })
   }

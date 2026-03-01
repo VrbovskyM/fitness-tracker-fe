@@ -10,14 +10,20 @@
 @import './colors.css';
 
 /* 
- * 2. Default Theme (Dark)
- * Applied to :root, no data-attribute needed
+ * 2. Theme Definitions
+ * Each theme is scoped to [data-theme="<name>"] on <html>
+ * The default theme is set via data-theme="dark-midnight" in index.html
  */
- @import './theme-solar.css';
- @import './theme-dark.css';
+@import './theme-light-solar.css';
+@import './theme-light-arctic.css';
+@import './theme-dark-midnight.css';
+@import './theme-dark-ember.css';
+@import './theme-dark-forest.css';
+@import './theme-dark-synthwave.css';
+@import './theme-dark-obsidian.css';
 
 /* 
- * 4. Utility Classes
- * Semantic utility classes that use the CSS variables
+ * 3. Utility Classes
+ * Semantic utility classes that use the CSS variables defined by themes
  */
 @import './utilities.css';

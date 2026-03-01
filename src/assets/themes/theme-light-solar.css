@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Track Gainz - Solar Light Theme
+   Track Gainz - Light Solar Theme
    Light theme with warm yellow/cream background
    
    DESIGN PRINCIPLES:
@@ -9,7 +9,7 @@
    - Easy on the eyes, inviting and energetic
    ========================================================================== */
 
-:root {
+[data-theme='light-solar'] {
   /* 
    * SURFACE COLORS
    * Light warm backgrounds with clear hierarchy

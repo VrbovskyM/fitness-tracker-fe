@@ -837,7 +837,60 @@ watch(
 
 ## Theme System
 
-Use the `useTheme` composable for consistent styling:
+The app uses a **semantic CSS variable system** with multiple named themes. All color styling in templates must go through semantic utility classes — never raw Tailwind color classes.
+
+### Rule: No Tailwind color classes in templates
+
+**Wrong — hardcoded Tailwind colors, breaks theme switching:**
+
+```vue
+<div class="bg-gray-800 border border-gray-700">
+  <h2 class="text-white">Title</h2>
+  <p class="text-gray-400">Description</p>
+</div>
+```
+
+**Correct — semantic classes that adapt to any theme:**
+
+```vue
+<div class="bg-surface border border-default">
+  <h2 class="text-primary">Title</h2>
+  <p class="text-muted">Description</p>
+</div>
+```
+
+Tailwind utility classes for **layout, spacing, sizing, typography weight/size, transitions, rounded, shadow, flex, grid** etc. are fine. Only **color-related** classes must use the semantic system.
+
+### Semantic Utility Classes
+
+All available classes are defined in `src/assets/themes/utilities.css`. Use that file as the source of truth. The theme README at `src/assets/themes/README.md` documents every class with usage guidance.
+
+Quick reference:
+
+| Category   | Classes                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Background | `bg-main`, `bg-surface`, `bg-elevated`, `bg-hover`, `bg-subtle`, `bg-muted`, `bg-accent`, `bg-accent-subtle`, `bg-accent-muted`, `bg-accent-secondary`, `bg-success`, `bg-warning`, `bg-danger`, `bg-info`, `bg-skeleton-base`, `bg-skeleton-surface`, `bg-skeleton-elevated`, `bg-skeleton-muted` |
+| Text       | `text-primary`, `text-secondary`, `text-muted`, `text-subtle`, `text-disabled`, `text-on-accent`, `text-accent`, `text-accent-stats`, `text-accent-secondary`, `text-success`, `text-warning`, `text-danger`, `text-info`                                                                          |
+| Border     | `border-default`, `border-subtle`, `border-muted`, `border-accent`, `border-accent-subtle`, `border-success`, `border-warning`, `border-danger`, `border-info`                                                                                                                                     |
+| Gradient   | `gradient-surface`, `gradient-surface-br`, `gradient-primary`, `gradient-primary-br`, `gradient-secondary`, `gradient-secondary-br`, `gradient-danger`, `gradient-danger-br`                                                                                                                       |
+
+All classes support `hover:` variants (e.g. `hover:bg-hover`, `hover:text-accent`, `hover:border-accent`).
+
+### Theme Architecture
+
+- Themes live in `src/assets/themes/theme-<dark|light>-<name>.css`
+- Active theme is set via `data-theme` attribute on `<html>` — managed by `settingsStore.setTheme()`
+- Available themes are defined in the `Theme` enum in `src/types/index.ts`
+- Current themes:
+
+| Enum                  | Value           | File                      |
+| --------------------- | --------------- | ------------------------- |
+| `Theme.DARK_MIDNIGHT` | `dark-midnight` | `theme-dark-midnight.css` |
+| `Theme.LIGHT_SOLAR`   | `light-solar`   | `theme-light-solar.css`   |
+
+### useTheme Composable
+
+Use `useTheme` only for **component-level color variants** (button colors, card highlight colors) — not for raw CSS colors:
 
 ```typescript
 import { useTheme, type ButtonColorVariant, type ColorVariant } from '@/composables/useTheme'
@@ -858,6 +911,7 @@ const cardColors = getHighlightCardColors('blue')
 
 ## Important Notes
 
+- **No Tailwind color classes in templates**: Never use raw Tailwind color classes (e.g. `bg-gray-800`, `text-white`, `border-gray-700`) in Vue templates or components. Always use the semantic utility classes from `src/assets/themes/utilities.css`. See `src/assets/themes/README.md` for the full reference.
 - **Auto-imports**: Vue APIs (ref, computed, watch, etc.), Vue Router (useRouter, useRoute), and vue-i18n (useI18n) are auto-imported
 - **Composables auto-import**: All composables from `src/composables/**` are auto-imported
 - **Components auto-register**: Components in `src/components/` are auto-registered via unplugin-vue-components
@@ -888,4 +942,5 @@ const cardColors = getHighlightCardColors('blue')
 | logs              | ++id, timestamp, level, message, sessionId, userAgent, userId                          |
 
 ## MCPs
+
 Always use Context7 MCP when I need library/API documentation, code generation, setup or configuration steps without me having to explicitly ask.

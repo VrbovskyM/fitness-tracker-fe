@@ -9,6 +9,7 @@ import i18n from './locales'
 import '@/api/ApiLogs.ts'
 import { setupErrorHandlers } from './utils/errorHandlers'
 import { startLogCleanup } from './utils/logCleanup'
+import { useSettingsStore } from './stores/settingsStore'
 
 // Import Vuetify components and directives (styles are in main.css)
 import { createVuetify } from 'vuetify'
@@ -27,15 +28,20 @@ const app = createApp(App)
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.use(pinia)
-app.use(vuetify)
-app.use(router)
-app.use(i18n)
 
-// Custom setups 
-setupErrorHandlers(app)
-startLogCleanup()
+// Load settings before mounting (theme is applied here)
+const settingsStore = useSettingsStore()
+settingsStore.loadSettings().then(() => {
+  app.use(vuetify)
+  app.use(router)
+  app.use(i18n)
 
-app.mount('#app')
+  // Custom setups
+  setupErrorHandlers(app)
+  startLogCleanup()
+
+  app.mount('#app')
+})
 
 /* 
 // PWA Registration - try different approaches based on version

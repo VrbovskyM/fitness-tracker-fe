@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Track Gainz - Light Arctic Theme
+   Light theme with cool blue-white background
+   
+   DESIGN PRINCIPLES:
+   - Cool, icy light backgrounds with blue-white tint
+   - High contrast dark text for readability on light bg
+   - Cyan primary accent for crisp, clean energy
+   - Blue secondary accent for depth and clarity
+   - Clean, minimal, arctic-inspired feel
+   ========================================================================== */
+
+[data-theme='light-arctic'] {
+  /* 
+   * SURFACE COLORS
+   * Light cool backgrounds with blue-white hue
+   */
+
+  /* Gray subtle background - for pills/tags */
+  --surface-gray-subtle: oklch(75% 0.015 215 / 0.3);
+
+  /* Main app background - cool blue-white */
+  --surface-main: oklch(96% 0.01 215);
+
+  /* Primary surface - cards, panels - near white with cool tint */
+  --surface-primary: oklch(99% 0.004 215);
+
+  /* Elevated surface - inputs, buttons - slightly more saturated */
+  --surface-elevated: oklch(90% 0.028 212);
+
+  /* Hover state - cool interaction feedback */
+  --surface-hover: oklch(92% 0.012 215 / 0.6);
+
+  /* Active/Selected state */
+  --surface-active: oklch(88% 0.018 215 / 0.8);
+
+  /* Subtle background - secondary containers */
+  --surface-subtle: oklch(94% 0.008 215 / 0.5);
+
+  /* Muted background - very subtle highlights */
+  --surface-muted: oklch(80% 0.015 215 / 0.2);
+
+  /* Semi-transparent main - for overlays */
+  --surface-main-50: oklch(96% 0.01 215 / 0.5);
+
+  /* 
+   * ACCENT COLORS - PRIMARY (Cyan-600)
+   * Cool, crisp, arctic water-like
+   */
+  --accent-primary: var(--color-cyan-600);
+  --accent-primary-hover: var(--color-cyan-700);
+  --accent-primary-active: var(--color-cyan-800);
+  --accent-primary-subtle: oklch(60.9% 0.126 221.723 / 0.15);
+  --accent-primary-muted: oklch(60.9% 0.126 221.723 / 0.08);
+  --accent-primary-border: oklch(60.9% 0.126 221.723 / 0.3);
+
+  /* 
+   * ACCENT COLORS - SECONDARY (Blue-500)
+   * Deep cool complement
+   */
+  --accent-secondary: var(--color-blue-500);
+  --accent-secondary-hover: var(--color-blue-600);
+  --accent-secondary-active: var(--color-blue-700);
+  --accent-secondary-subtle: oklch(62.3% 0.214 259.815 / 0.15);
+  --accent-secondary-muted: oklch(62.3% 0.214 259.815 / 0.08);
+  --accent-secondary-border: oklch(62.3% 0.214 259.815 / 0.3);
+
+  /* 
+   * ACCENT STATS - FOR STATS/DISPLAY (500 level - need contrast on light bg)
+   */
+  --accent-primary-stats: var(--color-cyan-500);
+  --accent-secondary-stats: var(--color-blue-500);
+
+  /* 
+   * ACCENT SUBTLE TEXT (700 level for contrast on light bg)
+   */
+  --accent-primary-subtle-text: var(--color-cyan-700);
+  --accent-secondary-subtle-text: var(--color-blue-700);
+
+  /* 
+   * SEMANTIC STATUS COLORS
+   */
+  --status-success: var(--color-green-600);
+  --status-success-hover: var(--color-green-700);
+  --status-success-subtle: oklch(72.3% 0.219 149.579 / 0.15);
+  --status-success-muted: oklch(72.3% 0.219 149.579 / 0.08);
+  --status-success-text: var(--color-green-700);
+
+  --status-warning: var(--color-amber-600);
+  --status-warning-hover: var(--color-amber-700);
+  --status-warning-subtle: oklch(76.9% 0.188 70.08 / 0.15);
+  --status-warning-muted: oklch(76.9% 0.188 70.08 / 0.08);
+  --status-warning-text: var(--color-amber-700);
+
+  --status-danger: var(--color-red-600);
+  --status-danger-hover: var(--color-red-700);
+  --status-danger-subtle: oklch(57.7% 0.245 27.325 / 0.15);
+  --status-danger-muted: oklch(57.7% 0.245 27.325 / 0.08);
+  --status-danger-text: var(--color-red-700);
+  --status-danger-hover-text: var(--color-red-800);
+  --status-danger-bg-hover: oklch(57.7% 0.245 27.325 / 0.1);
+
+  --status-info: var(--color-sky-600);
+  --status-info-hover: var(--color-sky-700);
+  --status-info-subtle: oklch(72.3% 0.14 245 / 0.15);
+  --status-info-text: var(--color-sky-700);
+
+  /* 
+   * TEXT COLORS
+   * Dark cool-tinted colors for contrast on light background
+   */
+  --text-primary: oklch(20% 0.015 215);
+  --text-secondary: oklch(35% 0.02 215);
+  --text-muted: oklch(48% 0.025 215);
+  --text-subtle: oklch(60% 0.02 215);
+  --text-disabled: oklch(72% 0.015 215);
+
+  /* Text on accent backgrounds */
+  --text-on-accent: var(--color-white);
+  --text-on-accent-subtle: var(--color-cyan-900);
+
+  /*
+   * BORDER COLORS
+   */
+  --border-default: oklch(75% 0.02 215);
+  --border-subtle: oklch(82% 0.015 215 / 0.8);
+  --border-muted: oklch(88% 0.01 215 / 0.5);
+  --border-accent: var(--accent-primary);
+  --border-focus: var(--accent-primary);
+
+  /*
+   * SKELETON COLORS
+   * Cool blue-white tinted skeletons
+   */
+  --skeleton-base: oklch(85% 0.018 212 / 0.5);
+  --skeleton-surface: oklch(88% 0.015 212 / 0.4);
+  --skeleton-elevated: oklch(82% 0.022 212 / 0.35);
+  --skeleton-muted: oklch(78% 0.025 212 / 0.25);
+
+  /*
+   * COMPONENT SPECIFIC
+   * Light theme: use accent for thumb-off so it's visible on light bg
+   */
+  --toggle-thumb-off: var(--accent-primary-stats);
+
+  /*
+   * SHADOW COLORS
+   */
+  --shadow-color: oklch(30% 0.015 215 / 0.15);
+  --shadow-color-accent: oklch(60.9% 0.126 221.723 / 0.2);
+
+  /* 
+   * GRADIENT DEFINITIONS
+   */
+  --gradient-surface: linear-gradient(to right, var(--surface-hover), var(--surface-subtle));
+  --gradient-surface-br: linear-gradient(
+    to bottom right,
+    oklch(99% 0.004 215 / 0.9),
+    oklch(96% 0.01 215 / 0.7)
+  );
+  --gradient-primary: linear-gradient(to right, var(--accent-primary), var(--accent-primary-hover));
+  --gradient-primary-br: linear-gradient(
+    to bottom right,
+    var(--accent-primary),
+    var(--accent-primary-hover)
+  );
+  --gradient-secondary: linear-gradient(
+    to right,
+    var(--accent-secondary),
+    var(--accent-secondary-hover)
+  );
+  --gradient-secondary-br: linear-gradient(
+    to bottom right,
+    var(--accent-secondary),
+    var(--accent-secondary-hover)
+  );
+  --gradient-danger: linear-gradient(to right, var(--status-danger), var(--status-danger-hover));
+  --gradient-danger-br: linear-gradient(
+    to bottom right,
+    var(--status-danger),
+    var(--status-danger-hover)
+  );
+  --gradient-danger-subtle: linear-gradient(
+    to right,
+    var(--status-danger-muted),
+    oklch(57.7% 0.245 27.325 / 0.03)
+  );
+}

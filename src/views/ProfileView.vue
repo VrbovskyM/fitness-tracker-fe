@@ -110,28 +110,68 @@
           <span class="text-secondary text-sm">Units</span>
           <div class="flex bg-main rounded-md border border-subtle">
             <AppButton
-              variant="primary"
-              intent="default"
+              :variant="isMetric ? 'primary' : 'ghost'"
+              :intent="isMetric ? 'default' : 'neutral'"
               size="sm"
               class="!px-3 !py-1 text-xs rounded-l rounded-r-none"
+              @click="handleUnitsChange(Units.METRIC)"
             >
               KG
             </AppButton>
             <AppButton
-              variant="ghost"
-              intent="neutral"
+              :variant="!isMetric ? 'primary' : 'ghost'"
+              :intent="!isMetric ? 'default' : 'neutral'"
               size="sm"
               class="!px-3 !py-1 text-xs rounded-l-none rounded-r"
-              disabled
+              @click="handleUnitsChange(Units.IMPERIAL)"
             >
               LBS
             </AppButton>
           </div>
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="text-secondary text-sm">Dark Theme</span>
-          <AppToggle v-model="darkTheme" />
+        <div class="space-y-2">
+          <span class="text-secondary text-sm">Theme</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              v-for="t in availableThemes"
+              :key="t.value"
+              type="button"
+              :class="[
+                'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
+                settingsStore.theme === t.value
+                  ? 'border-accent bg-accent-muted'
+                  : 'border-subtle bg-main hover:border-default',
+              ]"
+              @click="settingsStore.setTheme(t.value)"
+            >
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
+                <svg
+                  v-if="settingsStore.theme === t.value"
+                  class="w-3.5 h-3.5 text-accent flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </div>
+              <div class="flex gap-1">
+                <span
+                  v-for="swatch in t.swatches"
+                  :key="swatch"
+                  class="w-3.5 h-3.5 rounded-full border border-black/10"
+                  :style="{ backgroundColor: swatch }"
+                />
+              </div>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -161,16 +201,69 @@
 // ======================
 // IMPORTS
 // ======================
-import { ref } from 'vue'
+import { computed } from 'vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
-import AppToggle from '@/components/ui/base/AppToggle.vue'
 import AppPill from '@/components/ui/base/AppPill.vue'
 import { getAppVersion } from '@/utils/genericHelper'
+import { useSettingsStore } from '@/stores/settingsStore'
+import { Theme, Units } from '@/types'
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const settingsStore = useSettingsStore()
 
 // ======================
 // REACTIVE STATE
 // ======================
-const darkTheme = ref(true)
-const notifications = ref(false)
+const availableThemes: { value: Theme; label: string; swatches: string[] }[] = [
+  {
+    value: Theme.DARK_MIDNIGHT,
+    label: 'Dark Midnight',
+    swatches: ['#3b82f6', '#a855f7', '#1e2433'],
+  },
+  {
+    value: Theme.DARK_EMBER,
+    label: 'Dark Ember',
+    swatches: ['#f97316', '#ef4444', '#1c0b07'],
+  },
+  {
+    value: Theme.DARK_FOREST,
+    label: 'Dark Forest',
+    swatches: ['#14b8a6', '#22c55e', '#071210'],
+  },
+  {
+    value: Theme.DARK_SYNTHWAVE,
+    label: 'Dark Synthwave',
+    swatches: ['#ec4899', '#8b5cf6', '#0c0812'],
+  },
+  {
+    value: Theme.DARK_OBSIDIAN,
+    label: 'Dark Obsidian',
+    swatches: ['#fbbf24', '#fb923c', '#08080f'],
+  },
+  {
+    value: Theme.LIGHT_SOLAR,
+    label: 'Light Solar',
+    swatches: ['#f59e0b', '#f97316', '#f5f0e8'],
+  },
+  {
+    value: Theme.LIGHT_ARCTIC,
+    label: 'Light Arctic',
+    swatches: ['#0891b2', '#3b82f6', '#f0f7fb'],
+  },
+]
+
+// ======================
+// COMPUTED
+// ======================
+const isMetric = computed(() => settingsStore.units === Units.METRIC)
+
+// ======================
+// METHODS
+// ======================
+const handleUnitsChange = (units: Units) => {
+  settingsStore.setUnits(units)
+}
 </script>

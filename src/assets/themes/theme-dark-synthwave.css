@@ -1,73 +1,78 @@
 /* ==========================================================================
-   Track Gainz - Dark Theme (Default)
-   Semantic token mappings for dark theme
-   Note: colors.css is imported by index.css before this file
+   Track Gainz - Dark Synthwave Theme
+   Dark theme with purple-black undertone and neon accents
+   
+   DESIGN PRINCIPLES:
+   - Deep dark backgrounds with purple-black hue
+   - Pink primary accent for neon glow energy
+   - Violet secondary accent for depth and mystery
+   - Retro-futuristic synthwave aesthetic
    ========================================================================== */
 
-:root {
+[data-theme='dark-synthwave'] {
   /* 
    * SURFACE COLORS
-   * Dark theme: Dark backgrounds with lighter text
+   * Deep dark backgrounds with purple-black hue
    */
 
-  /* Gray subtle background - for pills/tags (gray-500/20) */
-  --surface-gray-subtle: oklch(55.1% 0.027 264.364 / 0.2);
+  /* Gray subtle background - for pills/tags */
+  --surface-gray-subtle: oklch(55% 0.028 295 / 0.2);
 
   /* Main app background - the lowest layer */
-  --surface-main: var(--color-gray-900);
+  --surface-main: oklch(11% 0.028 295);
 
   /* Primary surface - cards, panels, modals */
-  --surface-primary: var(--color-gray-800);
+  --surface-primary: oklch(16% 0.033 292);
 
   /* Elevated surface - inputs, buttons, raised elements */
-  --surface-elevated: var(--color-gray-700);
+  --surface-elevated: oklch(22% 0.038 290);
 
-  /* Hover state - interactive elements on hover (gray-800/60) */
-  --surface-hover: oklch(27.8% 0.033 256.848 / 0.6);
+  /* Hover state - interactive elements on hover */
+  --surface-hover: oklch(22% 0.038 290 / 0.6);
 
   /* Active/Selected state - pressed or selected items */
-  --surface-active: oklch(37.3% 0.034 259.733 / 0.8);
+  --surface-active: oklch(29% 0.038 291 / 0.8);
 
   /* Subtle background - secondary containers, disabled areas */
-  --surface-subtle: oklch(27.8% 0.033 256.848 / 0.3);
+  --surface-subtle: oklch(22% 0.038 290 / 0.3);
 
   /* Muted background - very subtle highlights */
-  --surface-muted: oklch(27.8% 0.033 256.848 / 0.15);
+  --surface-muted: oklch(22% 0.038 290 / 0.15);
 
   /* Semi-transparent main - for inputs on cards */
-  --surface-main-50: oklch(21% 0.034 264.708 / 0.5); /* gray-900/50 */
+  --surface-main-50: oklch(11% 0.028 295 / 0.5);
 
   /* 
-   * ACCENT COLORS - PRIMARY (Blue-500)
+   * ACCENT COLORS - PRIMARY (Pink-500)
    */
-  --accent-primary: var(--color-blue-500);
-  --accent-primary-hover: var(--color-blue-600);
-  --accent-primary-active: var(--color-blue-700);
-  --accent-primary-subtle: oklch(62.3% 0.214 259.815 / 0.2);
-  --accent-primary-muted: oklch(62.3% 0.214 259.815 / 0.1);
-  --accent-primary-border: oklch(62.3% 0.214 259.815 / 0.3);
+  --accent-primary: var(--color-pink-500);
+  --accent-primary-hover: var(--color-pink-600);
+  --accent-primary-active: var(--color-pink-700);
+  --accent-primary-subtle: oklch(71.8% 0.202 349.761 / 0.2);
+  --accent-primary-muted: oklch(71.8% 0.202 349.761 / 0.1);
+  --accent-primary-border: oklch(71.8% 0.202 349.761 / 0.3);
 
   /* 
-   * ACCENT COLORS - SECONDARY (Purple-500)
+   * ACCENT COLORS - SECONDARY (Violet-500)
    */
-  --accent-secondary: var(--color-purple-500);
-  --accent-secondary-hover: var(--color-purple-600);
-  --accent-secondary-active: var(--color-purple-700);
-  --accent-secondary-subtle: oklch(62.7% 0.265 303.9 / 0.2);
-  --accent-secondary-muted: oklch(62.7% 0.265 303.9 / 0.1);
-  --accent-secondary-border: oklch(62.7% 0.265 303.9 / 0.3);
+  --accent-secondary: var(--color-violet-500);
+  --accent-secondary-hover: var(--color-violet-600);
+  --accent-secondary-active: var(--color-violet-700);
+  --accent-secondary-subtle: oklch(62.1% 0.264 292.717 / 0.2);
+  --accent-secondary-muted: oklch(62.1% 0.264 292.717 / 0.1);
+  --accent-secondary-border: oklch(62.1% 0.264 292.717 / 0.3);
 
   /* 
    * ACCENT STATS - BRIGHTER VERSIONS FOR STATS/DISPLAY (400 level)
    */
-  --accent-primary-stats: var(--color-blue-400);
-  --accent-secondary-stats: var(--color-purple-400);
+  --accent-primary-stats: var(--color-pink-400);
+  --accent-secondary-stats: var(--color-violet-400);
 
   /* 
    * ACCENT SUBTLE TEXT - For pills/tags (300 level)
    */
-  --accent-primary-subtle-text: var(--color-blue-300);
-  --accent-secondary-subtle-text: var(--color-purple-300);
+  --accent-primary-subtle-text: var(--color-pink-300);
+  --accent-secondary-subtle-text: var(--color-violet-300);
 
   /* 
    * SEMANTIC STATUS COLORS
@@ -108,24 +113,24 @@
 
   /* Text on accent backgrounds */
   --text-on-accent: var(--color-white);
-  --text-on-accent-subtle: var(--color-blue-100);
+  --text-on-accent-subtle: var(--color-pink-100);
 
   /* 
    * BORDER COLORS
    */
-  --border-default: var(--color-gray-600);
-  --border-subtle: oklch(44.6% 0.03 256.802 / 0.6);
-  --border-muted: oklch(21% 0.034 264.665 / 0.3); /* gray-900/30 */
+  --border-default: oklch(29% 0.033 292);
+  --border-subtle: oklch(29% 0.033 292 / 0.6);
+  --border-muted: oklch(29% 0.033 292 / 0.3);
   --border-accent: var(--accent-primary);
   --border-focus: var(--accent-primary);
 
   /*
    * SKELETON COLORS
    */
-  --skeleton-base: oklch(27.8% 0.033 256.848 / 0.6);
-  --skeleton-surface: oklch(27.8% 0.033 256.848 / 0.3);
-  --skeleton-elevated: oklch(37.3% 0.034 259.733 / 0.3);
-  --skeleton-muted: oklch(55.1% 0.027 264.364 / 0.3);
+  --skeleton-base: oklch(22% 0.038 290 / 0.6);
+  --skeleton-surface: oklch(22% 0.038 290 / 0.3);
+  --skeleton-elevated: oklch(29% 0.038 291 / 0.3);
+  --skeleton-muted: oklch(55% 0.028 295 / 0.3);
 
   /*
    * COMPONENT SPECIFIC
@@ -136,7 +141,7 @@
    * SHADOW COLORS
    */
   --shadow-color: oklch(0% 0 0 / 0.3);
-  --shadow-color-accent: oklch(62.3% 0.214 259.815 / 0.2);
+  --shadow-color-accent: oklch(71.8% 0.202 349.761 / 0.2);
 
   /* 
    * GRADIENT DEFINITIONS
@@ -144,8 +149,8 @@
   --gradient-surface: linear-gradient(to right, var(--surface-hover), var(--surface-subtle));
   --gradient-surface-br: linear-gradient(
     to bottom right,
-    oklch(27.8% 0.033 256.848 / 0.6),
-    oklch(27.8% 0.033 256.848 / 0.3)
+    oklch(22% 0.038 290 / 0.6),
+    oklch(22% 0.038 290 / 0.3)
   );
   --gradient-primary: linear-gradient(to right, var(--accent-primary), var(--accent-primary-hover));
   --gradient-primary-br: linear-gradient(
