@@ -26,22 +26,10 @@
       :selected-type="selectedType"
       :types="activeTab === 'templates' ? Object.values(TemplateType) : Object.values(ExerciseType)"
       @type-filter-change="handleTypeFilter"
-      @equipment-change="
-        ((selectedEquipment = $event),
-        console.log('Selected equipment:', selectedEquipment, $event))
-      "
-      @body-part-change="
-        ((selectedBodyParts = $event),
-        console.log('Selected body parts:', selectedBodyParts, $event))
-      "
-      @target-muscle-change="
-        ((selectedTargetMuscles = $event),
-        console.log('Selected target muscles:', selectedTargetMuscles, $event))
-      "
-      @secondary-muscle-change="
-        ((selectedSecondaryMuscles = $event),
-        console.log('Selected secondary muscles:', selectedSecondaryMuscles, $event))
-      "
+      @equipment-change="selectedEquipment = $event"
+      @body-part-change="selectedBodyParts = $event"
+      @target-muscle-change="selectedTargetMuscles = $event"
+      @secondary-muscle-change="selectedSecondaryMuscles = $event"
     />
 
     <!-- Content Area -->

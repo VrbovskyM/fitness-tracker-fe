@@ -129,7 +129,7 @@
     <div class="h-0.5 bg-elevated rounded-full overflow-hidden">
       <div
         class="h-full bg-accent-stats transition-all duration-500"
-        :style="{ width: Math.min((trainingPlan.exerciseDays || []).length * 20, 100) + '%' }"
+        :style="{ width: planFillPercent + '%' }"
       ></div>
     </div>
   </div>
@@ -207,6 +207,12 @@ const { updateTrainingPlan } = useTrainingPlan()
 // COMPUTED
 // ======================
 const popupId = computed(() => `training-plan-actions-${trainingPlan.value.id}`)
+
+const planFillPercent = computed(() => {
+  const days = (trainingPlan.value.exerciseDays || []).length
+  const exercises = (trainingPlan.value.exerciseDays || []).flatMap((d) => d.exercises || []).length
+  return Math.min(days * 10 + exercises * 3, 100)
+})
 
 // ======================
 // REACTIVE STATE
