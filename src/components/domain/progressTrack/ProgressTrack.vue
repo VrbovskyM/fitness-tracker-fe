@@ -66,7 +66,9 @@
             <label class="absolute -top-2.5 left-1 bg-surface px-1 text-xs text-muted"
               >Weight</label
             >
-            <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-subtle">kg</span>
+            <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-subtle">{{
+              weightUnit
+            }}</span>
           </div>
         </div>
 
@@ -193,6 +195,8 @@ import { reactive, computed, watch } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { useSettingsStore } from '@/stores/settingsStore'
+import { Units } from '@/types'
 import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
@@ -232,6 +236,7 @@ const emits = defineEmits<{
 // ======================
 const modalStore = useModalStore()
 const { addProgressData } = useProgressTrack()
+const settingsStore = useSettingsStore()
 
 // ======================
 // REACTIVE STATE
@@ -258,6 +263,8 @@ const isTrackUpdated = computed(() => {
 
   return progressDate === today
 })
+
+const weightUnit = computed(() => (settingsStore.units === Units.METRIC ? 'kg' : 'lbs'))
 
 // ======================
 // METHODS
