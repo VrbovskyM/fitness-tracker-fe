@@ -50,16 +50,27 @@ export class TrackGainzDB extends Dexie {
         equipments: '++id, name',
         logs: '++id, timestamp, level, message, sessionId, userAgent, userId',
       })
-      .upgrade((tx) => {
-        // ensure legacy users (from v7) continue to have defaults
-        return tx
+      .upgrade(async (tx) => {
+        // Ensure existing users have required defaults
+        await tx
           .table('users')
           .toCollection()
           .modify((user) => {
             if (!user.units) user.units = Units.METRIC
-            if (!user.announcements) user.announcements = {}
           })
+
+        const userCount = await tx.table('users').count()
+        if (userCount === 0) {
+          await tx.table('users').add({ units: Units.METRIC })
+        }
       })
+
+    this.version(8).upgrade(async (tx) => {
+      const userCount = await tx.table('users').count()
+      if (userCount === 0) {
+        await tx.table('users').add({ units: Units.METRIC})
+      }
+    })
 
     this.on('populate', () => {
       return populateInitialData()
