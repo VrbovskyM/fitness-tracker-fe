@@ -8,7 +8,6 @@ import { Equipment } from '@/models/EquipmentModel'
 import bodypartsData from '@/db/data/bodyparts.json'
 import musclesData from '@/db/data/muscles.json'
 import equipmentsData from '@/db/data/equipments.json'
-import exercisesData from '@/db/data/exercises.json'
 
 export class DatabaseSeeder {
   private static cache = new Map<string, unknown>()
@@ -21,7 +20,7 @@ export class DatabaseSeeder {
     if (this.cache.has(key)) {
       return this.cache.get(key) as BodyPart[]
     }
-    
+
     const data = bodypartsData as BodyPart[]
     this.cache.set(key, data)
     return data
@@ -35,7 +34,7 @@ export class DatabaseSeeder {
     if (this.cache.has(key)) {
       return this.cache.get(key) as Muscle[]
     }
-    
+
     const data = musclesData as Muscle[]
     this.cache.set(key, data)
     return data
@@ -49,7 +48,7 @@ export class DatabaseSeeder {
     if (this.cache.has(key)) {
       return this.cache.get(key) as Equipment[]
     }
-    
+
     const data = equipmentsData as Equipment[]
     this.cache.set(key, data)
     return data
@@ -58,12 +57,13 @@ export class DatabaseSeeder {
   /**
    * Get exercises data
    */
-  public static loadExerciseTemplates(limit: number = 1500): ExerciseTemplate[] {
+  public static async loadExerciseTemplates(limit: number = 1500): Promise<ExerciseTemplate[]> {
     const key = 'exerciseTemplates'
     if (this.cache.has(key)) {
       return this.cache.get(key) as ExerciseTemplate[]
     }
 
+    const { default: exercisesData } = await import('@/db/data/exercises.json')
     const data = (exercisesData as any[]).map((item) => ({
       ...item,
       isCustom: false,

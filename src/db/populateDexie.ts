@@ -49,7 +49,7 @@ async function seedEquipments() {
 }
 
 async function seedExerciseTemplates() {
-  const exercises = DatabaseSeeder.loadExerciseTemplates()
+  const exercises = await DatabaseSeeder.loadExerciseTemplates()
 
   const dbItems = exercises.map((ex) => {
     return {
