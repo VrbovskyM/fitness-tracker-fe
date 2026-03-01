@@ -162,6 +162,7 @@
               </button>
             </div>
           </div>
+
         </div>
       </div>
     </div>
@@ -175,7 +176,7 @@
 
       <div class="space-y-2">
         <div
-          v-for="announcement in allAnnouncements"
+          v-for="announcement in visibleAnnouncements"
           :key="announcement.id"
           class="rounded-md border border-subtle overflow-hidden"
         >
@@ -183,9 +184,10 @@
             type="button"
             class="w-full flex items-center justify-between gap-3 px-3 py-2.5 bg-main hover:bg-hover transition-colors text-left"
             @click="toggleExpanded(announcement.id)"
-          >
+            >
             <div class="flex items-center gap-2 min-w-0">
               <span
+              
                 v-if="!isAcknowledged(announcement.id)"
                 class="flex-shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-accent text-on-accent"
                 >New</span
@@ -214,6 +216,18 @@
           </div>
         </div>
       </div>
+      <button
+                v-if="allAnnouncements.length > ANNOUNCEMENTS_PREVIEW_COUNT"
+                type="button"
+                class="w-full text-xs text-accent hover:text-primary transition-colors py-1"
+                @click="showAllAnnouncements = !showAllAnnouncements"
+              >
+                {{
+                  showAllAnnouncements
+                    ? 'Show less'
+                    : `Show ${allAnnouncements.length - ANNOUNCEMENTS_PREVIEW_COUNT} more`
+                }}
+              </button>
     </div>
 
     <!-- Sync Section -->
@@ -372,11 +386,19 @@ const lightThemes: { value: Theme; label: string; swatches: string[] }[] = [
 ]
 
 const expandedId = ref<string | null>(null)
+const showAllAnnouncements = ref(false)
+const ANNOUNCEMENTS_PREVIEW_COUNT = 3
 
 // ======================
 // COMPUTED
 // ======================
 const isMetric = computed(() => settingsStore.units === Units.METRIC)
+
+const visibleAnnouncements = computed(() =>
+  showAllAnnouncements.value
+    ? allAnnouncements.value
+    : allAnnouncements.value.slice(0, ANNOUNCEMENTS_PREVIEW_COUNT),
+)
 
 // ======================
 // METHODS
