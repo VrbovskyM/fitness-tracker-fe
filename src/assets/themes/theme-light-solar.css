@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Track Gainz - Light Solar Theme
+   Light theme with warm yellow/cream background
+   
+   DESIGN PRINCIPLES:
+   - Light, airy background with warm yellow/cream tint
+   - High contrast dark text for readability
+   - Amber/Orange accents for energy and warmth
+   - Easy on the eyes, inviting and energetic
+   ========================================================================== */
+
+[data-theme='light-solar'] {
+  /* 
+   * SURFACE COLORS
+   * Light warm backgrounds with clear hierarchy
+   */
+
+  /* Gray subtle background - for pills/tags */
+  --surface-gray-subtle: oklch(85% 0.02 80 / 0.3);
+
+  /* Main app background - warm cream/yellow tint */
+  --surface-main: oklch(96% 0.015 85);
+
+  /* Primary surface - cards, panels - slightly darker cream */
+  --surface-primary: oklch(100% 0.01 85);
+
+  /* Elevated surface - inputs, buttons - light warm yellow */
+  --surface-elevated: oklch(90% 0.06 80);
+
+  /* Hover state - warm interaction feedback */
+  --surface-hover: oklch(92% 0.02 85 / 0.6);
+
+  /* Active/Selected state */
+  --surface-active: oklch(88% 0.025 85 / 0.8);
+
+  /* Subtle background - secondary containers */
+  --surface-subtle: oklch(94% 0.012 85 / 0.5);
+
+  /* Muted background - very subtle highlights */
+  --surface-muted: oklch(75% 0.03 85 / 0.2);
+
+  /* Semi-transparent main - for overlays */
+  --surface-main-50: oklch(96% 0.015 85 / 0.5);
+
+  /* 
+   * ACCENT COLORS - PRIMARY (Amber)
+   * Warm, energetic, sun-like
+   */
+  --accent-primary: var(--color-amber-500);
+  --accent-primary-hover: var(--color-amber-600);
+  --accent-primary-active: var(--color-amber-700);
+  --accent-primary-subtle: oklch(76.9% 0.188 70.08 / 0.15);
+  --accent-primary-muted: oklch(76.9% 0.188 70.08 / 0.08);
+  --accent-primary-border: oklch(76.9% 0.188 70.08 / 0.3);
+
+  /* 
+   * ACCENT COLORS - SECONDARY (Deep Orange)
+   * Complementary warm accent
+   */
+  --accent-secondary: var(--color-orange-500);
+  --accent-secondary-hover: var(--color-orange-600);
+  --accent-secondary-active: var(--color-orange-700);
+  --accent-secondary-subtle: oklch(70.5% 0.213 47.604 / 0.15);
+  --accent-secondary-muted: oklch(70.5% 0.213 47.604 / 0.08);
+  --accent-secondary-border: oklch(70.5% 0.213 47.604 / 0.3);
+
+  /* 
+   * ACCENT STATS - BRIGHTER VERSIONS (400 level)
+   */
+  --accent-primary-stats: var(--color-amber-500);
+  --accent-secondary-stats: var(--color-orange-500);
+
+  /* 
+   * ACCENT SUBTLE TEXT (300 level)
+   */
+  --accent-primary-subtle-text: var(--color-amber-600);
+  --accent-secondary-subtle-text: var(--color-orange-600);
+
+  /* 
+   * SEMANTIC STATUS COLORS
+   */
+  --status-success: var(--color-green-600);
+  --status-success-hover: var(--color-green-700);
+  --status-success-subtle: oklch(72.3% 0.219 149.579 / 0.15);
+  --status-success-muted: oklch(72.3% 0.219 149.579 / 0.08);
+  --status-success-text: var(--color-green-700);
+
+  --status-warning: var(--color-amber-600);
+  --status-warning-hover: var(--color-amber-700);
+  --status-warning-subtle: oklch(76.9% 0.188 70.08 / 0.15);
+  --status-warning-muted: oklch(76.9% 0.188 70.08 / 0.08);
+  --status-warning-text: var(--color-amber-700);
+
+  --status-danger: var(--color-red-600);
+  --status-danger-hover: var(--color-red-700);
+  --status-danger-subtle: oklch(57.7% 0.245 27.325 / 0.15);
+  --status-danger-muted: oklch(57.7% 0.245 27.325 / 0.08);
+  --status-danger-text: var(--color-red-700);
+  --status-danger-hover-text: var(--color-red-800);
+  --status-danger-bg-hover: oklch(57.7% 0.245 27.325 / 0.1);
+
+  --status-info: var(--color-sky-600);
+  --status-info-hover: var(--color-sky-700);
+  --status-info-subtle: oklch(72.3% 0.14 245 / 0.15);
+  --status-info-text: var(--color-sky-700);
+
+  /* 
+   * TEXT COLORS
+   * Dark colors for contrast on light background
+   */
+  --text-primary: oklch(25% 0.02 85);
+  --text-secondary: oklch(40% 0.025 85);
+  --text-muted: oklch(50% 0.03 85);
+  --text-subtle: oklch(60% 0.025 85);
+  --text-disabled: oklch(70% 0.02 85);
+
+  /* Text on accent backgrounds */
+  --text-on-accent: var(--color-white);
+  --text-on-accent-subtle: var(--color-amber-900);
+
+  /*
+   * BORDER COLORS
+   */
+  --border-default: oklch(75% 0.02 85);
+  --border-subtle: oklch(85% 0.015 85 / 0.8);
+  --border-muted: oklch(90% 0.01 85 / 0.5);
+  --border-accent: var(--accent-primary);
+  --border-focus: var(--accent-primary);
+
+  /*
+   * SKELETON COLORS
+   * Super light warm yellow tint for cohesive theme
+   */
+  --skeleton-base: oklch(85% 0.04 80 / 0.5);
+  --skeleton-surface: oklch(88% 0.035 80 / 0.4);
+  --skeleton-elevated: oklch(82% 0.045 80 / 0.35);
+  --skeleton-muted: oklch(78% 0.05 80 / 0.25);
+
+  /*
+   * COMPONENT SPECIFIC
+   */
+  --toggle-thumb-off: var(--accent-primary-stats);
+
+  /*
+   * SHADOW COLORS
+   */
+  --shadow-color: oklch(30% 0.02 85 / 0.15);
+  --shadow-color-accent: oklch(76.9% 0.188 70.08 / 0.2);
+
+  /* 
+   * GRADIENT DEFINITIONS
+   */
+  --gradient-surface: linear-gradient(to right, var(--surface-hover), var(--surface-subtle));
+  --gradient-surface-br: linear-gradient(
+    to bottom right,
+    oklch(100% 0.01 85 / 0.9),
+    oklch(96% 0.015 85 / 0.7)
+  );
+  --gradient-primary: linear-gradient(to right, var(--accent-primary), var(--accent-primary-hover));
+  --gradient-primary-br: linear-gradient(
+    to bottom right,
+    var(--accent-primary),
+    var(--accent-primary-hover)
+  );
+  --gradient-secondary: linear-gradient(
+    to right,
+    var(--accent-secondary),
+    var(--accent-secondary-hover)
+  );
+  --gradient-secondary-br: linear-gradient(
+    to bottom right,
+    var(--accent-secondary),
+    var(--accent-secondary-hover)
+  );
+  --gradient-danger: linear-gradient(to right, var(--status-danger), var(--status-danger-hover));
+  --gradient-danger-br: linear-gradient(
+    to bottom right,
+    var(--status-danger),
+    var(--status-danger-hover)
+  );
+  --gradient-danger-subtle: linear-gradient(
+    to right,
+    var(--status-danger-muted),
+    oklch(57.7% 0.245 27.325 / 0.03)
+  );
+}

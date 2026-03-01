@@ -6,13 +6,13 @@
         v-for="type in props.types"
         :key="type"
         @click="emit('type-filter-change', type as TypeFilter)"
-        class="px-3 py-1.5 text-xs font-medium rounded-full transition-all border"
+        class="px-3 py-1.5 text-xs font-semibold rounded-full transition-all"
         :class="
           props.selectedType === type
             ? managingExercise
-              ? 'bg-purple-400/20 text-purple-400 border-purple-400/30'
-              : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-            : 'bg-gray-700/50 text-gray-300 border-gray-600/50 hover:bg-gray-600/50'
+              ? 'bg-accent-secondary-subtle text-accent-secondary-subtle'
+              : 'bg-accent-subtle text-accent-subtle'
+            : 'bg-gray-subtle text-secondary hover:bg-hover'
         "
       >
         {{ getDisplayText(type) }}
@@ -27,8 +27,11 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { inject, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-
 import {
   TemplateType,
   TemplateTypeLabels,
@@ -40,12 +43,32 @@ import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { TypeFilter } from '@/types'
 import type { Exercise } from '@/models/ExerciseModel.ts'
+import BodyPartFilter from '@/components/domain/filters/BodyPartFilter.vue'
+import TargetMuscleFilter from '@/components/domain/filters/TargetMuscleFilter.vue'
+import SecondaryMuscleFilter from '@/components/domain/filters/SecondaryMuscleFilter.vue'
+import EquipmentFilter from '@/components/domain/filters/EquipmentFilter.vue'
+
+// ======================
+// PROVIDE / INJECT
+// ======================
 const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
-const props = defineProps<{
+
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   selectedType?: string
   types: string[]
-}>()
-const { t } = useI18n()
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'type-filter-change': [TypeFilter]
   'secondary-muscle-change': [Muscle[]]
@@ -54,28 +77,35 @@ const emit = defineEmits<{
   'equipment-change': [Equipment[]]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const { t } = useI18n()
+
+// ======================
+// METHODS
+// ======================
 function handleEmit(event: any) {
   emit('target-muscle-change', event)
   console.log('Selected target muscles:', event)
 }
+
 const getDisplayText = (type: string) => {
-  // Try TemplateTypeLabels first
   if (type in TemplateTypeLabels) {
     return t(TemplateTypeLabels[type as TemplateType])
   }
-  // Try ExerciseTypeLabels
   if (type in ExerciseTypeLabels) {
     return t(ExerciseTypeLabels[type as ExerciseType])
   }
-  // Fallback to capitalized type
   return type.charAt(0).toUpperCase() + type.slice(1)
 }
 
-// Watch for changes to types and select/emit the first one if available
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => props.types,
   (newTypes) => {
-    // Only auto-select if the current selectedType is not in the new types
     if (
       Array.isArray(newTypes) &&
       newTypes.length > 0 &&

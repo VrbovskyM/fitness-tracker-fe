@@ -2,7 +2,6 @@
   <div class="h-full flex flex-col">
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-y-auto">
-
       <!-- Reorder Mode Header -->
       <ReorderHeader v-model:isReorderActive="isReorderMode" v-if="!isLoading" />
 
@@ -40,7 +39,7 @@
       <AppButton
         v-if="!isLoading"
         variant="secondary"
-        color="blue"
+        intent="default"
         :icon="PlusIcon"
         icon-position="left"
         @click="modalStore.open('create-training-plan')"
@@ -176,13 +175,13 @@ watch(isReorderMode, async (newValue, oldValue) => {
 <style scoped>
 .ghost {
   opacity: 0.5;
-  background: #1f2937;
-  border: 2px dashed #3b82f6;
+  background: var(--surface-primary);
+  border: 2px dashed var(--accent-primary);
 }
 
 .chosen {
   transform: scale(1.02);
-  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 10px 25px var(--shadow-color-accent);
 }
 
 .drag {

@@ -12,11 +12,11 @@
 
       <!-- Stats -->
       <div v-if="showStats" class="flex items-center gap-4 mt-2">
-        <span v-if="plan?.exerciseDays?.length" class="text-xs text-gray-500">
+        <span v-if="plan?.exerciseDays?.length" class="text-xs text-subtle">
           {{ plan.exerciseDays.length }} days
         </span>
 
-        <span v-if="totalExercises > 0" class="text-xs text-gray-500">
+        <span v-if="totalExercises > 0" class="text-xs text-subtle">
           {{ totalExercises }} exercises
         </span>
       </div>
@@ -66,7 +66,7 @@ const handleClick = () => {
 const headerClasses = computed(() => {
   const baseClasses = 'flex items-start gap-4'
   const clickableClasses = props.clickable
-    ? 'cursor-pointer hover:bg-white/5 rounded-md transition-colors p-3 -m-3'
+    ? 'cursor-pointer hover:bg-hover rounded-md transition-colors p-3 -m-3'
     : ''
 
   return [baseClasses, clickableClasses].join(' ')
@@ -79,7 +79,7 @@ const titleClasses = computed(() => {
     lg: 'text-xl font-bold',
   }
 
-  return ['text-white mb-1', sizeClasses[props.size]].join(' ')
+  return ['text-primary mb-1', sizeClasses[props.size]].join(' ')
 })
 
 const descriptionClasses = computed(() => {
@@ -89,7 +89,7 @@ const descriptionClasses = computed(() => {
     lg: 'text-filters',
   }
 
-  return ['text-gray-400 leading-relaxed', sizeClasses[props.size]].join(' ')
+  return ['text-muted leading-relaxed', sizeClasses[props.size]].join(' ')
 })
 
 const totalExercises = computed(() => {

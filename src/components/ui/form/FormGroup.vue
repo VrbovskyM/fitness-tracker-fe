@@ -5,20 +5,32 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   spacing?: 'none' | 'sm' | 'md' | 'lg'
   direction?: 'vertical' | 'horizontal'
   align?: 'start' | 'center' | 'end'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   spacing: 'md',
   direction: 'vertical',
   align: 'start',
 })
 
+// ======================
+// COMPUTED
+// ======================
 const groupClasses = computed(() => {
   const baseClasses = 'w-full'
 

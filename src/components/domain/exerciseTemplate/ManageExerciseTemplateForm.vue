@@ -22,7 +22,7 @@
           <div class="flex-1">
             <FormLabel
               for="exerciseTemplate-image-upload"
-              class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md cursor-pointer transition-colors"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-on-accent text-sm font-medium rounded-md cursor-pointer transition-colors"
               variant="inline"
             >
               <UploadImageIcon />
@@ -35,7 +35,7 @@
                 @change="handleFileChange"
               />
             </FormLabel>
-            <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 1MB</p>
+            <p class="text-xs text-muted mt-1">PNG, JPG up to 1MB</p>
           </div>
         </div>
       </div>
@@ -50,7 +50,7 @@
           placeholder="Enter exercise template name"
           required
           size="md"
-          variant="default"
+          background="main-50"
           class="w-full"
         />
       </div>
@@ -58,13 +58,13 @@
       <!-- Exercise Instructions -->
       <div class="space-y-2">
         <FormLabel for="exerciseTemplate-instructions" size="md">Instructions</FormLabel>
-        <FormTextArea
+        <AppTextarea
           id="exerciseTemplate-instructions"
           v-model="form.instructions"
           placeholder="Describe the exercise template (optional)"
           size="md"
-          variant="default"
-          rows="3"
+          background="main-50"
+          :rows="3"
           class="w-full"
         />
       </div>
@@ -93,13 +93,19 @@
       <div class="flex gap-3 pt-4">
         <AppButton
           class="flex-1"
-          color="gray"
           variant="secondary"
+          intent="neutral"
           @click="modalStore.close(modalId ? modalId : 'create-exerciseTemplate')"
         >
           Cancel
         </AppButton>
-        <AppButton class="flex-1" color="blue" :disabled="!form.name.trim()" @click="handleSave">
+        <AppButton
+          class="flex-1"
+          variant="primary"
+          intent="default"
+          :disabled="!form.name.trim()"
+          @click="handleSave"
+        >
           {{ exerciseTemplate ? 'Update' : 'Create' }}
         </AppButton>
       </div>
@@ -108,32 +114,49 @@
 </template>
 
 <script setup lang="ts">
-import AppButton from '@/components/ui/base/AppButton.vue'
+// ======================
+// IMPORTS
+// ======================
 import { ref, watch, onMounted } from 'vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
+import FormHeader from '@/components/ui/form/FormHeader.vue'
+import FormLabel from '@/components/ui/form/FormLabel.vue'
+import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
+import BodyPartFilter from '@/components/domain/filters/BodyPartFilter.vue'
+import TargetMuscleFilter from '@/components/domain/filters/TargetMuscleFilter.vue'
+import SecondaryMuscleFilter from '@/components/domain/filters/SecondaryMuscleFilter.vue'
+import EquipmentFilter from '@/components/domain/filters/EquipmentFilter.vue'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import type { Muscle } from '@/models/MuscleModel.ts'
+import type { BodyPart } from '@/models/BodyPartModel.ts'
+import type { Equipment } from '@/models/EquipmentModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { MuscleService } from '@/services/MuscleService.ts'
 import { ExerciseTemplateService } from '@/services/ExerciseTemplateService.ts'
-import FormHeader from '@/components/ui/form/FormHeader.vue'
-import FormLabel from '../../ui/form/FormLabel.vue'
-import AppInput from '../../ui/base/AppInput.vue'
-import FormTextArea from '@/components/ui/form/FormTextArea.vue'
-import UploadImageIcon from '@/components/icons/UploadImageIcon.vue'
 import { handleAsync } from '@/utils/handleAsync.ts'
-import type { BodyPart } from '@/models/BodyPartModel.ts'
-import type { Equipment } from '@/models/EquipmentModel.ts'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   exerciseTemplate?: ExerciseTemplate | null
   modalId?: string
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   exerciseTemplate: null,
 })
+
+// ======================
+// EMITS
+// ======================
 const emits = defineEmits<{
   'push-exercise-template': [ExerciseTemplate]
   'secondary-muscle-change': [Muscle[]]
@@ -142,9 +165,14 @@ const emits = defineEmits<{
   'equipment-change': [Equipment[]]
 }>()
 
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 
-// Form state
+// ======================
+// REACTIVE STATE
+// ======================
 const form = ref({
   name: '',
   instructions: '',
@@ -154,11 +182,11 @@ const form = ref({
   equipments: [] as string[],
   bodyParts: [] as string[],
 })
-
-// Available muscle groups
 const availableMuscles = ref<Muscle[]>([])
 
-// Load muscle groups on component mount
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(async () => {
   try {
     availableMuscles.value = await new MuscleService().getAll()
@@ -167,29 +195,34 @@ onMounted(async () => {
   }
 })
 
-// Initialize form with existing exerciseTemplate data
+// ======================
+// WATCHERS
+// ======================
 watch(
-  () => props.exerciseTemplate,
-  (exerciseTemplate) => {
-    if (exerciseTemplate) {
-      let instructions = exerciseTemplate.instructions || ''
-      if (Array.isArray(instructions)) {
-        instructions = instructions.join('\n')
-      }
-      form.value = {
-        name: exerciseTemplate.name || '',
-        instructions,
-        gifUrl: exerciseTemplate.gifUrl || '',
-        targetMuscles: exerciseTemplate.targetMuscles || [],
-        secondaryMuscles: exerciseTemplate.secondaryMuscles || [],
-        equipments: exerciseTemplate.equipments || [],
-        bodyParts: exerciseTemplate.bodyParts || [],
-      }
+  () => props.exerciseTemplate?.id,
+  (id) => {
+    if (!id) return
+    const exerciseTemplate = props.exerciseTemplate!
+    let instructions = exerciseTemplate.instructions || ''
+    if (Array.isArray(instructions)) {
+      instructions = instructions.join('\n')
+    }
+    form.value = {
+      name: exerciseTemplate.name || '',
+      instructions,
+      gifUrl: exerciseTemplate.gifUrl || '',
+      targetMuscles: exerciseTemplate.targetMuscles || [],
+      secondaryMuscles: exerciseTemplate.secondaryMuscles || [],
+      equipments: exerciseTemplate.equipments || [],
+      bodyParts: exerciseTemplate.bodyParts || [],
     }
   },
   { immediate: true },
 )
 
+// ======================
+// METHODS
+// ======================
 const handleFileChange = (event: Event) => {
   const fileInput = event.target as HTMLInputElement
   const file = fileInput.files?.[0]
@@ -263,7 +296,6 @@ const handleSave = async () => {
       },
     )
   }
-  // clear form
   form.value = {
     name: '',
     instructions: '',

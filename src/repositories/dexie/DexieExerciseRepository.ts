@@ -24,7 +24,7 @@ export class DexieExerciseRepository {
       db.progressData,
       db.logs,
       async () => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+         
         const { exerciseTemplate, progressTracks, ...dbItem } = item
         const exerciseId = await db.exercises.add(dbItem)
 
@@ -99,7 +99,7 @@ export class DexieExerciseRepository {
       [db.exercises, db.progressTracks, db.progressData, db.logs],
       async () => {
         const trackRepo = new DexieProgressTrackRepository()
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+         
         const { id, exerciseTemplate, progressTracks, ...dbItem } = item
         const success = await db.exercises.update(id!, dbItem)
 

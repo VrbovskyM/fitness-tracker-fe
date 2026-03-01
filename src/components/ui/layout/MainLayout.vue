@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-900" v-cloak>
+  <div class="min-h-screen bg-main" v-cloak>
     <!-- Dynamic Header -->
     <AppHeader
       :title="headerTitle"
@@ -14,39 +14,71 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <BottomNavigator v-if="showBottomNav" :class="isIOS() ? 'pb-9' : ''"/>
+    <BottomNavigator v-if="showBottomNav" :class="isIOS() ? 'pb-9' : ''" />
 
     <!-- Flash Messages -->
     <FlashMessage />
+
+    <!-- What's New Modal -->
+    <WhatsNewModal :unacknowledged="unacknowledged" :acknowledge-all="acknowledgeAll" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+// ======================
+// IMPORTS
+// ======================
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { isIOS } from '@/utils/genericHelper.ts'
 import AppHeader from '@/components/ui/layout/AppHeader.vue'
 import BottomNavigator from '@/components/ui/layout/BottomNavigator.vue'
 import FlashMessage from '@/components/ui/feedback/FlashMessage.vue'
-import { isIOS } from '@/utils/genericHelper.ts'
+import WhatsNewModal from '@/components/domain/announcements/WhatsNewModal.vue'
+import { useModalStore } from '@/stores/modalStore'
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const route = useRoute()
 const router = useRouter()
+const modalStore = useModalStore()
+const { unacknowledged, loadUnacknowledged, hasUnacknowledged, acknowledgeAll } = useAnnouncements()
 
-// Default values
+// ======================
+// CONSTANTS
+// ======================
 const DEFAULT_SHOW_BACK = true
 const DEFAULT_SHOW_BOTTOM_NAV = true
 
-// Header
+// ======================
+// COMPUTED
+// ======================
 const headerTitle = computed(() => route.meta.title || 'Fitness App')
-const headerSubtitle = computed(() => typeof route.meta.subtitle === 'string' ? route.meta.subtitle : '')
+const headerSubtitle = computed(() =>
+  typeof route.meta.subtitle === 'string' ? route.meta.subtitle : '',
+)
 const showBackButton = computed(() => route.meta.showBack ?? DEFAULT_SHOW_BACK)
 const showBottomNav = computed(() => route.meta.showBottomNav ?? DEFAULT_SHOW_BOTTOM_NAV)
 
-// Back button handler
+// ======================
+// METHODS
+// ======================
 const handleBack = () => {
   if (window.history.length > 1) {
     router.go(-1)
   } else {
-    router.push('/') // fallback
+    router.push('/')
   }
 }
+
+// ======================
+// LIFECYCLE HOOKS
+// ======================
+onMounted(async () => {
+  await loadUnacknowledged()
+  if (hasUnacknowledged.value) {
+    modalStore.open('whats-new')
+  }
+})
 </script>

@@ -8,7 +8,7 @@
       <div
         v-for="exercise in filteredExercises"
         :key="exercise.id"
-        class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md border border-gray-700/30 hover:border-gray-600/50 hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
+        class="gradient-surface-br backdrop-blur-sm rounded-md border border-muted hover:border-subtle hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
         @click="
           !managingExercise
             ? router.push({
@@ -30,7 +30,7 @@
           <div class="flex-1 min-w-0">
             <!-- Header with name and assignment status -->
             <div class="flex items-center gap-2 mb-2">
-              <h3 class="text-sm font-semibold text-white truncate">
+              <h3 class="text-sm font-semibold text-primary truncate">
                 {{
                   exercise.exerciseTemplate?.name.replace(/\b\w/g, (c) => c.toUpperCase()) ||
                   'Unnamed Exercise'
@@ -40,13 +40,13 @@
               <!-- Assignment Status Badge -->
               <span
                 v-if="exercise.exerciseDayId"
-                class="px-2 py-0.5 bg-green-600/20 text-green-300 text-[10px] rounded-full flex-shrink-0"
+                class="px-2 py-0.5 bg-success-subtle text-success text-[10px] rounded-full flex-shrink-0"
               >
                 In Plan
               </span>
               <span
                 v-else
-                class="px-2 py-0.5 bg-gray-600/20 text-gray-400 text-[10px] rounded-full flex-shrink-0"
+                class="px-2 py-0.5 bg-muted text-muted text-[10px] rounded-full flex-shrink-0"
               >
                 Standalone
               </span>
@@ -54,12 +54,12 @@
 
             <!-- Training Plan Info (if assigned) -->
             <div v-if="exercise.exerciseDayId" class="mb-2">
-              <p class="text-[11px] text-gray-400 flex items-center gap-1">
-                <span class="text-blue-300 font-medium">{{
+              <p class="text-[11px] text-muted flex items-center gap-1">
+                <span class="text-accent-stats font-medium">{{
                   exercise.trainingPlan?.name || 'unassigned'
                 }}</span>
                 <svg
-                  class="w-2.5 h-2.5 text-gray-500"
+                  class="w-2.5 h-2.5 text-subtle"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -71,15 +71,15 @@
                     d="M9 5l7 7-7 7"
                   ></path>
                 </svg>
-                <span class="text-gray-300">{{ exercise.exerciseDay?.name || 'unassigned' }}</span>
+                <span class="text-secondary">{{ exercise.exerciseDay?.name || 'unassigned' }}</span>
               </p>
             </div>
             <div v-else class="mb-2">
-              <p class="text-[11px] text-gray-500 italic">Standalone exercise</p>
+              <p class="text-[11px] text-subtle italic">Standalone exercise</p>
             </div>
 
             <!-- Progress Stats -->
-            <div class="flex items-center gap-4 text-xs text-gray-400">
+            <div class="flex items-center gap-4 text-xs text-muted">
               <div class="flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -109,7 +109,7 @@
           <!-- Action Arrow -->
           <button
             @click.stop="togglePopup(exercise, $event)"
-            class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
+            class="w-8 h-10 flex items-center justify-center text-muted hover:text-secondary hover:bg-hover rounded-md transition-all duration-200"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path
@@ -154,42 +154,83 @@
   <Pagination :pagination="pagination" @go-to-page="goToPage" @change-page-size="changePageSize" />
 
   <div class="z-30 fixed bottom-20 right-6">
-    <button
-      :class="[
-        'w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:shadow-xl',
-        managingExercise
-          ? 'bg-purple-500 hover:bg-purple-500'
-          : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700',
-      ]"
+    <AppButton
+      :variant="managingExercise ? 'primary' : 'primary'"
+      :intent="managingExercise ? 'secondary' : 'default'"
+      class="w-12 h-12 rounded-full shadow-lg hover:shadow-xl !p-0 flex items-center justify-center"
       @click="router.push({ name: 'ExerciseCreate', query: { from: 'library' } })"
     >
-      <PlusIcon class="w-6 h-6 text-white" />
-    </button>
+      <PlusIcon class="w-6 h-6" />
+    </AppButton>
   </div>
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, computed, watch, onMounted, inject } from 'vue'
+import { useRouter } from 'vue-router'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import { LibraryEnum } from '@/components/domain/library/LibraryEnum.ts'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
 import LightBulb from '@/components/icons/LightBulb.vue'
-import EmptyState from '../../ui/feedback/EmptyState.vue'
+import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
 import { handleAsync } from '@/utils/handleAsync.ts'
 import ExercisesActions from '@/components/domain/library/ExercisesActions.vue'
-import { useRouter } from 'vue-router'
 import { usePopupStore } from '@/stores/popupStore.ts'
 import { useModalStore } from '@/stores/modalStore'
+import Pagination from '@/components/ui/interaction/Pagination.vue'
+import PlusIcon from '@/components/icons/PlusIcon.vue'
+import ExerciseDelete from '@/components/domain/exercise/ExerciseDelete.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
+  activeTab: 'templates' | 'workouts'
+  searchQuery?: string
+  typeFilter?: TypeFilter
+  equipmentFilters?: Equipment[]
+  bodyPartFilters?: BodyPart[]
+  targetMuscleFilters?: Muscle[]
+  secondaryMuscleFilters?: Muscle[]
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
+const emit = defineEmits<{
+  'exercise-selected': [exercise: Exercise]
+}>()
+
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const exerciseService = new ExerciseService()
 const popupStore = usePopupStore()
 const modalStore = useModalStore()
 const router = useRouter()
+
+// ======================
+// PROVIDE / INJECT
+// ======================
 const managingExercise = inject<Partial<Exercise> | null>('managingExercise', null)
+
+// ======================
+// REACTIVE STATE
+// ======================
 const selectedExercise = ref<Exercise | null>(null)
 const popupTrigger = ref<HTMLElement | null>(null)
 const filteredExercises = ref<Exercise[]>([])
@@ -204,19 +245,9 @@ const pagination = ref<PaginationInfo>({
   hasPrev: false,
 })
 
-const emit = defineEmits<{
-  'exercise-selected': [exercise: Exercise]
-}>()
-
-const props = defineProps<{
-  activeTab: 'templates' | 'workouts'
-  searchQuery?: string
-  typeFilter?: TypeFilter
-  equipmentFilters?: Equipment[]
-  bodyPartFilters?: BodyPart[]
-  targetMuscleFilters?: Muscle[]
-  secondaryMuscleFilters?: Muscle[]
-}>()
+// ======================
+// COMPUTED
+// ======================
 const filters = computed(() => ({
   searchQuery: props.searchQuery,
   typeFilter: props.typeFilter,
@@ -311,9 +342,7 @@ function handleEditExercise() {
 }
 
 function handlePopExercise(exerciseId: number) {
-  filteredExercises.value = filteredExercises.value.filter(
-    (exercise) => exercise.id !== exerciseId
-  )
+  filteredExercises.value = filteredExercises.value.filter((exercise) => exercise.id !== exerciseId)
 }
 // Initial load
 onMounted(() => {

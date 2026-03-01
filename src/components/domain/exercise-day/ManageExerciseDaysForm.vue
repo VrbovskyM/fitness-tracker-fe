@@ -3,8 +3,8 @@
     <div class="space-y-6">
       <!-- Header -->
       <div class="text-center">
-        <h2 class="text-xl font-semibold text-white mb-2">Edit Exercise Days</h2>
-        <p class="text-gray-400 text-sm">
+        <h2 class="text-xl font-semibold text-primary mb-2">Edit Exercise Days</h2>
+        <p class="text-muted text-sm">
           Reorder and rename days for "{{ props.trainingPlan?.name ?? 'Unnamed Plan' }}"
         </p>
       </div>
@@ -22,14 +22,14 @@
         >
           <template #item="{ element, index }">
             <div
-              class="bg-gray-800/40 rounded-md border border-gray-700/50 transition-all"
-              :class="{ 'border-red-500/50': pendingDelete === element.id }"
+              class="bg-surface rounded-md border border-muted transition-all"
+              :class="{ 'border-danger-subtle': pendingDelete === element.id }"
             >
               <!-- Main Day Row -->
-              <div class="flex items-center gap-3 p-3">
+              <div class="flex items-center gap-3 px-3 py-1">
                 <!-- Drag Handle -->
                 <div
-                  class="drag-handle cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-300 flex-shrink-0"
+                  class="drag-handle cursor-grab active:cursor-grabbing text-muted hover:text-secondary flex-shrink-0"
                   :class="{ 'opacity-50 pointer-events-none': pendingDelete === element.id }"
                 >
                   <DragHandle />
@@ -37,14 +37,17 @@
 
                 <!-- Day Name Input with Exercise Count Badge -->
                 <div class="flex-1 relative">
-                  <input
+                  <AppInput
                     v-model="element.name"
                     :disabled="pendingDelete === element.id"
-                    class="w-full bg-gray-700 text-white rounded-md px-3 py-2 pr-16 border border-gray-600 focus:border-blue-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    size="md"
+                    background="surface"
+                    border-style="none"
+                    class="w-full pr-16"
                     :placeholder="`Day ${index + 1}`"
                   />
                   <div
-                    class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 bg-gray-600 text-gray-300 rounded-md text-xs font-medium"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 bg-surface text-muted rounded-md text-xs font-medium border border-subtle"
                   >
                     {{ element.exercises.length }}
                   </div>
@@ -56,8 +59,8 @@
                   class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-md transition-colors"
                   :class="
                     pendingDelete === element.id
-                      ? 'text-gray-400 hover:text-gray-300 hover:bg-gray-500/20'
-                      : 'text-red-400 hover:text-red-300 hover:bg-red-500/20'
+                      ? 'text-muted hover:text-secondary hover:bg-hover'
+                      : 'text-danger-text hover:text-danger-hover hover:bg-danger-muted'
                   "
                 >
                   <TrashIcon v-if="pendingDelete !== element.id" class-name="w-5 h-5" />
@@ -72,37 +75,55 @@
                 </button>
               </div>
 
+              <!-- Weekday Chips -->
+              <div class="flex items-center gap-2 px-3 pb-2">
+                <div class="flex gap-1 flex-1">
+                  <button
+                    v-for="day in WEEK_DAYS"
+                    :key="day.value"
+                    type="button"
+                    :disabled="pendingDelete === element.id"
+                    @click="toggleWeekDay(element, day.value)"
+                    class="flex-1 py-1 rounded text-xs font-medium transition-colors border"
+                    :class="
+                      element.weekDays?.includes(day.value)
+                        ? 'bg-accent text-on-accent border-accent'
+                        : 'bg-surface text-muted border-subtle hover:border-default hover:text-secondary disabled:opacity-40 disabled:pointer-events-none'
+                    "
+                  >
+                    {{ day.label }}
+                  </button>
+                </div>
+              </div>
+
               <!-- Delete Confirmation Section -->
-              <div
-                v-if="pendingDelete === element.id"
-                class="border-t border-gray-700/50 p-4 bg-gray-800/60"
-              >
+              <div v-if="pendingDelete === element.id" class="border-t border-muted p-4 bg-surface">
                 <div class="space-y-4">
                   <!-- Deletion Options -->
                   <div class="space-y-2">
                     <!-- Preserve Exercises Option -->
                     <label
-                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-blue-600/10 to-blue-700/5 rounded-md border border-blue-600/20 cursor-pointer hover:border-blue-500/40 transition-all duration-200"
+                      class="relative flex items-start gap-3 p-3 bg-accent-muted rounded-md border border-accent-subtle cursor-pointer hover:border-accent transition-all duration-200"
                     >
                       <input
                         type="radio"
                         :name="`delete-option-${element.id}`"
                         value="day-only"
                         v-model="deleteOptions"
-                        class="mt-0.5 text-blue-500 bg-gray-900 border-gray-600 focus:ring-blue-500 focus:ring-2"
+                        class="mt-0.5 text-accent bg-main border-default focus:ring-accent focus:ring-2 cursor-pointer"
                       />
                       <div class="flex-1">
-                        <div class="text-white font-medium text-sm mb-1">Preserve Exercises</div>
-                        <div class="text-gray-400 text-xs">
+                        <div class="text-primary font-medium text-sm mb-1">Preserve Exercises</div>
+                        <div class="text-muted text-xs">
                           Remove day but keep all {{ element.exercises.length }} exercises
                           unassigned
                         </div>
                       </div>
                       <div
-                        class="w-6 h-6 bg-blue-600/20 rounded-md flex items-center justify-center"
+                        class="w-6 h-6 bg-accent-subtle rounded-md flex items-center justify-center"
                       >
                         <svg
-                          class="w-3 h-3 text-blue-400"
+                          class="w-3 h-3 text-accent-stats"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -125,53 +146,52 @@
 
                     <!-- Delete All Option -->
                     <label
-                      class="relative flex items-start gap-3 p-3 bg-gradient-to-br from-red-600/10 to-red-700/5 rounded-md border border-red-600/20 cursor-pointer hover:border-red-500/40 transition-all duration-200"
+                      class="relative flex items-start gap-3 p-3 bg-danger-muted rounded-md border border-danger-subtle cursor-pointer hover:border-danger transition-all duration-200"
                     >
                       <input
                         type="radio"
                         :name="`delete-option-${element.id}`"
                         value="day-and-exercises"
                         v-model="deleteOptions"
-                        class="mt-0.5 text-red-500 bg-gray-900 border-gray-600 focus:ring-red-500 focus:ring-2"
+                        class="mt-0.5 text-danger bg-main border-default focus:ring-danger focus:ring-2 cursor-pointer"
                       />
                       <div class="flex-1">
-                        <div class="text-white font-medium text-sm mb-1">
+                        <div class="text-primary font-medium text-sm mb-1">
                           Delete Day & All Exercises
                         </div>
-                        <div class="text-gray-400 text-xs">
+                        <div class="text-muted text-xs">
                           Permanently remove day and all {{ element.exercises.length }} exercises
                         </div>
                       </div>
                       <div
-                        class="w-6 h-6 bg-red-600/20 rounded-md flex items-center justify-center"
+                        class="w-6 h-6 bg-danger-muted rounded-md flex items-center justify-center"
                       >
-                        <TrashIcon class="w-3 h-3 text-red-400" />
+                        <TrashIcon class-name="w-5 h-5 text-danger-text" />
                       </div>
                     </label>
                   </div>
 
                   <!-- Confirmation Actions -->
                   <div class="flex gap-2">
-                    <button
+                    <AppButton
                       @click="cancelDelete"
-                      class="flex-1 px-3 py-2 bg-gray-700/50 hover:bg-gray-600/50 text-white text-xs font-medium rounded-md border border-gray-600/50 hover:border-gray-500/50 transition-all duration-200"
+                      variant="secondary"
+                      intent="neutral"
+                      class="flex-1 text-xs"
                     >
                       Cancel
-                    </button>
-                    <button
+                    </AppButton>
+                    <AppButton
                       @click="confirmDelete(element)"
                       :disabled="!deleteOptions"
-                      class="flex-1 px-3 py-2 rounded-md text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                      :class="
-                        deleteOptions === 'day-and-exercises'
-                          ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white'
-                          : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white'
-                      "
+                      :variant="'primary'"
+                      :intent="deleteOptions === 'day-and-exercises' ? 'danger' : 'default'"
+                      class="flex-1 text-xs"
                     >
                       <span v-if="deleteOptions === 'day-and-exercises'">Delete All Now</span>
                       <span v-else-if="deleteOptions === 'day-only'">Delete Day Now</span>
                       <span v-else>Select Option</span>
-                    </button>
+                    </AppButton>
                   </div>
                 </div>
               </div>
@@ -182,34 +202,43 @@
 
       <!-- Empty State -->
       <div v-if="localDays.length === 0" class="text-center py-8">
-        <div class="text-4xl mb-2 opacity-50">📅</div>
-        <p class="text-gray-400">No exercise days found</p>
+        <div class="text-4xl mb-2 text-muted opacity-50">📅</div>
+        <p class="text-muted">No exercise days found</p>
       </div>
 
       <!-- Actions -->
-      <div class="flex gap-3 pt-4 border-t border-gray-700">
-        <button
+      <div class="flex gap-3 pt-4 border-t border-muted">
+        <AppButton
           @click="modalStore.close('edit-exercise-days')"
-          class="flex-1 px-4 py-2 text-gray-400 hover:text-white border border-gray-600 hover:border-gray-500 rounded-md transition-colors"
+          variant="secondary"
+          intent="neutral"
+          class="flex-1"
         >
           Cancel
-        </button>
-        <button
+        </AppButton>
+        <AppButton
           @click="handleSave"
           :disabled="localDays.length === 0 || pendingDelete !== null"
-          class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          variant="primary"
+          intent="default"
+          class="flex-1"
         >
           Save Changes
-        </button>
+        </AppButton>
       </div>
     </div>
   </Modal>
 </template>
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, watch } from 'vue'
 import draggable from 'vuedraggable'
 import Modal from '@/components/ui/interaction/Modal.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
 import { useModalStore } from '@/stores/modalStore.ts'
 import type { ExerciseDay } from '@/models/ExerciseDayModel.ts'
 import TrashIcon from '../../icons/TrashIcon.vue'
@@ -217,29 +246,53 @@ import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import { useExerciseDay } from '@/composables/domain/useExerciseDay'
 
-// ===== COMPOSABLES & SERVICES =====
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const modalStore = useModalStore()
 const { clearActiveDay } = useDaySelection()
 const { deleteExerciseDay, deleteExerciseDayWithExercises, bulkUpdateExerciseDays } =
   useExerciseDay()
 
-// ===== PROPS =====
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   trainingPlan: TrainingPlan | null
 }
 
+// ======================
+// PROPS
+// ======================
 const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'exercise-days-updated': [trainingPlanId: number, days: ExerciseDay[]]
 }>()
 
-// ===== REACTIVE STATE =====
+// ======================
+// REACTIVE STATE
+// ======================
 const localDays = ref<ExerciseDay[]>([])
-
-// ADD THESE NEW REACTIVE VARIABLES
 const pendingDelete = ref<number | null>(null)
 const deleteOptions = ref<string | null>(null)
-// ===== WATCHERS =====
+
+const WEEK_DAYS = [
+  { label: 'Mo', value: 1 },
+  { label: 'Tu', value: 2 },
+  { label: 'We', value: 3 },
+  { label: 'Th', value: 4 },
+  { label: 'Fr', value: 5 },
+  { label: 'Sa', value: 6 },
+  { label: 'Su', value: 0 },
+]
+
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => props.trainingPlan?.exerciseDays ?? [],
   (newDays) => {
@@ -248,7 +301,29 @@ watch(
   { immediate: true },
 )
 
-// ===== METHODS =====
+watch(
+  () => modalStore.isOpen('edit-exercise-days'),
+  (isOpen) => {
+    if (isOpen) {
+      pendingDelete.value = null
+      deleteOptions.value = null
+    }
+  },
+)
+
+// ======================
+// METHODS
+// ======================
+const toggleWeekDay = (day: ExerciseDay, value: number) => {
+  if (!day.weekDays) day.weekDays = []
+  const index = day.weekDays.indexOf(value)
+  if (index === -1) {
+    day.weekDays.push(value)
+  } else {
+    day.weekDays.splice(index, 1)
+  }
+}
+
 const toggleDeleteConfirmation = (dayId: number) => {
   if (pendingDelete.value === dayId) {
     cancelDelete()
@@ -273,7 +348,6 @@ const confirmDelete = async (day: ExerciseDay) => {
     await deleteExerciseDayWithExercises(
       day.id,
       () => {
-        // Remove from local state
         localDays.value = localDays.value.filter((d) => d.id !== day.id)
         cancelDelete()
         clearActiveDay(day.trainingPlanId)
@@ -288,7 +362,6 @@ const confirmDelete = async (day: ExerciseDay) => {
     await deleteExerciseDay(
       day.id,
       () => {
-        // Remove from local state
         localDays.value = localDays.value.filter((d) => d.id !== day.id)
         cancelDelete()
         clearActiveDay(day.trainingPlanId)
@@ -319,28 +392,18 @@ const handleSave = async () => {
     },
   )
 }
-
-watch(
-  () => modalStore.isOpen('edit-exercise-days'),
-  (isOpen) => {
-    if (isOpen) {
-      pendingDelete.value = null
-      deleteOptions.value = null
-    }
-  },
-)
 </script>
 
 <style scoped>
 .ghost {
   opacity: 0.5;
-  background: #374151;
-  border: 2px dashed #3b82f6;
+  background: var(--surface-elevated);
+  border: 2px dashed var(--accent-primary);
 }
 
 .chosen {
   transform: scale(1.02);
-  box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 5px 15px var(--shadow-color-accent);
 }
 
 .drag {

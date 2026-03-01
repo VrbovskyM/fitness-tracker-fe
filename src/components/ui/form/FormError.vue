@@ -12,19 +12,31 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   error?: string | null
   size?: 'sm' | 'md' | 'lg'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
 })
 
+// ======================
+// COMPUTED
+// ======================
 const errorClasses = computed(() => {
-  const baseClasses = 'flex items-start text-red-400 mt-1'
+  const baseClasses = 'flex items-start text-danger mt-1'
 
   const sizeClasses = {
     sm: 'text-xs',

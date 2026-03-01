@@ -2,12 +2,14 @@
 import { DatabaseSeeder } from '@/db/data/load.ts'
 import { db } from './dexie'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
+import { Theme, Units } from '@/types'
 
 export async function populateInitialData() {
   const start = performance.now()
   try {
     console.log('Populating initial data...')
 
+    await seedUser()
     await seedMuscles()
     await seedBodyparts()
     await seedEquipments()
@@ -18,6 +20,16 @@ export async function populateInitialData() {
     const end = performance.now()
     console.log('Initial data population complete.')
     console.log(`Population took ${(end - start).toFixed(2)} ms.`)
+  }
+}
+
+async function seedUser() {
+  const userCount = await db.users.count()
+  if (userCount === 0) {
+    await db.users.add({
+      units: Units.METRIC,
+    })
+    console.log('Created default user')
   }
 }
 
@@ -37,52 +49,8 @@ async function seedEquipments() {
 }
 
 async function seedExerciseTemplates() {
-  const exercises = DatabaseSeeder.loadExerciseTemplates()
-  // Replace gifUrl with blob URL for each exercise
-  /* const dbItems = await Promise.all(
-    exercises.map(
-      async ({
-        targetMuscles,
-        secondaryMuscles,
-        equipments,
-        bodyParts,
-        gifUrl,
-        ...dbItem
-      }: ExerciseTemplate) => {
-        // Load the GIF file as a blob from gifUrl (which is an https url)
-        let newGifUrl = gifUrl
-        try {
-          if (!gifUrl) throw new Error('No gifUrl provided')
-          const response = await fetch(gifUrl as string)
-          if (response.ok) {
-            const blob = await response.blob()
+  const exercises = await DatabaseSeeder.loadExerciseTemplates()
 
-            newGifUrl = await new Promise((resolve) => {
-              const reader = new FileReader()
-              reader.onload = (e) => {
-                const result = e.target && e.target.result
-                if (typeof result === 'string') {
-                  resolve(result)
-                } else {
-                  resolve('')
-                }
-              }
-              reader.readAsDataURL(blob)
-            })
-            console.log('Created blob URL for GIF')
-          } else {
-            console.warn(`Could not fetch GIF from gifUrl: ${gifUrl}`)
-          }
-        } catch (e) {
-          console.error(`Error loading GIF from gifUrl: ${gifUrl}`, e)
-        }
-        return {
-          ...dbItem,
-          gifUrl: newGifUrl,
-        } as ExerciseTemplate
-      },
-    ),
-  ) */
   const dbItems = exercises.map((ex) => {
     return {
       ...ex,
@@ -90,5 +58,5 @@ async function seedExerciseTemplates() {
     }
   })
   // Insert and get generated IDs
-   await db.exerciseTemplates.bulkAdd(dbItems)
+  await db.exerciseTemplates.bulkAdd(dbItems)
 }

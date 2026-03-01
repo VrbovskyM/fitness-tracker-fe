@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex items-center gap-2 bg-gradient-to-br from-gray-800/60 to-gray-800/30 rounded-md border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-300 hover:border-gray-600/50"
+    class="flex items-center gap-2 gradient-surface-br rounded-md shadow-sm hover:shadow-md transition-all duration-300 hover:border-subtle"
     :class="editSet ? 'p-2 mb-1.5' : trackVisibility ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
@@ -13,33 +13,36 @@
         <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
           <div
             class="w-1.5 h-1.5 rounded-full"
-            :class="editSet ? 'bg-purple-400' : 'bg-blue-400'"
+            :class="editSet ? 'bg-accent-secondary-stats' : 'bg-accent-stats'"
           ></div>
 
           <!-- Editable set name -->
-          <input
+          <AppInput
             v-if="editSet"
             v-model="localData.setName"
-            class="flex-1 w-15 bg-gray-900/50 text-white text-sm font-medium px-2 py-1 rounded-lg border border-gray-600/50 focus:border-purple-400 focus:outline-none transition-all"
-            :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+            size="sm"
+            background="main-50"
+            class="flex-1 w-15 text-sm font-medium"
             placeholder="Set name"
           />
 
           <!-- Display set name with history icon -->
           <div v-else class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
             <span
-              class="flex-1 font-medium text-white text-sm truncate cursor-pointer hover:text-blue-300 transition-colors"
+              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer hover:text-accent-stats transition-colors"
               @click="emits('toggle-track')"
               >{{ track.name }}</span
             >
             <!-- History icon - always visible in display mode -->
-            <button
-              @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
-              class="p-1 rounded-full hover:bg-gray-700/50 transition-colors group flex-shrink-0"
+            <AppButton
+              variant="ghost"
+              intent="neutral"
+              class="!p-1 flex-shrink-0"
               title="View history"
+              @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
             >
-              <HistoryIcon class="text-gray-400 group-hover:text-blue-400 transition-colors" />
-            </button>
+              <HistoryIcon class="text-muted hover:text-accent-stats transition-colors" />
+            </AppButton>
           </div>
         </div>
 
@@ -51,24 +54,21 @@
           "
         >
           <div class="relative w-22">
-            <input
-              type="number"
+            <AppInput
               v-model="localData.progressData.weight"
-              inputmode="decimal"
-              class="w-full bg-gray-900/50 text-white text-md font-medium pl-1 pr-5 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
-              :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+              type="number"
+              size="sm"
+              background="main-50"
+              class="w-full text-md font-medium pr-5 text-center no-spinner"
               placeholder="0"
-              step="0.01"
-              min="0"
-              value="0"
               @focus="($event.target as HTMLInputElement)?.select()"
             />
-            <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
+            <label class="absolute -top-2.5 left-1 bg-surface px-1 text-xs text-muted"
               >Weight</label
             >
-            <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-gray-500"
-              >kg</span
-            >
+            <span class="absolute right-0.5 top-1/2 -translate-y-1/2 text-sm text-subtle">{{
+              weightUnit
+            }}</span>
           </div>
         </div>
 
@@ -79,7 +79,7 @@
             editSet ? 'w-1 opacity-100' : trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'
           "
         >
-          <div class="w-1 h-1 bg-gray-500 rounded-full"></div>
+          <div class="w-1 h-1 bg-muted rounded-full"></div>
         </div>
 
         <!-- Reps input -->
@@ -90,20 +90,16 @@
           "
         >
           <div class="relative w-16">
-            <input
-              type="number"
+            <AppInput
               v-model="localData.progressData.reps"
-              inputmode="numeric"
-              class="w-full bg-gray-900/50 text-white text-md font-medium px-1 pt-0.5 rounded-md border border-gray-600/50 focus:outline-none text-center transition-all no-spinner"
-              :class="editSet ? 'focus:border-purple-400' : 'focus:border-blue-400'"
+              type="number"
+              size="sm"
+              background="main-50"
+              class="w-full text-md font-medium text-center no-spinner"
               placeholder="0"
-              min="0"
-              value="0"
               @focus="($event.target as HTMLInputElement)?.select()"
             />
-            <label class="absolute -top-2.5 left-1 bg-gray-800 px-1 text-xs text-gray-400"
-              >Reps</label
-            >
+            <label class="absolute -top-2.5 left-1 bg-surface px-1 text-xs text-muted">Reps</label>
           </div>
         </div>
 
@@ -118,21 +114,16 @@
                 : 'w-0 opacity-0'
           "
         >
-          <button
+          <AppButton
+            :variant="editSet ? 'ghost' : 'primary'"
+            :intent="editSet ? 'danger' : isTrackUpdated ? 'success' : 'default'"
+            class="!py-1.5 !px-3 flex items-center justify-center"
             @click="handleAction"
-            class="px-3 py-1.5 rounded-md transition-all duration-200 hover:shadow-md whitespace-nowrap"
-            :class="
-              editSet
-                ? 'bg-red-600/80 hover:bg-red-600 text-red-100'
-                : isTrackUpdated
-                  ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white'
-                  : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white'
-            "
           >
-            <TrashIcon v-if="editSet" className="w-3 h-3" />
-            <CheckIcon v-else-if="isTrackUpdated" className="w-3 h-3" />
-            <PlusIcon v-else className="w-3 h-3" />
-          </button>
+            <TrashIcon v-if="editSet" class-name="w-5 h-5" />
+            <CheckIcon v-else-if="isTrackUpdated" class-name="w-3 h-3" />
+            <PlusIcon v-else class-name="w-3 h-3" />
+          </AppButton>
         </div>
       </div>
 
@@ -147,24 +138,20 @@
               : 'w-0 h-0 opacity-0'
         "
       >
-        <div v-if="editSet" class="drag-handle text-gray-400 hover:text-gray-300 cursor-grab">
+        <div v-if="editSet" class="drag-handle text-muted hover:text-secondary cursor-grab">
           <DragHandle />
         </div>
         <div class="relative flex-1">
-          <input
-            type="text"
+          <AppInput
             v-model="localData.progressData.note"
-            class="flex-1 flex w-full bg-gray-900/30 text-white text-sm pl-2 pr-6 py-1 rounded-md border border-gray-600/30 focus:outline-none transition-all placeholder-gray-500 no-spinner"
-            :class="editSet ? 'focus:border-purple-400' : 'focus:border-gray-500'"
+            type="text"
+            size="sm"
+            background="main-50"
+            class="flex-1 flex w-full text-sm pr-6"
             placeholder="Add note..."
           />
           <div class="absolute right-2 top-1/2 -translate-y-1/2">
-            <svg
-              class="w-3 h-3 text-gray-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg class="w-3 h-3 text-subtle" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -187,14 +174,10 @@
               : 'max-h-0 opacity-0 mt-0'
         "
       >
-        <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
+        <div class="h-0.5 bg-elevated rounded-full overflow-hidden">
           <div
             class="h-full transition-all duration-500"
-            :class="
-              editSet
-                ? 'bg-gradient-to-r from-purple-400 to-purple-500'
-                : 'bg-gradient-to-r from-blue-400 to-blue-500'
-            "
+            :class="editSet ? 'bg-accent-secondary-stats' : 'bg-accent-stats'"
           ></div>
         </div>
       </div>
@@ -205,21 +188,42 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ inheritAttrs: false })
+// ======================
+// IMPORTS
+// ======================
+import { reactive, computed, watch } from 'vue'
 import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
-import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { useSettingsStore } from '@/stores/settingsStore'
+import { Units } from '@/types'
+import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
+import DragHandle from '@/components/ui/base/DragHandle.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
 
-const { addProgressData } = useProgressTrack()
-const modalStore = useModalStore()
+// ======================
+// COMPONENT OPTIONS
+// ======================
+defineOptions({ inheritAttrs: false })
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   track: ProgressTrack
   editSet?: boolean
   trackVisibility?: boolean
-}>()
+}
 
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emits = defineEmits<{
   'data-updated': [data: ProgressData]
   'pop-progress-track': [id: number]
@@ -227,7 +231,16 @@ const emits = defineEmits<{
   'track-changed': [localData: typeof localData]
 }>()
 
-// Local reactive state for form inputs - single object with nested data
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const modalStore = useModalStore()
+const { addProgressData } = useProgressTrack()
+const settingsStore = useSettingsStore()
+
+// ======================
+// REACTIVE STATE
+// ======================
 const localData = reactive({
   setName: props.track.name || '',
   progressData: {
@@ -239,6 +252,9 @@ const localData = reactive({
   },
 })
 
+// ======================
+// COMPUTED
+// ======================
 const isTrackUpdated = computed(() => {
   if (!localData.progressData.createdAt) return false
 
@@ -248,7 +264,11 @@ const isTrackUpdated = computed(() => {
   return progressDate === today
 })
 
-// Function to update local values from props
+const weightUnit = computed(() => (settingsStore.units === Units.METRIC ? 'kg' : 'lbs'))
+
+// ======================
+// METHODS
+// ======================
 const updateLocalValues = () => {
   localData.setName = props.track.name || ''
   localData.progressData.weight = props.track.progressData?.[0]?.weight || 0
@@ -258,28 +278,7 @@ const updateLocalValues = () => {
   localData.progressData.updatedAt = props.track.progressData?.[0]?.updatedAt || new Date()
 }
 
-// Initialize local values
 updateLocalValues()
-
-// Watch for changes in the track prop and update local values
-watch(
-  () => props.track.progressData?.[0],
-  () => {
-    updateLocalValues()
-  },
-  { deep: true },
-)
-
-// Simple watch: if editSet, emit the updated track when localData changes
-watch(
-  () => localData,
-  () => {
-    if (props.editSet) {
-      emits('track-changed', localData)
-    }
-  },
-  { deep: true }
-)
 
 function handleAction() {
   if (props.editSet) {
@@ -326,6 +325,27 @@ function handleDataUpdated(updatedData: ProgressData) {
   localData.progressData.updatedAt = updatedData.updatedAt
   emits('data-updated', updatedData)
 }
+
+// ======================
+// WATCHERS
+// ======================
+watch(
+  () => props.track.progressData?.[0],
+  () => {
+    updateLocalValues()
+  },
+  { deep: true },
+)
+
+watch(
+  () => localData,
+  () => {
+    if (props.editSet) {
+      emits('track-changed', localData)
+    }
+  },
+  { deep: true },
+)
 </script>
 <style scoped>
 /* Hide number input spinners/arrows for Chrome, Safari, Edge, Opera */

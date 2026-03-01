@@ -13,6 +13,7 @@ import { BodyPart } from '@/models/BodyPartModel.ts'
 import { Equipment } from '@/models/EquipmentModel.ts'
 import { LogModel } from '@/models/LogModel.ts'
 import { populateInitialData } from './populateDexie'
+import { Units } from '@/types'
 
 export class TrackGainzDB extends Dexie {
   users!: EntityTable<User, 'id'>
@@ -34,19 +35,31 @@ export class TrackGainzDB extends Dexie {
   constructor() {
     super('TrackGainzDB')
 
-    this.version(4).stores({
-      users: '++id, name, email',
-      trainingPlans: '++id, userId, name',
-      exerciseDays: '++id, trainingPlanId, name',
-      exercises: '++id, exerciseTemplateId, userId, exerciseDayId',
-      progressTracks: '++id, exerciseId',
-      progressData: '++id, progressTrackId, [exerciseId+createdAt]',
-      exerciseTemplates: '++id, userId, gifUrl, name, *targetMuscles, *secondaryMuscles, *bodyParts, *equipments, isCustom, instructions',
-      muscles: '++id, name',
-      bodyParts: '++id, name',
-      equipments: '++id, name',
-      logs: '++id, timestamp, level, message, sessionId, userAgent, userId',
-    })
+    this.version(7)
+      .stores({
+        users: '++id, name, email, theme, units, announcements',
+        trainingPlans: '++id, userId, name',
+        exerciseDays: '++id, trainingPlanId, name',
+        exercises: '++id, exerciseTemplateId, userId, exerciseDayId, *sharingDataWith',
+        progressTracks: '++id, exerciseId',
+        progressData: '++id, progressTrackId, [exerciseId+createdAt]',
+        exerciseTemplates:
+          '++id, userId, gifUrl, name, *targetMuscles, *secondaryMuscles, *bodyParts, *equipments, isCustom, instructions',
+        muscles: '++id, name',
+        bodyParts: '++id, name',
+        equipments: '++id, name',
+        logs: '++id, timestamp, level, message, sessionId, userAgent, userId',
+      })
+      .upgrade((tx) => {
+        // ensure legacy users (from v7) continue to have defaults
+        return tx
+          .table('users')
+          .toCollection()
+          .modify((user) => {
+            if (!user.units) user.units = Units.METRIC
+            if (!user.announcements) user.announcements = {}
+          })
+      })
 
     this.on('populate', () => {
       return populateInitialData()

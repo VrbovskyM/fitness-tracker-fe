@@ -16,21 +16,44 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, onMounted, watch } from 'vue'
 import { useFilterLogic } from '@/composables/domain/useFilterLogic.ts'
 import { BodyPartService } from '@/services/BodyPartService.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
-import { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';
+import { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
+import FilterTemplate from './FilterTemplate.vue'
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   exerciseTemplate?: ExerciseTemplate | null
-}>()
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'body-part-change': [BodyPart[]]
 }>()
 
-const bodyParts = ref<BodyPart[]>([])
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const equipmentService = new BodyPartService()
 
+// ======================
+// REACTIVE STATE
+// ======================
+const bodyParts = ref<BodyPart[]>([])
 const {
   showFilters,
   selectedItems,
@@ -42,13 +65,21 @@ const {
   toggleItem,
 } = useFilterLogic<BodyPart>(bodyParts)
 
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(async () => {
   bodyParts.value = await equipmentService.getAll()
   if (props.exerciseTemplate) {
-    selectedItems.value = bodyParts.value.filter(bp => props.exerciseTemplate?.bodyParts?.includes(bp.name as string))
+    selectedItems.value = bodyParts.value.filter((bp) =>
+      props.exerciseTemplate?.bodyParts?.includes(bp.name as string),
+    )
   }
 })
 
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => selectedItems.value,
   () => {

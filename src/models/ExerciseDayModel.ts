@@ -5,6 +5,7 @@ export interface IExerciseDay {
   trainingPlanId: number
   name: string
   order: number
+  weekDays?: number[]
   exercises?: Exercise[]
 }
 
@@ -13,5 +14,6 @@ export class ExerciseDay {
   trainingPlanId: number
   name: string
   order: number
+  weekDays?: number[]
   exercises?: Exercise[]
 }

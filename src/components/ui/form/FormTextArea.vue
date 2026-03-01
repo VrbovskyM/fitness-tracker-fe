@@ -15,8 +15,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   id?: string
   modelValue?: string
@@ -31,21 +37,30 @@ interface Props {
   class?: string
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   variant: 'default',
-  rows: "3",
+  rows: '3',
 })
 
+// ======================
+// EMITS
+// ======================
 defineEmits<{
   'update:modelValue': [value: string]
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
 
+// ======================
+// COMPUTED
+// ======================
 const textareaClasses = computed(() => {
   const baseClasses =
-  'transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none'
+    'transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent resize-none'
 
   const sizeClasses = {
     sm: 'px-2 py-1 text-sm rounded',
@@ -54,12 +69,12 @@ const textareaClasses = computed(() => {
   }
 
   const variantClasses = {
-    default: 'bg-gray-700 border border-gray-600 text-white',
-    outline: 'bg-transparent border border-gray-600 text-white',
-    ghost: 'bg-transparent border-0 text-white',
+    default: 'bg-surface border border-default text-primary',
+    outline: 'bg-transparent border border-default text-primary',
+    ghost: 'bg-transparent border-0 text-primary',
   }
 
-  const errorClasses = props.error ? 'border-red-500 focus:ring-red-500' : ''
+  const errorClasses = props.error ? 'border-danger focus:ring-danger' : ''
   const disabledClasses = props.disabled ? 'opacity-50 cursor-not-allowed' : ''
 
   return [

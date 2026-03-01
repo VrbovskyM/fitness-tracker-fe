@@ -1,12 +1,12 @@
 <template>
   <div
     v-bind="$attrs"
-    class="bg-gradient-to-br from-gray-800/60 to-gray-800/30 backdrop-blur-sm rounded-md p-2 mb-1.5 border border-gray-700/30 shadow-sm hover:shadow-md transition-all duration-200"
+    class="gradient-surface-br backdrop-blur-sm rounded-md p-2 mb-1.5 border border-muted shadow-sm hover:shadow-md transition-all duration-200"
     :class="[
       props.class,
       {
-        'border-blue-400/50 bg-gray-800/80': isEditing,
-        'cursor-pointer hover:border-gray-600/50': !isReorderMode && !isEditing,
+        'border-default': isEditing,
+        'cursor-pointer hover:border-subtle': !isReorderMode && !isEditing,
         'cursor-grab active:cursor-grabbing': isReorderMode && !isEditing,
       },
     ]"
@@ -17,7 +17,7 @@
       <!-- Drag Handle -->
       <div
         v-if="isReorderMode"
-        class="drag-handle text-gray-500 hover:text-gray-400 transition-colors cursor-grab active:cursor-grabbing flex-shrink-0"
+        class="drag-handle text-muted hover:text-secondary transition-colors cursor-grab active:cursor-grabbing flex-shrink-0"
       >
         <DragHandle />
       </div>
@@ -28,32 +28,37 @@
           <!-- Training Plan Name -->
           <div class="flex items-center gap-1.5 mb-1">
             <div v-if="isEditing" class="flex-1">
-              <input
+              <AppInput
                 v-model="editName"
                 @click.stop
                 @keydown.enter="handleSave"
                 @keydown.escape="isEditing = false"
-                class="w-full text-base font-medium text-white bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+                size="md"
+                background="main-50"
+                class="w-full text-base font-medium"
                 placeholder="Training plan name"
               />
             </div>
-            <h3 v-else class="text-base font-medium text-white truncate">
+            <h3 v-else class="text-base font-medium text-primary truncate">
               {{ trainingPlan.name }}
             </h3>
           </div>
 
           <!-- Note/Description -->
           <div v-if="isEditing" class="mt-1">
-            <textarea
+            <AppTextarea
               v-model="editNote"
               @click.stop
               @keydown.escape="isEditing = false"
-              class="w-full text-sm text-gray-300 bg-gray-900/50 border border-gray-600/50 rounded-md px-2 py-1.5 resize-none focus:outline-none focus:border-blue-400 transition-all placeholder:text-gray-500"
+              size="sm"
+              background="main-50"
+              resize="none"
+              :rows="2"
+              class="w-full text-sm text-secondary"
               placeholder="Add description..."
-              rows="2"
-            ></textarea>
+            />
           </div>
-          <p v-else class="text-gray-400 text-sm truncate">
+          <p v-else class="text-muted text-sm truncate">
             {{ trainingPlan.note || 'No description' }}
           </p>
         </div>
@@ -61,22 +66,22 @@
         <div class="flex items-center gap-4 mt-2 ml-3.5">
           <!-- Days Count -->
           <div class="flex items-center gap-1">
-            <div class="w-1 h-1 bg-purple-400 rounded-full"></div>
-            <span class="text-sm font-medium text-purple-400">
+            <div class="w-1 h-1 bg-accent-secondary-stats rounded-full"></div>
+            <span class="text-sm font-medium text-accent-secondary-stats">
               {{ (trainingPlan.exerciseDays || []).length }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-xs text-subtle">
               {{ (trainingPlan.exerciseDays || []).length === 1 ? 'day' : 'days' }}
             </span>
           </div>
 
           <!-- Exercises Count -->
           <div class="flex items-center gap-1">
-            <div class="w-1 h-1 bg-blue-400 rounded-full"></div>
-            <span class="text-sm font-medium text-blue-400">
+            <div class="w-1 h-1 bg-accent-stats rounded-full"></div>
+            <span class="text-sm font-medium text-accent-stats">
               {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-xs text-subtle">
               {{
                 (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length === 1
                   ? 'exercise'
@@ -94,7 +99,7 @@
           v-if="!isEditing"
           ref="menuButton"
           @click.stop="popupStore.toggle(popupId)"
-          class="w-8 h-10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 rounded-md transition-all duration-200"
+          class="w-8 h-10 flex items-center justify-center text-muted hover:text-secondary hover:bg-hover rounded-md transition-all duration-200"
         >
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path
@@ -105,26 +110,25 @@
 
         <!-- Edit Actions -->
         <div v-if="isEditing" class="flex gap-2">
-          <button
-            @click.stop="handleSave"
-            class="px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-medium rounded-md transition-all duration-200"
-          >
+          <AppButton @click.stop="handleSave" variant="primary" intent="default" class="text-sm">
             Save
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             @click.stop="isEditing = false"
-            class="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm font-medium rounded-md transition-all duration-200"
+            variant="secondary"
+            intent="neutral"
+            class="text-sm"
           >
             Cancel
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
 
     <!-- Progress bar -->
-    <div class="h-0.5 bg-gray-700 rounded-full overflow-hidden">
+    <div class="h-0.5 bg-elevated rounded-full overflow-hidden">
       <div
-        class="h-full bg-gradient-to-r from-blue-400 to-blue-500 transition-all duration-500"
+        class="h-full bg-accent-stats transition-all duration-500"
         :style="{ width: Math.min((trainingPlan.exerciseDays || []).length * 20, 100) + '%' }"
       ></div>
     </div>
@@ -142,31 +146,47 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { ref, computed } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import TrainingPlanActions from './TrainingPlanActions.vue'
 import { useFlashStore } from '@/stores/flashStore.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
 import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
-// ===== COMPONENT OPTIONS =====
+
+// ======================
+// COMPONENT OPTIONS
+// ======================
 defineOptions({
   inheritAttrs: false,
 })
 
-// ===== TYPES & INTERFACES =====
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   isReorderMode?: boolean
   class?: string
 }
-// ===== PROPS & MODELS =====
+
+// ======================
+// PROPS & MODELS
+// ======================
 const trainingPlan = defineModel('trainingPlan', {
   type: Object as () => TrainingPlan,
   required: true,
 })
 const props = defineProps<Props>()
 
-// ===== EMITS =====
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   click: []
   edit: []
@@ -176,38 +196,36 @@ const emit = defineEmits<{
   'edit-days': [trainingPlanId: number]
 }>()
 
-// ===== COMPOSABLES & SERVICES =====
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const flashStore = useFlashStore()
 const popupStore = usePopupStore()
 const { updateTrainingPlan } = useTrainingPlan()
 
-// ===== COMPUTED =====
+// ======================
+// COMPUTED
+// ======================
 const popupId = computed(() => `training-plan-actions-${trainingPlan.value.id}`)
 
-// ===== REACTIVE STATE =====
-
-// UI State
+// ======================
+// REACTIVE STATE
+// ======================
 const isEditing = ref<boolean>(false)
-
-// Form State
 const editName = ref<string>('')
 const editNote = ref<string>('')
-
-// Template Refs
 const menuButton = ref<HTMLElement | null>(null)
 
-// ===== EDIT METHODS =====
+// ======================
+// METHODS
+// ======================
 const handleEditTrainingPlan = () => {
-  // Initialize edit state with current values
   editName.value = trainingPlan.value.name
   editNote.value = trainingPlan.value.note || ''
-
-  // Enter edit mode
   isEditing.value = true
 }
 
 const handleSave = async () => {
-  // Validate inputs
   if (!editName.value.trim()) {
     flashStore.error('Training plan name is required')
     return
@@ -230,8 +248,6 @@ const handleSave = async () => {
     },
   )
 }
-
-// ===== ACTION METHODS =====
 
 const reorderPlans = () => {
   emit('reorder-mode', true)

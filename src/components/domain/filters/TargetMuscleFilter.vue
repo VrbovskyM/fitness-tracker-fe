@@ -16,21 +16,44 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
+import { ref, onMounted, watch } from 'vue'
 import { useFilterLogic } from '@/composables/domain/useFilterLogic.ts'
 import { MuscleService } from '@/services/MuscleService.ts'
 import type { Muscle } from '@/models/MuscleModel.ts'
-import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts';
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
+import FilterTemplate from './FilterTemplate.vue'
 
-const props = defineProps<{
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
   exerciseTemplate?: ExerciseTemplate | null
-}>()
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'target-muscle-change': [Muscle[]]
 }>()
 
-const muscles = ref<Muscle[]>([])
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const muscleService = new MuscleService()
 
+// ======================
+// REACTIVE STATE
+// ======================
+const muscles = ref<Muscle[]>([])
 const {
   showFilters,
   selectedItems,
@@ -42,13 +65,21 @@ const {
   toggleItem,
 } = useFilterLogic<Muscle>(muscles)
 
+// ======================
+// LIFECYCLE HOOKS
+// ======================
 onMounted(async () => {
   muscles.value = await muscleService.getAll()
   if (props.exerciseTemplate) {
-    selectedItems.value = muscles.value.filter(m => props.exerciseTemplate?.targetMuscles?.includes(m.name as string))
+    selectedItems.value = muscles.value.filter((m) =>
+      props.exerciseTemplate?.targetMuscles?.includes(m.name as string),
+    )
   }
 })
 
+// ======================
+// WATCHERS
+// ======================
 watch(
   () => selectedItems.value,
   () => {

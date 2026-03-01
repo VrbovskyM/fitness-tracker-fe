@@ -1,0 +1,35 @@
+/* ==========================================================================
+   Track Gainz - Theme System Index
+   Import this file to load the complete theme system
+   ========================================================================== */
+
+/* 
+ * 1. Base Color Definitions (OKLCH values)
+ * Shared across all themes
+ */
+@import './colors.css';
+
+/* 
+ * 2. Theme Definitions
+ * Each theme is scoped to [data-theme="<name>"] on <html>
+ * The default theme is set via data-theme="dark-midnight" in index.html
+ */
+@import './theme-light-solar.css';
+@import './theme-light-arctic.css';
+@import './theme-light-blossom.css';
+@import './theme-light-lavender.css';
+@import './theme-dark-midnight.css';
+@import './theme-dark-ember.css';
+@import './theme-dark-forest.css';
+@import './theme-dark-synthwave.css';
+@import './theme-dark-obsidian.css';
+@import './theme-dark-plum.css';
+@import './theme-dark-sakura-night.css';
+@import './theme-dark-candy.css';
+@import './theme-dark-lavender.css';
+
+/* 
+ * 3. Utility Classes
+ * Semantic utility classes that use the CSS variables defined by themes
+ */
+@import './utilities.css';

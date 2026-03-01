@@ -1,13 +1,19 @@
 <template>
   <label :for="props.for" :class="labelClasses">
     <slot />
-    <span v-if="required" class="text-red-500 ml-1">*</span>
+    <span v-if="required" class="text-danger ml-1">*</span>
   </label>
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   for?: string
   required?: boolean
@@ -15,13 +21,19 @@ interface Props {
   variant?: 'default' | 'inline'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   variant: 'default',
 })
 
+// ======================
+// COMPUTED
+// ======================
 const labelClasses = computed(() => {
-  const baseClasses = 'font-medium text-gray-300'
+  const baseClasses = 'font-medium text-secondary'
 
   const sizeClasses = {
     sm: 'text-xs',

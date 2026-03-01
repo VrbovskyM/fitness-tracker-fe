@@ -26,7 +26,7 @@
             <div class="relative">
               <ExerciseCard
                 :exercise="element"
-                :key="`${element.id}-${element.progressTracks?.[0]?.progressData?.[0]?.createdAt}`"
+                :key="`exercise-card-${element.id}`"
                 :show-progress="getShowProgress()"
                 :exercise-visibility="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"
@@ -35,12 +35,14 @@
                   router.push({
                     name: 'ExerciseEdit',
                     params: { id: element.id },
-                    query: { 'trainingPlanId': trainingPlanId, 'exerciseDayId': activeDayId },
+                    query: { trainingPlanId: trainingPlanId, exerciseDayId: activeDayId },
                   })
                 "
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
-                @toggle-exercise="!isReorderMode && handleToggleExerciseVisibility(element.id)"
                 @change-color="!isReorderMode && openColorPicker(element)"
+                @toggle-exercise="
+                  !isReorderMode && handleToggleExerciseVisibility(element.id, $event)
+                "
                 @toggle-reorder="isReorderMode = !isReorderMode"
               />
             </div>
@@ -52,10 +54,15 @@
       <div v-if="activeDayId && !isReorderMode && !isLoading">
         <AppButton
           variant="secondary"
-          color="blue"
+          intent="default"
           :icon="PlusIcon"
           icon-position="left"
-          @click="router.push({ name: 'ExerciseCreate', query: { 'trainingPlanId': trainingPlanId, 'exerciseDayId': activeDayId } })"
+          @click="
+            router.push({
+              name: 'ExerciseCreate',
+              query: { trainingPlanId: trainingPlanId, exerciseDayId: activeDayId },
+            })
+          "
           class="w-full text-sm mt-6"
         >
           Add Exercise
@@ -112,7 +119,7 @@ const isReorderMode = ref<boolean>(false)
 const trainingPlan = ref<TrainingPlan | null>(null)
 const isLoading = ref(true)
 const error = ref<string | null>(null)
-const { activeDayId, trainingPlanId, selectFirstDay } = useDaySelection()
+const { activeDayId, trainingPlanId, selectDayForToday } = useDaySelection()
 
 // Modal state for exercise editing
 const editingExercise = ref<Exercise | null>(null)
@@ -150,9 +157,9 @@ const restoreScrollPosition = async () => {
   })
 }
 
-const handleToggleExerciseVisibility = (exerciseId: number) => {
+const handleToggleExerciseVisibility = (exerciseId: number, visibility?: boolean) => {
   if (!activeDayId.value) return
-  workoutStateStore.toggleExerciseVisibility(activeDayId.value, exerciseId)
+  workoutStateStore.toggleExerciseVisibility(activeDayId.value, exerciseId, visibility)
 }
 
 const getExerciseVisibility = (exerciseId: number): boolean => {
@@ -194,7 +201,7 @@ const fetchTrainingPlan = async () => {
       const plan = await trainingPlanService.getCascade(trainingPlanId)
       if (!plan) throw new Error('Training plan not found')
       trainingPlan.value = plan
-      if (activeDayId.value === null) selectFirstDay()
+      if (activeDayId.value === null) selectDayForToday(plan.exerciseDays ?? [])
     },
     {
       isLoading,
@@ -254,8 +261,8 @@ watch(isReorderMode, async (newValue, oldValue) => {
 <style scoped>
 .ghost-exercise {
   opacity: 0.5;
-  background: rgba(59, 130, 246, 0.1);
-  border: 2px dashed rgba(59, 130, 246, 0.3);
+  background: var(--accent-primary-muted);
+  border: 2px dashed var(--accent-primary-subtle);
 }
 
 .chosen-exercise {

@@ -2,10 +2,10 @@
   <Modal modal-id="color-picker" modal-class="w-full max-w-md mx-4">
     <div class="space-y-6">
       <!-- Preview -->
-      <div class="bg-gray-900 rounded-md p-4">
+      <div class="bg-main rounded-md p-4">
         <div class="flex gap-3 items-center">
           <div
-            class="w-12 h-12 bg-gray-700 rounded-md flex items-center justify-center flex-shrink-0"
+            class="w-12 h-12 bg-elevated rounded-md flex items-center justify-center flex-shrink-0"
           >
             <ExerciseImage
               :gif-url="props.exercise?.exerciseTemplate?.gifUrl"
@@ -15,10 +15,10 @@
           <div class="flex-1 relative rounded-md overflow-hidden">
             <div class="absolute inset-0" :style="previewGradient"></div>
             <div class="relative px-3 py-2">
-              <h3 class="text-sm font-semibold text-white">
+              <h3 class="text-sm font-semibold text-primary">
                 {{ exercise?.exerciseTemplate?.name || 'Exercise Name' }}
               </h3>
-              <p class="text-gray-400 text-xs">Preview of selected color</p>
+              <p class="text-muted text-xs">Preview of selected color</p>
             </div>
           </div>
         </div>
@@ -26,13 +26,13 @@
 
       <!-- Recent colors -->
       <div v-if="recentColors.length" class="flex items-center gap-2">
-        <div class="text-xs text-gray-400">Recent:</div>
-        <template v-for="(color) in recentColors.slice(0, 5)" :key="color">
+        <div class="text-xs text-muted">Recent:</div>
+        <template v-for="color in recentColors.slice(0, 5)" :key="color">
           <button
-        :style="{ background: color }"
-        class="w-6 h-6 rounded-md border border-gray-600 hover:border-white transition"
-        @click="selectedColor = color"
-        :aria-label="`Use recent color ${color}`"
+            :style="{ background: color }"
+            class="w-6 h-6 rounded-md border border-muted hover:border-primary transition"
+            @click="selectedColor = color"
+            :aria-label="`Use recent color ${color}`"
           ></button>
         </template>
       </div>
@@ -49,19 +49,18 @@
       ></v-color-picker>
 
       <!-- Actions -->
-      <div class="flex gap-3 pt-4 border-t border-gray-700">
-        <button
+      <div class="flex gap-3 pt-4 border-t border-muted">
+        <AppButton
           @click="modalStore.close('color-picker')"
-          class="flex-1 px-4 py-2 text-gray-400 hover:text-white border border-gray-600 hover:border-gray-500 rounded-md transition-colors"
+          variant="secondary"
+          intent="neutral"
+          class="flex-1"
         >
           Cancel
-        </button>
-        <button
-          @click="applyColor"
-          class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors font-medium"
-        >
+        </AppButton>
+        <AppButton @click="applyColor" variant="primary" intent="default" class="flex-1">
           Apply Color
-        </button>
+        </AppButton>
       </div>
     </div>
   </Modal>
@@ -70,6 +69,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import Modal from '@/components/ui/interaction/Modal.vue'
+import AppButton from '@/components/ui/base/AppButton.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
@@ -127,7 +127,7 @@ watch(
       selectedColor.value = props.exercise?.color ?? '#3B82F6'
       recentColors.value = JSON.parse(localStorage.getItem('recentColors') || '[]')
     }
-  }
+  },
 )
 
 // Also watch for prop changes (when different exercise is selected)
@@ -139,7 +139,7 @@ watch(
       selectedColor.value = newColor ?? '#3B82F6'
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const vuetifyDefaultSwatches: string[][] = [
@@ -181,7 +181,7 @@ const vuetifyDefaultSwatches: string[][] = [
 
   // Indigo - 700, 600, 500, 400, 300, 200
   ['#4338ca', '#4f46e5', '#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe'],
-  
+
   // Violet - 700, 600, 500, 400, 300, 200
   ['#6d28d9', '#7c3aed', '#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe'],
 
@@ -190,7 +190,7 @@ const vuetifyDefaultSwatches: string[][] = [
 
   // Zinc - 700, 600, 500, 400, 300, 200
   ['#3f3f46', '#52525b', '#71717a', '#a1a1aa', '#d4d4d8', '#e4e4e7'],
-];
+]
 </script>
 <style scoped>
 /* Custom color input styling */

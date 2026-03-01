@@ -1,19 +1,19 @@
 <template>
-  <div
-    class="max-w-md w-full mx-auto bg-gray-900 text-white"
-    :class="managingExercise ? 'p-4' : ''"
-  >
+  <div class="max-w-md w-full mx-auto bg-main text-primary" :class="managingExercise ? 'p-4' : ''">
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="relative">
-        <input
+        <AppInput
           v-model="searchQuery"
-          type="text"
+          type="search"
+          size="md"
+          background="surface"
+          border-style="none"
+          class="w-full pl-10"
           placeholder="Search exercises..."
-          class="w-full bg-gray-800/60 text-white text-sm px-4 py-2 pl-10 rounded-md border border-gray-700/30 focus:outline-none focus:border-blue-400 transition-all"
         />
         <SearchIcon
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
+          className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted pointer-events-none"
         />
       </div>
     </div>
@@ -80,6 +80,7 @@ import { ref, onMounted, watch, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import LibraryTabs from '@/components/domain/library/LibraryTabs.vue'
 import Exercises from '@/components/domain/library/Exercises.vue'
+import AppInput from '@/components/ui/base/AppInput.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import { TemplateType, ExerciseType } from '@/components/domain/library/LibraryEnum.ts'
 import type { Equipment } from '@/models/EquipmentModel'

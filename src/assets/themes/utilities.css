@@ -1,0 +1,793 @@
+/* ==========================================================================
+   Track Gainz - Semantic Utility Classes
+   Definitive utility classes based on actual usage patterns
+   
+   PRINCIPLES:
+   - Each class maps to a semantic CSS variable from theme-*.css
+   - Naming follows "property-purpose-state" pattern
+   - Hover variants use Tailwind's hover: prefix convention
+   - All classes use !important for specificity override
+   
+   USAGE CATEGORIES:
+   - Surface: Page backgrounds, cards, panels
+   - Interactive: Buttons, inputs, hover states
+   - Accent: Primary actions, highlights, stats
+   - Status: Success, warning, danger, info feedback
+   - Text: Content hierarchy (primary → subtle)
+   - Border: Container boundaries, focus states
+   ========================================================================== */
+
+body {
+  /* ==========================================================================
+   SURFACE BACKGROUNDS
+   Use for: Page backgrounds, cards, panels, modals
+   Hierarchy: main (lowest) → surface → elevated (highest)
+   ========================================================================== */
+
+  /* Main Background - Page/app root background */
+  .bg-main {
+    background-color: var(--surface-main) !important;
+  }
+
+  /* Semi-transparent Main - For overlays, inputs on cards */
+  .bg-main-50 {
+    background-color: var(--surface-main-50) !important;
+  }
+
+  /* Surface Background - Cards, panels, modals */
+  .bg-surface {
+    background-color: var(--surface-primary) !important;
+  }
+
+  /* Elevated Surface - Inputs, buttons, raised elements */
+  .bg-elevated {
+    background-color: var(--surface-elevated) !important;
+  }
+
+  /* Hover Surface - Interactive element hover state */
+  .bg-hover {
+    background-color: var(--surface-hover) !important;
+  }
+
+  /* Subtle Surface - Secondary containers, disabled areas */
+  .bg-subtle {
+    background-color: var(--surface-subtle) !important;
+  }
+
+  /* Muted Surface - Very subtle highlights, dividers */
+  .bg-muted {
+    background-color: var(--surface-muted) !important;
+  }
+
+  /* Gray Subtle - For pills, tags, badges */
+  .bg-gray-subtle {
+    background-color: var(--surface-gray-subtle) !important;
+  }
+
+  /* ==========================================================================
+   HOVER SURFACE BACKGROUNDS
+   Use for: Interactive elements that change background on hover
+   ========================================================================== */
+
+  .hover\:bg-surface:hover {
+    background-color: var(--surface-primary) !important;
+  }
+
+  .hover\:bg-elevated:hover {
+    background-color: var(--surface-elevated) !important;
+  }
+
+  .hover\:bg-hover:hover {
+    background-color: var(--surface-hover) !important;
+  }
+
+  /* ==========================================================================
+   PRIMARY ACCENT BACKGROUNDS
+   Use for: Primary buttons, active states, main actions
+   ========================================================================== */
+
+  /* Primary Accent - Main CTA buttons */
+  .bg-accent {
+    background-color: var(--accent-primary) !important;
+  }
+
+  /* Primary Accent Subtle - Selected pills, tags, light backgrounds */
+  .bg-accent-subtle {
+    background-color: var(--accent-primary-subtle) !important;
+  }
+
+  /* Primary Accent Muted - Very light accent backgrounds */
+  .bg-accent-muted {
+    background-color: var(--accent-primary-muted) !important;
+  }
+
+  /* Primary Accent Stats - Bright stats display */
+  .bg-accent-stats {
+    background-color: var(--accent-primary-stats) !important;
+  }
+
+  /* ==========================================================================
+   SECONDARY ACCENT BACKGROUNDS
+   Use for: Secondary actions, alternative highlights
+   ========================================================================== */
+
+  /* Secondary Accent - Alternative CTA buttons */
+  .bg-accent-secondary {
+    background-color: var(--accent-secondary) !important;
+  }
+
+  /* Secondary Accent Subtle - Selected pills, tags */
+  .bg-accent-secondary-subtle {
+    background-color: var(--accent-secondary-subtle) !important;
+  }
+
+  /* Secondary Accent Muted - Very light backgrounds */
+  .bg-accent-secondary-muted {
+    background-color: var(--accent-secondary-muted) !important;
+  }
+
+  /* Secondary Accent Stats - Bright stats display */
+  .bg-accent-secondary-stats {
+    background-color: var(--accent-secondary-stats) !important;
+  }
+
+  /* ==========================================================================
+   HOVER ACCENT BACKGROUNDS
+   ========================================================================== */
+
+  .hover\:bg-accent:hover {
+    background-color: var(--accent-primary) !important;
+  }
+
+  .hover\:bg-accent-hover:hover {
+    background-color: var(--accent-primary-hover) !important;
+  }
+
+  .hover\:bg-accent-subtle:hover {
+    background-color: var(--accent-primary-subtle) !important;
+  }
+
+  .hover\:bg-accent-muted:hover {
+    background-color: var(--accent-primary-muted) !important;
+  }
+
+  .hover\:bg-accent-secondary:hover {
+    background-color: var(--accent-secondary) !important;
+  }
+
+  .hover\:bg-accent-secondary-hover:hover {
+    background-color: var(--accent-secondary-hover) !important;
+  }
+
+  .hover\:bg-accent-secondary-subtle:hover {
+    background-color: var(--accent-secondary-subtle) !important;
+  }
+
+  .hover\:bg-accent-secondary-muted:hover {
+    background-color: var(--accent-secondary-muted) !important;
+  }
+
+  /* ==========================================================================
+   STATUS BACKGROUNDS - SUCCESS
+   Use for: Success states, completed items, positive feedback
+   ========================================================================== */
+
+  .bg-success {
+    background-color: var(--status-success) !important;
+  }
+
+  .bg-success-hover {
+    background-color: var(--status-success-hover) !important;
+  }
+
+  .bg-success-subtle {
+    background-color: var(--status-success-subtle) !important;
+  }
+
+  .bg-success-muted {
+    background-color: var(--status-success-muted) !important;
+  }
+
+  /* ==========================================================================
+   STATUS BACKGROUNDS - WARNING
+   Use for: Warnings, cautions, attention needed
+   ========================================================================== */
+
+  .bg-warning {
+    background-color: var(--status-warning) !important;
+  }
+
+  .bg-warning-hover {
+    background-color: var(--status-warning-hover) !important;
+  }
+
+  .bg-warning-subtle {
+    background-color: var(--status-warning-subtle) !important;
+  }
+
+  .bg-warning-muted {
+    background-color: var(--status-warning-muted) !important;
+  }
+
+  /* ==========================================================================
+   STATUS BACKGROUNDS - DANGER
+   Use for: Errors, destructive actions, critical alerts
+   ========================================================================== */
+
+  .bg-danger {
+    background-color: var(--status-danger) !important;
+  }
+
+  .bg-danger-hover {
+    background-color: var(--status-danger-hover) !important;
+  }
+
+  .bg-danger-subtle {
+    background-color: var(--status-danger-subtle) !important;
+  }
+
+  .bg-danger-muted {
+    background-color: var(--status-danger-muted) !important;
+  }
+
+  .bg-danger-bg-hover {
+    background-color: var(--status-danger-bg-hover) !important;
+  }
+
+  /* ==========================================================================
+   STATUS BACKGROUNDS - INFO
+   Use for: Informational messages, neutral alerts
+   ========================================================================== */
+
+  .bg-info {
+    background-color: var(--status-info) !important;
+  }
+
+  .bg-info-hover {
+    background-color: var(--status-info-hover) !important;
+  }
+
+  .bg-info-subtle {
+    background-color: var(--status-info-subtle) !important;
+  }
+
+  /* ==========================================================================
+   HOVER STATUS BACKGROUNDS
+   ========================================================================== */
+
+  .hover\:bg-success:hover {
+    background-color: var(--status-success) !important;
+  }
+
+  .hover\:bg-success-hover:hover {
+    background-color: var(--status-success-hover) !important;
+  }
+
+  .hover\:bg-success-subtle:hover {
+    background-color: var(--status-success-subtle) !important;
+  }
+
+  .hover\:bg-success-muted:hover {
+    background-color: var(--status-success-muted) !important;
+  }
+
+  .hover\:bg-warning:hover {
+    background-color: var(--status-warning) !important;
+  }
+
+  .hover\:bg-warning-hover:hover {
+    background-color: var(--status-warning-hover) !important;
+  }
+
+  .hover\:bg-warning-subtle:hover {
+    background-color: var(--status-warning-subtle) !important;
+  }
+
+  .hover\:bg-warning-muted:hover {
+    background-color: var(--status-warning-muted) !important;
+  }
+
+  .hover\:bg-danger:hover {
+    background-color: var(--status-danger) !important;
+  }
+
+  .hover\:bg-danger-hover:hover {
+    background-color: var(--status-danger-hover) !important;
+  }
+
+  .hover\:bg-danger-subtle:hover {
+    background-color: var(--status-danger-subtle) !important;
+  }
+
+  .hover\:bg-danger-muted:hover {
+    background-color: var(--status-danger-muted) !important;
+  }
+
+  .hover\:bg-danger-bg-hover:hover {
+    background-color: var(--status-danger-bg-hover) !important;
+  }
+
+  .hover\:bg-info:hover {
+    background-color: var(--status-info) !important;
+  }
+
+  .hover\:bg-info-hover:hover {
+    background-color: var(--status-info-hover) !important;
+  }
+
+  /* ==========================================================================
+   SKELETON BACKGROUNDS
+   Use for: Loading states, placeholders
+   Uses CSS variables for theme compatibility
+   ========================================================================== */
+
+  .bg-skeleton-base {
+    background-color: var(--skeleton-base) !important;
+  }
+
+  .bg-skeleton-surface {
+    background-color: var(--skeleton-surface) !important;
+  }
+
+  .bg-skeleton-elevated {
+    background-color: var(--skeleton-elevated) !important;
+  }
+
+  .bg-skeleton-muted {
+    background-color: var(--skeleton-muted) !important;
+  }
+
+  /* ==========================================================================
+   TEXT ON ACCENT BACKGROUNDS
+   Use for: Text that appears on colored backgrounds
+   ========================================================================== */
+
+  .bg-on-accent {
+    background-color: var(--text-on-accent) !important;
+  }
+
+  /* ==========================================================================
+   TEXT COLORS - CONTENT HIERARCHY
+   Use for: Body text, headings, descriptions
+   Hierarchy: primary → secondary → muted → subtle → disabled
+   ========================================================================== */
+
+  /* Primary Text - Main content, headings */
+  .text-primary {
+    color: var(--text-primary) !important;
+  }
+
+  /* Secondary Text - Subheadings, descriptions */
+  .text-secondary {
+    color: var(--text-secondary) !important;
+  }
+
+  /* Muted Text - Hints, captions, less important */
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
+  /* Subtle Text - Placeholders, very de-emphasized */
+  .text-subtle {
+    color: var(--text-subtle) !important;
+  }
+
+  /* Disabled Text - Non-interactive, inactive */
+  .text-disabled {
+    color: var(--text-disabled) !important;
+  }
+
+  /* ==========================================================================
+   TEXT COLORS - ON ACCENT BACKGROUNDS
+   Use for: Text that appears on primary/secondary accent backgrounds
+   ========================================================================== */
+
+  /* Text on solid accent backgrounds */
+  .text-on-accent {
+    color: var(--text-on-accent) !important;
+  }
+
+  /* Text on subtle accent backgrounds */
+  .text-on-accent-subtle {
+    color: var(--text-on-accent-subtle) !important;
+  }
+
+  /* ==========================================================================
+   TEXT COLORS - PRIMARY ACCENT
+   Use for: Links, interactive accents, highlights
+   ========================================================================== */
+
+  .text-accent {
+    color: var(--accent-primary) !important;
+  }
+
+  .text-accent-hover {
+    color: var(--accent-primary-hover) !important;
+  }
+
+  .text-accent-subtle {
+    color: var(--accent-primary-subtle-text) !important;
+  }
+
+  .text-accent-stats {
+    color: var(--accent-primary-stats) !important;
+  }
+
+  /* ==========================================================================
+   TEXT COLORS - SECONDARY ACCENT
+   Use for: Alternative accents, secondary highlights
+   ========================================================================== */
+
+  .text-accent-secondary {
+    color: var(--accent-secondary) !important;
+  }
+
+  .text-accent-secondary-subtle {
+    color: var(--accent-secondary-subtle-text) !important;
+  }
+
+  .text-accent-secondary-stats {
+    color: var(--accent-secondary-stats) !important;
+  }
+
+  /* ==========================================================================
+   TEXT COLORS - STATUS
+   Use for: Status indicators, feedback messages
+   ========================================================================== */
+
+  .text-success {
+    color: var(--status-success) !important;
+  }
+
+  .text-success-text {
+    color: var(--status-success-text) !important;
+  }
+
+  .text-warning {
+    color: var(--status-warning) !important;
+  }
+
+  .text-warning-text {
+    color: var(--status-warning-text) !important;
+  }
+
+  .text-danger {
+    color: var(--status-danger) !important;
+  }
+
+  .text-danger-text {
+    color: var(--status-danger-text) !important;
+  }
+
+  .text-danger-hover {
+    color: var(--status-danger-hover-text) !important;
+  }
+
+  .text-info {
+    color: var(--status-info) !important;
+  }
+
+  .text-info-text {
+    color: var(--status-info-text) !important;
+  }
+
+  /* ==========================================================================
+   HOVER TEXT COLORS
+   ========================================================================== */
+
+  .hover\:text-primary:hover {
+    color: var(--text-primary) !important;
+  }
+
+  .hover\:text-secondary:hover {
+    color: var(--text-secondary) !important;
+  }
+
+  .hover\:text-muted:hover {
+    color: var(--text-muted) !important;
+  }
+
+  .hover\:text-accent:hover {
+    color: var(--accent-primary) !important;
+  }
+
+  .hover\:text-accent-hover:hover {
+    color: var(--accent-primary-hover) !important;
+  }
+
+  .hover\:text-accent-stats:hover {
+    color: var(--accent-primary-stats) !important;
+  }
+
+  .hover\:text-accent-secondary:hover {
+    color: var(--accent-secondary) !important;
+  }
+
+  .hover\:text-danger:hover {
+    color: var(--status-danger) !important;
+  }
+
+  .hover\:text-danger-hover:hover {
+    color: var(--status-danger-hover-text) !important;
+  }
+
+  .hover\:text-danger-text:hover {
+    color: var(--status-danger-text) !important;
+  }
+
+  /* ==========================================================================
+   BORDER COLORS
+   Use for: Container boundaries, dividers, focus states
+   ========================================================================== */
+
+  /* Default Border - Standard container borders */
+  .border-default {
+    border-color: var(--border-default) !important;
+  }
+
+  /* Subtle Border - Lighter borders, dividers */
+  .border-subtle {
+    border-color: var(--border-subtle) !important;
+  }
+
+  /* Muted Border - Very subtle borders */
+  .border-muted {
+    border-color: var(--border-muted) !important;
+  }
+
+  /* Accent Border - Focus states, active borders */
+  .border-accent {
+    border-color: var(--border-accent) !important;
+  }
+
+  /* ==========================================================================
+   BORDER COLORS - ACCENT VARIANTS
+   ========================================================================== */
+
+  .border-accent-subtle {
+    border-color: var(--accent-primary-border) !important;
+  }
+
+  .border-accent-secondary-subtle {
+    border-color: var(--accent-secondary-border) !important;
+  }
+
+  /* ==========================================================================
+   BORDER COLORS - STATUS
+   ========================================================================== */
+
+  .border-success {
+    border-color: var(--status-success) !important;
+  }
+
+  .border-success-subtle {
+    border-color: var(--status-success-subtle) !important;
+  }
+
+  .border-warning {
+    border-color: var(--status-warning) !important;
+  }
+
+  .border-warning-subtle {
+    border-color: var(--status-warning-subtle) !important;
+  }
+
+  .border-danger {
+    border-color: var(--status-danger) !important;
+  }
+
+  .border-danger-subtle {
+    border-color: var(--status-danger-subtle) !important;
+  }
+
+  .border-info {
+    border-color: var(--status-info) !important;
+  }
+
+  .border-info-subtle {
+    border-color: var(--status-info-subtle) !important;
+  }
+
+  /* ==========================================================================
+   HOVER BORDER COLORS
+   ========================================================================== */
+
+  .hover\:border-default:hover {
+    border-color: var(--border-default) !important;
+  }
+
+  .hover\:border-subtle:hover {
+    border-color: var(--border-subtle) !important;
+  }
+
+  .hover\:border-muted:hover {
+    border-color: var(--border-muted) !important;
+  }
+
+  .hover\:border-accent:hover {
+    border-color: var(--border-accent) !important;
+  }
+
+  .hover\:border-accent-subtle:hover {
+    border-color: var(--accent-primary-border) !important;
+  }
+
+  .hover\:border-accent-secondary:hover {
+    border-color: var(--accent-secondary) !important;
+  }
+
+  .hover\:border-accent-secondary-subtle:hover {
+    border-color: var(--accent-secondary-border) !important;
+  }
+
+  .hover\:border-success:hover {
+    border-color: var(--status-success) !important;
+  }
+
+  .hover\:border-warning:hover {
+    border-color: var(--status-warning) !important;
+  }
+
+  .hover\:border-danger:hover {
+    border-color: var(--status-danger) !important;
+  }
+
+  .hover\:border-info:hover {
+    border-color: var(--status-info) !important;
+  }
+
+  /* ==========================================================================
+   BORDER WIDTHS & STYLES
+   ========================================================================== */
+
+  .border {
+    border-width: 1px;
+    border-style: solid;
+  }
+
+  .border-0 {
+    border-width: 0;
+  }
+
+  .border-2 {
+    border-width: 2px;
+    border-style: solid;
+  }
+
+  .border-t {
+    border-top-width: 1px;
+    border-top-style: solid;
+  }
+
+  .border-b {
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+  }
+
+  .border-dashed {
+    border-style: dashed;
+  }
+
+  .border-transparent {
+    border-color: transparent;
+  }
+
+  /* ==========================================================================
+   RING UTILITIES (Focus States)
+   Use for: Focus indicators, validation states
+   ========================================================================== */
+
+  .ring-accent {
+    --tw-ring-color: var(--accent-primary);
+  }
+
+  .ring-danger {
+    --tw-ring-color: var(--status-danger);
+  }
+
+  /* ==========================================================================
+   FOCUS VISIBLE UTILITIES
+   ========================================================================== */
+
+  .focus\:ring-accent:focus {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width)
+      var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width))
+      var(--tw-ring-color);
+    --tw-ring-color: var(--accent-primary);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  }
+
+  .focus\:ring-danger:focus {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width)
+      var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width))
+      var(--tw-ring-color);
+    --tw-ring-color: var(--status-danger);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  }
+
+  .focus\:border-accent:focus {
+    border-color: var(--border-accent);
+  }
+
+  /* ==========================================================================
+   SHADOW UTILITIES
+   Use for: Elevation, depth, floating elements
+   ========================================================================== */
+
+  .shadow-sm {
+    --tw-shadow: 0 1px 2px 0 var(--shadow-color);
+    --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow {
+    --tw-shadow: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+    --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-md {
+    --tw-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+    --tw-shadow-colored:
+      0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-lg {
+    --tw-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+    --tw-shadow-colored:
+      0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  .shadow-xl {
+    --tw-shadow: 0 20px 25px -5px var(--shadow-color), 0 8px 10px -6px var(--shadow-color);
+    --tw-shadow-colored:
+      0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  /* ==========================================================================
+   GRADIENT UTILITIES
+   Use for: Hero sections, cards, visual interest
+   ========================================================================== */
+
+  /* Surface gradient bottom-right - most common card gradient */
+  .gradient-surface-br {
+    background-image: var(--gradient-surface-br);
+  }
+
+  /* Secondary accent gradient bottom-right */
+  .gradient-secondary-br {
+    background-image: var(--gradient-secondary-br);
+  }
+
+  /* ==========================================================================
+   DIVIDE UTILITIES (Borders between flex/grid children)
+   Use for: List dividers, menu separators
+   ========================================================================== */
+
+  .divide-default > :not([hidden]) ~ :not([hidden]) {
+    --tw-divide-y-reverse: 0;
+    border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+    border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+    border-color: var(--border-default);
+  }
+
+  /* ==========================================================================
+   SPECIAL UTILITIES
+   ========================================================================== */
+
+  .bg-transparent {
+    background-color: transparent;
+  }
+
+  /* Close body wrapper for higher specificity */
+}

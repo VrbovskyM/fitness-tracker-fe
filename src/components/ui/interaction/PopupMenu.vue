@@ -7,7 +7,7 @@
         @click="popupStore.close(popupId)"
       >
         <div
-          class="absolute bg-gray-800 border border-gray-700 rounded-md shadow-xl py-1 min-w-48"
+          class="absolute bg-surface border border-muted rounded-md shadow-xl py-1 min-w-48"
           :style="menuPosition"
           @click.stop
         >
@@ -19,9 +19,15 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed, provide } from 'vue'
 import { usePopupStore } from '@/stores/popupStore.ts'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 type Position = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
 
 interface Props {
@@ -31,21 +37,30 @@ interface Props {
   offset?: { x: number; y: number }
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   triggerElement: null,
   position: 'bottom-right',
   offset: () => ({ x: 0, y: 4 }),
 })
 
-// Use popup store instead of show prop
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const popupStore = usePopupStore()
 
-// Provide popup ID to all PopupItem children
+// ======================
+// PROVIDE / INJECT
+// ======================
 provide('popupId', props.popupId)
 
+// ======================
+// COMPUTED
+// ======================
 const menuPosition = computed(() => {
   if (!props.triggerElement) {
-    // Fallback to center if no trigger element
     return {
       top: '50%',
       left: '50%',
@@ -54,7 +69,7 @@ const menuPosition = computed(() => {
   }
 
   const rect = props.triggerElement.getBoundingClientRect()
-  const menuWidth = 192 // min-w-48 = 192px
+  const menuWidth = 192
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
 
@@ -64,25 +79,20 @@ const menuPosition = computed(() => {
 
   switch (props.position) {
     case 'bottom-right':
-      // Position below button, right-aligned
       top = rect.bottom + props.offset.y
       left = rect.right - menuWidth + props.offset.x
-      // Check if menu would go off-screen to the left
       if (left < 0) {
         left = rect.left + props.offset.x
       }
       break
     case 'bottom-left':
-      // Position below button, left-aligned
       top = rect.bottom + props.offset.y
       left = rect.left + props.offset.x
-      // Check if menu would go off-screen to the right
       if (left + menuWidth > viewportWidth) {
         left = rect.right - menuWidth + props.offset.x
       }
       break
     case 'top-right':
-      // Position above button, right-aligned
       top = rect.top - props.offset.y
       left = rect.right - menuWidth + props.offset.x
       transform = 'translateY(-100%)'
@@ -91,7 +101,6 @@ const menuPosition = computed(() => {
       }
       break
     case 'top-left':
-      // Position above button, left-aligned
       top = rect.top - props.offset.y
       left = rect.left + props.offset.x
       transform = 'translateY(-100%)'
@@ -100,7 +109,6 @@ const menuPosition = computed(() => {
       }
       break
     default:
-      // Default to bottom-right
       top = rect.bottom + props.offset.y
       left = rect.right - menuWidth + props.offset.x
       if (left < 0) {
@@ -108,14 +116,11 @@ const menuPosition = computed(() => {
       }
   }
 
-  // Ensure menu doesn't go below viewport
   if (top + 200 > viewportHeight) {
-    // approximate menu height
     top = rect.top - props.offset.y
     transform = 'translateY(-100%)'
   }
 
-  // Ensure menu doesn't go above viewport
   if (top < 0) {
     top = rect.bottom + props.offset.y
     transform = 'none'

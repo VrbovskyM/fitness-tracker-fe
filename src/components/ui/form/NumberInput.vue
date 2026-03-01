@@ -3,7 +3,7 @@
     <button
       type="button"
       :disabled="disabled || modelValue <= min"
-      class="p-1 text-gray-400 hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      class="p-1 text-muted hover:text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
       @click="decrement"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -30,7 +30,7 @@
     <button
       type="button"
       :disabled="disabled || (max !== undefined && modelValue >= max)"
-      class="p-1 text-gray-400 hover:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      class="p-1 text-muted hover:text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
       @click="increment"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,8 +46,14 @@
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed } from 'vue'
 
+// ======================
+// TYPES & INTERFACES
+// ======================
 interface Props {
   id?: string
   modelValue?: number
@@ -61,6 +67,9 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
 }
 
+// ======================
+// PROPS
+// ======================
 const props = withDefaults(defineProps<Props>(), {
   modelValue: 0,
   step: 1,
@@ -68,12 +77,37 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'md',
 })
 
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'update:modelValue': [value: number]
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
 
+// ======================
+// COMPUTED
+// ======================
+const inputClasses = computed(() => {
+  const baseClasses =
+    'text-center border-0 bg-transparent text-primary focus:outline-none focus:ring-0'
+
+  const sizeClasses = {
+    sm: 'w-12 px-1 py-1 text-sm',
+    md: 'w-16 px-2 py-1 text-sm',
+    lg: 'w-20 px-3 py-2 text-filters',
+  }
+
+  const errorClasses = props.error ? 'text-danger' : ''
+  const disabledClasses = props.disabled ? 'opacity-50 cursor-not-allowed' : ''
+
+  return [baseClasses, sizeClasses[props.size], errorClasses, disabledClasses].join(' ')
+})
+
+// ======================
+// METHODS
+// ======================
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
   const value = parseFloat(target.value) || 0
@@ -93,20 +127,4 @@ const decrement = () => {
     emit('update:modelValue', newValue)
   }
 }
-
-const inputClasses = computed(() => {
-  const baseClasses =
-    'text-center border-0 bg-transparent text-white focus:outline-none focus:ring-0'
-
-  const sizeClasses = {
-    sm: 'w-12 px-1 py-1 text-sm',
-    md: 'w-16 px-2 py-1 text-sm',
-    lg: 'w-20 px-3 py-2 text-filters',
-  }
-
-  const errorClasses = props.error ? 'text-red-400' : ''
-  const disabledClasses = props.disabled ? 'opacity-50 cursor-not-allowed' : ''
-
-  return [baseClasses, sizeClasses[props.size], errorClasses, disabledClasses].join(' ')
-})
 </script>

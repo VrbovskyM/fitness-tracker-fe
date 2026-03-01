@@ -13,58 +13,75 @@
     <div class="flex-1 min-w-0">
       <div class="flex items-center justify-between">
         <span class="text-sm font-medium">{{ label }}</span>
-        <span v-if="shortcut" class="text-xs opacity-60 ml-2">{{ shortcut }}</span>
+        <span v-if="shortcut" class="text-xs text-muted ml-2">{{ shortcut }}</span>
       </div>
-      <p v-if="description" class=" opacity-75 mt-0.5">{{ description }}</p>
+      <p v-if="description" class="text-muted text-xs mt-0.5">{{ description }}</p>
     </div>
   </button>
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { computed, inject } from 'vue'
 import { usePopupStore } from '@/stores/popupStore.ts'
 
-// Props with defaults
-const props = withDefaults(
-  defineProps<{
-    label: string
-    description?: string
-    shortcut?: string
-    variant?: 'default' | 'danger'
-  }>(),
-  {
-    description: '',
-    shortcut: '',
-    variant: 'default',
-  },
-)
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
+  label: string
+  description?: string
+  shortcut?: string
+  variant?: 'default' | 'danger'
+}
 
-// Define emits
+// ======================
+// PROPS
+// ======================
+const props = withDefaults(defineProps<Props>(), {
+  description: '',
+  shortcut: '',
+  variant: 'default',
+})
+
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   click: []
 }>()
 
-// Get popup store and popup ID from PopupMenu parent
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
 const popupStore = usePopupStore()
+
+// ======================
+// PROVIDE / INJECT
+// ======================
 const popupId = inject<string>('popupId', '')
 
-// Handle click: emit event and close popup
+// ======================
+// COMPUTED
+// ======================
+const itemClasses = computed(() => {
+  if (props.variant === 'danger') {
+    return 'hover:bg-danger-bg-hover focus:bg-danger-bg-hover focus:outline-none text-danger-text hover:text-danger-hover'
+  }
+
+  return 'hover:bg-elevated focus:bg-elevated focus:outline-none text-secondary hover:text-primary'
+})
+
+// ======================
+// METHODS
+// ======================
 const handleClick = () => {
   emit('click')
 
-  // Close popup if popupId is provided
   if (popupId) {
     popupStore.close(popupId)
   }
 }
-
-const itemClasses = computed(() => {
-  const baseClasses = 'hover:bg-gray-700 focus:bg-gray-700 focus:outline-none'
-
-  if (props.variant === 'danger') {
-    return `${baseClasses} text-red-400 hover:text-red-300 hover:bg-red-900/20`
-  }
-
-  return `${baseClasses} text-gray-300 hover:text-white`
-})
 </script>
