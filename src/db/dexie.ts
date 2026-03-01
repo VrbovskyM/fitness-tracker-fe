@@ -37,7 +37,7 @@ export class TrackGainzDB extends Dexie {
 
     this.version(7)
       .stores({
-        users: '++id, name, email, theme, units, announcements',
+        users: '++id, name, email, theme, units',
         trainingPlans: '++id, userId, name',
         exerciseDays: '++id, trainingPlanId, name',
         exercises: '++id, exerciseTemplateId, userId, exerciseDayId, *sharingDataWith',

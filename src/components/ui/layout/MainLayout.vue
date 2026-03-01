@@ -18,6 +18,9 @@
 
     <!-- Flash Messages -->
     <FlashMessage />
+
+    <!-- What's New Modal -->
+    <WhatsNewModal :unacknowledged="unacknowledged" :acknowledge-all="acknowledgeAll" />
   </div>
 </template>
 
@@ -25,18 +28,22 @@
 // ======================
 // IMPORTS
 // ======================
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { isIOS } from '@/utils/genericHelper.ts'
 import AppHeader from '@/components/ui/layout/AppHeader.vue'
 import BottomNavigator from '@/components/ui/layout/BottomNavigator.vue'
 import FlashMessage from '@/components/ui/feedback/FlashMessage.vue'
+import WhatsNewModal from '@/components/domain/announcements/WhatsNewModal.vue'
+import { useModalStore } from '@/stores/modalStore'
 
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
 const route = useRoute()
 const router = useRouter()
+const modalStore = useModalStore()
+const { unacknowledged, loadUnacknowledged, hasUnacknowledged, acknowledgeAll } = useAnnouncements()
 
 // ======================
 // CONSTANTS
@@ -64,4 +71,14 @@ const handleBack = () => {
     router.push('/')
   }
 }
+
+// ======================
+// LIFECYCLE HOOKS
+// ======================
+onMounted(async () => {
+  await loadUnacknowledged()
+  if (hasUnacknowledged.value) {
+    modalStore.open('whats-new')
+  }
+})
 </script>

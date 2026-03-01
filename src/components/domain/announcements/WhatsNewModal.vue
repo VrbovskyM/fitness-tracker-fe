@@ -32,14 +32,26 @@
 // ======================
 // IMPORTS
 // ======================
+import type { Announcement } from '@/types'
 import { useModalStore } from '@/stores/modalStore'
-import { useAnnouncements } from '@/composables/domain/useAnnouncements'
+
+// ======================
+// TYPES & INTERFACES
+// ======================
+interface Props {
+  unacknowledged: Announcement[]
+  acknowledgeAll: () => Promise<void>
+}
+
+// ======================
+// PROPS
+// ======================
+const props = defineProps<Props>()
 
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
 const modalStore = useModalStore()
-const { unacknowledged, acknowledgeAll } = useAnnouncements()
 
 // ======================
 // COMPUTED
@@ -51,7 +63,7 @@ const isOpen = computed(() => modalStore.isOpen('whats-new'))
 // ======================
 watch(isOpen, (newVal, oldVal) => {
   if (oldVal === true && newVal === false) {
-    acknowledgeAll()
+    props.acknowledgeAll()
   }
 })
 </script>
