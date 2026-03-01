@@ -119,7 +119,20 @@
   --border-accent: var(--accent-primary);
   --border-focus: var(--accent-primary);
 
-  /* 
+  /*
+   * SKELETON COLORS
+   */
+  --skeleton-base: oklch(27.8% 0.033 256.848 / 0.6);
+  --skeleton-surface: oklch(27.8% 0.033 256.848 / 0.3);
+  --skeleton-elevated: oklch(37.3% 0.034 259.733 / 0.3);
+  --skeleton-muted: oklch(55.1% 0.027 264.364 / 0.3);
+
+  /*
+   * COMPONENT SPECIFIC
+   */
+  --toggle-thumb-off: var(--text-secondary);
+
+  /*
    * SHADOW COLORS
    */
   --shadow-color: oklch(0% 0 0 / 0.3);

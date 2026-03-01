@@ -7,7 +7,7 @@
     :disabled="disabled"
     @click="toggle"
   >
-    <span :class="thumbClasses" />
+    <span :class="thumbClasses.class" :style="thumbClasses.style" />
   </button>
 </template>
 
@@ -51,14 +51,20 @@ const toggleClasses = computed(() => {
 
   return props.modelValue
     ? `${baseClasses} bg-accent-secondary cursor-pointer`
-    : `${baseClasses} bg-elevated cursor-pointer`
+    : `${baseClasses} bg-surface cursor-pointer`
 })
 
 const thumbClasses = computed(() => {
-  const baseClasses =
-    'inline-block h-3 w-3 transform rounded-full bg-on-accent transition-transform'
+  const baseClasses = 'inline-block h-3 w-3 transform rounded-full transition-transform'
 
-  return props.modelValue ? `${baseClasses} translate-x-5` : `${baseClasses} translate-x-1`
+  // When ON: dark thumb on amber/orange background
+  // When OFF: theme-specific thumb color (light for dark theme, amber for solar)
+  const colorStyle = props.modelValue ? 'var(--text-on-accent)' : 'var(--toggle-thumb-off)'
+
+  return {
+    class: `${baseClasses} ${props.modelValue ? 'translate-x-5' : 'translate-x-1'}`,
+    style: { backgroundColor: colorStyle },
+  }
 })
 
 // ======================

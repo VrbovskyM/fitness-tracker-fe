@@ -6,7 +6,7 @@
       <div class="">
         <button
           @click="handleSave"
-          class="w-full gradient-secondary hover:gradient-secondary-br text-on-accent px-4 py-2 rounded-md transition-all duration-200 font-medium text-sm flex items-center justify-center gap-2"
+          class="hover:cursor-pointer hover:bg-accent-secondary-hover w-full gradient-secondary-br text-on-accent px-4 py-2 rounded-md transition-all duration-200 font-medium text-sm flex items-center justify-center gap-2"
         >
           <CheckIcon class="w-4 h-4" />
           {{ props.id ? 'Update' : 'Save' }}

@@ -174,7 +174,7 @@
           >
             <!-- Step Number -->
             <div
-              class="flex-shrink-0 w-6 h-6 gradient-secondary rounded-full flex items-center justify-center text-on-accent font-bold text-xs"
+              class="flex-shrink-0 w-6 h-6 gradient-secondary-br rounded-full flex items-center justify-center text-on-accent font-bold text-xs"
             >
               {{ index + 1 }}
             </div>

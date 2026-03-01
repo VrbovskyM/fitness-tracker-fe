@@ -29,7 +29,7 @@
           <!-- Display set name with history icon -->
           <div v-else class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
             <span
-              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer hover:text-accent transition-colors"
+              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer hover:text-accent-stats transition-colors"
               @click="emits('toggle-track')"
               >{{ track.name }}</span
             >
@@ -41,7 +41,7 @@
               title="View history"
               @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
             >
-              <HistoryIcon class="text-muted group-hover:text-accent transition-colors" />
+              <HistoryIcon class="text-muted hover:text-accent-stats transition-colors" />
             </AppButton>
           </div>
         </div>

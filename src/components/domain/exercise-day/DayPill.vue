@@ -2,7 +2,7 @@
   <button
     @click="handleSelect"
     :class="[
-      'flex-shrink-0 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 whitespace-nowrap',
+      'hover:cursor-pointer flex-shrink-0 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 whitespace-nowrap',
       isActive ? activeClasses : inactiveClasses,
     ]"
   >

@@ -11,7 +11,7 @@
         <button
           v-if="showBack"
           @click="handleBack"
-          class="w-8 h-8 flex items-center justify-center text-muted hover:text-primary hover:bg-hover rounded-md transition-all duration-200 flex-shrink-0 border border-subtle hover:border-default"
+          class="hover:cursor-pointer w-8 h-8 flex items-center justify-center text-muted hover:text-primary hover:bg-hover rounded-md transition-all duration-200 flex-shrink-0 border border-subtle hover:border-default"
         >
           <BackIcon class="w-4 h-4" />
         </button>

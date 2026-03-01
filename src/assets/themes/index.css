@@ -13,8 +13,8 @@
  * 2. Default Theme (Dark)
  * Applied to :root, no data-attribute needed
  */
-@import './theme-dark.css';
-
+ @import './theme-solar.css';
+ @import './theme-dark.css';
 
 /* 
  * 4. Utility Classes
