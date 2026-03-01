@@ -21,6 +21,7 @@ declare module 'vue' {
     BodyPartFilter: typeof import('./src/components/domain/filters/BodyPartFilter.vue')['default']
     BottomNavigator: typeof import('./src/components/ui/layout/BottomNavigator.vue')['default']
     CheckIcon: typeof import('./src/components/icons/CheckIcon.vue')['default']
+    ChevronDownIcon: typeof import('./src/components/icons/ChevronDownIcon.vue')['default']
     CloseIcon: typeof import('./src/components/icons/CloseIcon.vue')['default']
     ColorIcon: typeof import('./src/components/icons/ColorIcon.vue')['default']
     ColorPickerModal: typeof import('./src/components/domain/exercise/ColorPickerModal.vue')['default']
@@ -63,6 +64,7 @@ declare module 'vue' {
     IconEcosystem: typeof import('./src/components/icons/IconEcosystem.vue')['default']
     IconSupport: typeof import('./src/components/icons/IconSupport.vue')['default']
     IconTooling: typeof import('./src/components/icons/IconTooling.vue')['default']
+    InfoIcon: typeof import('./src/components/icons/InfoIcon.vue')['default']
     IOSDetectionDemo: typeof import('./src/components/examples/IOSDetectionDemo.vue')['default']
     LibraryIcon: typeof import('./src/components/icons/LibraryIcon.vue')['default']
     LibraryTabs: typeof import('./src/components/domain/library/LibraryTabs.vue')['default']
@@ -101,6 +103,8 @@ declare module 'vue' {
     TrashIcon: typeof import('./src/components/icons/TrashIcon.vue')['default']
     TypeFilters: typeof import('./src/components/domain/library/TypeFilters.vue')['default']
     UploadImageIcon: typeof import('./src/components/icons/UploadImageIcon.vue')['default']
+    UserIcon: typeof import('./src/components/icons/UserIcon.vue')['default']
     VuetifyWrapper: typeof import('./src/components/ui/base/VuetifyWrapper.vue')['default']
+    WhatsNewModal: typeof import('./src/components/domain/announcements/WhatsNewModal.vue')['default']
   }
 }

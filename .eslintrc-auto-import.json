@@ -71,6 +71,7 @@
     "toValue": true,
     "triggerRef": true,
     "unref": true,
+    "useAnnouncements": true,
     "useAttrs": true,
     "useCssModule": true,
     "useCssVars": true,

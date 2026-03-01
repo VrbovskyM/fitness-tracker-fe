@@ -33,8 +33,13 @@ export enum Theme {
   DARK_FOREST = 'dark-forest',
   DARK_SYNTHWAVE = 'dark-synthwave',
   DARK_OBSIDIAN = 'dark-obsidian',
+  DARK_PLUM = 'dark-plum',
+  DARK_SAKURA_NIGHT = 'dark-sakura-night',
+  DARK_CANDY = 'dark-candy',
   LIGHT_SOLAR = 'light-solar',
   LIGHT_ARCTIC = 'light-arctic',
+  LIGHT_BLOSSOM = 'light-blossom',
+  LIGHT_LAVENDER = 'light-lavender',
 }
 
 /**
@@ -51,4 +56,16 @@ export enum Units {
 export interface AsyncOperationMessages {
   successMessage?: string
   errorMessage?: string
+}
+
+/**
+ * A What's New announcement entry.
+ * content is a raw HTML string imported from the accompanying .html file via ?raw.
+ */
+export interface Announcement {
+  id: string
+  version: string
+  date: string
+  title: string
+  content: string
 }

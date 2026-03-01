@@ -16,4 +16,8 @@ export class UserService {
   async updateUnits(userId: number, units: Units): Promise<void> {
     await this.repository.update({ id: userId, units })
   }
+
+  async updateAnnouncements(userId: number, announcements: Record<string, boolean>): Promise<void> {
+    await this.repository.update({ id: userId, announcements })
+  }
 }

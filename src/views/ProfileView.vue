@@ -7,14 +7,7 @@
     <div class="gradient-primary rounded-md p-4 border border-accent-subtle">
       <div class="flex items-center gap-3">
         <div class="flex-shrink-0">
-          <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
+          <InfoIcon class-name="w-6 h-6 text-accent" />
         </div>
         <div>
           <h3 class="font-medium text-primary text-sm mb-1">Coming Soon!</h3>
@@ -33,38 +26,13 @@
         <!-- Profile Image Placeholder -->
         <div class="relative">
           <div class="w-20 h-20 gradient-surface rounded-full flex items-center justify-center">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="text-muted"
-            >
-              <circle cx="12" cy="8.5" r="4" />
-              <path d="M8 14c0-2.5 1.79-4 4-4s4 1.5 4 4v6H8v-6z" />
-            </svg>
+            <UserIcon class-name="text-muted" />
           </div>
           <!-- Upload indicator -->
           <div
             class="absolute -bottom-1 -right-1 w-6 h-6 bg-accent rounded-full flex items-center justify-center border-2 border-main"
           >
-            <svg
-              class="w-3 h-3 text-on-accent"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              />
-            </svg>
+            <PlusIcon class-name="w-3 h-3 text-on-accent" />
           </div>
         </div>
 
@@ -133,44 +101,116 @@
         <div class="space-y-2">
           <span class="text-secondary text-sm">Theme</span>
           <div class="grid grid-cols-2 gap-2">
-            <button
-              v-for="t in availableThemes"
-              :key="t.value"
-              type="button"
-              :class="[
-                'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
-                settingsStore.theme === t.value
-                  ? 'border-accent bg-accent-muted'
-                  : 'border-subtle bg-main hover:border-default',
-              ]"
-              @click="settingsStore.setTheme(t.value)"
-            >
-              <div class="flex items-center justify-between w-full">
-                <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
-                <svg
-                  v-if="settingsStore.theme === t.value"
-                  class="w-3.5 h-3.5 text-accent flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2.5"
-                    d="M5 13l4 4L19 7"
+            <div class="flex flex-col gap-2">
+              <button
+                v-for="t in darkThemes"
+                :key="t.value"
+                type="button"
+                :class="[
+                  'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
+                  settingsStore.theme === t.value
+                    ? 'border-accent bg-accent-muted'
+                    : 'border-subtle bg-main hover:border-default',
+                ]"
+                @click="settingsStore.setTheme(t.value)"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
+                  <CheckIcon
+                    v-if="settingsStore.theme === t.value"
+                    class-name="w-3.5 h-3.5 text-accent flex-shrink-0"
                   />
-                </svg>
-              </div>
-              <div class="flex gap-1">
-                <span
-                  v-for="swatch in t.swatches"
-                  :key="swatch"
-                  class="w-3.5 h-3.5 rounded-full border border-black/10"
-                  :style="{ backgroundColor: swatch }"
-                />
-              </div>
-            </button>
+                </div>
+                <div class="flex gap-1">
+                  <span
+                    v-for="swatch in t.swatches"
+                    :key="swatch"
+                    class="w-3.5 h-3.5 rounded-full border border-black/10"
+                    :style="{ backgroundColor: swatch }"
+                  />
+                </div>
+              </button>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button
+                v-for="t in lightThemes"
+                :key="t.value"
+                type="button"
+                :class="[
+                  'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
+                  settingsStore.theme === t.value
+                    ? 'border-accent bg-accent-muted'
+                    : 'border-subtle bg-main hover:border-default',
+                ]"
+                @click="settingsStore.setTheme(t.value)"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
+                  <CheckIcon
+                    v-if="settingsStore.theme === t.value"
+                    class-name="w-3.5 h-3.5 text-accent flex-shrink-0"
+                  />
+                </div>
+                <div class="flex gap-1">
+                  <span
+                    v-for="swatch in t.swatches"
+                    :key="swatch"
+                    class="w-3.5 h-3.5 rounded-full border border-black/10"
+                    :style="{ backgroundColor: swatch }"
+                  />
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What's New Section -->
+    <div class="gradient-surface-br rounded-md p-4 border border-muted space-y-3">
+      <div class="flex items-center gap-3">
+        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div>
+        <span class="font-medium text-primary text-sm">What's New</span>
+      </div>
+
+      <div class="space-y-2">
+        <div
+          v-for="announcement in allAnnouncements"
+          :key="announcement.id"
+          class="rounded-md border border-subtle overflow-hidden"
+        >
+          <button
+            type="button"
+            class="w-full flex items-center justify-between gap-3 px-3 py-2.5 bg-main hover:bg-hover transition-colors text-left"
+            @click="toggleExpanded(announcement.id)"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                v-if="!isAcknowledged(announcement.id)"
+                class="flex-shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-accent text-on-accent"
+                >New</span
+              >
+              <span class="text-sm font-medium text-primary truncate">{{
+                announcement.title
+              }}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="text-xs text-muted">v{{ announcement.version }}</span>
+              <ChevronDownIcon
+                class="w-4 h-4 text-muted transition-transform duration-200"
+                :class="{ 'rotate-180': expandedId === announcement.id }"
+              />
+            </div>
+          </button>
+
+          <div
+            v-if="expandedId === announcement.id"
+            class="px-3 py-3 border-t border-subtle bg-elevated"
+          >
+            <div
+              class="announcement-content text-sm text-secondary"
+              v-html="announcement.content"
+            />
           </div>
         </div>
       </div>
@@ -201,7 +241,7 @@
 // ======================
 // IMPORTS
 // ======================
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import AppPill from '@/components/ui/base/AppPill.vue'
@@ -213,11 +253,12 @@ import { Theme, Units } from '@/types'
 // COMPOSABLES & SERVICES
 // ======================
 const settingsStore = useSettingsStore()
+const { allAnnouncements, loadAcknowledgedMap, isAcknowledged } = useAnnouncements()
 
 // ======================
 // REACTIVE STATE
 // ======================
-const availableThemes: { value: Theme; label: string; swatches: string[] }[] = [
+const darkThemes: { value: Theme; label: string; swatches: string[] }[] = [
   {
     value: Theme.DARK_MIDNIGHT,
     label: 'Dark Midnight',
@@ -244,6 +285,24 @@ const availableThemes: { value: Theme; label: string; swatches: string[] }[] = [
     swatches: ['#fbbf24', '#fb923c', '#08080f'],
   },
   {
+    value: Theme.DARK_PLUM,
+    label: 'Dark Plum',
+    swatches: ['#e879f9', '#8b5cf6', '#1a0f1e'],
+  },
+  {
+    value: Theme.DARK_SAKURA_NIGHT,
+    label: 'Dark Sakura Night',
+    swatches: ['#f9a8d4', '#c4b5fd', '#12101e'],
+  },
+  {
+    value: Theme.DARK_CANDY,
+    label: 'Dark Candy',
+    swatches: ['#f472b6', '#fb7185', '#1e1820'],
+  },
+]
+
+const lightThemes: { value: Theme; label: string; swatches: string[] }[] = [
+  {
     value: Theme.LIGHT_SOLAR,
     label: 'Light Solar',
     swatches: ['#f59e0b', '#f97316', '#f5f0e8'],
@@ -253,7 +312,19 @@ const availableThemes: { value: Theme; label: string; swatches: string[] }[] = [
     label: 'Light Arctic',
     swatches: ['#0891b2', '#3b82f6', '#f0f7fb'],
   },
+  {
+    value: Theme.LIGHT_BLOSSOM,
+    label: 'Light Blossom',
+    swatches: ['#ec4899', '#a855f7', '#fdf2f8'],
+  },
+  {
+    value: Theme.LIGHT_LAVENDER,
+    label: 'Light Lavender',
+    swatches: ['#a78bfa', '#f472b6', '#f8f5ff'],
+  },
 ]
+
+const expandedId = ref<string | null>(null)
 
 // ======================
 // COMPUTED
@@ -266,4 +337,39 @@ const isMetric = computed(() => settingsStore.units === Units.METRIC)
 const handleUnitsChange = (units: Units) => {
   settingsStore.setUnits(units)
 }
+
+const toggleExpanded = (id: string) => {
+  expandedId.value = expandedId.value === id ? null : id
+}
+
+// ======================
+// LIFECYCLE HOOKS
+// ======================
+onMounted(async () => {
+  await loadAcknowledgedMap()
+})
 </script>
+
+<style scoped>
+:deep(.announcement-content h1),
+:deep(.announcement-content h2),
+:deep(.announcement-content h3) {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+:deep(.announcement-content p) {
+  margin-bottom: 0.5rem;
+  line-height: 1.55;
+}
+
+:deep(.announcement-content ul) {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+:deep(.announcement-content li) {
+  margin-bottom: 0.2rem;
+}
+</style>

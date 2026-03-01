@@ -16,11 +16,16 @@
  */
 @import './theme-light-solar.css';
 @import './theme-light-arctic.css';
+@import './theme-light-blossom.css';
+@import './theme-light-lavender.css';
 @import './theme-dark-midnight.css';
 @import './theme-dark-ember.css';
 @import './theme-dark-forest.css';
 @import './theme-dark-synthwave.css';
 @import './theme-dark-obsidian.css';
+@import './theme-dark-plum.css';
+@import './theme-dark-sakura-night.css';
+@import './theme-dark-candy.css';
 
 /* 
  * 3. Utility Classes

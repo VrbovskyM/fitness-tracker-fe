@@ -35,9 +35,9 @@ export class TrackGainzDB extends Dexie {
   constructor() {
     super('TrackGainzDB')
 
-    this.version(6)
+    this.version(7)
       .stores({
-        users: '++id, name, email, theme, units',
+        users: '++id, name, email, theme, units, announcements',
         trainingPlans: '++id, userId, name',
         exerciseDays: '++id, trainingPlanId, name',
         exercises: '++id, exerciseTemplateId, userId, exerciseDayId, *sharingDataWith',
@@ -56,6 +56,7 @@ export class TrackGainzDB extends Dexie {
           .toCollection()
           .modify((user) => {
             if (!user.units) user.units = Units.METRIC
+            if (!user.announcements) user.announcements = {}
           })
       })
 

@@ -20,28 +20,28 @@
   --surface-gray-subtle: oklch(50% 0.01 270 / 0.2);
 
   /* Main app background - the lowest layer */
-  --surface-main: oklch(8% 0.01 270);
+  --surface-main: oklch(16% 0.01 270);
 
   /* Primary surface - cards, panels, modals */
-  --surface-primary: oklch(12% 0.012 268);
+  --surface-primary: oklch(22% 0.012 268);
 
   /* Elevated surface - inputs, buttons, raised elements */
-  --surface-elevated: oklch(18% 0.015 265);
+  --surface-elevated: oklch(30% 0.015 265);
 
   /* Hover state - interactive elements on hover */
-  --surface-hover: oklch(18% 0.015 265 / 0.6);
+  --surface-hover: oklch(22% 0.012 268 / 0.6);
 
   /* Active/Selected state - pressed or selected items */
-  --surface-active: oklch(25% 0.015 266 / 0.8);
+  --surface-active: oklch(30% 0.015 265 / 0.8);
 
   /* Subtle background - secondary containers, disabled areas */
-  --surface-subtle: oklch(18% 0.015 265 / 0.3);
+  --surface-subtle: oklch(22% 0.012 268 / 0.3);
 
   /* Muted background - very subtle highlights */
-  --surface-muted: oklch(18% 0.015 265 / 0.15);
+  --surface-muted: oklch(22% 0.012 268 / 0.15);
 
   /* Semi-transparent main - for inputs on cards */
-  --surface-main-50: oklch(8% 0.01 270 / 0.5);
+  --surface-main-50: oklch(16% 0.01 270 / 0.5);
 
   /* 
    * ACCENT COLORS - PRIMARY (Amber-400, brighter for near-black bg)
@@ -113,24 +113,24 @@
   --text-disabled: var(--color-gray-600);
 
   /* Text on accent backgrounds - dark text on gold for readability */
-  --text-on-accent: oklch(8% 0.01 270);
+  --text-on-accent: oklch(16% 0.01 270);
   --text-on-accent-subtle: var(--color-amber-900);
 
   /* 
    * BORDER COLORS
    */
-  --border-default: oklch(25% 0.012 268);
-  --border-subtle: oklch(25% 0.012 268 / 0.6);
-  --border-muted: oklch(25% 0.012 268 / 0.3);
+  --border-default: oklch(33% 0.012 268);
+  --border-subtle: oklch(33% 0.012 268 / 0.6);
+  --border-muted: oklch(33% 0.012 268 / 0.3);
   --border-accent: var(--accent-primary);
   --border-focus: var(--accent-primary);
 
   /*
    * SKELETON COLORS
    */
-  --skeleton-base: oklch(18% 0.015 265 / 0.6);
-  --skeleton-surface: oklch(18% 0.015 265 / 0.3);
-  --skeleton-elevated: oklch(25% 0.015 266 / 0.3);
+  --skeleton-base: oklch(22% 0.012 268 / 0.6);
+  --skeleton-surface: oklch(22% 0.012 268 / 0.3);
+  --skeleton-elevated: oklch(30% 0.015 265 / 0.3);
   --skeleton-muted: oklch(50% 0.01 270 / 0.3);
 
   /*
@@ -150,8 +150,8 @@
   --gradient-surface: linear-gradient(to right, var(--surface-hover), var(--surface-subtle));
   --gradient-surface-br: linear-gradient(
     to bottom right,
-    oklch(18% 0.015 265 / 0.6),
-    oklch(18% 0.015 265 / 0.3)
+    oklch(22% 0.012 268 / 0.6),
+    oklch(22% 0.012 268 / 0.3)
   );
   --gradient-primary: linear-gradient(to right, var(--accent-primary), var(--accent-primary-hover));
   --gradient-primary-br: linear-gradient(

@@ -7,6 +7,7 @@ export interface IUser {
   gifUrl?: string
   theme?: Theme
   units?: Units
+  announcements?: Record<string, boolean>
 }
 
 export class User {
@@ -16,4 +17,5 @@ export class User {
   gifUrl?: string
   theme?: Theme
   units?: Units
+  announcements?: Record<string, boolean>
 }
