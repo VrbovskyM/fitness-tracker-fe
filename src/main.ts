@@ -45,7 +45,7 @@ settingsStore.loadSettings().then(() => {
 })
 
 
-registerSW({
+/* registerSW({
   immediate: true,
   onRegisteredSW(swUrl, r) {
     console.log('--- PWA DEBUG: Service Worker Registered ---');
@@ -55,4 +55,4 @@ registerSW({
       r.update();
     }
   }
-});
+}); */
