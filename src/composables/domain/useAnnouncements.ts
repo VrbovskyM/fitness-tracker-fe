@@ -24,10 +24,24 @@ export function useAnnouncements() {
   // ======================
   // METHODS
   // ======================
+  const isWithinPastMonth = (date: string): boolean => {
+    const oneMonthAgo = new Date()
+    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
+    return new Date(date) >= oneMonthAgo
+  }
+
   const loadUnacknowledged = async (): Promise<void> => {
     await handleAsync(
       async () => {
-        unacknowledged.value = await announcementService.getUnacknowledged()
+        const all = await announcementService.getUnacknowledged()
+        const recent = all.filter((a) => isWithinPastMonth(a.date))
+        const stale = all.filter((a) => !isWithinPastMonth(a.date))
+
+        unacknowledged.value = recent
+
+        if (stale.length) {
+          await announcementService.acknowledge(stale.map((a) => a.id))
+        }
       },
       { errorMessage: 'Failed to load announcements' },
     )

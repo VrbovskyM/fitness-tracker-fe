@@ -8,7 +8,6 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    AppBadge: typeof import('./src/components/ui/base/AppBadge.vue')['default']
     AppButton: typeof import('./src/components/ui/base/AppButton.vue')['default']
     AppCard: typeof import('./src/components/ui/base/AppCard.vue')['default']
     AppHeader: typeof import('./src/components/ui/layout/AppHeader.vue')['default']
@@ -66,7 +65,6 @@ declare module 'vue' {
     IconTooling: typeof import('./src/components/icons/IconTooling.vue')['default']
     ImportDataModal: typeof import('./src/components/domain/profile/ImportDataModal.vue')['default']
     InfoIcon: typeof import('./src/components/icons/InfoIcon.vue')['default']
-    IOSDetectionDemo: typeof import('./src/components/examples/IOSDetectionDemo.vue')['default']
     LibraryIcon: typeof import('./src/components/icons/LibraryIcon.vue')['default']
     LibraryTabs: typeof import('./src/components/domain/library/LibraryTabs.vue')['default']
     LightBulb: typeof import('./src/components/icons/LightBulb.vue')['default']
@@ -93,20 +91,17 @@ declare module 'vue' {
     SearchInput: typeof import('./src/components/ui/form/SearchInput.vue')['default']
     SecondaryMuscleFilter: typeof import('./src/components/domain/filters/SecondaryMuscleFilter.vue')['default']
     TargetMuscleFilter: typeof import('./src/components/domain/filters/TargetMuscleFilter.vue')['default']
-    TemplateSelector: typeof import('./src/components/domain/exercise/TemplateSelector.vue')['default']
     TrainingPlanActions: typeof import('./src/components/domain/training-plan/TrainingPlanActions.vue')['default']
     TrainingPlanCard: typeof import('./src/components/domain/training-plan/TrainingPlanCard.vue')['default']
     TrainingPlanCardSkeleton: typeof import('./src/components/ui/skeletons/TrainingPlanCardSkeleton.vue')['default']
     TrainingPlanDelete: typeof import('./src/components/domain/training-plan/TrainingPlanDelete.vue')['default']
     TrainingPlanHeader: typeof import('./src/components/domain/training-plan/TrainingPlanHeader.vue')['default']
-    TrainingPlanInfo: typeof import('./src/components/domain/training-plan/TrainingPlanInfo.vue')['default']
     TrainingPlansIcon: typeof import('./src/components/icons/TrainingPlansIcon.vue')['default']
     TrashIcon: typeof import('./src/components/icons/TrashIcon.vue')['default']
     TypeFilters: typeof import('./src/components/domain/library/TypeFilters.vue')['default']
     UploadIcon: typeof import('./src/components/icons/UploadIcon.vue')['default']
     UploadImageIcon: typeof import('./src/components/icons/UploadImageIcon.vue')['default']
     UserIcon: typeof import('./src/components/icons/UserIcon.vue')['default']
-    VuetifyWrapper: typeof import('./src/components/ui/base/VuetifyWrapper.vue')['default']
     WarningIcon: typeof import('./src/components/icons/WarningIcon.vue')['default']
     WhatsNewModal: typeof import('./src/components/domain/announcements/WhatsNewModal.vue')['default']
   }
