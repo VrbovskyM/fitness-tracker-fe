@@ -44,17 +44,4 @@ settingsStore.loadSettings().then(() => {
   app.mount('#app')
 })
 
-registerSW({
-  onRegisteredSW(_swUrl: string, registration: ServiceWorkerRegistration | undefined) {
-    if (!registration) return
-    registration.addEventListener('updatefound', () => {
-      const newWorker = registration.installing
-      if (!newWorker) return
-      newWorker.addEventListener('statechange', () => {
-        if (newWorker.state === 'activated') {
-          window.location.reload()
-        }
-      })
-    })
-  },
-})
+registerSW()
