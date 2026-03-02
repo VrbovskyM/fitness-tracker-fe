@@ -2,6 +2,10 @@
   <input
     :id="id"
     :type="type"
+    :inputmode="inputmode"
+    :min="min"
+    :max="max"
+    :step="step"
     :placeholder="placeholder"
     :disabled="disabled"
     :readonly="readonly"
@@ -35,6 +39,10 @@ interface Props {
     | 'search'
     | 'file'
     | 'datetime-local'
+  inputmode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url'
+  min?: number | string
+  max?: number | string
+  step?: number | string
   modelValue?: string | number
   placeholder?: string
   disabled?: boolean

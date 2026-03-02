@@ -44,4 +44,30 @@ settingsStore.loadSettings().then(() => {
   app.mount('#app')
 })
 
-registerSW()
+
+registerSW({
+  immediate: true,
+  onRegisteredSW(swUrl, r) {
+    console.log('--- PWA DEBUG: Service Worker Registered ---');
+    if (r) {
+      // Check for updates immediately on load
+      console.log('--- PWA DEBUG: Checking for server-side updates... ---');
+      r.update();
+    }
+  },
+  onRegisterError(error) {
+    console.error('--- PWA DEBUG: Registration failed!', error);
+  },
+  onNeedRefresh() {
+    console.log('--- PWA DEBUG: NEW CONTENT DETECTED! ---');
+    console.log('--- PWA DEBUG: autoUpdate is active. Forcing page reload now... ---');
+    
+    // We give the browser a tiny 100ms breath to finish activation
+    setTimeout(() => {
+      window.location.reload();
+    }, 100);
+  },
+  onOfflineReady() {
+    console.log('--- PWA DEBUG: App is cached and ready for offline use. ---');
+  },
+});

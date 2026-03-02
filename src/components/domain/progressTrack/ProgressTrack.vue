@@ -57,6 +57,9 @@
             <AppInput
               v-model="localData.progressData.weight"
               type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
               size="sm"
               background="main-50"
               class="w-full text-md font-medium pr-5 text-center no-spinner"
@@ -93,6 +96,9 @@
             <AppInput
               v-model="localData.progressData.reps"
               type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
               size="sm"
               background="main-50"
               class="w-full text-md font-medium text-center no-spinner"
