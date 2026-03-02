@@ -10,6 +10,7 @@ import '@/api/ApiLogs.ts'
 import { setupErrorHandlers } from './utils/errorHandlers'
 import { startLogCleanup } from './utils/logCleanup'
 import { useSettingsStore } from './stores/settingsStore'
+import { registerSW } from 'virtual:pwa-register'
 
 // Import Vuetify components and directives (styles are in main.css)
 import { createVuetify } from 'vuetify'
@@ -43,57 +44,17 @@ settingsStore.loadSettings().then(() => {
   app.mount('#app')
 })
 
-/* 
-// PWA Registration - try different approaches based on version
-async function registerPWA() {
-  try {
-    // Try modern import first
-    const { registerSW } = await import('virtual:pwa-register')
-
-    const updateSW = registerSW({
-      onNeedRefresh() {
-        console.log('New content available, click on reload button to update.')
-      },
-      onOfflineReady() {
-        console.log('App ready to work offline')
-      },
-      onRegistered(r) {
-        console.log('SW Registered: ', r)
-      },
-      onRegisterError(error) {
-        console.log('SW registration error', error)
-      },
+registerSW({
+  onRegisteredSW(_swUrl: string, registration: ServiceWorkerRegistration | undefined) {
+    if (!registration) return
+    registration.addEventListener('updatefound', () => {
+      const newWorker = registration.installing
+      if (!newWorker) return
+      newWorker.addEventListener('statechange', () => {
+        if (newWorker.state === 'activated') {
+          window.location.reload()
+        }
+      })
     })
-
-    console.log('PWA registered successfully')
-  } catch (error) {
-    console.log('Virtual PWA register not available, falling back to manual registration')
-
-    // Fallback to manual registration
-    if ('serviceWorker' in navigator) {
-      try {
-        // For development
-        if (import.meta.env.DEV) {
-          const registration = await navigator.serviceWorker.register('/dev-sw.js?dev-sw', {
-            scope: '/',
-            type: 'classic',
-          })
-          console.log('Dev SW registered:', registration)
-        }
-        // For production
-        else if (import.meta.env.PROD) {
-          const registration = await navigator.serviceWorker.register('/sw.js', {
-            scope: '/',
-          })
-          console.log('Prod SW registered:', registration)
-        }
-      } catch (swError) {
-        console.log('Manual SW registration failed:', swError)
-      }
-    }
-  }
-}
-
-// Register PWA
-registerPWA()
- */
+  },
+})
