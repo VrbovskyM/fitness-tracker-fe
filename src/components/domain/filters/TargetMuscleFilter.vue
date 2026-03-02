@@ -84,7 +84,6 @@ watch(
   () => selectedItems.value,
   () => {
     emit('target-muscle-change', selectedItems.value)
-    console.log('Selected target muscles:', selectedItems.value)
   },
   { deep: true },
 )
