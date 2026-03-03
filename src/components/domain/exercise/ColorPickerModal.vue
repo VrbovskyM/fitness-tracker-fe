@@ -164,7 +164,7 @@ const previewGradient = computed(() => {
   if (colorMode.value === 'theme') {
     return {
       background:
-        'linear-gradient(to right, var(--accent-primary) 0%, var(--accent-primary) 50%, transparent 100%)',
+        'linear-gradient(to right, var(--accent-primary-subtle) 0%, var(--accent-primary-muted) 65%, transparent 100%)',
     }
   }
   const hex = selectedColor.value
