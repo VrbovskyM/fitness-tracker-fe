@@ -17,7 +17,7 @@ export class ExerciseService {
     }
     return await this.repository.get(id)
   }
-  
+
   async getAll(): Promise<Exercise[]> {
     return await this.repository.getAll()
   }
@@ -105,6 +105,10 @@ export class ExerciseService {
 
     if (data.color !== undefined && typeof data.color !== 'string') {
       throw new Error('color must be a string')
+    }
+
+    if (data.colorMode !== undefined && !['theme', 'custom'].includes(data.colorMode)) {
+      throw new Error('colorMode must be "theme" or "custom"')
     }
 
     if (data.progressTracks !== undefined && !Array.isArray(data.progressTracks)) {

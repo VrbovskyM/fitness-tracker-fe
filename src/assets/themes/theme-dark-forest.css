@@ -16,31 +16,31 @@
    */
 
   /* Gray subtle background - for pills/tags */
-  --surface-gray-subtle: oklch(55% 0.022 158 / 0.2);
+  --surface-gray-subtle: oklch(55% 0.008 158 / 0.2);
 
   /* Main app background - the lowest layer */
-  --surface-main: oklch(20% 0.022 158);
+  --surface-main: oklch(20% 0.008 158);
 
   /* Primary surface - cards, panels, modals */
-  --surface-primary: oklch(27% 0.028 156);
+  --surface-primary: oklch(27% 0.01 156);
 
   /* Elevated surface - inputs, buttons, raised elements */
-  --surface-elevated: oklch(35% 0.033 154);
+  --surface-elevated: oklch(35% 0.012 154);
 
   /* Hover state - interactive elements on hover */
-  --surface-hover: oklch(27% 0.028 156 / 0.6);
+  --surface-hover: oklch(27% 0.01 156 / 0.6);
 
   /* Active/Selected state - pressed or selected items */
-  --surface-active: oklch(35% 0.033 154 / 0.8);
+  --surface-active: oklch(35% 0.012 154 / 0.8);
 
   /* Subtle background - secondary containers, disabled areas */
-  --surface-subtle: oklch(27% 0.028 156 / 0.3);
+  --surface-subtle: oklch(27% 0.01 156 / 0.3);
 
   /* Muted background - very subtle highlights */
-  --surface-muted: oklch(27% 0.028 156 / 0.15);
+  --surface-muted: oklch(27% 0.01 156 / 0.15);
 
   /* Semi-transparent main - for inputs on cards */
-  --surface-main-50: oklch(20% 0.022 158 / 0.5);
+  --surface-main-50: oklch(20% 0.008 158 / 0.5);
 
   /* 
    * ACCENT COLORS - PRIMARY (Teal-500)
@@ -118,19 +118,19 @@
   /* 
    * BORDER COLORS
    */
-  --border-default: oklch(38% 0.028 156);
-  --border-subtle: oklch(38% 0.028 156 / 0.6);
-  --border-muted: oklch(38% 0.028 156 / 0.3);
+  --border-default: oklch(38% 0.012 156);
+  --border-subtle: oklch(38% 0.012 156 / 0.6);
+  --border-muted: oklch(38% 0.012 156 / 0.3);
   --border-accent: var(--accent-primary);
   --border-focus: var(--accent-primary);
 
   /*
    * SKELETON COLORS
    */
-  --skeleton-base: oklch(27% 0.028 156 / 0.6);
-  --skeleton-surface: oklch(27% 0.028 156 / 0.3);
-  --skeleton-elevated: oklch(35% 0.033 154 / 0.3);
-  --skeleton-muted: oklch(55% 0.022 158 / 0.3);
+  --skeleton-base: oklch(27% 0.01 156 / 0.6);
+  --skeleton-surface: oklch(27% 0.01 156 / 0.3);
+  --skeleton-elevated: oklch(35% 0.012 154 / 0.3);
+  --skeleton-muted: oklch(55% 0.008 158 / 0.3);
 
   /*
    * COMPONENT SPECIFIC
@@ -149,8 +149,8 @@
   --gradient-surface: linear-gradient(to right, var(--surface-hover), var(--surface-subtle));
   --gradient-surface-br: linear-gradient(
     to bottom right,
-    oklch(27% 0.028 156 / 0.6),
-    oklch(27% 0.028 156 / 0.3)
+    oklch(27% 0.01 156 / 0.6),
+    oklch(27% 0.01 156 / 0.3)
   );
   --gradient-primary: linear-gradient(to right, var(--accent-primary), var(--accent-primary-hover));
   --gradient-primary-br: linear-gradient(

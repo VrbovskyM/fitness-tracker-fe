@@ -48,10 +48,7 @@ settingsStore.loadSettings().then(() => {
 registerSW({
   immediate: true,
   onRegisteredSW(swUrl, r) {
-    console.log('--- PWA DEBUG: Service Worker Registered ---');
     if (r) {
-      // Check for updates immediately on load
-      console.log('--- PWA DEBUG: Checking for server-side updates... ---');
       r.update();
     }
   }

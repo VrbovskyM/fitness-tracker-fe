@@ -25,6 +25,12 @@ export interface ExerciseFilters {
 export type TypeFilter = 'all' | 'system' | 'custom' | 'mine' | 'assigned' | 'unassigned'
 
 /**
+ * Color mode for exercises — 'theme' uses the active app theme gradient,
+ * 'custom' uses the user-selected hex color stored in the color field.
+ */
+export type ColorMode = 'theme' | 'custom'
+
+/**
  * Available themes for the application
  */
 export enum Theme {

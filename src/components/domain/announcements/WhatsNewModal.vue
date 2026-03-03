@@ -19,8 +19,6 @@
             <span class="text-xs text-muted">{{ announcement.date }}</span>
           </div>
 
-          <h3 class="text-base font-semibold text-primary">{{ announcement.title }}</h3>
-
           <div class="announcement-content text-secondary" v-html="announcement.content" />
         </div>
       </div>

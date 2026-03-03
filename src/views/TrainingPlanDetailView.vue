@@ -194,7 +194,7 @@ const fetchTrainingPlan = async () => {
       const plan = await trainingPlanService.getCascade(trainingPlanId)
       if (!plan) throw new Error('Training plan not found')
       trainingPlan.value = plan
-      if (activeDayId.value === null) selectDayForToday(plan.exerciseDays ?? [])
+      selectDayForToday(plan.exerciseDays ?? [])
     },
     {
       isLoading,
