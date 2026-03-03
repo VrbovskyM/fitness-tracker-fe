@@ -4,6 +4,7 @@ import type { ProgressTrack } from './ProgressTrackModel.ts'
 import type { TrainingPlan } from './TrainingPlanModel.ts'
 import type { User } from './UserModel.ts'
 import type { ExerciseDay } from './ExerciseDayModel.ts'
+import type { ColorMode } from '@/types'
 
 export interface IExercise {
   id: number
@@ -12,6 +13,7 @@ export interface IExercise {
   exerciseDayId?: number
   order: number
   note?: string
+  colorMode?: ColorMode
   color?: string
   exerciseTemplate?: ExerciseTemplate
   progressTracks?: ProgressTrack[]
@@ -26,6 +28,7 @@ export class Exercise {
   sharingDataWith?: number[]
   order: number
   note?: string
+  colorMode?: ColorMode
   color?: string
   exerciseTemplate?: ExerciseTemplate
   progressTracks?: ProgressTrack[]
@@ -50,10 +53,10 @@ export class Exercise {
     if (!this.progressTracks || this.progressTracks.length === 0) return 'Never'
     let latest: Date | null = null
     for (const track of this.progressTracks) {
-        for (const data of track.progressData) {
-          if (data.createdAt && (!latest || new Date(data.createdAt) > latest)) {
-            latest = new Date(data.createdAt)
-          }
+      for (const data of track.progressData) {
+        if (data.createdAt && (!latest || new Date(data.createdAt) > latest)) {
+          latest = new Date(data.createdAt)
+        }
       }
     }
     if (!latest) return 'Never'

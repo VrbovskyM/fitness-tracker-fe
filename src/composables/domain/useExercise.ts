@@ -2,6 +2,7 @@ import type { Exercise } from '@/models/ExerciseModel'
 import { ExerciseService } from '@/services/ExerciseService'
 import { handleAsync } from '@/utils/handleAsync'
 import type { AsyncOperationMessages } from '@/types'
+import type { ColorMode } from '@/types'
 
 export function useExercise() {
   const exerciseService = new ExerciseService()
@@ -39,6 +40,7 @@ export function useExercise() {
           exerciseTemplate: exercise.exerciseTemplate,
           exerciseDayId: exercise.exerciseDayId ?? undefined,
           order: currentExerciseCount + 1,
+          colorMode: 'theme' as ColorMode,
           color: exercise.color || undefined,
           note: exercise.note || '',
           progressTracks: exercise.progressTracks || [],

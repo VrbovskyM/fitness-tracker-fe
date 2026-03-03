@@ -58,7 +58,7 @@
         :style="
           color
             ? `background: linear-gradient(to right, ${color}BF 0%, ${color}40 65%, transparent 100%)`
-            : `background: linear-gradient(to right, var(--surface-main) 0%, var(--surface-primary) 50%, transparent 100%)`
+            : `background: linear-gradient(to right, var(--accent-primary) 0%, var(--accent-primary) 50%, transparent 100%)`
         "
       />
 
@@ -231,7 +231,12 @@ const init = () => {
     name.value = ex.exerciseTemplate?.name || ''
     gifUrl.value = ex.exerciseTemplate?.gifUrl || ''
     note.value = ex.note || ''
-    color.value = ex.color || ''
+    
+    if (ex.colorMode === 'theme') {
+      color.value = ''
+    } else if (ex.colorMode === 'custom') {
+      color.value = ex.color || ''
+    }
   }
 
   showNoteTooltip.value = false
