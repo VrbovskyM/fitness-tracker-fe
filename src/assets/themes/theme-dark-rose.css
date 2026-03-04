@@ -181,4 +181,8 @@
     var(--status-danger-muted),
     oklch(50.5% 0.213 27.518 / 0.05)
   );
+  --exercise-gradient-bright: color-mix(in oklch, var(--accent-primary) 100%, transparent);
+  --exercise-gradient-bright-fade: color-mix(in oklch, var(--accent-primary) 40%, transparent);
+  --exercise-gradient-subtle: color-mix(in oklch, var(--accent-primary) 40%, transparent);
+  --exercise-gradient-subtle-fade: color-mix(in oklch, var(--accent-primary) 10%, transparent);
 }

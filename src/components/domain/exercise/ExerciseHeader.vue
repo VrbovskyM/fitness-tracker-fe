@@ -55,11 +55,7 @@
       <div
         v-if="mode !== 'create'"
         class="absolute inset-0 rounded-lg"
-        :style="
-          color
-            ? `background: linear-gradient(to right, ${color}BF 0%, ${color}40 65%, transparent 100%)`
-            : `background: linear-gradient(to right, var(--accent-primary-subtle) 0%, var(--accent-primary-muted) 65%, transparent 100%)`
-        "
+        :style="backgroundGradient"
       />
 
       <div class="relative px-3 pt-1" :class="{ 'px-0 pt-0': mode === 'create' }">
@@ -196,6 +192,25 @@ const showNoteTooltip = ref(false)
 const noteElement = ref<HTMLElement | null>(null)
 const tooltipRef = ref<HTMLElement | null>(null)
 const nameInput = ref<HTMLInputElement | null>(null)
+
+// Computed gradient style for the exercise header background
+const backgroundGradient = computed(() => {
+  if (color.value) {
+    return {
+      background: `linear-gradient(to right, ${color.value}BF 0%, ${color.value}40 65%, transparent 100%)`,
+    }
+  }
+  const isAlt = (props.exercise?.order ?? 0) % 2 !== 0
+  return isAlt
+    ? {
+        background:
+          'linear-gradient(to right, var(--exercise-gradient-bright) 0%, var(--exercise-gradient-bright-fade) 65%, transparent 100%)',
+      }
+    : {
+        background:
+          'linear-gradient(to right, var(--exercise-gradient-subtle) 0%, var(--exercise-gradient-subtle-fade) 65%, transparent 100%)',
+      }
+})
 
 // Computed classes based on mode
 const cardClasses = computed(() => ({

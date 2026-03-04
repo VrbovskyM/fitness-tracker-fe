@@ -5,7 +5,7 @@
         v-for="message in flashStore.messages"
         :key="message.id"
         :class="[
-          'flex items-start p-4 rounded-md shadow-lg max-w-sm border',
+          'flex items-start p-4 rounded-md shadow-lg max-w-sm border-l-4 bg-surface',
           getMessageClasses(message.type),
         ]"
       >
@@ -13,10 +13,10 @@
           <div v-html="getIcon(message.type)" class="w-5 h-5"></div>
         </div>
         <div class="ml-3 flex-1">
-          <h4 v-if="message.title" class="font-medium text-sm">
+          <h4 v-if="message.title" class="font-medium text-sm text-primary">
             {{ message.title }}
           </h4>
-          <p class="text-sm" :class="{ 'mt-1': message.title }">
+          <p class="text-sm text-secondary" :class="{ 'mt-1': message.title }">
             {{ message.message }}
           </p>
         </div>
@@ -53,10 +53,10 @@ const flashStore = useFlashStore()
 // ======================
 const getMessageClasses = (type: string) => {
   const classes = {
-    success: 'bg-success-muted border-success text-success',
-    error: 'bg-danger-muted border-danger text-danger',
-    warning: 'bg-warning-muted border-warning text-warning',
-    info: 'bg-info-subtle border-info text-info',
+    success: 'border-success text-success-text',
+    error: 'border-danger text-danger-text',
+    warning: 'border-warning text-warning-text',
+    info: 'border-info text-info-text',
   }
   return classes[type as keyof typeof classes] || classes.info
 }
