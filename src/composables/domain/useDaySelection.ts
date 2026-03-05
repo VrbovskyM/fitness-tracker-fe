@@ -55,15 +55,17 @@ export function useDaySelection() {
     }
   }
 
-  const selectDayForToday = async (days: ExerciseDay[]) => {
+  const selectDayForToday = (days: ExerciseDay[]) => {
     const today = new Date().getDay()
     const sorted = [...days].sort((a, b) => a.order - b.order)
     const todayDay = sorted.find((day) => day.weekDays?.includes(today))
 
     if (todayDay) {
       daySelectionStore.setActiveDayId(trainingPlanId.value, todayDay.id)
+    } else if (sorted.length > 0) {
+      daySelectionStore.setActiveDayId(trainingPlanId.value, sorted[0].id)
     } else {
-      await selectFirstDay()
+      daySelectionStore.clearActiveDayId(trainingPlanId.value)
     }
   }
 
