@@ -22,10 +22,11 @@
           chosen-class="chosen-exercise"
           drag-class="drag-exercise"
         >
-          <template #item="{ element }">
+          <template #item="{ element, index }">
             <div class="relative">
               <ExerciseCard
                 :exercise="element"
+                :index="index"
                 :key="`exercise-card-${element.id}`"
                 :exercise-visibility="getExerciseVisibility(element.id)"
                 :is-reorder-mode="isReorderMode"

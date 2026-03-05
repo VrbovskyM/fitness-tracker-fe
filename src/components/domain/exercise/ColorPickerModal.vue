@@ -162,7 +162,7 @@ const isPickerDisabled = computed(() => colorMode.value === 'theme')
 
 const previewGradient = computed(() => {
   if (colorMode.value === 'theme') {
-    const isAlt = (props.exercise?.order ?? 0) % 2 !== 0
+    const isAlt = (props.exercise?.id ?? 0) % 2 !== 0
     return {
       background: isAlt
         ? 'linear-gradient(to right, var(--exercise-gradient-bright) 0%, var(--exercise-gradient-bright-fade) 65%, transparent 100%)'
