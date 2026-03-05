@@ -12,6 +12,7 @@
 
       <ExerciseHeader
         :exercise="exercise"
+        :index="index"
         :clickable="!isReorderMode"
         @click="$emit('toggle-exercise')"
         mode="view"
@@ -102,6 +103,7 @@ defineOptions({ inheritAttrs: false })
 // ======================
 interface Props {
   exercise: Exercise
+  index?: number
   exerciseVisibility?: boolean
   isReorderMode?: boolean
 }

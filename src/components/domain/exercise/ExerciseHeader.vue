@@ -171,6 +171,7 @@ type Mode = 'view' | 'create' | 'edit'
 const props = defineProps<{
   exercise?: Omit<Exercise, 'id'> // Optional for create mode
   mode?: Mode // Optional, defaults to view
+  index?: number
 }>()
 
 const emit = defineEmits<{
@@ -200,7 +201,7 @@ const backgroundGradient = computed(() => {
       background: `linear-gradient(to right, ${color.value}BF 0%, ${color.value}40 65%, transparent 100%)`,
     }
   }
-  const isAlt = (props.exercise?.order ?? 0) % 2 !== 0
+  const isAlt = (props.index ?? 0) % 2 !== 0
   return isAlt
     ? {
         background:
