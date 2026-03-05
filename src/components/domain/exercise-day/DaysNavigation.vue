@@ -93,12 +93,16 @@ const scrollToSelectedDay = async () => {
   if (!selectedDayElement) return
 
   const container = scrollContainer.value
-  const containerWidth = container.clientWidth
-  const elementLeft = selectedDayElement.offsetLeft
-  const elementWidth = selectedDayElement.clientWidth
+  const containerRect = container.getBoundingClientRect()
+  const elementRect = selectedDayElement.getBoundingClientRect()
+
+  // Position of the element relative to the scroll container's visible area
+  const elementRelativeLeft = elementRect.left - containerRect.left + container.scrollLeft
+  const elementWidth = elementRect.width
+  const containerWidth = containerRect.width
 
   // Calculate the scroll position to center the element, clamped to valid range
-  const scrollPosition = Math.max(0, elementLeft - containerWidth / 2 + elementWidth / 2)
+  const scrollPosition = Math.max(0, elementRelativeLeft - containerWidth / 2 + elementWidth / 2)
 
   container.scrollTo({
     left: scrollPosition,
