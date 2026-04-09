@@ -36,6 +36,7 @@ import BottomNavigator from '@/components/ui/layout/BottomNavigator.vue'
 import FlashMessage from '@/components/ui/feedback/FlashMessage.vue'
 import WhatsNewModal from '@/components/domain/announcements/WhatsNewModal.vue'
 import { useModalStore } from '@/stores/modalStore'
+import { usePageHeaderStore } from '@/stores/pageHeaderStore'
 
 // ======================
 // COMPOSABLES & SERVICES
@@ -43,6 +44,7 @@ import { useModalStore } from '@/stores/modalStore'
 const route = useRoute()
 const router = useRouter()
 const modalStore = useModalStore()
+const pageHeaderStore = usePageHeaderStore()
 const { unacknowledged, loadUnacknowledged, hasUnacknowledged, acknowledgeAll } = useAnnouncements()
 
 // ======================
@@ -54,9 +56,15 @@ const DEFAULT_SHOW_BOTTOM_NAV = true
 // ======================
 // COMPUTED
 // ======================
-const headerTitle = computed(() => route.meta.title || 'Fitness App')
-const headerSubtitle = computed(() =>
-  typeof route.meta.subtitle === 'string' ? route.meta.subtitle : '',
+const headerTitle = computed(
+  (): string => pageHeaderStore.title ?? (route.meta.title as string | undefined) ?? 'Fitness App',
+)
+const headerSubtitle = computed((): string =>
+  pageHeaderStore.subtitle !== null
+    ? (pageHeaderStore.subtitle ?? '')
+    : typeof route.meta.subtitle === 'string'
+      ? route.meta.subtitle
+      : '',
 )
 const showBackButton = computed(() => route.meta.showBack ?? DEFAULT_SHOW_BACK)
 const showBottomNav = computed(() => route.meta.showBottomNav ?? DEFAULT_SHOW_BOTTOM_NAV)

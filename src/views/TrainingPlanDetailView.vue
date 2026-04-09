@@ -106,6 +106,7 @@ import { handleAsync } from '@/utils/handleAsync'
 import ColorPickerModal from '@/components/domain/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
+import { usePageHeaderStore } from '@/stores/pageHeaderStore'
 import router from '@/router'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const props = defineProps<{
@@ -125,6 +126,7 @@ const editingExercise = ref<Exercise | null>(null)
 const modalStore = useModalStore()
 const flashStore = useFlashStore()
 const workoutStateStore = useWorkoutStateStore()
+const pageHeaderStore = usePageHeaderStore()
 
 // Computed
 const exerciseDays = computed(() => trainingPlan.value?.exerciseDays || [])
@@ -195,6 +197,7 @@ const fetchTrainingPlan = async () => {
       const plan = await trainingPlanService.getCascade(trainingPlanId)
       if (!plan) throw new Error('Training plan not found')
       trainingPlan.value = plan
+      pageHeaderStore.set(plan.name, plan.note ?? null)
       selectDayForToday(plan.exerciseDays ?? [])
     },
     {
@@ -221,6 +224,7 @@ onMounted(async () => {
 // Clean up scroll throttle timer
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  pageHeaderStore.clear()
 })
 
 // Watch for active day changes to restore scroll position
