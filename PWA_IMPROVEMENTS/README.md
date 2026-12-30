@@ -23,7 +23,7 @@ Example request to a new agent
 | [3.2](#excluded-work) | Preserve current automatic service worker updates | Skip |
 | [4.1](4.1-installation-downloads.md) | Remove redundant precache entries and unused splash downloads | Implemented — device check pending |
 | [4.2](4.2-exercise-seed.md) | Keep exercise seed data out of ordinary startup evaluation | Verified |
-| [4.3](4.3-background-route-loading.md) | Render the first screen quickly, then load the remaining pages automatically | Ready |
+| [4.3](4.3-background-route-loading.md) | Render the first screen quickly, then load the remaining pages automatically | Skip |
 | [5.2](5.2-modal-keyboard.md) | Fix keyboard overlap in shared modals, retain autofocus | Implemented — device check pending |
 | [5.4](5.4-theme-colors.md) | Update supported system bar colors whenever the app theme changes | Implemented — device check pending |
 | [6.1](#excluded-work) | No installation button or prompt | Skip |
@@ -33,7 +33,7 @@ Example request to a new agent
 | [4.4](4.4-animated-images.md) | Investigate animation performance with 3.3 | Deferred until last |
 | Development worker | Keep current development configuration | Unchanged |
 
-Suggested order is 4.1, 6.2, 5.4, 5.2, 4.2, then 4.3. The owner can select any ready ID. Measure 4.2 and 4.3 separately so their effects are distinguishable. Save exercise media for the end.
+Suggested order is 4.1, 6.2, 5.4, 5.2, then 4.2. The owner can select any ready ID. Save exercise media for the end.
 
 ## Excluded work
 
