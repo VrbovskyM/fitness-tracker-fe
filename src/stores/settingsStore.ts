@@ -89,8 +89,19 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   // Apply theme to document
-  const applyTheme = (themeName: Theme) => {
+  const applyTheme = (themeName: Theme): void => {
     document.documentElement.setAttribute('data-theme', themeName)
+    updateBrowserThemeColor()
+  }
+
+  function updateBrowserThemeColor(): void {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) return
+
+    const color = getComputedStyle(document.documentElement)
+      .getPropertyValue('--surface-main')
+      .trim()
+    if (color) meta.content = color
   }
 
   return {

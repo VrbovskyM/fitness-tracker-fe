@@ -24,10 +24,10 @@ Example request to a new agent
 | [4.1](4.1-installation-downloads.md) | Remove redundant precache entries and unused splash downloads | Implemented — device check pending |
 | [4.2](4.2-exercise-seed.md) | Keep exercise seed data out of ordinary startup evaluation | Verified |
 | [4.3](4.3-background-route-loading.md) | Render the first screen quickly, then load the remaining pages automatically | Ready |
-| [5.2](5.2-modal-keyboard.md) | Fix keyboard overlap in shared modals, retain autofocus | Ready |
-| [5.4](5.4-theme-colors.md) | Update supported system bar colors whenever the app theme changes | Ready |
+| [5.2](5.2-modal-keyboard.md) | Fix keyboard overlap in shared modals, retain autofocus | Implemented — device check pending |
+| [5.4](5.4-theme-colors.md) | Update supported system bar colors whenever the app theme changes | Implemented — device check pending |
 | [6.1](#excluded-work) | No installation button or prompt | Skip |
-| [6.2](6.2-manifest.md) | Improve metadata and provide useful shortcuts | Ready |
+| [6.2](6.2-manifest.md) | Improve metadata and provide useful shortcuts | Implemented — device check pending |
 | [7](#excluded-work) | Keep current runtime caching policy | Skip |
 | [3.3](3.3-exercise-media.md) | Investigate local exercise GIF delivery with 4.4 | Deferred until last |
 | [4.4](4.4-animated-images.md) | Investigate animation performance with 3.3 | Deferred until last |
@@ -74,3 +74,6 @@ Append a short entry after each implementation session. Use **Ready**, **In prog
 | 2026-12-30 | 3.1 removed | Removed persistence service, save hooks, Profile control and related tests. Retained empty diagnostics page. | build-only and four ProgressTrack tests passed. Chrome preview verified navigation and plan creation with zero persistence calls. | Plan form test also failed on the original commit. Existing lint and type errors remain. |
 | 2026-12-30 | 4.1 | vite.config.ts uses the Workbox glob alone for icons. Splash JPEGs remain deployed. | build-only and test/precache.spec.ts with TEST_PWA_BUILD=1 passed. Entries fell from 57 (53 unique) to 15 unique. Uncompressed bytes fell from 4,272,724 to 2,775,647 (35.0%). Isolated Chrome loaded /profile/diagnostics, manifest, icons and default image offline. | Physical install pending. Lint reports 99 errors. The same 42 baseline type errors block type-check and build. |
 | 2026-12-30 | 4.2 | dexie.ts and populateDexie.ts load the seed only during creation with Dexie.waitFor and abort on failure. | Four exerciseSeed and precache tests passed, including concurrent creation, retry, history and v7 upgrade. build-only passed. Isolated Chrome created 1,500 templates offline with a warmed worker. No HTML seed preload. Across three offline /profile/diagnostics launches with existing data, JS coverage showed seed execution on 3/3 before and 0/3 after. Median first contentful paint was 308 ms before and 232 ms after, a small descriptive sample. | Lint reported 99 errors and type-check reported 42, matching prior counts. Types blocked build. Changed files passed ESLint. Recheck coverage when 4.3 adds background loading. |
+| 2026-12-30 | 5.2 | Modal follows the visual viewport. Create Training Plan and Add New Day focus the name on each open. | Five modal and day form tests passed. Isolated Chrome confirmed focus on reopen, retained text, centering with simulated pan and reachable actions at 320 px visible height. | Real Android keyboard pending. |
+| 2026-12-30 | 5.4 | Settings update the existing theme-color from the main surface. HTML and manifest launch with #101828. | Four tests passed. Chrome preview matched all 13 themes and restored the saved theme on reload. | Android top and bottom bars pending in both tab and installed modes. |
+| 2026-12-30 | 6.2 | Updated manifest description, categories and shortcuts. | Manifest and precache tests passed. Chrome opened both destinations online and offline. Across all three features build-only passed. Lint and type-check matched baseline at 99 and 42 errors respectively. Types blocked the full build. | Launcher visibility pending. |

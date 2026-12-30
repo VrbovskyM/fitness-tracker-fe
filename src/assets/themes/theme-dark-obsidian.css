@@ -20,7 +20,7 @@
   --surface-gray-subtle: oklch(50% 0.01 270 / 0.2);
 
   /* Main app background - the lowest layer */
-  --surface-main: oklch(16% 0.01 270);
+  --surface-main: #0b0d12;
 
   /* Primary surface - cards, panels, modals */
   --surface-primary: oklch(22% 0.012 268);

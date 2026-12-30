@@ -12,6 +12,7 @@
           <FormLabel for="planName" required>Training Plan Name</FormLabel>
           <AppInput
             id="planName"
+            autofocus
             v-model="formData.name"
             type="text"
             required

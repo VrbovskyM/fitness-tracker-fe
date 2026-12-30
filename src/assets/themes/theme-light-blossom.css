@@ -20,7 +20,7 @@
   --surface-gray-subtle: oklch(82% 0.018 350 / 0.3);
 
   /* Main app background - soft blush pink */
-  --surface-main: oklch(96% 0.012 350);
+  --surface-main: #f9eff3;
 
   /* Primary surface - cards, panels - near white with rosy tint */
   --surface-primary: oklch(99% 0.005 350);

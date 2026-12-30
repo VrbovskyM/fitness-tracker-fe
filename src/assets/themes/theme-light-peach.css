@@ -19,7 +19,7 @@
   --surface-gray-subtle: oklch(81% 0.014 28 / 0.3);
 
   /* Main app background - warm peachy cream */
-  --surface-main: oklch(96% 0.012 28);
+  --surface-main: #faefed;
 
   /* Primary surface - cards, panels - near white with warm peach tint */
   --surface-primary: oklch(99% 0.004 28);

@@ -19,7 +19,7 @@
   --surface-gray-subtle: oklch(81% 0.014 295 / 0.3);
 
   /* Main app background - soft cool lilac */
-  --surface-main: oklch(96% 0.01 295);
+  --surface-main: #f2f1f8;
 
   /* Primary surface - cards, panels - near white with soft violet tint */
   --surface-primary: oklch(99% 0.004 295);

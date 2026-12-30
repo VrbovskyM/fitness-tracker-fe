@@ -42,9 +42,14 @@ export default defineConfig({
       manifest: {
         name: 'Track Gainz',
         short_name: 'Track Gainz',
-        description: 'A fitness tracker application',
-        theme_color: '#111827',
-        background_color: '#ffffff',
+        description: 'Plan workouts, log sets and review your progress offline.',
+        categories: ['fitness', 'health', 'sports'],
+        shortcuts: [
+          { name: 'Training Plans', url: '/training-plans' },
+          { name: 'Exercise Library', url: '/library' },
+        ],
+        theme_color: '#101828',
+        background_color: '#101828',
         orientation: 'portrait',
         start_url: '/',
         scope: '/',

@@ -4,35 +4,41 @@
       <!-- Modal Background -->
       <div
         v-if="isOpen"
-        class="fixed inset-0 flex items-center justify-center z-40 backdrop-blur-sm"
+        class="fixed inset-0 z-40 backdrop-blur-sm"
         style="background: rgba(0, 0, 0, 0.5)"
-        @click.self="close"
+        @click="close"
         data-modal-backdrop
       >
-        <!-- Inner Modal - Regular -->
         <div
-          :class="[
-            'relative z-50 text-primary max-h-[90%] overflow-auto rounded-lg shadow-lg box-border',
-            props.isView ? 'bg-main' : 'bg-surface',
-            modalClass,
-          ]"
-          @click.stop
-          data-modal-content
+          class="absolute inset-x-0 top-0 h-full flex items-center justify-center"
+          :style="viewportStyle"
         >
-          <!-- Regular Header -->
-          <div class="flex p-2 justify-end">
-            <button
-              @click="close"
-              class="text-muted hover:text-primary transition-colors rounded-lg p-1 hover:bg-hover"
-              :aria-label="closeButtonAriaLabel"
-            >
-              <CloseIcon class-name="w-6 h-6" />
-            </button>
-          </div>
+          <!-- Inner Modal - Regular -->
+          <div
+            ref="content"
+            :class="[
+              'relative z-50 text-primary max-h-[90%] overflow-auto rounded-lg shadow-lg box-border',
+              props.isView ? 'bg-main' : 'bg-surface',
+              modalClass,
+            ]"
+            @click.stop
+            data-modal-content
+          >
+            <!-- Regular Header -->
+            <div class="flex p-2 justify-end">
+              <button
+                @click="close"
+                class="text-muted hover:text-primary transition-colors rounded-lg p-1 hover:bg-hover"
+                :aria-label="closeButtonAriaLabel"
+              >
+                <CloseIcon class-name="w-6 h-6" />
+              </button>
+            </div>
 
-          <!-- Regular Content -->
-          <div :class="isView ? '' : 'pb-5 px-5'">
-            <slot />
+            <!-- Regular Content -->
+            <div :class="isView ? '' : 'pb-5 px-5'">
+              <slot />
+            </div>
           </div>
         </div>
       </div>
@@ -44,14 +50,13 @@
 // ======================
 // IMPORTS
 // ======================
-import { onMounted, onUnmounted, computed, watch } from 'vue'
-import { useModalStore } from '@/stores/modalStore.ts'
 import { CloseIcon } from '@/components/icons'
+import { useModalStore } from '@/stores/modalStore'
 
 // ======================
 // TYPES & INTERFACES
 // ======================
-interface Props {
+interface IProps {
   modalId: string
   modalClass?: string
   isView?: boolean
@@ -63,7 +68,7 @@ interface Props {
 // ======================
 // PROPS
 // ======================
-const props = defineProps<Props>()
+const props = defineProps<IProps>()
 
 // ======================
 // COMPOSABLES & SERVICES
@@ -73,8 +78,8 @@ const modalStore = useModalStore()
 // ======================
 // REACTIVE STATE
 // ======================
-let previousBodyOverflow: string | null = null
-let previousBodyPaddingRight: string | null = null
+const viewportStyle = ref<{ top: string; height: string }>()
+const content = ref<HTMLElement>()
 
 // ======================
 // COMPUTED
@@ -85,44 +90,55 @@ const closeButtonAriaLabel = computed(() => props.closeButtonAriaLabel || 'Close
 // ======================
 // METHODS
 // ======================
-function close() {
+function close(): void {
   modalStore.close(props.modalId)
 }
 
-function handleEscape(event: KeyboardEvent) {
+function handleEscape(event: KeyboardEvent): void {
   if (event.key === 'Escape' && isOpen.value) {
     close()
   }
 }
 
 // ======================
-// LIFECYCLE HOOKS
+// WATCHERS
 // ======================
-onMounted(() => {
-  document.addEventListener('keydown', handleEscape)
-  watch(
-    isOpen,
-    (open) => {
-      if (open) {
-        previousBodyOverflow = document.body.style.overflow
-        previousBodyPaddingRight = document.body.style.paddingRight
-        document.body.style.overflow = 'hidden'
-        document.body.style.paddingRight = '0px'
-      } else {
-        if (previousBodyOverflow !== null) document.body.style.overflow = previousBodyOverflow
-        if (previousBodyPaddingRight !== null)
-          document.body.style.paddingRight = previousBodyPaddingRight
-      }
-    },
-    { immediate: true },
-  )
+watch(content, (element) => {
+  element?.querySelector<HTMLElement>('[autofocus]')?.focus({ preventScroll: true })
 })
 
-onUnmounted(() => {
-  document.removeEventListener('keydown', handleEscape)
-  if (previousBodyOverflow !== null) document.body.style.overflow = previousBodyOverflow
-  if (previousBodyPaddingRight !== null) document.body.style.paddingRight = previousBodyPaddingRight
-})
+watch(
+  isOpen,
+  (open, _, onCleanup) => {
+    if (!open) return
+
+    const body = document.body.style
+    const { overflow, paddingRight } = body
+    body.overflow = 'hidden'
+    body.paddingRight = '0px'
+    document.addEventListener('keydown', handleEscape)
+
+    const viewport = window.visualViewport
+    function measure(): void {
+      viewportStyle.value = viewport
+        ? { top: `${viewport.offsetTop}px`, height: `${viewport.height}px` }
+        : undefined
+    }
+
+    measure()
+    viewport?.addEventListener('resize', measure)
+    viewport?.addEventListener('scroll', measure)
+
+    onCleanup(() => {
+      viewport?.removeEventListener('resize', measure)
+      viewport?.removeEventListener('scroll', measure)
+      document.removeEventListener('keydown', handleEscape)
+      body.overflow = overflow
+      body.paddingRight = paddingRight
+    })
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>
@@ -133,11 +149,15 @@ onUnmounted(() => {
 }
 
 .modal-fade-enter-active .relative {
-  transition: all 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .modal-fade-leave-active .relative {
-  transition: all 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .modal-fade-enter-from,
