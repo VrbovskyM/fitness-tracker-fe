@@ -38,7 +38,7 @@
       <div v-show="activeTab === 'templates'">
         <ExerciseTemplates
           :activeTab="activeTab"
-          :search-query="searchQuery"
+          :search-query="debouncedQuery"
           :type-filter="selectedType"
           :equipment-filters="selectedEquipment"
           :body-part-filters="selectedBodyParts"
@@ -50,7 +50,7 @@
       <div v-show="activeTab === 'workouts'">
         <Exercises
           :activeTab="activeTab"
-          :search-query="searchQuery"
+          :search-query="debouncedQuery"
           :type-filter="selectedType"
           :equipment-filters="selectedEquipment"
           :body-part-filters="selectedBodyParts"
@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import { refDebounced } from '@vueuse/core'
 import { ref, onMounted, watch, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import LibraryTabs from '@/components/domain/library/LibraryTabs.vue'
@@ -88,6 +89,7 @@ const emit = defineEmits<{
 // Initialize activeTab from URL query parameter, default to 'templates'
 const activeTab = ref<'templates' | 'workouts'>('templates')
 const searchQuery = ref('')
+const debouncedQuery = refDebounced(searchQuery, 200)
 const selectedType = ref<TypeFilter>('all')
 const selectedEquipment = ref<Equipment[]>([])
 const selectedBodyParts = ref<BodyPart[]>([])
@@ -135,8 +137,6 @@ function handleTabChange(tab: string) {
       },
     })
 
-    // Reset search when switching tabs
-    searchQuery.value = ''
     selectedType.value = 'all'
   }
 }
