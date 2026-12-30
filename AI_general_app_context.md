@@ -1,162 +1,49 @@
-# 1. Application Overview
+# Track Gainz
 
-The application is a progressive web app (PWA) with a local-first approach. It can optionally sync with a backend server when the user creates an account. It functions as a fitness tracker for managing training plans and tracking progress.
+Track Gainz is a local-first fitness tracker. People plan workouts, record sets at the gym and review progress over time. Core tracking works offline without an account. Workout data lives in the current browser's IndexedDB. Cloud sync is not implemented.
 
-# 2. Main Functionality
+## Feature map
 
-Users can:
+| Feature | Start here |
+| --- | --- |
+| Training plans and days | [TrainingPlansView](src/views/TrainingPlansView.vue) |
+| Active workout | [TrainingPlanDetailView](src/views/TrainingPlanDetailView.vue) |
+| Create, edit or copy exercises | [ManageExerciseFormView](src/views/ManageExerciseFormView.vue) |
+| Exercise library and filters | [LibraryView](src/views/LibraryView.vue) |
+| Set logging and history | [Progress tracking components](src/components/domain/progressTrack/) |
+| Database and migrations | [Dexie schema](src/db/dexie.ts) |
+| Backup and restore | [DataExportService](src/services/DataExportService.ts) and [DataImportService](src/services/DataImportService.ts) |
+| Themes and colors | [Theme guide](src/assets/themes/README.md) |
+| User preferences | [Settings store](src/stores/settingsStore.ts) |
 
-- Create training plans (name, note)
-- Manage exercise days within each training plan
-- Manage exercises within each exercise day
-- Add any number of sets / progress tracks to each exercise (weight, repetitions, note)
-- Reorder training plans, exercise days, exercises and progress tracks
-- Keep history of progress tracks and display progress graphs
-- Select exercises from a predefined exercise database or create custom exercises
+## How people use it
 
-# 3. Key Concepts
+- **Training plans** organize workouts into named days. Users can drag to reorder plans, days, exercises and sets.
+- **Library** separates reusable exercise templates from personal workouts. Users can search by name, filter by muscles, body parts or equipment, and create custom templates.
+- **During a workout**, users choose a day, expand an exercise and log weight, reps and optional notes. The app remembers display and scroll state so they can resume. There is no separate workout session record.
+- **History** shows past results for each set in a table or chart. Users can correct or delete individual entries.
+- **Profile** includes theme and unit preferences, data export and backup restoration.
 
-**ExerciseTemplate**  
-Template of an exercise containing: image, name, body parts, equipment, target muscles, secondary muscles, and a flag `isCustom`.
+## The distinctions that matter
 
-**Exercise**  
-Instance of an exercise placed by the user into a training plan under an exercise day. Every exercise must be linked to an `ExerciseTemplate`; it cannot exist without one.
+A training plan contains days. Each day can hold many exercises. An exercise belongs to at most one day and can remain unassigned in the library.
 
-# 4. Data Models
+**Template vs exercise.** An `ExerciseTemplate` describes a movement such as Bench Press. An `Exercise` is a personal instance with its own sets. Every exercise references a template, and many exercises can use the same one. Changing the name in the exercise form creates a custom template and links the exercise to it.
 
-````ts
-export class TrainingPlan {
-  id: number
-  name: string
-  note?: string
-  order: number
-  exerciseDays?: ExerciseDay[]
-}
+**Set vs result.** A `ProgressTrack` is a reusable set slot such as Warm-up or Set 1. Each time the user logs that set, the app adds a dated `ProgressData` entry. Logging next week's result must preserve this week's result.
 
-export class ExerciseDay {
-  id: number
-  trainingPlanId: number
-  name: string
-  order: number
-  exercises?: Exercise[]
-}
+**Copy vs shared history.** A deep copy starts with the original tracks and their full history. Subsequent changes are independent. Linked copies with shared progress are unfinished.
 
-export class ExerciseTemplate {
-  id: number
-  exerciseTemplateId?: string
-  name: string
-  gifUrl?: string
-  targetMuscles?: string[]
-  secondaryMuscles?: string[]
-  bodyParts?: string[]
-  equipments?: string[]
-  instructions?: string
-  user?: User
-  isCustom: boolean
-}
+## How the app fits together
 
-export class Exercise {
-  id: number
-  userId?: number
-  exerciseTemplateId: number
-  exerciseDayId?: number
-  order: number
-  note?: string
-  color?: string
-  exerciseTemplate?: ExerciseTemplate
-  progressTracks?: ProgressTrack[]
-  trainingPlan?: TrainingPlan
-  exerciseDay?: ExerciseDay
-  user?: User
-}
+Vue Router selects the view. Views and domain components use composables and services for actions. Services generally use Dexie repositories to read and write IndexedDB. Pinia manages shared UI state and preferences.
 
-export class ProgressTrack {
-  id: number
-  exerciseId?: number
-  name: string
-  order: number
-  progressData?: ProgressData[]
-}
+The [database definition](src/db/dexie.ts) owns schema versions and upgrades. Initial population seeds the exercise catalog and reference data. Repositories assemble related records for the UI, so a loaded object can contain more than one table's data.
 
-export class ProgressData {
-  id: number
-  progressTrackId: number
-  weight: number
-  reps: number
-  note?: string
-  createdAt: Date
-  updatedAt: Date
-}
+## Data handling pitfalls
 
-export class Muscle {
-  id: number
-  name: string
-}
+- Routine track queries can return only the latest result. Use full history for charts and deep copies.
+- Removing a plan or day can preserve exercises or cascade into their history. Check the intended deletion mode.
+- Restoring a backup replaces local user records, custom templates, plans, exercises and progress in a transaction. Built-in templates stay in place.
 
-export class Equipment {
-  id: number
-  name: string
-}
-
-export class BodyPart {
-  id: number
-  name: string
-}
-
-export class LogModel {
-  id?: number
-  message: string
-  level: 'debug' | 'info' | 'warn' | 'error'
-  timestamp: string
-  stack?: string
-  source?: string
-  userId?: string
-  url?: string
-  userAgent?: string
-  sessionId?: string
-  clientId?: string
-  clientVersion?: string
-  additionalData?: Record<string, string> | string
-}
-
-export class ExerciseTemplate {
-  id: number
-  exerciseTemplateId?: string
-  name: string
-  gifUrl?: string
-  targetMuscles?: string[]
-  secondaryMuscles?: string[]
-  bodyParts?: string[]
-  equipments?: string[]
-  instructions?: string
-  user?: User
-  isCustom: boolean
-}
-export class Exercise {
-  id: number
-  userId?: number
-  exerciseTemplateId: number
-  exerciseDayId?: number
-  order: number
-  note?: string
-  color?: string
-  exerciseTemplate?: ExerciseTemplate
-  progressTracks?: ProgressTrack[]
-  trainingPlan?: TrainingPlan
-  exerciseDay?: ExerciseDay
-  user?: Userexport class ExerciseDay {
-  id: number
-  trainingPlanId: number
-  name: string
-  order: number
-  exercises?: Exercise[]
-}
-}export class Equipment {
-  id: number
-  name: string
-}
-export class BodyPart {
-  id: number
-  name: string
-}```
-````
+See [AGENTS.md](AGENTS.md) for development rules and commands.
