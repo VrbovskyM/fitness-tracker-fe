@@ -32,8 +32,8 @@ export class TrackGainzDB extends Dexie {
 
   logs!: EntityTable<LogModel, 'id'>
 
-  constructor() {
-    super('TrackGainzDB')
+  constructor(name = 'TrackGainzDB') {
+    super(name)
 
     this.version(7)
       .stores({
@@ -72,9 +72,7 @@ export class TrackGainzDB extends Dexie {
       }
     })
 
-    this.on('populate', () => {
-      return populateInitialData()
-    })
+    this.on('populate', populateInitialData)
 
     this.users.mapToClass(User)
     // exercise things

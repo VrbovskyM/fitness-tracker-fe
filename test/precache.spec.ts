@@ -10,6 +10,8 @@ it.runIf(process.env.TEST_PWA_BUILD === '1')(
     const urls = Array.from(entries.matchAll(/url:"([^"]+)"/g), (match) => match[1])
 
     expect(new Set(urls).size).toBe(urls.length)
+    expect(urls).toContainEqual(expect.stringMatching(/assets\/exercises-data-.*\.js$/))
+    expect(readFileSync('dist/index.html', 'utf8')).not.toContain('exercises-data-')
     expect(urls).not.toContainEqual(expect.stringMatching(/apple-splash-.*\.jpg$/))
     expect(urls).toEqual(
       expect.arrayContaining([
