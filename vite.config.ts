@@ -38,13 +38,7 @@ export default defineConfig({
     vueDevTools(), // Vue DevTools plugin
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: [
-        'favicon.ico',
-        'apple-icon-180.png',
-        'manifest-icon-192.maskable.png',
-        'manifest-icon-512.maskable.png',
-        'apple-splash-*.jpg',
-      ],
+      includeManifestIcons: false,
       manifest: {
         name: 'Track Gainz',
         short_name: 'Track Gainz',
