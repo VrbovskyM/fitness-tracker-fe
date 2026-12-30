@@ -1,6 +1,6 @@
 <template>
   <Modal :modalId="`progress-data-history-${props.trackId}`" modalClass="w-full mx-4">
-    <div class="bg-surface rounded-lg  max-w-6xl mx-auto">
+    <div class="bg-surface rounded-lg max-w-6xl mx-auto">
       <!-- Tab Navigation -->
       <div class="flex mb-6 border-b border-default">
         <button
@@ -79,7 +79,7 @@
               <td class="px-3 py-3">
                 <div class="flex items-center space-x-2">
                   <button
-                    @click="modalStore.open(`edit-data-${data.id}`)"
+                    @click="openEdit(data.id)"
                     class="text-accent hover:text-accent-hover p-1 rounded hover:bg-hover transition-colors"
                     :disabled="isSaving"
                     title="Edit"
@@ -170,18 +170,20 @@
     >
       <h3 class="text-lg font-semibold text-primary">Edit Progress Data</h3>
 
-      <form @submit.prevent="saveEdit(data)" class="space-y-4">
+      <form novalidate @submit.prevent="saveEdit(data)" class="space-y-4">
         <!-- Weight Input -->
         <div>
           <label class="block text-sm font-medium text-secondary mb-2"
             >Weight ({{ weightUnit }})</label
           >
-          <input
-            v-model.number="getEditForm(data.id).weight"
+          <AppInput
+            v-model="getEditForm(data.id).weight"
             type="number"
-            step="0.01"
+            inputmode="decimal"
             min="0"
-            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
+            step="0.01"
+            class="w-full no-spinner"
+            @focus="($event.target as HTMLInputElement)?.select()"
             placeholder="Enter weight"
           />
         </div>
@@ -189,11 +191,14 @@
         <!-- Reps Input -->
         <div>
           <label class="block text-sm font-medium text-secondary mb-2">Reps</label>
-          <input
-            v-model.number="getEditForm(data.id).reps"
+          <AppInput
+            v-model="getEditForm(data.id).reps"
             type="number"
+            inputmode="numeric"
             min="0"
-            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
+            step="1"
+            class="w-full no-spinner"
+            @focus="($event.target as HTMLInputElement)?.select()"
             placeholder="Enter reps"
           />
         </div>
@@ -271,6 +276,8 @@ import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { Units } from '@/types'
 import Modal from '@/components/ui/interaction/Modal.vue'
+import { useFlashStore } from '@/stores/flashStore'
+import AppInput from '@/components/ui/base/AppInput.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import TrashIcon from '@/components/icons/TrashIcon.vue'
 
@@ -296,6 +303,7 @@ const emit = defineEmits<{
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
+const flashStore = useFlashStore()
 const modalStore = useModalStore()
 const {
   updateProgressData: updateProgressDataComposable,
@@ -318,8 +326,8 @@ const editForms = ref<
   Record<
     number,
     {
-      weight: number
-      reps: number
+      weight: number | string
+      reps: number | string
       note: string
       createdAt: string
     }
@@ -367,10 +375,10 @@ const formatDate = (dateString: string) => {
 }
 
 // Helper function to format date for datetime-local input
-const formatDateTimeLocal = (dateString: string) => {
+const formatDateTimeLocal = (dateString: Date | string): string => {
   try {
     const date = new Date(dateString)
-    return date.toISOString().slice(0, 16)
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
   } catch {
     return ''
   }
@@ -385,7 +393,7 @@ const getEditForm = (dataId: number) => {
         weight: data.weight,
         reps: data.reps,
         note: data.note || '',
-        createdAt: formatDateTimeLocal(data.createdAt?.toString() || ''),
+        createdAt: formatDateTimeLocal(data.createdAt),
       }
     }
   }
@@ -399,62 +407,57 @@ const getEditForm = (dataId: number) => {
   )
 }
 
-// Save edited data
-const saveEdit = async (data: ProgressData) => {
-  const form = getEditForm(data.id)
+function openEdit(id: number): void {
+  delete editForms.value[id]
+  modalStore.open(`edit-data-${id}`)
+}
 
+const saveEdit = async (data: ProgressData): Promise<void> => {
+  if (isSaving.value) return
+  const form = getEditForm(data.id)
+  const weight = Number(form.weight)
+  const reps = Number(form.reps)
   if (
-    form.weight == null ||
-    String(form.weight) === '' ||
-    isNaN(Number(form.weight)) ||
-    Number(form.weight) < 0 ||
-    form.reps == null ||
-    String(form.reps) === '' ||
-    isNaN(Number(form.reps)) ||
-    Number(form.reps) < 0
+    form.weight === '' ||
+    !Number.isFinite(weight) ||
+    weight < 0 ||
+    form.reps === '' ||
+    !Number.isInteger(reps) ||
+    reps < 0
   ) {
-    alert('Weight and reps are required and must be numbers zero or greater')
+    flashStore.error('Enter a non-negative weight and a whole number of reps of zero or more.')
     return
   }
 
-  const updateData = {
-    id: data.id,
-    weight: form.weight,
-    reps: form.reps,
-    note: form.note ? form.note : undefined,
-    createdAt: form.createdAt
-      ? new Date(form.createdAt)
-      : data.createdAt
-        ? new Date(data.createdAt)
-        : new Date(),
+  const updated = {
+    ...data,
+    weight,
+    reps,
+    note: form.note,
+    createdAt:
+      form.createdAt && form.createdAt !== formatDateTimeLocal(data.createdAt)
+        ? new Date(form.createdAt)
+        : data.createdAt,
     updatedAt: new Date(),
-    progressTrackId: data.progressTrackId,
     formatDate: data.formatDate,
   }
 
-  await updateProgressDataComposable(
-    updateData as ProgressData,
-    (updatedData) => {
-      // Update local data
-      const index = history.value.findIndex((item) => item.id === data.id)
-      if (index !== -1) {
-        history.value[index] = {
-          ...history.value[index],
-          ...updatedData,
-        }
-      }
-
-      // Clear form and close modal
-      delete editForms.value[data.id]
-      modalStore.close(`edit-data-${data.id}`)
-
-      // Mark data as modified instead of emitting immediately
-      dataModified.value = true
-    },
-    {
-      successMessage: 'Progress data updated successfully',
-    },
-  )
+  isSaving.value = true
+  try {
+    await updateProgressDataComposable(
+      updated,
+      (updatedData) => {
+        const index = history.value.findIndex((item) => item.id === data.id)
+        if (index !== -1) history.value[index] = updatedData
+        delete editForms.value[data.id]
+        modalStore.close(`edit-data-${data.id}`)
+        dataModified.value = true
+      },
+      { successMessage: 'Progress data updated successfully' },
+    )
+  } finally {
+    isSaving.value = false
+  }
 }
 
 // Delete progress data
