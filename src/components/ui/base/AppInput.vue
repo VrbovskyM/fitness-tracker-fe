@@ -160,3 +160,15 @@ const inputClasses = computed(() => {
   ].join(' ')
 })
 </script>
+
+<style scoped>
+input.no-spinner::-webkit-outer-spin-button,
+input.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input.no-spinner[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+</style>

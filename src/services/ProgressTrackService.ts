@@ -2,6 +2,15 @@ import type { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel'
 import { ServiceContainer } from './ServiceContainer'
 
 export class ProgressTrackService {
+  static inputError(weight: number | string, reps: number | string): string | undefined {
+    if (weight === '' || !Number.isFinite(Number(weight)) || Number(weight) < 0) {
+      return 'Enter a weight of zero or more.'
+    }
+    if (reps === '' || !Number.isInteger(Number(reps)) || Number(reps) < 0) {
+      return 'Enter reps as a whole number of zero or more.'
+    }
+  }
+
   private repository = ServiceContainer.getProgressTrackRepository()
 
   async addData(progressData: ProgressData): Promise<string | number | undefined> {

@@ -212,6 +212,7 @@ import { useModalStore } from '@/stores/modalStore'
 import LibraryView from '@/views/LibraryView.vue'
 import { ProgressTrackService } from '@/services/ProgressTrackService'
 import { ProgressData } from '@/models/ProgressTrackModel'
+import type { IWorkoutInputs } from '@/stores/workoutDraftStore'
 import { useExercise } from '@/composables/domain/useExercise'
 import { useExerciseTemplate } from '@/composables/domain/useExerciseTemplate'
 import AppInput from '@/components/ui/base/AppInput.vue'
@@ -269,6 +270,15 @@ const handleSave = async (): Promise<void> => {
   if (customName.value.trim() === '') {
     flashStore.error('Please provide a name for the exercise.')
     return
+  }
+  for (const [index, track] of (currentExercise.value.progressTracks ?? []).entries()) {
+    const data = track.progressData?.[0]
+    if (!data) continue
+    const error = ProgressTrackService.inputError(data.weight, data.reps)
+    if (error) {
+      flashStore.error(error, track.name || `Set ${index + 1}`)
+      return
+    }
   }
   // Set the exerciseDayId on the exercise object
   currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
@@ -342,7 +352,7 @@ const updateTrackOrder = () => {
 
 const updateTrack = (
   index: number,
-  localData: { setName: string; progressData: { weight: number; reps: number; note: string } },
+  localData: { setName: string; progressData: IWorkoutInputs },
 ) => {
   if (currentExercise.value.progressTracks && currentExercise.value.progressTracks[index]) {
     const track = currentExercise.value.progressTracks[index]
@@ -350,8 +360,9 @@ const updateTrack = (
     track.name = localData.setName
     // Update progress data
     if (track.progressData && track.progressData[0]) {
-      track.progressData[0].weight = localData.progressData.weight
-      track.progressData[0].reps = localData.progressData.reps
+      const { weight, reps } = localData.progressData
+      track.progressData[0].weight = weight === '' ? NaN : Number(weight)
+      track.progressData[0].reps = reps === '' ? NaN : Number(reps)
       track.progressData[0].note = localData.progressData.note
     }
   }

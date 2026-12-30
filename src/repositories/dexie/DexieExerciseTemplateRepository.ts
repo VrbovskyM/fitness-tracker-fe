@@ -1,10 +1,9 @@
 // Dexie repository for Exercise
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { db } from '@/db/dexie'
-import type Dexie from 'dexie'
 import type { ExerciseFilters } from '@/types/index.ts'
 import { logger } from '@/utils/logger'
-import Fuse from 'fuse.js'
+import { matchesExerciseFilters, searchExercises } from '@/utils/searchExercises'
 
 export class DexieExerciseTemplateRepository {
   async add(item: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
@@ -74,190 +73,51 @@ export class DexieExerciseTemplateRepository {
 
     logger.info(`ExerciseTemplate: Exercise template deleted successfully (templateId: ${id})`)
   }
-  async getPaginated(filters = {}, pagination = { page: 1, pageSize: 20 }) {
+  async getPaginated(filters: ExerciseFilters = {}, pagination = { page: 1, pageSize: 20 }) {
     const { page, pageSize } = pagination
     const offset = (page - 1) * pageSize
 
-    try {
-      // Start with filters query
-      let query = db.exerciseTemplates.orderBy('name')
+    const searchTerm = filters.searchQuery?.trim()
+    const query = searchTerm
+      ? db.exerciseTemplates.toCollection()
+      : db.exerciseTemplates.orderBy('name')
 
-      // Apply all filters
-      query = await this.applyFilters(query as Dexie.Collection<ExerciseTemplate, number>, filters)
-
-      // Get total count for pagination info
-      const total = await query.count()
-
-      // Get paginated data
-      const data = await query.offset(offset).limit(pageSize).toArray()
-
-      return {
-        data,
-        pagination: {
-          page,
-          pageSize,
-          total,
-          totalPages: Math.ceil(total / pageSize),
-          hasNext: page * pageSize < total,
-          hasPrev: page > 1,
-        },
-      }
-    } catch (error) {
-      console.error('Error in getPaginated:', error)
-      throw error
-    }
-  }
-
-  private async applyFilters(
-    query: Dexie.Collection<ExerciseTemplate, number>,
-    filters: ExerciseFilters,
-  ) {
-    const {
-      searchQuery,
-      typeFilter,
-      equipmentFilters,
-      bodyPartFilters,
-      targetMuscleFilters,
-      secondaryMuscleFilters,
-    } = filters
-
-    // Search filter - hybrid exact + fuzzy search in name and instructions
-    if (searchQuery && searchQuery.trim()) {
-      const searchTerm = searchQuery.trim().toLowerCase()
-
-      // Get all exercises for search
-      const allExercises = await query.toArray()
-
-      // Prepare data with searchable text
-      const searchableExercises = allExercises.map((exercise) => {
-        // Handle instructions as either string or array
-        let exerciseInstructions = ''
-        if (exercise.instructions) {
-          if (Array.isArray(exercise.instructions)) {
-            exerciseInstructions = exercise.instructions.join(' ')
-          } else {
-            exerciseInstructions = exercise.instructions
-          }
-        }
-
-        return {
-          ...exercise,
-          searchableText: `${exercise.name} ${exerciseInstructions}`.trim().toLowerCase(),
-        }
-      })
-
-      const matchedIds = new Set<number>()
-
-      // First, try exact substring matching for better precision
-      const exactMatches = searchableExercises.filter((exercise) => {
-        const searchWords = searchTerm.split(/\s+/).filter((word) => word.length > 0)
-
-        // For single word searches, use simple substring matching
-        if (searchWords.length === 1) {
-          return (
-            exercise.name.toLowerCase().includes(searchTerm) ||
-            exercise.searchableText.includes(searchTerm)
-          )
-        }
-
-        // For multi-word searches, all words must be present
-        return searchWords.every((word) => exercise.searchableText.includes(word))
-      })
-
-      // Add exact matches
-      exactMatches.forEach((exercise) => matchedIds.add(exercise.id))
-
-      // If we have few exact matches, also do fuzzy search for additional results
-      if (exactMatches.length < 10) {
-        const fuseOptions = {
-          keys: ['name', 'searchableText'],
-          threshold: 0.3, // More strict threshold
-          distance: 50, // Shorter distance for more precision
-          minMatchCharLength: 2,
-          includeScore: true,
-          ignoreLocation: true,
-        }
-
-        const fuse = new Fuse(searchableExercises, fuseOptions)
-        const fuzzyResults = fuse.search(searchTerm)
-
-        // Add fuzzy matches that aren't already in exact matches
-        fuzzyResults.forEach((result) => matchedIds.add(result.item.id))
-      }
-
-      // Filter the original query to only include matched exercises
-      query = query.filter((exercise) => matchedIds.has(exercise.id))
+    if (filters.typeFilter === 'system') query.filter((template) => !template.isCustom)
+    if (filters.typeFilter === 'custom' || filters.typeFilter === 'mine') {
+      query.filter((template) => template.isCustom)
     }
 
-    // Type filter (system vs custom exercises)
-    if (typeFilter && typeFilter !== 'all') {
-      if (typeFilter === 'system') {
-        query = query.filter((exercise) => !exercise.isCustom)
-      } else if (typeFilter === 'custom' || typeFilter === 'mine') {
-        query = query.filter((exercise) => exercise.isCustom)
-      }
+    if (
+      filters.equipmentFilters?.length ||
+      filters.bodyPartFilters?.length ||
+      filters.targetMuscleFilters?.length ||
+      filters.secondaryMuscleFilters?.length
+    ) {
+      query.filter((template) => matchesExerciseFilters(template, filters))
     }
 
-    // Equipment filter
-    if (equipmentFilters && equipmentFilters.length > 0) {
-      query = query.filter((exercise) => {
-        if (!exercise.equipments || exercise.equipments.length === 0) {
-          return false
-        }
-
-        return equipmentFilters.some((filterEquipment) =>
-          exercise.equipments?.some((exerciseEquipment) =>
-            exerciseEquipment.toLowerCase().includes(filterEquipment.name.toLowerCase()),
-          ),
-        )
-      })
+    let total: number
+    let data: ExerciseTemplate[]
+    if (searchTerm) {
+      const templates = await query.toArray()
+      const matches = searchExercises(templates, searchTerm, (template) => template.name)
+      total = matches.length
+      data = matches.slice(offset, offset + pageSize)
+    } else {
+      total = await query.count()
+      data = await query.offset(offset).limit(pageSize).toArray()
     }
 
-    // Body parts filter
-    if (bodyPartFilters && bodyPartFilters.length > 0) {
-      query = query.filter((exercise) => {
-        if (!exercise.bodyParts || exercise.bodyParts.length === 0) {
-          return false
-        }
-
-        return bodyPartFilters.some((filterBodyPart) =>
-          exercise.bodyParts?.some((exerciseBodyPart) =>
-            exerciseBodyPart.toLowerCase().includes(filterBodyPart.name.toLowerCase()),
-          ),
-        )
-      })
+    return {
+      data,
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+        hasNext: page * pageSize < total,
+        hasPrev: page > 1,
+      },
     }
-
-    // Target muscles filter
-    if (targetMuscleFilters && targetMuscleFilters.length > 0) {
-      query = query.filter((exercise) => {
-        if (!exercise.targetMuscles || exercise.targetMuscles.length === 0) {
-          return false
-        }
-
-        return targetMuscleFilters.some((filterMuscle) =>
-          exercise.targetMuscles?.some((exerciseMuscle) =>
-            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase()),
-          ),
-        )
-      })
-    }
-
-    // Secondary muscles filter
-    if (secondaryMuscleFilters && secondaryMuscleFilters.length > 0) {
-      query = query.filter((exercise) => {
-        if (!exercise.secondaryMuscles || exercise.secondaryMuscles.length === 0) {
-          return false
-        }
-
-        return secondaryMuscleFilters.some((filterMuscle) =>
-          exercise.secondaryMuscles?.some((exerciseMuscle) =>
-            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase()),
-          ),
-        )
-      })
-    }
-
-    return query
   }
 }

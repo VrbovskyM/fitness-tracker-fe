@@ -5,6 +5,12 @@ import { db } from '@/db/dexie'
 import { logger } from '@/utils/logger'
 
 export class DexieProgressTrackRepository {
+  onTrackDeleted(callback: (id: number) => void): void {
+    db.progressTracks.hook('deleting', (id, _track, transaction) => {
+      transaction.on('complete', () => callback(id))
+    })
+  }
+
   async add(item: Partial<ProgressTrack>): Promise<string | number | undefined> {
     logger.info(`ProgressTrack: Adding new progress track (exerciseId: ${item.exerciseId})`)
 

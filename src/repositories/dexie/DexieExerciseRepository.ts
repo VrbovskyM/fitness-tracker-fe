@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 // Dexie repository for Exercise
+import { matchesExerciseFilters, searchExercises } from '@/utils/searchExercises'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import { db } from '@/db/dexie'
 import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateRepository'
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 import type { ExerciseFilters } from '@/types'
-import type { Dexie } from 'dexie'
 import { DexieTrainingPlanRepository } from './DexieTrainingPlanRepository'
 import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
 import { logger } from '@/utils/logger'
@@ -220,36 +220,35 @@ export class DexieExerciseRepository {
     return await db.exercises.where('exerciseDayId').equals(exerciseDayId).count()
   }
 
-  async getPaginated(filters = {}, pagination = { page: 1, pageSize: 20 }) {
+  async getPaginated(filters: ExerciseFilters = {}, pagination = { page: 1, pageSize: 20 }) {
     const { page, pageSize } = pagination
     const offset = (page - 1) * pageSize
 
-    // First, get ALL exercises and populate their exercise templates
-    // We need to do this because filtering depends on exerciseTemplate data
-    let query = db.exercises.orderBy('id')
+    const query = db.exercises.toCollection()
+    if (filters.typeFilter === 'assigned') query.filter((exercise) => exercise.exerciseDayId != null)
+    if (filters.typeFilter === 'unassigned') query.filter((exercise) => !exercise.exerciseDayId)
 
-    // Apply only the filters that work on the exercises table directly
-    query = this.applyDatabaseFilters(query as Dexie.Collection<Exercise, number>, filters)
     const exercises = await query.toArray()
-
     await this.attachExerciseTemplate(exercises)
-    // Now apply filters that depend on exerciseTemplate data
-    const filteredExercises = this.applyMemoryFilters(exercises, filters)
 
-    await this.attachExerciseDayAndTrainingPlan(exercises)
-    await this.attachProgressTracksWithLatestData(exercises)
-    // Sort by exercise template name
-    filteredExercises.sort((a, b) => {
-      const nameA = a.exerciseTemplate?.name || ''
-      const nameB = b.exerciseTemplate?.name || ''
-      return nameA.localeCompare(nameB)
-    })
+    const getName = (exercise: Exercise): string => exercise.exerciseTemplate?.name ?? ''
+    const searchTerm = filters.searchQuery?.trim()
+    let matches = exercises.filter(
+      ({ exerciseTemplate }) => exerciseTemplate && matchesExerciseFilters(exerciseTemplate, filters),
+    )
 
-    // Apply pagination after filtering and sorting
-    const total = filteredExercises.length
-    const data = filteredExercises.slice(offset, offset + pageSize)
+    if (searchTerm) {
+      matches = searchExercises(matches, searchTerm, getName)
+    } else {
+      matches.sort((a, b) => getName(a).localeCompare(getName(b)))
+    }
 
-    const result = {
+    const total = matches.length
+    const data = matches.slice(offset, offset + pageSize)
+    await this.attachExerciseDayAndTrainingPlan(data)
+    await this.attachProgressTracksWithLatestData(data)
+
+    return {
       data,
       pagination: {
         page,
@@ -260,133 +259,6 @@ export class DexieExerciseRepository {
         hasPrev: page > 1,
       },
     }
-
-    return result
-  }
-
-  private applyDatabaseFilters(
-    query: Dexie.Collection<Exercise, number>,
-    filters: ExerciseFilters,
-  ) {
-    const { typeFilter } = filters
-
-    // Only apply filters that work on indexed fields in the exercises table
-    if (typeFilter && typeFilter !== 'all') {
-      if (typeFilter === 'assigned') {
-        query = query.filter((exercise) => exercise.exerciseDayId != null)
-      } else if (typeFilter === 'unassigned') {
-        query = query.filter((exercise) => !exercise.exerciseDayId)
-      }
-    }
-
-    return query
-  }
-
-  private applyMemoryFilters(exercises: Exercise[], filters: ExerciseFilters) {
-    const {
-      searchQuery,
-      equipmentFilters,
-      bodyPartFilters,
-      targetMuscleFilters,
-      secondaryMuscleFilters,
-    } = filters
-
-    const filtered = exercises.filter((exercise) => {
-      // Debug: Check if exerciseTemplate is populated
-      if (!exercise.exerciseTemplate) {
-        return false
-      }
-
-      // Search filter - searches in exercise template name
-      if (searchQuery && searchQuery.trim()) {
-        const searchLower = searchQuery.toLowerCase().trim()
-        const exerciseName = exercise.exerciseTemplate.name.toLowerCase()
-
-        if (!exerciseName.includes(searchLower)) {
-          return false
-        }
-      }
-
-      // Equipment filter
-      if (equipmentFilters && equipmentFilters.length > 0) {
-        const exerciseEquipments = exercise.exerciseTemplate.equipments || []
-
-        if (exerciseEquipments.length === 0) {
-          return false
-        }
-
-        const hasMatchingEquipment = equipmentFilters.some((filterEquipment) =>
-          exerciseEquipments.some((exerciseEquipment) =>
-            exerciseEquipment.toLowerCase().includes(filterEquipment.name.toLowerCase()),
-          ),
-        )
-
-        if (!hasMatchingEquipment) {
-          return false
-        }
-      }
-
-      // Body parts filter
-      if (bodyPartFilters && bodyPartFilters.length > 0) {
-        const exerciseBodyParts = exercise.exerciseTemplate.bodyParts || []
-
-        if (exerciseBodyParts.length === 0) {
-          return false
-        }
-
-        const hasMatchingBodyPart = bodyPartFilters.some((filterBodyPart) =>
-          exerciseBodyParts.some((exerciseBodyPart) =>
-            exerciseBodyPart.toLowerCase().includes(filterBodyPart.name.toLowerCase()),
-          ),
-        )
-
-        if (!hasMatchingBodyPart) {
-          return false
-        }
-      }
-
-      // Target muscles filter
-      if (targetMuscleFilters && targetMuscleFilters.length > 0) {
-        const exerciseTargetMuscles = exercise.exerciseTemplate.targetMuscles || []
-
-        if (exerciseTargetMuscles.length === 0) {
-          return false
-        }
-
-        const hasMatchingTargetMuscle = targetMuscleFilters.some((filterMuscle) =>
-          exerciseTargetMuscles.some((exerciseMuscle) =>
-            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase()),
-          ),
-        )
-
-        if (!hasMatchingTargetMuscle) {
-          return false
-        }
-      }
-
-      // Secondary muscles filter
-      if (secondaryMuscleFilters && secondaryMuscleFilters.length > 0) {
-        const exerciseSecondaryMuscles = exercise.exerciseTemplate.secondaryMuscles || []
-
-        if (exerciseSecondaryMuscles.length === 0) {
-          return false
-        }
-
-        const hasMatchingSecondaryMuscle = secondaryMuscleFilters.some((filterMuscle) =>
-          exerciseSecondaryMuscles.some((exerciseMuscle) =>
-            exerciseMuscle.toLowerCase().includes(filterMuscle.name.toLowerCase()),
-          ),
-        )
-
-        if (!hasMatchingSecondaryMuscle) {
-          return false
-        }
-      }
-
-      return true
-    })
-
-    return filtered
   }
 
   async attachExerciseTemplate(exercises: Exercise[] | Exercise): Promise<Exercise[] | Exercise> {

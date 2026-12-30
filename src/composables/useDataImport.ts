@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { DataImportService } from '@/services/DataImportService'
+import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useModalStore } from '@/stores/modalStore'
 import { useFlashStore } from '@/stores/flashStore'
 import { handleAsync } from '@/utils/handleAsync'
@@ -38,6 +39,7 @@ export function useDataImport() {
 
         const validated = service.validate(parsed)
         await service.import(validated)
+        useWorkoutDraftStore().$reset()
 
         modalStore.close('import-data')
         flashStore.success('Data imported successfully — reloading...')

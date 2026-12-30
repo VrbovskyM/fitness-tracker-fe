@@ -9,6 +9,8 @@ import i18n from './locales'
 import '@/api/ApiLogs.ts'
 import { setupErrorHandlers } from './utils/errorHandlers'
 import { startLogCleanup } from './utils/logCleanup'
+import { ServiceContainer } from '@/services/ServiceContainer'
+import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useSettingsStore } from './stores/settingsStore'
 import { registerSW } from 'virtual:pwa-register'
 
@@ -29,6 +31,11 @@ const app = createApp(App)
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.use(pinia)
+
+const workoutDrafts = useWorkoutDraftStore()
+workoutDrafts.clearExpiredDrafts()
+window.addEventListener('focus', workoutDrafts.clearExpiredDrafts)
+ServiceContainer.getProgressTrackRepository().onTrackDeleted(workoutDrafts.clearDraft)
 
 // Load settings before mounting (theme is applied here)
 const settingsStore = useSettingsStore()
