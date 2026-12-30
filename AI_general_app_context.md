@@ -20,7 +20,7 @@ Track Gainz is a local-first fitness tracker. People plan workouts, record sets 
 
 - **Training plans** organize workouts into named days. Users can drag to reorder plans, days, exercises and sets.
 - **Library** separates reusable exercise templates from personal workouts. Users can search by name, filter by muscles, body parts or equipment, and create custom templates.
-- **During a workout**, users choose a day, expand an exercise and log weight, reps and optional notes. The app remembers display and scroll state so they can resume. There is no separate workout session record.
+- **During a workout**, users choose a day, expand an exercise and log weight, reps and optional notes. The app remembers display and scroll state so they can resume. Unsaved set inputs live in a Pinia store backed by localStorage for 24 hours after the last edit. Saving, reverting, deleting the set or restoring a backup clears the corresponding drafts. There is no separate workout session record.
 - **History** shows past results for each set in a table or chart. Users can correct or delete individual entries.
 - **Profile** includes theme and unit preferences, data export and backup restoration.
 

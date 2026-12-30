@@ -273,6 +273,7 @@ import { ref, computed, watch } from 'vue'
 import { ProgressData, ProgressTrack } from '@/models/ProgressTrackModel.ts'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { ProgressTrackService } from '@/services/ProgressTrackService'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { Units } from '@/types'
 import Modal from '@/components/ui/interaction/Modal.vue'
@@ -415,24 +416,16 @@ function openEdit(id: number): void {
 const saveEdit = async (data: ProgressData): Promise<void> => {
   if (isSaving.value) return
   const form = getEditForm(data.id)
-  const weight = Number(form.weight)
-  const reps = Number(form.reps)
-  if (
-    form.weight === '' ||
-    !Number.isFinite(weight) ||
-    weight < 0 ||
-    form.reps === '' ||
-    !Number.isInteger(reps) ||
-    reps < 0
-  ) {
-    flashStore.error('Enter a non-negative weight and a whole number of reps of zero or more.')
+  const error = ProgressTrackService.inputError(form.weight, form.reps)
+  if (error) {
+    flashStore.error(error)
     return
   }
 
   const updated = {
     ...data,
-    weight,
-    reps,
+    weight: Number(form.weight),
+    reps: Number(form.reps),
     note: form.note,
     createdAt:
       form.createdAt && form.createdAt !== formatDateTimeLocal(data.createdAt)

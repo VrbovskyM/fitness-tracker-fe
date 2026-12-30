@@ -87,6 +87,7 @@ import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressData } from '@/models/ProgressTrackModel.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
+import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useDaySelection } from '@/composables/domain/useDaySelection.ts'
 import ProgressTrack from '@/components/domain/progressTrack/ProgressTrack.vue'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
@@ -130,6 +131,7 @@ const emit = defineEmits<{
 // ======================
 const popupStore = usePopupStore()
 const workoutStateStore = useWorkoutStateStore()
+const drafts = useWorkoutDraftStore()
 const { activeDayId } = useDaySelection()
 
 // ======================
@@ -152,7 +154,8 @@ function handleToggleTrackVisibility(trackId: number) {
 
 function handleDataUpdated(data: ProgressData) {
   const track = props.exercise.progressTracks?.find((t) => t.id === data.progressTrackId)
-  if (track && track.progressData && track.progressData[0]) {
+  if (track) {
+    track.progressData ??= []
     track.progressData[0] = data
   }
 
@@ -160,7 +163,8 @@ function handleDataUpdated(data: ProgressData) {
 }
 
 function handleAllSetsUpdated() {
-  const notUpdatedSets = props.exercise.progressTracks?.some((track) => {
+  const hasUnfinishedSets = props.exercise.progressTracks?.some((track) => {
+    if (drafts.getDraft(track.id)) return true
     const createdAt = track.progressData?.[0]?.createdAt
     if (!createdAt) return true
 
@@ -169,7 +173,7 @@ function handleAllSetsUpdated() {
     return dataDate !== today
   })
 
-  if (!notUpdatedSets) {
+  if (!hasUnfinishedSets) {
     emit('toggle-exercise', false)
   }
 }

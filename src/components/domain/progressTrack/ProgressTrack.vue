@@ -13,13 +13,22 @@
         <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
           <div
             class="w-1.5 h-1.5 rounded-full"
-            :class="editSet ? 'bg-accent-secondary-stats' : 'bg-accent-stats'"
+            :class="
+              editSet
+                ? 'bg-accent-secondary-stats'
+                : draft
+                  ? 'bg-warning'
+                  : isTrackUpdated
+                    ? 'bg-success'
+                    : 'bg-accent-stats'
+            "
+            :title="draft ? 'Unsaved changes' : undefined"
           ></div>
 
           <!-- Editable set name -->
           <AppInput
-            v-if="editSet"
-            v-model="localData.setName"
+            v-if="editForm"
+            v-model="editForm.setName"
             size="sm"
             background="main-50"
             class="flex-1 w-15 text-sm font-medium"
@@ -55,7 +64,8 @@
         >
           <div class="relative w-22">
             <AppInput
-              v-model="localData.progressData.weight"
+              :model-value="inputs.weight"
+              @update:model-value="updateInputs({ weight: $event })"
               type="number"
               inputmode="decimal"
               min="0"
@@ -94,7 +104,8 @@
         >
           <div class="relative w-16">
             <AppInput
-              v-model="localData.progressData.reps"
+              :model-value="inputs.reps"
+              @update:model-value="updateInputs({ reps: $event })"
               type="number"
               inputmode="numeric"
               min="0"
@@ -124,6 +135,8 @@
             :variant="editSet ? 'ghost' : 'primary'"
             :intent="editSet ? 'danger' : isTrackUpdated ? 'success' : 'default'"
             class="!py-1.5 !px-3 flex items-center justify-center"
+            :disabled="saving || incomplete"
+            :aria-label="editSet ? 'Remove set' : 'Save set'"
             @click="handleAction"
           >
             <TrashIcon v-if="editSet" class-name="w-5 h-5" />
@@ -149,7 +162,8 @@
         </div>
         <div class="relative flex-1">
           <AppInput
-            v-model="localData.progressData.note"
+            :model-value="inputs.note"
+            @update:model-value="updateInputs({ note: String($event) })"
             type="text"
             size="sm"
             background="main-50"
@@ -197,8 +211,10 @@
 // ======================
 // IMPORTS
 // ======================
-import { reactive, computed, watch } from 'vue'
-import { type ProgressTrack, ProgressData } from '@/models/ProgressTrackModel.ts'
+import type { ProgressTrack } from '@/models/ProgressTrackModel'
+import { ProgressData } from '@/models/ProgressTrackModel'
+import type { IWorkoutInputs } from '@/stores/workoutDraftStore'
+import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -216,7 +232,7 @@ defineOptions({ inheritAttrs: false })
 // ======================
 // TYPES & INTERFACES
 // ======================
-interface Props {
+interface IProps {
   track: ProgressTrack
   editSet?: boolean
   trackVisibility?: boolean
@@ -225,7 +241,7 @@ interface Props {
 // ======================
 // PROPS
 // ======================
-const props = defineProps<Props>()
+const props = defineProps<IProps>()
 
 // ======================
 // EMITS
@@ -234,12 +250,13 @@ const emits = defineEmits<{
   'data-updated': [data: ProgressData]
   'pop-progress-track': [id: number]
   'toggle-track': []
-  'track-changed': [localData: typeof localData]
+  'track-changed': [form: { setName: string; progressData: IWorkoutInputs }]
 }>()
 
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
+const drafts = useWorkoutDraftStore()
 const modalStore = useModalStore()
 const { addProgressData } = useProgressTrack()
 const settingsStore = useSettingsStore()
@@ -247,109 +264,86 @@ const settingsStore = useSettingsStore()
 // ======================
 // REACTIVE STATE
 // ======================
-const localData = reactive({
-  setName: props.track.name || '',
-  progressData: {
-    weight: props.track.progressData?.[0]?.weight || 0,
-    reps: props.track.progressData?.[0]?.reps || 0,
-    note: props.track.progressData?.[0]?.note || '',
-    createdAt: props.track.progressData?.[0]?.createdAt || new Date(),
-    updatedAt: props.track.progressData?.[0]?.updatedAt || new Date(),
-  },
-})
+const saving = ref(false)
+const editForm = props.editSet
+  ? reactive({ setName: props.track.name, progressData: savedInputs() })
+  : null
 
 // ======================
 // COMPUTED
 // ======================
+const draft = computed(() => (editForm ? undefined : drafts.getDraft(props.track.id)))
+const inputs = computed(() => editForm?.progressData ?? { ...savedInputs(), ...draft.value })
+const incomplete = computed(
+  () => !editForm && (inputs.value.weight === '' || inputs.value.reps === ''),
+)
 const isTrackUpdated = computed(() => {
-  if (!localData.progressData.createdAt) return false
-
-  const today = new Date().toDateString()
-  const progressDate = new Date(localData.progressData.createdAt).toDateString()
-
-  return progressDate === today
+  const createdAt = props.track.progressData?.[0]?.createdAt
+  return (
+    !draft.value && !!createdAt && new Date(createdAt).toDateString() === new Date().toDateString()
+  )
 })
-
 const weightUnit = computed(() => (settingsStore.units === Units.METRIC ? 'kg' : 'lbs'))
 
 // ======================
 // METHODS
 // ======================
-const updateLocalValues = () => {
-  localData.setName = props.track.name || ''
-  localData.progressData.weight = props.track.progressData?.[0]?.weight || 0
-  localData.progressData.reps = props.track.progressData?.[0]?.reps || 0
-  localData.progressData.note = props.track.progressData?.[0]?.note || ''
-  localData.progressData.createdAt = props.track.progressData?.[0]?.createdAt || new Date()
-  localData.progressData.updatedAt = props.track.progressData?.[0]?.updatedAt || new Date()
+function savedInputs(): IWorkoutInputs {
+  const saved = props.track.progressData?.[0]
+  return { weight: saved?.weight ?? 0, reps: saved?.reps ?? 0, note: saved?.note ?? '' }
 }
 
-updateLocalValues()
-
-function handleAction() {
-  if (props.editSet) {
-    emits('pop-progress-track', props.track.id)
-  } else {
-    handleUpdate()
+function updateInputs(change: Partial<IWorkoutInputs>): void {
+  if (editForm) {
+    Object.assign(editForm.progressData, change)
+    return
   }
+  drafts.setDraft(props.track.id, { ...inputs.value, ...change }, savedInputs())
 }
 
-const handleUpdate = async (): Promise<void> => {
-  const progressData: ProgressData = {
+async function handleAction(): Promise<void> {
+  if (editForm) {
+    emits('pop-progress-track', props.track.id)
+    return
+  }
+  if (saving.value || incomplete.value) return
+
+  const submitted = draft.value
+  const { weight, reps, note } = inputs.value
+  const progressData = Object.assign(new ProgressData(), {
     id: -1,
     progressTrackId: props.track.id,
-    weight: localData.progressData.weight,
-    reps: localData.progressData.reps,
-    note: localData.progressData.note,
+    weight: Number(weight),
+    reps: Number(reps),
+    note,
     createdAt: new Date(),
     updatedAt: new Date(),
-    formatDate: (date: Date) => date.toLocaleDateString(),
-  }
+  })
 
-  await addProgressData(
-    progressData,
-    (data) => {
-      localData.progressData.weight = data.weight
-      localData.progressData.reps = data.reps
-      localData.progressData.note = data.note ?? ''
-      localData.progressData.createdAt = data.createdAt
-      localData.progressData.updatedAt = data.updatedAt
+  saving.value = true
+  try {
+    await addProgressData(progressData, (data) => {
+      if (drafts.getDraft(data.progressTrackId) === submitted) {
+        drafts.clearDraft(data.progressTrackId)
+      }
       emits('data-updated', data)
-    },
-    {
-      successMessage: 'Progress updated successfully!',
-      errorMessage: 'Failed to update progress track',
-    },
-  )
+    })
+  } finally {
+    saving.value = false
+  }
 }
 
-function handleDataUpdated(updatedData: ProgressData) {
-  localData.progressData.weight = updatedData.weight
-  localData.progressData.reps = updatedData.reps
-  localData.progressData.note = updatedData.note ?? ''
-  localData.progressData.createdAt = updatedData.createdAt
-  localData.progressData.updatedAt = updatedData.updatedAt
-  emits('data-updated', updatedData)
+function handleDataUpdated(data: ProgressData): void {
+  if (editForm) {
+    editForm.progressData = { weight: data.weight, reps: data.reps, note: data.note ?? '' }
+  }
+  emits('data-updated', data)
 }
 
 // ======================
 // WATCHERS
 // ======================
-watch(
-  () => props.track.progressData?.[0],
-  () => {
-    updateLocalValues()
-  },
-  { deep: true },
-)
-
-watch(
-  () => localData,
-  () => {
-    if (props.editSet) {
-      emits('track-changed', localData)
-    }
-  },
-  { deep: true },
-)
+if (editForm) {
+  watch(editForm, () => emits('track-changed', editForm))
+}
 </script>
