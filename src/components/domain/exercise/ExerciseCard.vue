@@ -42,7 +42,7 @@
     >
       <div
         v-show="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
-        class="mt-2 bg-main rounded-md overflow-hidden"
+        class="mt-2 bg-main rounded-md flow-root"
       >
         <TransitionGroup
           tag="div"
