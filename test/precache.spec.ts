@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 
 import { expect, it } from 'vitest'
@@ -9,6 +10,9 @@ it.runIf(process.env.TEST_PWA_BUILD === '1')(
     const entries = worker.match(/precacheAndRoute\(\[(.*?)\]/s)?.[1] ?? ''
     const urls = Array.from(entries.matchAll(/url:"([^"]+)"/g), (match) => match[1])
 
+    expect(urls.some((url) => url.includes('media/'))).toBe(false)
+    expect(urls).toContain('exercise-media.json')
+    expect(worker).toContain('exercise-media-v1')
     expect(new Set(urls).size).toBe(urls.length)
     expect(urls).toContainEqual(expect.stringMatching(/assets\/exercises-data-.*\.js$/))
     expect(readFileSync('dist/index.html', 'utf8')).not.toContain('exercises-data-')
@@ -30,3 +34,17 @@ it.runIf(process.env.TEST_PWA_BUILD === '1')(
     )
   },
 )
+
+it.runIf(process.env.TEST_PWA_BUILD === '1')('indexes every deployed WebP by content', () => {
+  const index = JSON.parse(readFileSync('dist/exercise-media.json', 'utf8'))
+  const files = readdirSync('dist/media').filter((file) => file.endsWith('.webp'))
+  expect(index).toEqual(
+    files.sort().map((name) => {
+      const data = readFileSync('dist/media/' + name)
+      return {
+        name,
+        revision: createHash('sha256').update(data).digest('base64'),
+      }
+    }),
+  )
+})

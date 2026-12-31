@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { fileURLToPath, URL } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -24,6 +25,25 @@ function getVersion() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    {
+      name: 'exercise-media-index',
+      apply: 'build',
+      generateBundle() {
+        const files = readdirSync('public/media')
+          .filter((name) => name.endsWith('.webp'))
+          .sort()
+          .map((name) => {
+            const data = readFileSync(resolve('public/media', name))
+            const revision = createHash('sha256').update(data).digest('base64')
+            return { name, revision }
+          })
+        this.emitFile({
+          type: 'asset',
+          fileName: 'exercise-media.json',
+          source: JSON.stringify(files),
+        })
+      },
+    },
     {
       name: 'timing',
       buildStart() {
@@ -90,8 +110,20 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/sw.js$/],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}', 'exercise-media.json'],
         runtimeCaching: [
+          {
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin &&
+              request.destination === 'image' &&
+              url.pathname.startsWith('/media/') &&
+              url.pathname.endsWith('.webp'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-media-v1',
+              cacheableResponse: { statuses: [200], headers: { 'Content-Type': 'image/webp' } },
+            },
+          },
           {
             urlPattern: ({ request }) => request.destination === 'image',
             handler: 'CacheFirst',

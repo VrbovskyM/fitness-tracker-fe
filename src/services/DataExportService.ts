@@ -1,27 +1,27 @@
 import type { User } from '@/models/UserModel'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
-import type { Exercise } from '@/models/ExerciseModel'
+import type { IExercise } from '@/models/ExerciseModel'
 import type { ProgressTrack, ProgressData } from '@/models/ProgressTrackModel'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import { db } from '@/db/dexie'
 import { getAppVersion } from '@/utils/genericHelper'
 
-export const EXPORT_FORMAT_VERSION = 1
-export const DB_SCHEMA_VERSION = 7
+export const EXPORT_FORMAT_VERSION = 3
+export const DB_SCHEMA_VERSION = db.verno
 
 export interface ExportData {
   users: User[]
   trainingPlans: TrainingPlan[]
   exerciseDays: ExerciseDay[]
-  exercises: Exercise[]
+  exercises: IExercise[]
   progressTracks: ProgressTrack[]
   progressData: ProgressData[]
-  exerciseTemplates: ExerciseTemplate[]
+  exerciseTemplates: Omit<ExerciseTemplate, 'id'>[]
 }
 
 export interface ExportPayload {
-  version: number
+  version: typeof EXPORT_FORMAT_VERSION
   schemaVersion: number
   exportedAt: string
   appVersion: string
@@ -48,7 +48,14 @@ export class DataExportService {
       db.exerciseTemplates.toArray(),
     ])
 
-    const exerciseTemplates = allTemplates.filter((t) => t.isCustom)
+    const referenced = new Set(exercises.map((exercise) => exercise.exerciseTemplateUid))
+    const exerciseTemplates = allTemplates
+      .filter((template) => template.isCustom || referenced.has(template.uid))
+      .map((template) => {
+        const row: Omit<ExerciseTemplate, 'id'> & { id?: number } = { ...template }
+        delete row.id
+        return row
+      })
 
     return {
       version: EXPORT_FORMAT_VERSION,

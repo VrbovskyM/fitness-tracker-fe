@@ -17,10 +17,8 @@
       <div class="flex items-center gap-3">
         <!-- Template Icon -->
         <ExerciseImage
-          :gifUrl="exerciseTemplate.gifUrl"
+          :image-src="exerciseTemplate.imageSrc"
           :name="exerciseTemplate.name"
-          alt="Exercise Image"
-          class="w-12 h-12 rounded-lg"
         />
 
         <!-- Template Info -->
@@ -85,7 +83,10 @@
           :trigger-element="menuButtons[exerciseTemplate.id]"
           position="bottom-right"
         >
-          <PopupItem label="Edit Exercise" @click="handleEditExerciseTemplate(exerciseTemplate)">
+          <PopupItem
+            :label="exerciseTemplate.isCustom ? 'Edit Exercise' : 'Create Custom Copy'"
+            @click="handleEditExerciseTemplate(exerciseTemplate)"
+          >
             <template #icon>
               <EditIcon />
             </template>
@@ -242,7 +243,7 @@ const pagination = ref<PaginationInfo>({
 // METHODS
 // ======================
 function handleEditExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
-  exerciseTemplateToEdit.value = exerciseTemplate
+  exerciseTemplateToEdit.value = { ...exerciseTemplate }
   modalStore.open(`create-exercise-template-${exerciseTemplate.id}`)
 }
 
@@ -339,8 +340,11 @@ onMounted(() => {
   loadExercises(1)
 })
 
-function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate) {
-  filteredExerciseTemplates.value.push(exerciseTemplate)
+function pushExerciseTemplate(exerciseTemplate: ExerciseTemplate): void {
+  const templates = filteredExerciseTemplates.value
+  const index = templates.findIndex((template) => template.uid === exerciseTemplate.uid)
+  if (index !== -1) templates[index] = exerciseTemplate
+  else if (props.typeFilter !== 'system') templates.push(exerciseTemplate)
   emit('exercise-selected', exerciseTemplate)
 }
 function popExerciseTemplate(id: number) {

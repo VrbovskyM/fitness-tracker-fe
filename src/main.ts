@@ -49,6 +49,13 @@ settingsStore.loadSettings().then(() => {
   startLogCleanup()
 
   app.mount('#app')
+
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    void navigator.serviceWorker.ready.then(async () => {
+      const { startExerciseMedia } = await import('@/services/exerciseMedia')
+      startExerciseMedia()
+    })
+  }
 })
 
 

@@ -9,11 +9,12 @@
           <div
             class="w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-xl overflow-hidden border border-muted bg-surface shadow-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
           >
-            <img
-              v-if="exerciseTemplate?.gifUrl"
-              :src="exerciseTemplate.gifUrl"
-              :alt="exerciseTemplate.name"
-              class="w-full h-full object-contain"
+            <ExerciseImage
+              v-if="exerciseTemplate?.imageSrc"
+              :image-src="exerciseTemplate.imageSrc"
+              :name="exerciseTemplate.name"
+              size="fill"
+              class="object-contain"
             />
             <div v-else class="w-full h-full flex items-center justify-center">
               <svg

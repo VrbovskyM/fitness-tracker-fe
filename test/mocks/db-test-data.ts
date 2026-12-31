@@ -31,26 +31,29 @@ export const testMuscleGroups = [
 // Sample exercises
 export const testExerciseTemplates = [
   {
+    uid: 'uid-1',
     id: 1,
     userId: 1,
     name: 'Push ups',
-    gifUrl: 'default_img.png',
+    imageSrc: 'default_img.png',
     description: 'Classic bodyweight exercise for chest, shoulders, and triceps',
     muscles: [{ id: 1, name: 'Chest' }],
   },
   {
+    uid: 'uid-2',
     id: 2,
     userId: 1,
     name: 'Pull ups',
-    gifUrl: 'default_img.png',
+    imageSrc: 'default_img.png',
     description: 'Upper body pulling exercise for back and biceps',
     muscles: [{ id: 2, name: 'Back' }],
   },
   {
+    uid: 'uid-3',
     id: 3,
     userId: 1,
     name: 'Squats',
-    gifUrl: 'default_img.png',
+    imageSrc: 'default_img.png',
     description: 'Fundamental lower body exercise for legs and glutes',
     muscles: [{ id: 3, name: 'Legs' }],
   },
@@ -69,7 +72,7 @@ export const testTrainingPlans = [
 export const testExercises = [
   {
     id: 1,
-    exerciseTemplateId: 1,
+    exerciseTemplateUid: 'uid-1',
     exerciseDayId: 1,
     order: 1,
     note: 'Focus on form',

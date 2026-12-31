@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 // Dexie repository for Exercise
 import { matchesExerciseFilters, searchExercises } from '@/utils/searchExercises'
-import type { Exercise } from '@/models/ExerciseModel.ts'
+import type { Exercise, IExercise } from '@/models/ExerciseModel.ts'
 import { db } from '@/db/dexie'
-import { DexieExerciseTemplateRepository } from './DexieExerciseTemplateRepository'
+import { ServiceContainer } from '@/services/ServiceContainer'
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
 import type { ExerciseFilters } from '@/types'
 import { DexieTrainingPlanRepository } from './DexieTrainingPlanRepository'
@@ -11,20 +11,16 @@ import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
 import { logger } from '@/utils/logger'
 
 export class DexieExerciseRepository {
-  async add(item: Exercise): Promise<string | number | undefined> {
+  async add(item: Omit<IExercise, 'id'>): Promise<number> {
     logger.info(
-      `Adding new exercise (exerciseTemplateId: ${item.exerciseTemplateId}, exerciseDayId: ${item.exerciseDayId})`,
+      `Adding new exercise (exerciseTemplateUid: ${item.exerciseTemplateUid}, exerciseDayId: ${item.exerciseDayId})`,
     )
 
     const trackRepo = new DexieProgressTrackRepository()
     const result = await db.transaction(
       'rw',
-      db.exercises,
-      db.progressTracks,
-      db.progressData,
-      db.logs,
+      [db.exercises, db.progressTracks, db.progressData, db.logs],
       async () => {
-         
         const { exerciseTemplate, progressTracks, ...dbItem } = item
         const exerciseId = await db.exercises.add(dbItem)
 
@@ -44,7 +40,7 @@ export class DexieExerciseRepository {
   }
 
   async get(id: string | number): Promise<Exercise | undefined> {
-    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const exerciseTemplateRepository = ServiceContainer.getExerciseTemplateRepository()
     const progressTrackRepository = new DexieProgressTrackRepository()
 
     const exercise = await db.exercises.get(Number(id))
@@ -52,22 +48,22 @@ export class DexieExerciseRepository {
       return undefined
     }
 
-    exercise.exerciseTemplate = await exerciseTemplateRepository.getById(
-      exercise.exerciseTemplateId,
+    exercise.exerciseTemplate = await exerciseTemplateRepository.getByUid(
+      exercise.exerciseTemplateUid,
     )
     exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     return exercise
   }
 
   async getAll(): Promise<Exercise[]> {
-    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const exerciseTemplateRepository = ServiceContainer.getExerciseTemplateRepository()
     const progressTrackRepository = new DexieProgressTrackRepository()
 
     const exercises = await db.exercises.toArray()
 
     for (const exercise of exercises) {
-      exercise.exerciseTemplate = await exerciseTemplateRepository.getById(
-        exercise.exerciseTemplateId,
+      exercise.exerciseTemplate = await exerciseTemplateRepository.getByUid(
+        exercise.exerciseTemplateUid,
       )
       exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     }
@@ -75,14 +71,14 @@ export class DexieExerciseRepository {
   }
 
   async getAllByExerciseDayId(exerciseDayId: number): Promise<Exercise[]> {
-    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const exerciseTemplateRepository = ServiceContainer.getExerciseTemplateRepository()
     const progressTrackRepository = new DexieProgressTrackRepository()
 
     const exercises = await db.exercises.where('exerciseDayId').equals(exerciseDayId).toArray()
 
     for (const exercise of exercises) {
-      exercise.exerciseTemplate = await exerciseTemplateRepository.getById(
-        exercise.exerciseTemplateId,
+      exercise.exerciseTemplate = await exerciseTemplateRepository.getByUid(
+        exercise.exerciseTemplateUid,
       )
       exercise.progressTracks = await progressTrackRepository.getAllByExerciseId(exercise.id)
     }
@@ -262,19 +258,19 @@ export class DexieExerciseRepository {
   }
 
   async attachExerciseTemplate(exercises: Exercise[] | Exercise): Promise<Exercise[] | Exercise> {
-    const exerciseTemplateRepository = new DexieExerciseTemplateRepository()
+    const exerciseTemplateRepository = ServiceContainer.getExerciseTemplateRepository()
     if (Array.isArray(exercises)) {
       return Promise.all(
         exercises.map(async (exercise) => {
-          exercise.exerciseTemplate = await exerciseTemplateRepository.getById(
-            exercise.exerciseTemplateId,
+          exercise.exerciseTemplate = await exerciseTemplateRepository.getByUid(
+            exercise.exerciseTemplateUid,
           )
           return exercise
         }),
       )
     } else {
-      exercises.exerciseTemplate = await exerciseTemplateRepository.getById(
-        exercises.exerciseTemplateId,
+      exercises.exerciseTemplate = await exerciseTemplateRepository.getByUid(
+        exercises.exerciseTemplateUid,
       )
       return exercises
     }

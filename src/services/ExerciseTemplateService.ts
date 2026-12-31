@@ -1,12 +1,14 @@
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel.ts'
 import { ServiceContainer } from './ServiceContainer'
-import { DexieExerciseRepository } from '@/repositories/dexie/DexieExerciseRepository.ts'
+
 export class ExerciseTemplateService {
   private repository = ServiceContainer.getExerciseTemplateRepository()
 
-  async add(exerciseData: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
+  async add(exerciseData: Omit<ExerciseTemplate, 'id' | 'uid'>): Promise<ExerciseTemplate> {
     this.validateExerciseData(exerciseData)
-    return await this.repository.add(exerciseData)
+    const template = { ...exerciseData, uid: crypto.randomUUID(), isCustom: true }
+    const id = await this.repository.add(template)
+    return { ...template, id }
   }
 
   async getById(id: number): Promise<ExerciseTemplate | undefined> {
@@ -21,6 +23,7 @@ export class ExerciseTemplateService {
   }
 
   async update(exerciseTemplate: Partial<ExerciseTemplate>): Promise<void> {
+    if (exerciseTemplate.name !== undefined) this.validateName(exerciseTemplate.name)
     await this.repository.update(exerciseTemplate)
   }
 
@@ -63,19 +66,14 @@ export class ExerciseTemplateService {
     }
   }
 
-  private validateDescription(instructions: string): void {
-    if (instructions && instructions.length > 500) {
-      throw new Error('ExerciseTemplate instructions must be less than 500 characters')
-    }
-  }
-
-  private validateImageUrl(gifUrl: string): void {
-    if (gifUrl && !this.isValidUrl(gifUrl)) {
+  private validateImageUrl(imageSrc: string): void {
+    if (imageSrc && !this.isValidUrl(imageSrc)) {
       throw new Error('Invalid image URL format')
     }
   }
 
   private isValidUrl(url: string): boolean {
+    if (/^\/media\/[\w-]+\.webp$/.test(url)) return true
     try {
       new URL(url)
       return true
@@ -90,12 +88,8 @@ export class ExerciseTemplateService {
     }
     this.validateName(data.name)
 
-    if (data.instructions) {
-      this.validateDescription(data.instructions)
-    }
-
-    if (data.gifUrl) {
-      this.validateImageUrl(data.gifUrl)
+    if (data.imageSrc) {
+      this.validateImageUrl(data.imageSrc)
     }
   }
 }

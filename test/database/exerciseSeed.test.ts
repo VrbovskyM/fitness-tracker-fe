@@ -24,6 +24,10 @@ afterEach(async () => {
 })
 
 async function checkSeed(db: TrackGainzDB): Promise<void> {
+  expect(db.verno).toBe(1)
+  expect(db.exerciseTemplates.schema.idxByName.uid.unique).toBe(true)
+  expect(db.exerciseTemplates.schema.idxByName.imageSrc).toBeDefined()
+  expect(db.exerciseTemplates.schema.idxByName.gifUrl).toBeUndefined()
   expect(await db.users.toArray()).toMatchObject([{ id: 1, units: Units.METRIC }])
   for (const [table, rows] of Object.entries({ muscles, bodyParts, equipments })) {
     expect(await db.table(table).toArray()).toEqual(rows.map((row, i) => ({ ...row, id: i + 1 })))
@@ -61,28 +65,4 @@ it('rolls back a failed template write and retries on the next open', async () =
   const retry = connect()
   await retry.open()
   await checkSeed(retry)
-})
-
-it('upgrades a populated v7 database without seeding over custom data', async () => {
-  const old = new Dexie(name)
-  connections.push(old)
-  old
-    .version(7)
-    .stores({ users: '++id', exerciseTemplates: '++id', exercises: '++id', progressData: '++id' })
-  const records = {
-    users: [{ id: 4, name: 'Owner', units: Units.METRIC }],
-    exerciseTemplates: [{ id: 9, name: 'Custom', isCustom: true }],
-    exercises: [
-      { id: 5, exerciseTemplateId: 9 },
-      { id: 6, exerciseTemplateId: 9 },
-    ],
-    progressData: [{ id: 7, exerciseId: 5, reps: 10 }],
-  }
-  for (const [table, rows] of Object.entries(records)) await old.table(table).bulkAdd(rows)
-  old.close()
-  const upgraded = connect()
-  await upgraded.open()
-  for (const [table, rows] of Object.entries(records)) {
-    expect(await upgraded.table(table).toArray()).toEqual(rows)
-  }
 })

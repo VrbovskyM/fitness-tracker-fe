@@ -18,13 +18,13 @@
       </svg>
 
       <!-- Edit/View modes - Exercise image -->
-      <img
+      <ExerciseImage
         v-else
-        :src="gifUrl || '/default_img.png'"
-        :alt="name || 'Exercise'"
-        class="w-full h-full object-cover rounded-lg"
+        :image-src="props.exercise?.exerciseTemplate?.imageSrc"
+        :name="name || 'Exercise'"
+        size="fill"
+        class="object-cover rounded-lg"
         :class="{ 'opacity-80': mode === 'edit' }"
-        @error="(e) => ((e.target as HTMLImageElement).src = '/default_img.png')"
       />
 
       <!-- Edit indicator overlay -->
@@ -186,7 +186,6 @@ defineExpose({
 })
 // Reactive display variables
 const name = ref<string>('')
-const gifUrl = ref<string>('')
 const note = ref<string>('')
 const color = ref<string>('')
 const showNoteTooltip = ref(false)
@@ -245,7 +244,6 @@ const init = () => {
   if (props.exercise && props.mode !== 'create') {
     const ex = props.exercise
     name.value = ex.exerciseTemplate?.name || ''
-    gifUrl.value = ex.exerciseTemplate?.gifUrl || ''
     note.value = ex.note || ''
 
     if (ex.colorMode === 'theme') {

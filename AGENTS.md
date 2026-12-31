@@ -4,6 +4,22 @@ Track Gainz is a local-first workout PWA built with Vue 3, TypeScript and Vite.
 When the entry point is unclear, start with the [feature map](AI_general_app_context.md#feature-map).
 Read only the code and documentation relevant to the task. Follow existing patterns before introducing new ones.
 
+## How to work with the owner
+
+- When the owner only asks why or wants to discuss an idea, keep the work read-only. Trace the actual callers, explain the old and new behavior, and distinguish requirements from optional improvements.
+- Preserve behavior during refactors. Call out changes that affect other workouts, shared records or saved backups before making them. Flag unrelated bugs separately.
+- Prefer the smallest readable change. Skip speculative edge cases, arbitrary limits, unrequested diagnostics, progress UI and the state needed only to support them.
+- Check what the form and service already validate before adding another database lookup. Keep import validation, transaction rollback and safeguards against deleting linked data.
+- Reuse existing `add` and `update` operations. Share save handling when the only difference is which operation runs. Avoid single-purpose wrappers, duplicate object construction and watchers for values that can be derived directly.
+- When simplifying or removing a feature, remove its unused parameters, state, helpers and tests for obsolete behavior. Keep tests for the behavior that remains.
+
+## Track Gainz decisions
+
+- Built-in template edits create a custom copy with a fresh UUID. Custom edits, including renames, keep the UID and affect every linked exercise. Either type can be deleted when unused. Use `exerciseTemplateUid` for links and numeric template IDs only for local operations.
+- Keep data interfaces aligned with the corresponding class fields. Keep methods on the class. Use current field names throughout the app and isolate old names and conversions in the temporary legacy importer.
+- Back up all custom templates and referenced built-ins, including uploaded images and local WebP paths. Omit numeric template IDs and distributed image binaries. Restore missing built-ins and keep existing local versions.
+- Serve exercise images locally. Keep published WebP paths stable, download missing or changed files after the app is usable, and avoid remote fallbacks. New exercises must work without changing a hardcoded catalog count.
+
 ## Keep changes focused
 
 - Preserve offline use and existing IndexedDB data. Use a versioned Dexie migration for schema changes.
