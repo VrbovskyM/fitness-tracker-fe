@@ -65,18 +65,17 @@ it('restores partial inputs from storage and drops the draft when reverted', asy
   }
   const first = openSet()
   expect(useWorkoutDraftStore().drafts).toEqual({})
-  for (const [i, field] of first.findAll('input').entries()) {
+  for (const [i, field] of first.findAll('input, textarea').entries()) {
     await field.setValue(Object.values(changed)[i])
   }
   first.unmount()
   const second = openSet()
-  expect(second.findAll('input').map((field) => field.element.value)).toEqual(
-    Object.values(changed),
-  )
+  const fields = second.findAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  expect(fields.map((field) => field.element.value)).toEqual(Object.values(changed))
   expect(second.get('[aria-label="Save set"]').attributes('disabled')).toBeDefined()
   expect(second.find('[aria-label="Save set"] circle[stroke-dasharray]').exists()).toBe(true)
   expect(second.find('.bg-warning').exists()).toBe(false)
-  for (const [i, field] of second.findAll('input').entries()) {
+  for (const [i, field] of fields.entries()) {
     await field.setValue(String(Object.values(saved)[i]))
   }
   expect(useWorkoutDraftStore().drafts).toEqual({})
@@ -86,7 +85,9 @@ it('restores partial inputs from storage and drops the draft when reverted', asy
 it('keeps only user edits over the latest corrected history values', async () => {
   const store = useWorkoutDraftStore()
   const workout = mount(ProgressTrack, { props: { track, trackVisibility: true } })
-  const [weight, reps, note] = workout.findAll('input')
+  const [weight, reps, note] = workout.findAll<HTMLInputElement | HTMLTextAreaElement>(
+    'input, textarea',
+  )
   await note.setValue('draft')
   expect(store.getDraft(1)).toEqual({ note: 'draft', updatedAt: expect.any(Number) })
   await workout.setProps({
@@ -114,7 +115,7 @@ it('keeps unsaved input when history changes and isolates the exercise editor', 
       progressData: [Object.assign(new ProgressData(), saved, { note: 'corrected' })],
     },
   })
-  expect(workout.get<HTMLInputElement>('input[type="text"]').element.value).toBe('draft')
+  expect(workout.get<HTMLTextAreaElement>('textarea').element.value).toBe('draft')
   const editor = mount(ProgressTrack, { props: { track, editSet: true } })
   expect(editor.get<HTMLInputElement>('input[inputmode="decimal"]').element.value).toBe('80')
   await editor.get('[placeholder="Set name"]').setValue('Warm-up')
@@ -131,7 +132,9 @@ it('keeps unsaved input when history changes and isolates the exercise editor', 
 it.each([true, false])(
   'restores exercise visibility (%s) after reordering',
   async (exerciseVisibility) => {
-    const card = mountExerciseCard(Object.assign(new Exercise(), { id: 2, progressTracks: [track] }))
+    const card = mountExerciseCard(
+      Object.assign(new Exercise(), { id: 2, progressTracks: [track] }),
+    )
     await card.setProps({ exerciseVisibility })
     const sets = card.get<HTMLElement>('.flow-root').element
     expect(sets.style.display).toBe(exerciseVisibility ? '' : 'none')
@@ -192,7 +195,7 @@ it('waits for the last draft before collapsing an exercise with all sets saved t
   vi.spyOn(ProgressTrackService.prototype, 'addData')
     .mockResolvedValueOnce(7)
     .mockResolvedValueOnce(8)
-  await card.get('input[type="text"]').setValue('Unsaved note')
+  await card.get('textarea').setValue('Unsaved note')
   const [first, second] = card.findAll('[aria-label="Save set"]')
   await second.trigger('click')
   await flushPromises()

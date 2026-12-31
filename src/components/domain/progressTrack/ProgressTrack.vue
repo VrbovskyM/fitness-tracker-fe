@@ -4,10 +4,10 @@
     :class="editSet || trackVisibility ? 'p-2 mb-1.5' : 'px-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 grid grid-cols-[minmax(0,1fr)_auto] items-center min-w-0">
       <div
         class="flex items-center transition-all duration-300 ease-in-out min-w-0"
-        :class="editSet || trackVisibility ? 'gap-2 mb-1.5' : 'gap-0 mb-0'"
+        :class="editSet || trackVisibility ? 'col-span-2 gap-2 mb-1.5' : 'gap-0 mb-0'"
       >
         <!-- Set name - editable or display -->
         <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
@@ -41,16 +41,6 @@
               @click="emits('toggle-track')"
               >{{ latest.weight }} {{ weightUnit }} × {{ latest.reps }}</span
             >
-            <!-- History icon - always visible in display mode -->
-            <AppButton
-              variant="ghost"
-              intent="neutral"
-              class="!p-1 flex-shrink-0"
-              title="View history"
-              @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
-            >
-              <HistoryIcon class="text-muted hover:text-accent-stats transition-colors" />
-            </AppButton>
           </div>
         </div>
 
@@ -145,31 +135,42 @@
         </div>
       </div>
 
-      <!-- Notes section with smooth expand/collapse -->
       <div
-        class="flex items-center gap-3 overflow-hidden transition-all duration-300 ease-in-out"
-        :class="
-          editSet
-            ? 'max-h-20 opacity-100'
-            : trackVisibility
-              ? 'max-h-20 opacity-100'
-              : 'w-0 h-0 opacity-0'
-        "
+        v-show="editSet || trackVisibility"
+        class="flex items-center gap-3 min-w-0"
+        :class="{ 'col-span-2': editSet }"
       >
         <div v-if="editSet" class="drag-handle text-muted hover:text-secondary cursor-grab">
           <DragHandle />
         </div>
-        <div class="relative flex-1">
-          <AppInput
+        <div
+          class="group/note relative flex-1 min-w-0 grid grid-rows-[minmax(1.875rem,0fr)] focus-within:grid-rows-[minmax(1.875rem,1fr)] transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none"
+        >
+          <div
+            aria-hidden="true"
+            class="invisible overflow-hidden whitespace-pre-wrap wrap-anywhere text-sm pl-2 pr-6 py-1 border border-transparent"
+          >
+            {{ inputs.note }}&#8203;
+          </div>
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm pl-2 pr-6 py-1 border border-transparent group-focus-within/note:invisible"
+          >
+            {{ inputs.note }}
+          </div>
+          <AppTextarea
             :model-value="inputs.note"
-            @update:model-value="updateInputs({ note: String($event) })"
-            type="text"
+            @update:model-value="updateInputs({ note: $event })"
+            :rows="1"
+            resize="none"
             size="sm"
             background="main-50"
-            class="flex-1 flex w-full text-sm pr-6"
+            class="absolute inset-0 w-full h-full pr-6! overflow-hidden transition-none!"
+            :class="{ 'not-focus:text-transparent!': inputs.note }"
             placeholder="Add note..."
+            aria-label="Set note"
           />
-          <div class="absolute right-2 top-1/2 -translate-y-1/2">
+          <div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
             <svg class="w-3 h-3 text-subtle" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -182,9 +183,20 @@
         </div>
       </div>
 
+      <AppButton
+        v-if="!editSet"
+        variant="ghost"
+        intent="neutral"
+        class="!p-1 ml-1.5"
+        title="View history"
+        @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
+      >
+        <HistoryIcon class="text-muted hover:text-accent-stats transition-colors" />
+      </AppButton>
+
       <!-- Progress indicator bar with smooth expand/collapse -->
       <div
-        class="overflow-hidden transition-all duration-300 ease-in-out"
+        class="col-span-2 overflow-hidden transition-all duration-300 ease-in-out"
         :class="
           editSet
             ? 'max-h-4 opacity-100 mt-1.5'
@@ -221,6 +233,7 @@ import { Units } from '@/types'
 import { CheckIcon, DraftCheckIcon, TrashIcon, HistoryIcon } from '@/components/icons'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 
 // ======================

@@ -38,14 +38,25 @@ it('shows the last saved values separately from edits on a collapsed track', asy
 
 it('retains unsaved set values across collapse and expand', async () => {
   const wrapper = mount(ProgressTrack, {
+    attachTo: document.body,
     props: { track: { id: 1, name: 'Set', order: 1 }, trackVisibility: true },
   })
-  const values = ['82.5', '12', 'unsaved note']
-  for (const [i, field] of wrapper.findAll('input').entries()) await field.setValue(values[i])
+  const values = ['82.5', '12', 'Hold at the top for two seconds.\nLower slowly on each rep.']
+  const fields = wrapper.findAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  for (const [i, field] of fields.entries()) await field.setValue(values[i])
+  const note = wrapper.get<HTMLTextAreaElement>('textarea')
+  note.element.focus()
+  note.element.blur()
+  expect(note.element.value).toBe(values[2])
+  expect(wrapper.get('[aria-hidden="true"].truncate').text()).toContain(values[2])
   await wrapper.setProps({ trackVisibility: false })
+  expect(wrapper.get('textarea').isVisible()).toBe(false)
+  expect(wrapper.get('[title="View history"]').isVisible()).toBe(true)
   expect(wrapper.findAll('.w-0.overflow-x-clip input')).toHaveLength(2)
   await wrapper.setProps({ trackVisibility: true })
-  expect(wrapper.findAll('input').map((field) => field.element.value)).toEqual(values)
+  expect(wrapper.get('textarea').isVisible()).toBe(true)
+  expect(wrapper.get('[title="View history"]').isVisible()).toBe(true)
+  expect(fields.map((field) => field.element.value)).toEqual(values)
   expect(wrapper.emitted('data-updated')).toBeUndefined()
   wrapper.unmount()
 })

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-main" v-cloak>
+  <div class="bg-main" :class="isProfile ? 'flex flex-col min-h-dvh' : 'min-h-screen'" v-cloak>
     <!-- Dynamic Header -->
     <AppHeader
       :title="headerTitle"
@@ -9,7 +9,10 @@
     />
 
     <!-- Main Content Area -->
-    <main class="px-4 pb-16 max-w-2xl mx-auto no-scrollbar" :class="isIOS() ? 'pb-20' : ''">
+    <main
+      class="px-4 pb-16 max-w-2xl mx-auto no-scrollbar"
+      :class="{ 'pb-20': isIOS(), 'flex flex-col grow w-full': isProfile }"
+    >
       <router-view />
     </main>
 
@@ -56,6 +59,7 @@ const DEFAULT_SHOW_BOTTOM_NAV = true
 // ======================
 // COMPUTED
 // ======================
+const isProfile = computed(() => route.name === 'Profile')
 const headerTitle = computed(
   (): string => pageHeaderStore.title ?? (route.meta.title as string | undefined) ?? 'Fitness App',
 )

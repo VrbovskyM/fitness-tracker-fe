@@ -1,8 +1,5 @@
 <template>
-  <div class="flex justify-end items-center mb-2">
-    <span class="text-xs text-subtle">v{{ getAppVersion() }}</span>
-  </div>
-  <div class="p-4 space-y-6">
+  <div class="flex grow flex-col gap-6 p-4">
     <ProfileSection title="Units">
       <div class="inline-flex bg-main rounded-md border border-subtle">
         <AppButton
@@ -91,62 +88,6 @@
       </div>
     </ProfileSection>
 
-    <ProfileSection title="What's New">
-      <div class="space-y-2">
-        <div
-          v-for="announcement in visibleAnnouncements"
-          :key="announcement.id"
-          class="rounded-md border border-subtle overflow-hidden"
-        >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between gap-3 px-3 py-2.5 bg-main hover:bg-hover transition-colors text-left"
-            @click="toggleExpanded(announcement.id)"
-          >
-            <div class="flex items-center gap-2 min-w-0">
-              <span
-                v-if="!isAcknowledged(announcement.id)"
-                class="flex-shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-accent text-on-accent"
-                >New</span
-              >
-              <span class="text-sm font-medium text-primary truncate">{{
-                announcement.title
-              }}</span>
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <span class="text-xs text-muted">v{{ announcement.version }}</span>
-              <ChevronDownIcon
-                class="w-4 h-4 text-muted transition-transform duration-200"
-                :class="{ 'rotate-180': expandedId === announcement.id }"
-              />
-            </div>
-          </button>
-
-          <div
-            v-if="expandedId === announcement.id"
-            class="px-3 py-3 border-t border-subtle bg-elevated"
-          >
-            <div
-              class="announcement-content text-sm text-secondary"
-              v-html="announcement.content"
-            />
-          </div>
-        </div>
-      </div>
-      <button
-        v-if="allAnnouncements.length > ANNOUNCEMENTS_PREVIEW_COUNT"
-        type="button"
-        class="w-full text-xs text-accent hover:text-primary transition-colors py-1"
-        @click="showAllAnnouncements = !showAllAnnouncements"
-      >
-        {{
-          showAllAnnouncements
-            ? 'Show less'
-            : `Show ${allAnnouncements.length - ANNOUNCEMENTS_PREVIEW_COUNT} more`
-        }}
-      </button>
-    </ProfileSection>
-
     <ProfileSection title="Data Management">
       <div class="space-y-3">
         <p class="text-muted text-xs leading-relaxed">
@@ -177,6 +118,61 @@
       </div>
     </ProfileSection>
 
+    <footer class="mt-auto">
+      <div class="flex items-center justify-center gap-2 text-xs text-muted">
+        <span>Track Gainz v{{ getAppVersion() }}</span>
+        <template v-if="selectedRelease">
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 min-h-11 text-accent hover:text-accent-hover underline underline-offset-4 cursor-pointer"
+            aria-haspopup="dialog"
+            @click="openReleaseNotes"
+          >
+            Release notes
+            <ArrowUpRightIcon class-name="w-3.5 h-3.5" />
+          </button>
+        </template>
+      </div>
+    </footer>
+
+    <Modal v-if="selectedRelease" modal-id="release-notes" modal-class="w-full max-w-lg mx-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="release-title">
+        <h2 id="release-title" class="text-xl font-bold text-primary">Release notes</h2>
+        <div class="flex flex-wrap gap-1 mb-4" role="group" aria-label="Release versions">
+          <button
+            v-for="release in announcements"
+            :key="release.id"
+            type="button"
+            class="min-h-11 px-2 text-xs border-b-2 cursor-pointer"
+            :class="
+              release.id === selectedRelease.id
+                ? 'border-accent text-accent font-semibold'
+                : 'border-subtle text-muted hover:text-primary'
+            "
+            :aria-pressed="release.id === selectedRelease.id"
+            @click="selectedRelease = release"
+          >
+            v{{ release.version }}
+          </button>
+        </div>
+        <article aria-live="polite">
+          <time class="text-xs text-muted" :datetime="selectedRelease.date">
+            {{
+              new Date(selectedRelease.date).toLocaleDateString(undefined, {
+                dateStyle: 'medium',
+                timeZone: 'UTC',
+              })
+            }}
+          </time>
+          <div
+            class="announcement-content text-sm text-secondary mt-2"
+            v-html="selectedRelease.content"
+          />
+        </article>
+      </div>
+    </Modal>
+
     <ImportDataModal />
   </div>
 </template>
@@ -185,10 +181,10 @@
 // ======================
 // IMPORTS
 // ======================
-import { computed, onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import ProfileSection from '@/components/domain/profile/ProfileSection.vue'
 import ImportDataModal from '@/components/domain/profile/ImportDataModal.vue'
+import announcements from '@/config/announcements'
 import { getAppVersion } from '@/utils/genericHelper'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useModalStore } from '@/stores/modalStore'
@@ -199,7 +195,6 @@ import { Theme, Units } from '@/types'
 // ======================
 const settingsStore = useSettingsStore()
 const modalStore = useModalStore()
-const { allAnnouncements, loadAcknowledgedMap, isAcknowledged } = useAnnouncements()
 const { exportData, isExporting } = useDataExport()
 
 // ======================
@@ -276,38 +271,24 @@ const lightThemes: { value: Theme; label: string; swatches: string[] }[] = [
   },
 ]
 
-const expandedId = ref<string | null>(null)
-const showAllAnnouncements = ref(false)
-const ANNOUNCEMENTS_PREVIEW_COUNT = 3
+const selectedRelease = ref(announcements[0])
 
 // ======================
 // COMPUTED
 // ======================
 const isMetric = computed(() => settingsStore.units === Units.METRIC)
 
-const visibleAnnouncements = computed(() =>
-  showAllAnnouncements.value
-    ? allAnnouncements.value
-    : allAnnouncements.value.slice(0, ANNOUNCEMENTS_PREVIEW_COUNT),
-)
-
 // ======================
 // METHODS
 // ======================
-const handleUnitsChange = (units: Units) => {
+function openReleaseNotes(): void {
+  selectedRelease.value = announcements[0]
+  modalStore.open('release-notes')
+}
+
+const handleUnitsChange = (units: Units): void => {
   settingsStore.setUnits(units)
 }
-
-const toggleExpanded = (id: string) => {
-  expandedId.value = expandedId.value === id ? null : id
-}
-
-// ======================
-// LIFECYCLE HOOKS
-// ======================
-onMounted(async () => {
-  await loadAcknowledgedMap()
-})
 </script>
 
 <style scoped>

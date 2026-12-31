@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-d9a5ed57'], (function (workbox) { 'use strict';
+define(['./workbox-d51d1604'], (function (workbox) { 'use strict';
 
   self.skipWaiting();
   workbox.clientsClaim();
@@ -82,13 +82,26 @@ define(['./workbox-d9a5ed57'], (function (workbox) { 'use strict';
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "index.html",
-    "revision": "0.tqo1p7r2cso"
+    "revision": "0.ae1gsrb13t8"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
     allowlist: [/^\/$/],
     denylist: [/^\/sw.js$/]
   }));
+  workbox.registerRoute(({
+    request,
+    url,
+    sameOrigin
+  }) => sameOrigin && request.destination === "image" && url.pathname.startsWith("/media/") && url.pathname.endsWith(".webp"), new workbox.CacheFirst({
+    "cacheName": "exercise-media-v1",
+    plugins: [new workbox.CacheableResponsePlugin({
+      statuses: [200],
+      headers: {
+        'Content-Type': 'image/webp'
+      }
+    })]
+  }), 'GET');
   workbox.registerRoute(({
     request
   }) => request.destination === "image", new workbox.CacheFirst({

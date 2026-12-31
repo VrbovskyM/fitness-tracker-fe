@@ -1,24 +1,57 @@
 import { mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import announcements from '@/config/announcements'
 import { useModalStore } from '@/stores/modalStore'
 import ProfileView from '@/views/ProfileView.vue'
 
-it('lets each settings card collapse and reopen independently', () => {
+it('lets each settings card collapse and reopen independently', async () => {
   const profile = mount(ProfileView, { global: { stubs: { ImportDataModal: true } } })
-  const sections = profile.findAll<HTMLDetailsElement>('details')
-  expect(sections.map((section) => section.get('summary').text())).toEqual([
+  const sections = profile.findAll('section')
+  expect(sections.map((section) => section.get('button[aria-expanded]').text())).toEqual([
     'Units',
     'Theme',
-    "What's New",
     'Data Management',
   ])
   for (const section of sections) {
-    const title = section.get<HTMLElement>('summary').element
-    title.click()
-    expect(sections.filter((card) => !card.element.open)).toEqual([section])
-    title.click()
-    expect(section.element.open).toBe(true)
+    const title = section.get('button[aria-expanded]')
+    const content = section.get('button + div')
+    expect(title.attributes('aria-expanded')).toBe('true')
+    await title.trigger('click')
+    expect(profile.findAll('section [aria-expanded="false"]')).toHaveLength(1)
+    expect(title.attributes('aria-expanded')).toBe('false')
+    expect(content.attributes()).toHaveProperty('inert')
+    await title.trigger('click')
+    expect(title.attributes('aria-expanded')).toBe('true')
+    expect(content.attributes()).not.toHaveProperty('inert')
   }
+  profile.unmount()
+})
+
+it('opens the release notes modal on the latest version and switches versions', async () => {
+  const profile = mount(ProfileView, {
+    global: { stubs: { ImportDataModal: true, teleport: true } },
+  })
+  const toggle = profile.get('footer button')
+  expect(toggle.text()).toBe('Release notes')
+  expect(profile.find('[data-modal-content]').exists()).toBe(false)
+  await toggle.trigger('click')
+  const versions = profile.findAll('[data-modal-content] button[aria-pressed]')
+  expect(versions.map((button) => button.text())).toEqual(announcements.map((a) => 'v' + a.version))
+  expect(profile.get('[data-modal-content] time').attributes('datetime')).toBe(
+    announcements[0].date,
+  )
+  await versions[1].trigger('click')
+  expect(versions[1].attributes('aria-pressed')).toBe('true')
+  expect(profile.get('[data-modal-content] time').attributes('datetime')).toBe(
+    announcements[1].date,
+  )
+  await profile.get('[aria-label="Close modal"]').trigger('click')
+  await vi.waitFor(() => expect(profile.find('[data-modal-content]').exists()).toBe(false))
+  await toggle.trigger('click')
+  expect(profile.get('[data-modal-content] time').attributes('datetime')).toBe(
+    announcements[0].date,
+  )
+  await profile.get('[aria-label="Close modal"]').trigger('click')
   profile.unmount()
 })
 
