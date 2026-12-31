@@ -65,7 +65,7 @@
 
         <!-- Weight input -->
         <div
-          class="transition-all duration-300 ease-in-out"
+          class="overflow-x-clip transition-all duration-300 ease-in-out"
           :class="
             editSet ? 'w-22 opacity-100' : trackVisibility ? 'w-22 opacity-100' : 'w-0 opacity-0'
           "
@@ -95,7 +95,7 @@
 
         <!-- Multiplication dot -->
         <div
-          class="transition-all duration-300 ease-in-out"
+          class="overflow-x-clip transition-all duration-300 ease-in-out"
           :class="
             editSet ? 'w-1 opacity-100' : trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'
           "
@@ -105,7 +105,7 @@
 
         <!-- Reps input -->
         <div
-          class="transition-all duration-300 ease-in-out"
+          class="overflow-x-clip transition-all duration-300 ease-in-out"
           :class="
             editSet ? 'w-16 opacity-100' : trackVisibility ? 'w-16 opacity-100' : 'w-0 opacity-0'
           "

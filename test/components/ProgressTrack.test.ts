@@ -40,6 +40,7 @@ it('retains unsaved set values across collapse and expand', async () => {
   const values = ['82.5', '12', 'unsaved note']
   for (const [i, field] of wrapper.findAll('input').entries()) await field.setValue(values[i])
   await wrapper.setProps({ trackVisibility: false })
+  expect(wrapper.findAll('.w-0.overflow-x-clip input')).toHaveLength(2)
   await wrapper.setProps({ trackVisibility: true })
   expect(wrapper.findAll('input').map((field) => field.element.value)).toEqual(values)
   expect(wrapper.emitted('data-updated')).toBeUndefined()
