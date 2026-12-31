@@ -142,6 +142,7 @@
     <!-- Right side content -->
     <div class="flex-shrink-0 flex items-center">
       <!-- Action slot for view mode -->
+      <slot name="status" />
       <div v-if="$slots.action && mode === 'view'" @click.stop>
         <slot name="action" />
       </div>

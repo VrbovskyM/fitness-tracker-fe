@@ -18,6 +18,16 @@
         mode="view"
         class="flex-1"
       >
+        <template v-if="trackCount && !isReorderMode && !exerciseVisibility" #status>
+          <span
+            class="text-xs font-medium tabular-nums mr-1"
+            :class="loggedCount === trackCount ? 'text-success' : 'text-muted'"
+            :aria-label="`${loggedCount} of ${trackCount} tracks logged today`"
+            title="Tracks logged today"
+          >
+            {{ loggedCount }}/{{ trackCount }}
+          </span>
+        </template>
         <template #action>
           <!-- Menu Button -->
           <button
@@ -82,7 +92,7 @@
 // ======================
 // IMPORTS
 // ======================
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
 import type { ProgressData } from '@/models/ProgressTrackModel.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
@@ -142,6 +152,16 @@ const menuButton = ref<HTMLElement | null>(null)
 // ======================
 // COMPUTED
 // ======================
+const trackCount = computed(() => props.exercise.progressTracks?.length ?? 0)
+const loggedCount = computed(() => {
+  const today = new Date().toDateString()
+  return (
+    props.exercise.progressTracks?.filter((track) => {
+      const date = track.progressData?.[0]?.createdAt
+      return !drafts.getDraft(track.id) && date && new Date(date).toDateString() === today
+    }).length ?? 0
+  )
+})
 const popupId = computed(() => `exercise-actions-${props.exercise.id}`)
 
 // ======================
@@ -159,21 +179,7 @@ function handleDataUpdated(data: ProgressData) {
     track.progressData[0] = data
   }
 
-  handleAllSetsUpdated()
-}
-
-function handleAllSetsUpdated() {
-  const hasUnfinishedSets = props.exercise.progressTracks?.some((track) => {
-    if (drafts.getDraft(track.id)) return true
-    const createdAt = track.progressData?.[0]?.createdAt
-    if (!createdAt) return true
-
-    const today = new Date().toDateString()
-    const dataDate = new Date(createdAt).toDateString()
-    return dataDate !== today
-  })
-
-  if (!hasUnfinishedSets) {
+  if (loggedCount.value === trackCount.value) {
     emit('toggle-exercise', false)
   }
 }
