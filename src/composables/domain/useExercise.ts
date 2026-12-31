@@ -36,7 +36,7 @@ export function useExercise() {
           : 999
 
         const newExercise = {
-          exerciseTemplateId: exercise.exerciseTemplate!.id,
+          exerciseTemplateUid: exercise.exerciseTemplate!.uid,
           exerciseTemplate: exercise.exerciseTemplate,
           exerciseDayId: exercise.exerciseDayId ?? undefined,
           order: currentExerciseCount + 1,

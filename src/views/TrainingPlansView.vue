@@ -27,6 +27,7 @@
                 :is-reorder-mode="isReorderMode"
                 @click="!isReorderMode && handleOpenTrainingPlan(element.id)"
                 @reorder-mode="(enable: boolean) => (isReorderMode = enable)"
+                @edit="openPlanForm(element)"
                 @edit-days="setTrainingPlanToEdit(element.id)"
                 @delete-training-plan="deleteTrainingPlan(element.id)"
               />
@@ -42,7 +43,7 @@
         intent="default"
         :icon="PlusIcon"
         icon-position="left"
-        @click="modalStore.open('create-training-plan')"
+        @click="openPlanForm()"
         class="w-full text-sm mt-6"
       >
         Add Training Plan
@@ -58,8 +59,7 @@
     </div>
   </div>
 
-  <!-- Create Training Plan Modal -->
-  <CreateTrainingPlanForm @push-training-plan="pushTrainingPlan" />
+  <CreateTrainingPlanForm :plan="formPlan" @push-training-plan="pushTrainingPlan" />
 
   <ManageExerciseDaysForm
     :training-plan="trainingPlanToEdit"
@@ -92,6 +92,7 @@ const trainingPlanService = new TrainingPlanService()
 const trainingPlans = ref<TrainingPlan[]>([])
 const isLoading = ref<boolean>(false)
 const isReorderMode = ref<boolean>(false)
+const formPlan = ref<TrainingPlan>()
 const trainingPlanToEdit = ref<TrainingPlan | null>(null)
 // ===== PROVIDE/INJECT =====
 provide('trainingPlans', trainingPlans)
@@ -102,6 +103,11 @@ const handleOpenTrainingPlan = (trainingPlanId: number) => {
 }
 
 // ===== TRAINING PLAN MANAGEMENT =====
+function openPlanForm(plan?: TrainingPlan): void {
+  formPlan.value = plan
+  modalStore.open('create-training-plan')
+}
+
 function updateTrainingPlan(trainingPlanId: number, days: ExerciseDay[]) {
   console.log('Forcing training plans update...', JSON.stringify(days, null, 2))
   const trainingPlan = trainingPlans.value.find((plan) => plan.id === trainingPlanId)

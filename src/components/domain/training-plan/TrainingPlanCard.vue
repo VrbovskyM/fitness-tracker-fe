@@ -5,12 +5,11 @@
     :class="[
       props.class,
       {
-        'border-default': isEditing,
-        'cursor-pointer hover:border-subtle': !isReorderMode && !isEditing,
-        'cursor-grab active:cursor-grabbing': isReorderMode && !isEditing,
+        'cursor-pointer hover:border-subtle': !isReorderMode,
+        'cursor-grab active:cursor-grabbing': isReorderMode,
       },
     ]"
-    @click="!isEditing && !isReorderMode && $emit('click')"
+    @click="!isReorderMode && $emit('click')"
   >
     <!-- Main Content Row -->
     <div class="flex items-center gap-2.5 mb-1.5">
@@ -27,38 +26,13 @@
         <div class="flex flex-col ml-3.5">
           <!-- Training Plan Name -->
           <div class="flex items-center gap-1.5 mb-1">
-            <div v-if="isEditing" class="flex-1">
-              <AppInput
-                v-model="editName"
-                @click.stop
-                @keydown.enter="handleSave"
-                @keydown.escape="isEditing = false"
-                size="md"
-                background="main-50"
-                class="w-full text-base font-medium"
-                placeholder="Training plan name"
-              />
-            </div>
-            <h3 v-else class="text-base font-medium text-primary truncate">
+            <h3 class="text-base font-medium text-primary truncate">
               {{ trainingPlan.name }}
             </h3>
           </div>
 
           <!-- Note/Description -->
-          <div v-if="isEditing" class="mt-1">
-            <AppTextarea
-              v-model="editNote"
-              @click.stop
-              @keydown.escape="isEditing = false"
-              size="sm"
-              background="main-50"
-              resize="none"
-              :rows="2"
-              class="w-full text-sm text-secondary"
-              placeholder="Add description..."
-            />
-          </div>
-          <p v-else class="text-muted text-sm truncate">
+          <p class="text-muted text-sm truncate">
             {{ trainingPlan.note || 'No description' }}
           </p>
         </div>
@@ -96,7 +70,6 @@
       <div class="flex-shrink-0">
         <!-- Menu Button (default state) -->
         <button
-          v-if="!isEditing"
           ref="menuButton"
           @click.stop="popupStore.toggle(popupId)"
           class="w-8 h-10 flex items-center justify-center text-muted hover:text-secondary hover:bg-hover rounded-md transition-all duration-200"
@@ -107,21 +80,6 @@
             />
           </svg>
         </button>
-
-        <!-- Edit Actions -->
-        <div v-if="isEditing" class="flex gap-2">
-          <AppButton @click.stop="handleSave" variant="primary" intent="default" class="text-sm">
-            Save
-          </AppButton>
-          <AppButton
-            @click.stop="isEditing = false"
-            variant="secondary"
-            intent="neutral"
-            class="text-sm"
-          >
-            Cancel
-          </AppButton>
-        </div>
       </div>
     </div>
 
@@ -138,7 +96,7 @@
   <TrainingPlanActions
     :popup-id="popupId"
     :trigger-element="menuButton"
-    @edit="handleEditTrainingPlan"
+    @edit="$emit('edit')"
     @reorder="reorderPlans"
     @edit-days="emit('edit-days', trainingPlan.id)"
     @delete-training-plan="emit('delete-training-plan', trainingPlan.id)"
@@ -152,13 +110,8 @@
 import { ref, computed } from 'vue'
 import type { TrainingPlan } from '@/models/TrainingPlanModel.ts'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
-import AppButton from '@/components/ui/base/AppButton.vue'
-import AppInput from '@/components/ui/base/AppInput.vue'
-import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import TrainingPlanActions from './TrainingPlanActions.vue'
-import { useFlashStore } from '@/stores/flashStore.ts'
 import { usePopupStore } from '@/stores/popupStore.ts'
-import { useTrainingPlan } from '@/composables/domain/useTrainingPlan'
 
 // ======================
 // COMPONENT OPTIONS
@@ -191,7 +144,6 @@ const emit = defineEmits<{
   click: []
   edit: []
   'delete-training-plan': [trainingPlanId: string | number]
-  save: [updatedPlan: Partial<TrainingPlan>]
   'reorder-mode': [enable: boolean]
   'edit-days': [trainingPlanId: number]
 }>()
@@ -199,9 +151,7 @@ const emit = defineEmits<{
 // ======================
 // COMPOSABLES & SERVICES
 // ======================
-const flashStore = useFlashStore()
 const popupStore = usePopupStore()
-const { updateTrainingPlan } = useTrainingPlan()
 
 // ======================
 // COMPUTED
@@ -217,43 +167,11 @@ const planFillPercent = computed(() => {
 // ======================
 // REACTIVE STATE
 // ======================
-const isEditing = ref<boolean>(false)
-const editName = ref<string>('')
-const editNote = ref<string>('')
 const menuButton = ref<HTMLElement | null>(null)
 
 // ======================
 // METHODS
 // ======================
-const handleEditTrainingPlan = () => {
-  editName.value = trainingPlan.value.name
-  editNote.value = trainingPlan.value.note || ''
-  isEditing.value = true
-}
-
-const handleSave = async () => {
-  if (!editName.value.trim()) {
-    flashStore.error('Training plan name is required')
-    return
-  }
-
-  await updateTrainingPlan(
-    {
-      id: trainingPlan.value.id,
-      name: editName.value.trim(),
-      note: editNote.value.trim(),
-    },
-    () => {
-      trainingPlan.value.name = editName.value.trim()
-      trainingPlan.value.note = editNote.value.trim()
-      isEditing.value = false
-    },
-    {
-      successMessage: 'Training plan updated successfully',
-      errorMessage: 'Failed to update training plan',
-    },
-  )
-}
 
 const reorderPlans = () => {
   emit('reorder-mode', true)

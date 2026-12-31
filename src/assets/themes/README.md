@@ -124,7 +124,7 @@ const availableThemes: { value: Theme; label: string; swatches: string[] }[] = [
 2. **Secondary accent color** (e.g. the secondary highlight color)
 3. **Main background color** (the deepest surface, `--surface-main`)
 
-Use hex values that approximate the OKLCH values for browser compatibility.
+Use hex approximations for the accents. Define `--surface-main` as an opaque six-digit hex color because the settings store also uses it for the browser theme color. Reuse that hex value for the third swatch.
 
 ---
 
@@ -670,7 +670,7 @@ Use this as the starting point for any new theme. Replace `<theme-name>`, all OK
    * SURFACE COLORS
    */
   --surface-gray-subtle: oklch(<L>% <C> <H> / 0.2);
-  --surface-main: oklch(<L>% <C> <H>);
+  --surface-main: #1b1922;
   --surface-primary: oklch(<L + 5>% <C> <H>);
   --surface-elevated: oklch(<L + 11>% <C> <H>);
   --surface-hover: oklch(<L + 11>% <C> <H> / 0.6);

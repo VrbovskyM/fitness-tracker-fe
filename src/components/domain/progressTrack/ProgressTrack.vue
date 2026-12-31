@@ -1,13 +1,13 @@
 <template>
   <div
     class="flex items-center gap-2 gradient-surface-br rounded-md shadow-sm hover:shadow-md transition-all duration-300 hover:border-subtle"
-    :class="editSet ? 'p-2 mb-1.5' : trackVisibility ? 'p-2 mb-1.5' : 'p-2 py-1 mb-1'"
+    :class="editSet || trackVisibility ? 'p-2 mb-1.5' : 'px-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
     <div class="flex-1 flex flex-col min-w-0">
       <div
         class="flex items-center transition-all duration-300 ease-in-out min-w-0"
-        :class="editSet ? 'gap-2 mb-1.5' : trackVisibility ? 'gap-2 mb-1.5' : 'gap-2 mb-0'"
+        :class="editSet || trackVisibility ? 'gap-2 mb-1.5' : 'gap-0 mb-0'"
       >
         <!-- Set name - editable or display -->
         <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
@@ -41,6 +41,14 @@
               class="flex-1 font-medium text-primary text-sm truncate cursor-pointer hover:text-accent-stats transition-colors"
               @click="emits('toggle-track')"
               >{{ track.name }}</span
+            >
+            <span
+              v-if="!trackVisibility && latest"
+              class="shrink-0 text-xs tabular-nums cursor-pointer"
+              :class="isTrackUpdated ? 'text-success' : 'text-muted'"
+              title="Last saved set"
+              @click="emits('toggle-track')"
+              >{{ latest.weight }} {{ weightUnit }} × {{ latest.reps }}</span
             >
             <!-- History icon - always visible in display mode -->
             <AppButton
@@ -277,8 +285,9 @@ const inputs = computed(() => editForm?.progressData ?? { ...savedInputs(), ...d
 const incomplete = computed(
   () => !editForm && (inputs.value.weight === '' || inputs.value.reps === ''),
 )
+const latest = computed(() => props.track.progressData?.[0])
 const isTrackUpdated = computed(() => {
-  const createdAt = props.track.progressData?.[0]?.createdAt
+  const createdAt = latest.value?.createdAt
   return (
     !draft.value && !!createdAt && new Date(createdAt).toDateString() === new Date().toDateString()
   )

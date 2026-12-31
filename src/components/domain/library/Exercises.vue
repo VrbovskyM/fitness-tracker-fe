@@ -22,7 +22,7 @@
         <div class="flex items-center gap-3 p-2">
           <!-- Exercise Image -->
           <ExerciseImage
-            :gifUrl="exercise.exerciseTemplate?.gifUrl"
+            :image-src="exercise.exerciseTemplate?.imageSrc"
             :name="exercise.exerciseTemplate?.name ?? 'idk'"
           />
 

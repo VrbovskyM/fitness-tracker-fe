@@ -9,6 +9,7 @@
           <FormLabel for="dayName" required>Day Name</FormLabel>
           <AppInput
             id="dayName"
+            autofocus
             v-model="dayName"
             type="text"
             required

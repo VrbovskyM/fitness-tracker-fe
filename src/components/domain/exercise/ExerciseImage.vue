@@ -1,74 +1,57 @@
 <template>
+  <img
+    v-if="imageSrc || size === 'fill'"
+    :key="source"
+    :src="source"
+    :alt="name"
+    :class="[sizes[size], { 'bg-elevated shrink-0 rounded-lg object-cover': size !== 'fill' }]"
+    decoding="async"
+    @error.once="($event.target as HTMLImageElement).src = fallback"
+  />
   <div
-    :class="[
-      'bg-elevated rounded-md flex items-center justify-center flex-shrink-0',
-      sizeClasses,
-      $props.class,
-    ]"
+    v-else
+    class="bg-elevated rounded-md flex items-center justify-center shrink-0 text-muted"
+    :class="sizes[size]"
   >
-    <img
-      v-if="props.gifUrl"
-      :src="props.gifUrl || '/default_img.png'"
-      :alt="name"
-      class="w-full h-full object-cover rounded-lg"
-    />
-    <div v-else class="flex items-center justify-center text-muted">
-      <ExerciseIcon :class="iconSizeClasses" />
-    </div>
+    <ExerciseIcon class-name="w-1/2 h-1/2" />
   </div>
 </template>
 
 <script setup lang="ts">
 // ======================
-// IMPORTS
-// ======================
-import { computed } from 'vue'
-import ExerciseIcon from '../../icons/ExerciseIcon.vue'
-
-// ======================
 // TYPES & INTERFACES
 // ======================
-interface Props {
-  gifUrl?: string
+interface IProps {
+  imageSrc?: string
   name: string
-  size?: 'small' | 'medium' | 'large'
-  class?: string
+  size?: 'small' | 'medium' | 'large' | 'fill'
 }
 
 // ======================
 // PROPS
 // ======================
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<IProps>(), {
   size: 'medium',
-  class: '',
 })
+
+// ======================
+// REACTIVE STATE
+// ======================
+const sizes = {
+  small: 'w-8 h-8',
+  medium: 'w-12 h-12',
+  large: 'w-16 h-16',
+  fill: 'w-full h-full',
+}
+const base = import.meta.env.BASE_URL
+const fallback = base + 'default_img.png'
 
 // ======================
 // COMPUTED
 // ======================
-const sizeClasses = computed(() => {
-  switch (props.size) {
-    case 'small':
-      return 'w-8 h-8'
-    case 'medium':
-      return 'w-12 h-12'
-    case 'large':
-      return 'w-16 h-16'
-    default:
-      return 'w-12 h-12'
-  }
-})
-
-const iconSizeClasses = computed(() => {
-  switch (props.size) {
-    case 'small':
-      return 'w-4 h-4'
-    case 'medium':
-      return 'w-6 h-6'
-    case 'large':
-      return 'w-8 h-8'
-    default:
-      return 'w-6 h-6'
-  }
+const source = computed((): string => {
+  const url = props.imageSrc
+  if (url?.startsWith('/media/')) return base + url.slice(1)
+  return url?.startsWith('data:image/') || url?.startsWith('blob:') ? url : fallback
 })
 </script>

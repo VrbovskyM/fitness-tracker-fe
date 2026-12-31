@@ -222,7 +222,7 @@ const exerciseDayService = new ExerciseDayService()
 const exerciseService = new ExerciseService()
 const progressTrackService = new ProgressTrackService()
 const { createExercise, updateExercise } = useExercise()
-const { createExerciseTemplate } = useExerciseTemplate()
+const { editExerciseTemplate } = useExerciseTemplate()
 interface Props {
   id?: number
 }
@@ -284,18 +284,12 @@ const handleSave = async (): Promise<void> => {
   currentExercise.value.exerciseDayId = selectedExerciseDay.value?.id ?? undefined
 
   if (customName.value !== currentExercise.value.exerciseTemplate.name) {
-    const { id: _id, ...templateWithoutId } = currentExercise.value.exerciseTemplate
-    const newTemplate = {
-      ...templateWithoutId,
+    const saved = await editExerciseTemplate(currentExercise.value.exerciseTemplate, {
       name: customName.value,
-      isCustom: true,
-    }
-    await createExerciseTemplate(newTemplate, (id) => {
-      currentExercise.value.exerciseTemplateId = id as number
-      if (currentExercise.value.exerciseTemplate) {
-        currentExercise.value.exerciseTemplate.id = id as number
-      }
     })
+    if (!saved) return
+    currentExercise.value.exerciseTemplateUid = saved.uid
+    currentExercise.value.exerciseTemplate = saved
   }
   console.log('Saving exercise:', currentExercise.value)
   if (props.id) {
@@ -374,7 +368,7 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
   // Reset copy mode toggle visibility
   showCopyModeToggle.value = false
 
-  if ('exerciseTemplate' in exercise) {
+  if ('exerciseTemplateUid' in exercise) {
     // This is an existing Exercise (not just a template)
     showCopyModeToggle.value = true // Show the copy mode toggle
 
@@ -394,8 +388,8 @@ const selectExercise = (exercise: ExerciseTemplate | Exercise) => {
     }
   } else {
     // This is an ExerciseTemplate (not an existing exercise)
-    currentExercise.value.exerciseTemplateId = exercise.id
-    currentExercise.value.exerciseTemplate = exercise as ExerciseTemplate
+    currentExercise.value.exerciseTemplateUid = exercise.uid
+    currentExercise.value.exerciseTemplate = exercise
   }
 
   customName.value = currentExercise.value.exerciseTemplate?.name || ''

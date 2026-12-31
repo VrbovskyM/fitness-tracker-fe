@@ -2,8 +2,12 @@
   <Modal :modal-id="'create-training-plan'" modal-class="w-full max-w-md mx-4">
     <div class="space-y-6">
       <FormHeader
-        title="Create Training Plan"
-        subtitle="Add a new training plan to organize your workouts"
+        :title="plan ? 'Edit Training Plan' : 'Create Training Plan'"
+        :subtitle="
+          plan
+            ? 'Update the name and description'
+            : 'Add a new training plan to organize your workouts'
+        "
       />
 
       <form class="space-y-4" @submit.prevent>
@@ -12,6 +16,7 @@
           <FormLabel for="planName" required>Training Plan Name</FormLabel>
           <AppInput
             id="planName"
+            autofocus
             v-model="formData.name"
             type="text"
             required
@@ -54,7 +59,7 @@
             :disabled="!formData.name.trim()"
             @click="saveTrainingPlan()"
           >
-            Create Plan
+            {{ plan ? 'Save Changes' : 'Create Plan' }}
           </AppButton>
         </div>
       </form>
@@ -79,12 +84,9 @@ import FormLabel from '@/components/ui/form/FormLabel.vue'
 import FormGroup from '@/components/ui/form/FormGroup.vue'
 
 // ======================
-// TYPES & INTERFACES
+// PROPS
 // ======================
-interface FormData {
-  name: string
-  note: string
-}
+const props = defineProps<{ plan?: TrainingPlan }>()
 
 // ======================
 // EMITS
@@ -97,7 +99,7 @@ const emit = defineEmits<{
 // COMPOSABLES & SERVICES
 // ======================
 const modalStore = useModalStore()
-const { createTrainingPlan } = useTrainingPlan()
+const { createTrainingPlan, updateTrainingPlan } = useTrainingPlan()
 
 // ======================
 // PROVIDE / INJECT
@@ -107,34 +109,41 @@ const trainingPlans = inject<TrainingPlan[]>('trainingPlans') as TrainingPlan[]
 // ======================
 // REACTIVE STATE
 // ======================
-const formData = ref<FormData>({
-  name: '',
-  note: '',
-})
+const formData = ref({ name: '', note: '' })
 
 // ======================
 // METHODS
 // ======================
-const saveTrainingPlan = async () => {
-  if (!formData.value.name.trim()) return
+async function saveTrainingPlan(): Promise<void> {
+  const name = formData.value.name.trim()
+  if (!name) return
 
-  const data: Partial<TrainingPlan> = {
-    name: formData.value.name.trim(),
-    note: formData.value.note.trim(),
-    order: Number(trainingPlans.length + 1),
-  }
-
-  await createTrainingPlan(
-    data,
-    (createdPlan) => {
-      formData.value = { name: '', note: '' }
+  const note = formData.value.note.trim()
+  const plan = props.plan
+  if (plan) {
+    await updateTrainingPlan({ id: plan.id, name, note }, () => {
+      plan.name = name
+      plan.note = note
+      modalStore.close('create-training-plan')
+    })
+  } else {
+    await createTrainingPlan({ name, note, order: trainingPlans.length + 1 }, (createdPlan) => {
       emit('push-training-plan', createdPlan)
       modalStore.close('create-training-plan')
-    },
-    {
-      successMessage: 'Training plan created successfully',
-      errorMessage: 'Failed to create training plan',
-    },
-  )
+    })
+  }
 }
+
+// ======================
+// WATCHERS
+// ======================
+watch(
+  () => modalStore.isOpen('create-training-plan'),
+  (isOpen) => {
+    if (isOpen) {
+      formData.value = { name: props.plan?.name ?? '', note: props.plan?.note ?? '' }
+    }
+  },
+  { immediate: true },
+)
 </script>

@@ -13,6 +13,26 @@ import { useFlashStore } from '@/stores/flashStore'
 import { useModalStore } from '@/stores/modalStore'
 import ManageExerciseFormView from '@/views/ManageExerciseFormView.vue'
 
+it('shows the last saved values separately from edits on a collapsed track', async () => {
+  const saved = Object.assign(new ProgressData(), { weight: 82.5, reps: 8, createdAt: new Date() })
+  const wrapper = mount(ProgressTrack, {
+    props: {
+      track: { id: 2, name: 'Set', order: 1, progressData: [saved] },
+      trackVisibility: false,
+    },
+  })
+  expect(wrapper.get('[title="Last saved set"]').text()).toBe('82.5 kg × 8')
+  await wrapper.get('[title="Last saved set"]').trigger('click')
+  expect(wrapper.emitted('toggle-track')).toHaveLength(1)
+  await wrapper.setProps({ trackVisibility: true })
+  expect(wrapper.find('[title="Last saved set"]').exists()).toBe(false)
+  await wrapper.get('input[inputmode="decimal"]').setValue('85')
+  await wrapper.setProps({ trackVisibility: false })
+  expect(wrapper.get('[title="Last saved set"]').text()).toBe('82.5 kg × 8')
+  expect(wrapper.find('[title="Unsaved changes"]').exists()).toBe(true)
+  wrapper.unmount()
+})
+
 it('retains unsaved set values across collapse and expand', async () => {
   const wrapper = mount(ProgressTrack, {
     props: { track: { id: 1, name: 'Set', order: 1 }, trackVisibility: true },

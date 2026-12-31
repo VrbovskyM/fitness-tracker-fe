@@ -19,7 +19,7 @@
   --surface-gray-subtle: oklch(80% 0.015 20 / 0.3);
 
   /* Main app background - warm pinkish-gold cream */
-  --surface-main: oklch(96% 0.013 18);
+  --surface-main: #faefee;
 
   /* Primary surface - cards, panels - near white with rose-gold tint */
   --surface-primary: oklch(99% 0.004 18);

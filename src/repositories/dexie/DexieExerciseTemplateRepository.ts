@@ -6,21 +6,18 @@ import { logger } from '@/utils/logger'
 import { matchesExerciseFilters, searchExercises } from '@/utils/searchExercises'
 
 export class DexieExerciseTemplateRepository {
-  async add(item: Partial<ExerciseTemplate>): Promise<string | number | undefined> {
+  async add(item: Omit<ExerciseTemplate, 'id'>): Promise<number> {
     logger.info(`ExerciseTemplate: Adding new exercise template (name: ${item.name})`)
 
     // Convert all array fields to plain arrays to avoid Vue proxy issues
-    const plainItem: Partial<ExerciseTemplate> = {
+    const plainItem = {
       ...item,
       targetMuscles: item.targetMuscles ? [...item.targetMuscles] : [],
       secondaryMuscles: item.secondaryMuscles ? [...item.secondaryMuscles] : [],
       equipments: item.equipments ? [...item.equipments] : [],
       bodyParts: item.bodyParts ? [...item.bodyParts] : [],
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const result = await (db.transaction as any)('rw', db.exerciseTemplates, async () => {
-      return await db.exerciseTemplates.add(plainItem as ExerciseTemplate)
-    })
+    const result = await db.exerciseTemplates.add(plainItem)
 
     logger.info(
       `ExerciseTemplate: Exercise template added successfully (templateId: ${result}, name: ${item.name})`,
@@ -34,6 +31,10 @@ export class DexieExerciseTemplateRepository {
     return result
   }
 
+  async getByUid(uid: string): Promise<ExerciseTemplate | undefined> {
+    return db.exerciseTemplates.where('uid').equals(uid).first()
+  }
+
   async getAll(): Promise<ExerciseTemplate[]> {
     return await db.exerciseTemplates.toArray()
   }
@@ -44,7 +45,14 @@ export class DexieExerciseTemplateRepository {
     )
 
     await db.transaction('rw', db.exerciseTemplates, async () => {
-      await db.exerciseTemplates.update(exerciseTemplate.id as number, exerciseTemplate)
+      const id = exerciseTemplate.id
+      if (!id || !(await db.exerciseTemplates.get(id))?.isCustom) {
+        throw new Error('Only custom templates can be edited')
+      }
+      const changes = { ...exerciseTemplate }
+      delete changes.uid
+      delete changes.isCustom
+      await db.exerciseTemplates.update(id, changes)
     })
 
     logger.info(
@@ -55,24 +63,16 @@ export class DexieExerciseTemplateRepository {
   async delete(id: number): Promise<void> {
     logger.info(`ExerciseTemplate: Deleting exercise template (templateId: ${id})`)
 
-    const linkedExercises = await db.exercises.where('exerciseTemplateId').equals(id).count()
-    if (linkedExercises > 0) {
-      logger.warn(`ExerciseTemplate: Cannot delete - linked exercises exist (templateId: ${id})`)
-      throw new Error('Cannot delete ExerciseTemplate - it is linked to existing Exercises')
-    }
-
-    await db.transaction('rw', db.exerciseTemplates, async () => {
+    await db.transaction('rw', db.exerciseTemplates, db.exercises, async () => {
+      const template = await db.exerciseTemplates.get(id)
+      if (!template) return
+      if (await db.exercises.where('exerciseTemplateUid').equals(template.uid).first()) {
+        throw new Error('Cannot delete ExerciseTemplate - it is linked to existing Exercises')
+      }
       await db.exerciseTemplates.delete(id)
     })
-
-    logger.info(`ExerciseTemplate: Exercise template deleted successfully (templateId: ${id})`)
-
-    await db.transaction('rw', db.exerciseTemplates, async () => {
-      await db.exerciseTemplates.delete(id)
-    })
-
-    logger.info(`ExerciseTemplate: Exercise template deleted successfully (templateId: ${id})`)
   }
+
   async getPaginated(filters: ExerciseFilters = {}, pagination = { page: 1, pageSize: 20 }) {
     const { page, pageSize } = pagination
     const offset = (page - 1) * pageSize

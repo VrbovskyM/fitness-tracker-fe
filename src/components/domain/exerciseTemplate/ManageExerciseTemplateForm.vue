@@ -6,11 +6,11 @@
     <div class="space-y-6 w-full">
       <!-- Header -->
       <FormHeader
-        :title="exerciseTemplate ? 'Edit Exercise' : 'Create New Exercise'"
+        :title="editing ? 'Edit Exercise' : 'Create New Exercise'"
         :subtitle="
-          exerciseTemplate
-            ? 'Update your custom exerciseTemplate'
-            : 'Add a custom exerciseTemplate to your library'
+          editing
+            ? 'Changes apply to all exercises using this template.'
+            : 'Add a custom exercise to your library.'
         "
       />
 
@@ -18,7 +18,7 @@
       <div class="space-y-3">
         <FormLabel for="exerciseTemplate-image-upload" size="md">Exercise Image</FormLabel>
         <div class="flex items-center gap-6">
-          <ExerciseImage :gifUrl="form.gifUrl" :name="form.name || 'New Exercise'" size="large" />
+          <ExerciseImage :image-src="form.imageSrc" :name="form.name || 'New Exercise'" size="large" />
           <div class="flex-1">
             <FormLabel
               for="exerciseTemplate-image-upload"
@@ -106,7 +106,7 @@
           :disabled="!form.name.trim()"
           @click="handleSave"
         >
-          {{ exerciseTemplate ? 'Update' : 'Create' }}
+          {{ editing ? 'Update' : 'Create' }}
         </AppButton>
       </div>
     </div>
@@ -176,13 +176,20 @@ const modalStore = useModalStore()
 const form = ref({
   name: '',
   instructions: '',
-  gifUrl: '',
+  imageSrc: '',
   targetMuscles: [] as string[],
   secondaryMuscles: [] as string[],
   equipments: [] as string[],
   bodyParts: [] as string[],
 })
 const availableMuscles = ref<Muscle[]>([])
+
+// ======================
+// COMPUTED
+// ======================
+const editing = computed(() =>
+  props.exerciseTemplate?.isCustom ? props.exerciseTemplate : null,
+)
 
 // ======================
 // LIFECYCLE HOOKS
@@ -199,10 +206,9 @@ onMounted(async () => {
 // WATCHERS
 // ======================
 watch(
-  () => props.exerciseTemplate?.id,
-  (id) => {
-    if (!id) return
-    const exerciseTemplate = props.exerciseTemplate!
+  () => props.exerciseTemplate,
+  (exerciseTemplate) => {
+    if (!exerciseTemplate) return
     let instructions = exerciseTemplate.instructions || ''
     if (Array.isArray(instructions)) {
       instructions = instructions.join('\n')
@@ -210,11 +216,11 @@ watch(
     form.value = {
       name: exerciseTemplate.name || '',
       instructions,
-      gifUrl: exerciseTemplate.gifUrl || '',
-      targetMuscles: exerciseTemplate.targetMuscles || [],
-      secondaryMuscles: exerciseTemplate.secondaryMuscles || [],
-      equipments: exerciseTemplate.equipments || [],
-      bodyParts: exerciseTemplate.bodyParts || [],
+      imageSrc: exerciseTemplate.imageSrc || '',
+      targetMuscles: [...(exerciseTemplate.targetMuscles ?? [])],
+      secondaryMuscles: [...(exerciseTemplate.secondaryMuscles ?? [])],
+      equipments: [...(exerciseTemplate.equipments ?? [])],
+      bodyParts: [...(exerciseTemplate.bodyParts ?? [])],
     }
   },
   { immediate: true },
@@ -229,77 +235,35 @@ const handleFileChange = (event: Event) => {
   if (file) {
     const reader = new FileReader()
     reader.onload = (e) => {
-      form.value.gifUrl = (e.target?.result as string) || ''
+      form.value.imageSrc = (e.target?.result as string) || ''
     }
     reader.readAsDataURL(file)
   }
 }
 
-const handleSave = async () => {
-  const exerciseTemplateService = new ExerciseTemplateService()
-  let newExerciseTemplate: Partial<ExerciseTemplate> = {
-    ...form.value,
-    isCustom: true,
-  }
-  if (props.exerciseTemplate) {
-    await handleAsync(
-      async () => {
-        newExerciseTemplate.id = props.exerciseTemplate?.id
-        newExerciseTemplate = JSON.parse(
-          JSON.stringify({
-            ...newExerciseTemplate,
-          }),
-        )
-        await exerciseTemplateService.update(newExerciseTemplate)
-
-        const customTemplate: ExerciseTemplate = {
-          id: props.exerciseTemplate?.id as number,
-          name: form.value.name,
-          instructions: form.value.instructions ?? '',
-          gifUrl: form.value.gifUrl ?? '',
-          targetMuscles: form.value.targetMuscles,
-          secondaryMuscles: form.value.secondaryMuscles,
-          equipments: form.value.equipments,
-          bodyParts: form.value.bodyParts,
-          isCustom: true,
-        }
-        emits('push-exercise-template', customTemplate)
-        modalStore.close('create-exerciseTemplate')
-      },
-      {
-        successMessage: 'Exercise updated successfully!',
-        errorMessage: 'Failed to update exerciseTemplate',
-      },
-    )
-  } else {
-    await handleAsync(
-      async () => {
-        const templateId = await exerciseTemplateService.add(newExerciseTemplate)
-
-        const customTemplate: ExerciseTemplate = {
-          id: Number(templateId),
-          name: form.value.name,
-          instructions: form.value.instructions ?? '',
-          gifUrl: form.value.gifUrl ?? '',
-          targetMuscles: form.value.targetMuscles,
-          secondaryMuscles: form.value.secondaryMuscles,
-          equipments: form.value.equipments,
-          bodyParts: form.value.bodyParts,
-          isCustom: true,
-        }
-        emits('push-exercise-template', customTemplate)
-        modalStore.close('create-exerciseTemplate')
-      },
-      {
-        successMessage: 'Exercise created successfully!',
-        errorMessage: 'Failed to create exerciseTemplate',
-      },
-    )
-  }
+const handleSave = async (): Promise<void> => {
+  const service = new ExerciseTemplateService()
+  const existing = editing.value
+  const saved = await handleAsync(
+    async () => {
+      const data = { ...form.value, isCustom: true }
+      if (!existing) return service.add(data)
+      const updated = { ...data, id: existing.id, uid: existing.uid }
+      await service.update(JSON.parse(JSON.stringify(updated)))
+      return updated
+    },
+    {
+      successMessage: existing ? 'Exercise updated successfully!' : 'Exercise created successfully!',
+      errorMessage: existing ? 'Failed to update exerciseTemplate' : 'Failed to create exerciseTemplate',
+    },
+  )
+  if (!saved) return
+  emits('push-exercise-template', saved)
+  modalStore.close(props.modalId || 'create-exerciseTemplate')
   form.value = {
     name: '',
     instructions: '',
-    gifUrl: '',
+    imageSrc: '',
     targetMuscles: [],
     secondaryMuscles: [],
     equipments: [],

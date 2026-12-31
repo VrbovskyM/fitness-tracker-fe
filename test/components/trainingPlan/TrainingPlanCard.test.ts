@@ -105,90 +105,11 @@ describe('TrainingPlanCard', () => {
     })
   })
 
-  describe('Edit Functionality', () => {
-    it('should save training plan changes to database and update UI when edit is completed', async () => {
-      const wrapper = mount(TrainingPlanCard, {
-        props: {
-          trainingPlan: testTrainingPlan,
-        },
-        global: {
-          stubs: {
-            PopupMenu: true,
-            PopupItem: true,
-            PopupDivider: true,
-            EditExerciseDaysModal: true,
-            DragHandle: true,
-          },
-        },
-      })
-
-      // Get the component instance to directly call methods
-      const component = wrapper.vm as any
-
-      // Simulate entering edit mode
-      component.isEditing = true
-      component.editName = 'Updated Plan Name'
-      component.editNote = 'Updated plan description'
-      await flushPromises()
-
-      // Call save method directly
-      await component.handleSave()
-      await waitForAsync()
-
-      // Verify the database has been updated
-      const updatedPlan = await db.trainingPlans.where('id').equals(testTrainingPlan.id!).first()
-      expect(updatedPlan).toBeTruthy()
-      expect(updatedPlan!.name).toBe('Updated Plan Name')
-      expect(updatedPlan!.note).toBe('Updated plan description')
-
-      // Component should exit edit mode
-      expect(component.isEditing).toBe(false)
-
-      // Verify the UI has been updated with new values
-      expect(wrapper.text()).toContain('Updated Plan Name')
-      expect(wrapper.text()).toContain('Updated plan description')
-
-      // Verify edit inputs are no longer visible (component exited edit mode)
-      expect(wrapper.find('input').exists()).toBe(false)
-      expect(wrapper.find('textarea').exists()).toBe(false)
-    })
-
-    it('should not save to database when name is empty', async () => {
-      const wrapper = mount(TrainingPlanCard, {
-        props: {
-          trainingPlan: testTrainingPlan,
-        },
-        global: {
-          stubs: {
-            PopupMenu: true,
-            PopupItem: true,
-            PopupDivider: true,
-            EditExerciseDaysModal: true,
-            DragHandle: true,
-          },
-        },
-      })
-
-      const component = wrapper.vm as any
-
-      // Simulate edit mode with empty name
-      component.isEditing = true
-      component.editName = ''
-      component.editNote = 'Some description'
-      await flushPromises()
-
-      // Try to save
-      await component.handleSave()
-      await waitForAsync()
-
-      // Should still be in edit mode
-      expect(component.isEditing).toBe(true)
-
-      // Database should remain unchanged
-      const unchangedPlan = await db.trainingPlans.where('id').equals(testTrainingPlan.id!).first()
-      expect(unchangedPlan!.name).toBe('Test Plan')
-      expect(unchangedPlan!.note).toBe('Test description')
-    })
+  it('requests editing without showing inline inputs', () => {
+    const wrapper = mount(TrainingPlanCard, { props: { trainingPlan: testTrainingPlan } })
+    wrapper.getComponent({ name: 'TrainingPlanActions' }).vm.$emit('edit')
+    expect(wrapper.emitted('edit')).toHaveLength(1)
+    expect(wrapper.find('input').exists()).toBe(false)
   })
 
   describe('Delete Functionality', () => {

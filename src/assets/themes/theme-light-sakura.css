@@ -20,7 +20,7 @@
   --surface-gray-subtle: oklch(80% 0.014 342 / 0.3);
 
   /* Main app background - soft dusty rose */
-  --surface-main: oklch(95% 0.01 342);
+  --surface-main: #f3ecf0;
 
   /* Primary surface - cards, panels - near white with muted mauve tint */
   --surface-primary: oklch(98.5% 0.004 342);

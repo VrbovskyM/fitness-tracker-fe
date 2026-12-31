@@ -9,21 +9,24 @@ import type { ColorMode } from '@/types'
 export interface IExercise {
   id: number
   userId?: number
-  exerciseTemplateId: number
+  exerciseTemplateUid: string
   exerciseDayId?: number
+  sharingDataWith?: number[]
   order: number
   note?: string
   colorMode?: ColorMode
   color?: string
   exerciseTemplate?: ExerciseTemplate
   progressTracks?: ProgressTrack[]
+  trainingPlan?: TrainingPlan
+  exerciseDay?: ExerciseDay
   user?: User
 }
 
-export class Exercise {
+export class Exercise implements IExercise {
   id: number
   userId?: number
-  exerciseTemplateId: number
+  declare exerciseTemplateUid: string
   exerciseDayId?: number
   sharingDataWith?: number[]
   order: number

@@ -94,6 +94,12 @@ const routes = [
         },
       },
       {
+        path: 'profile/diagnostics',
+        name: 'AppDiagnostics',
+        component: () => import('@/views/AppDiagnosticsView.vue'),
+        meta: { title: 'App diagnostics', showBack: true },
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: ProfileView,

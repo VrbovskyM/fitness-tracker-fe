@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { fileURLToPath, URL } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -25,6 +26,25 @@ function getVersion() {
 export default defineConfig({
   plugins: [
     {
+      name: 'exercise-media-index',
+      apply: 'build',
+      generateBundle() {
+        const files = readdirSync('public/media')
+          .filter((name) => name.endsWith('.webp'))
+          .sort()
+          .map((name) => {
+            const data = readFileSync(resolve('public/media', name))
+            const revision = createHash('sha256').update(data).digest('base64')
+            return { name, revision }
+          })
+        this.emitFile({
+          type: 'asset',
+          fileName: 'exercise-media.json',
+          source: JSON.stringify(files),
+        })
+      },
+    },
+    {
       name: 'timing',
       buildStart() {
         console.time('Build started')
@@ -38,19 +58,18 @@ export default defineConfig({
     vueDevTools(), // Vue DevTools plugin
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: [
-        'favicon.ico',
-        'apple-icon-180.png',
-        'manifest-icon-192.maskable.png',
-        'manifest-icon-512.maskable.png',
-        'apple-splash-*.jpg',
-      ],
+      includeManifestIcons: false,
       manifest: {
         name: 'Track Gainz',
         short_name: 'Track Gainz',
-        description: 'A fitness tracker application',
-        theme_color: '#111827',
-        background_color: '#ffffff',
+        description: 'Plan workouts, log sets and review your progress offline.',
+        categories: ['fitness', 'health', 'sports'],
+        shortcuts: [
+          { name: 'Training Plans', url: '/training-plans' },
+          { name: 'Exercise Library', url: '/library' },
+        ],
+        theme_color: '#101828',
+        background_color: '#101828',
         orientation: 'portrait',
         start_url: '/',
         scope: '/',
@@ -91,8 +110,20 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/sw.js$/],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}', 'exercise-media.json'],
         runtimeCaching: [
+          {
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin &&
+              request.destination === 'image' &&
+              url.pathname.startsWith('/media/') &&
+              url.pathname.endsWith('.webp'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-media-v1',
+              cacheableResponse: { statuses: [200], headers: { 'Content-Type': 'image/webp' } },
+            },
+          },
           {
             urlPattern: ({ request }) => request.destination === 'image',
             handler: 'CacheFirst',

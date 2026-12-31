@@ -19,7 +19,7 @@
   --surface-gray-subtle: oklch(85% 0.02 80 / 0.3);
 
   /* Main app background - warm cream/yellow tint */
-  --surface-main: oklch(96% 0.015 85);
+  --surface-main: #f6f1e7;
 
   /* Primary surface - cards, panels - slightly darker cream */
   --surface-primary: oklch(100% 0.01 85);

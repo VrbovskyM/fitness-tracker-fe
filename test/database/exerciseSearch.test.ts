@@ -38,10 +38,12 @@ describe('exercise search', () => {
 
   it('sorts both tabs alphabetically only when browsing', async () => {
     await db.exerciseTemplates.bulkAdd([
-      { id: 1, name: 'Cable Row', isCustom: false },
-      { id: 2, name: 'Band Row', isCustom: false },
+      { id: 1, uid: 'uid-1', name: 'Cable Row', isCustom: false },
+      { id: 2, uid: 'uid-2', name: 'Band Row', isCustom: false },
     ])
-    await db.exercises.bulkAdd([1, 2].map((id) => ({ id, exerciseTemplateId: id, order: id })))
+    await db.exercises.bulkAdd(
+      [1, 2].map((id) => ({ id, exerciseTemplateUid: `uid-${id}`, order: id })),
+    )
     for (const repo of [new DexieExerciseTemplateRepository(), new DexieExerciseRepository()]) {
       const browse = await repo.getPaginated()
       const search = await repo.getPaginated({ searchQuery: 'row' })
@@ -52,16 +54,32 @@ describe('exercise search', () => {
 
   it('combines equipment and muscle filters before searching in both tabs', async () => {
     await db.exerciseTemplates.bulkAdd([
-      { id: 1, name: 'Cable Row', isCustom: false, equipments: ['cable'], targetMuscles: ['lats'] },
-      { id: 2, name: 'Band Row', isCustom: false, equipments: ['band'], targetMuscles: ['lats'] },
-      { id: 3, name: 'Cable Row High', isCustom: false, equipments: ['cable'] },
+      {
+        id: 1,
+        uid: 'uid-1',
+        name: 'Cable Row',
+        isCustom: false,
+        equipments: ['cable'],
+        targetMuscles: ['lats'],
+      },
+      {
+        id: 2,
+        uid: 'uid-2',
+        name: 'Band Row',
+        isCustom: false,
+        equipments: ['band'],
+        targetMuscles: ['lats'],
+      },
+      { id: 3, uid: 'uid-3', name: 'Cable Row High', isCustom: false, equipments: ['cable'] },
     ])
-    await db.exercises.bulkAdd([1, 2, 3].map((id) => ({ id, exerciseTemplateId: id, order: id })))
+    await db.exercises.bulkAdd(
+      [1, 2, 3].map((id) => ({ id, exerciseTemplateUid: `uid-${id}`, order: id })),
+    )
     for (const repo of [new DexieExerciseTemplateRepository(), new DexieExerciseRepository()]) {
       const results = await repo.getPaginated({
         searchQuery: 'row',
-        equipmentFilters: [{ id: 1, name: 'Cable' }],
-        targetMuscleFilters: [{ id: 1, name: 'lats' }],
+        equipmentFilters: [{ id: 1, uid: 'uid-1', name: 'Cable' }],
+        targetMuscleFilters: [{ id: 1, uid: 'uid-1', name: 'lats' }],
       })
       expect(results.data.map((item) => item.id)).toEqual([1])
     }
@@ -69,11 +87,13 @@ describe('exercise search', () => {
 
   it('filters before ranking and paginates both tabs in relevance order', async () => {
     await db.exerciseTemplates.bulkAdd([
-      { id: 1, name: 'Archer Pull Up', isCustom: false },
-      { id: 2, name: 'Pull-Up', isCustom: true },
-      { id: 3, name: 'Jump', instructions: 'Pull up', isCustom: false },
+      { id: 1, uid: 'uid-1', name: 'Archer Pull Up', isCustom: false },
+      { id: 2, uid: 'uid-2', name: 'Pull-Up', isCustom: true },
+      { id: 3, uid: 'uid-3', name: 'Jump', instructions: 'Pull up', isCustom: false },
     ])
-    await db.exercises.bulkAdd([1, 2, 3].map((id) => ({ id, exerciseTemplateId: id, order: id })))
+    await db.exercises.bulkAdd(
+      [1, 2, 3].map((id) => ({ id, exerciseTemplateUid: `uid-${id}`, order: id })),
+    )
     const templates = new DexieExerciseTemplateRepository()
     const workouts = new DexieExerciseRepository()
     const page = { page: 1, pageSize: 1 }

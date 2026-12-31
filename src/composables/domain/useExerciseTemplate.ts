@@ -6,19 +6,25 @@ import { handleAsync } from '@/utils/handleAsync'
 export function useExerciseTemplate() {
   const exerciseTemplateService = new ExerciseTemplateService()
 
-  const createExerciseTemplate = async (
-    template: Omit<ExerciseTemplate, 'id' | 'user'>,
-    onSuccess?: (id: string | number | undefined) => void,
-  ): Promise<void> => {
-    await handleAsync(
+  const editExerciseTemplate = async (
+    template: ExerciseTemplate,
+    changes: Partial<Omit<ExerciseTemplate, 'id' | 'uid' | 'isCustom'>>,
+  ): Promise<ExerciseTemplate | undefined> => {
+    return handleAsync(
       async () => {
-        const normalizedTemplate = normalizeModel(template)
-        const id = await exerciseTemplateService.add(normalizedTemplate)
-        onSuccess?.(id)
+        const { id, ...data } = template
+        if (template.isCustom) {
+          await exerciseTemplateService.update({ id, ...changes })
+          return { ...template, ...changes }
+        }
+
+        const copy = normalizeModel({ ...data, ...changes }) as typeof data
+        if (Array.isArray(copy.instructions)) copy.instructions = copy.instructions.join('\n')
+        return exerciseTemplateService.add(copy)
       },
+      { errorMessage: 'Failed to save exercise template' },
     )
   }
-  return {
-    createExerciseTemplate,
-  }
+
+  return { editExerciseTemplate }
 }

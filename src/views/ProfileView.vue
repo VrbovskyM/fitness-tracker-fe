@@ -285,6 +285,12 @@
       </div>
     </div>
 
+    <RouterLink
+      :to="{ name: 'AppDiagnostics' }"
+      class="inline-block py-3 text-sm text-muted underline underline-offset-4 hover:text-primary"
+    >
+      App diagnostics
+    </RouterLink>
     <ImportDataModal />
   </div>
 </template>

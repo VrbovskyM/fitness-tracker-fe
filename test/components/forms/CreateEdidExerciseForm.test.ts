@@ -222,7 +222,7 @@ describe('CreateEditExerciseForm', () => {
 
       const savedExercise = savedExercises[0] // First (and only) exercise
       expect(savedExercise).toMatchObject({
-        exerciseTemplateId: testExerciseTemplates[0].id,
+        exerciseTemplateUid: testExerciseTemplates[0].uid,
         note: 'Test exercise note',
         order: expect.any(Number),
       })
@@ -299,7 +299,7 @@ describe('CreateEditExerciseForm', () => {
       expect(initialExercises.length).toBe(1)
       expect(initialExercises[0]).toMatchObject({
         id: 1,
-        exerciseTemplateId: 1,
+        exerciseTemplateUid: 'uid-1',
         exerciseDayId: 1,
         order: 1,
         note: 'Focus on form',
@@ -461,7 +461,7 @@ describe('CreateEditExerciseForm', () => {
       const updatedExercise = updatedWorkoutExercises[0]
       expect(updatedExercise).toMatchObject({
         id: 1, // Same ID
-        exerciseTemplateId: testExerciseTemplates[1].id, // Changed from Push ups to Pull ups
+        exerciseTemplateUid: testExerciseTemplates[1].uid, // Changed from Push ups to Pull ups
         exerciseDayId: testExerciseDays[0].id,
         note: 'Updated exercise note for Pull ups', // Updated note
       })

@@ -21,6 +21,27 @@ beforeEach(async () => {
 })
 
 describe('CreateDayForm', () => {
+  it('focuses Day Name on open and reopen', async () => {
+    const pinia = createPinia()
+    await router.push('/training-plan/1')
+    const wrapper = mount(CreateDayForm, {
+      props: { exerciseDays: [] },
+      global: { plugins: [pinia, router], stubs: { teleport: false } },
+    })
+    const store = useModalStore(pinia)
+    try {
+      for (let i = 0; i < 2; i++) {
+        store.open('create-day')
+        await nextTick()
+        expect(document.activeElement?.id).toBe('dayName')
+        store.close('create-day')
+        await nextTick()
+      }
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('creates a new exercise day with correct order and verifies it in database', async () => {
     // Create Pinia instance
     const pinia = createPinia()

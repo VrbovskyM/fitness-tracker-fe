@@ -1,10 +1,10 @@
-import type { Exercise } from '@/models/ExerciseModel.ts'
+import type { Exercise, IExercise } from '@/models/ExerciseModel.ts'
 import { ServiceContainer } from './ServiceContainer'
 
 export class ExerciseService {
   private repository = ServiceContainer.getExerciseRepository()
 
-  async add(data: Partial<Exercise>): Promise<string | number | undefined> {
+  async add(data: Omit<IExercise, 'id'>): Promise<number> {
     this.validateInput(data)
     const id = await this.repository.add(data)
 

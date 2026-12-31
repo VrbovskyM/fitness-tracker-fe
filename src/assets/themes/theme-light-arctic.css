@@ -20,7 +20,7 @@
   --surface-gray-subtle: oklch(75% 0.015 215 / 0.3);
 
   /* Main app background - cool blue-white */
-  --surface-main: oklch(96% 0.01 215);
+  --surface-main: #ebf4f6;
 
   /* Primary surface - cards, panels - near white with cool tint */
   --surface-primary: oklch(99% 0.004 215);

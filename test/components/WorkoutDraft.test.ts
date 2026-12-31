@@ -130,7 +130,7 @@ it('keeps a failed save and displays the first successful result after clearing 
     Object.assign(new Exercise(), {
       id: 2,
       order: 1,
-      exerciseTemplateId: 1,
+      exerciseTemplateUid: 'uid-1',
       progressTracks: [{ id: 1, order: 1, name: 'Set' }],
     }),
   )
@@ -159,7 +159,7 @@ it('waits for the last draft before collapsing an exercise with all sets saved t
     Object.assign(new Exercise(), {
       id: 2,
       order: 1,
-      exerciseTemplateId: 1,
+      exerciseTemplateUid: 'uid-1',
       progressTracks: [
         {
           ...track,
