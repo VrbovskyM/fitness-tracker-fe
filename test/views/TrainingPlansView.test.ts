@@ -51,7 +51,7 @@ describe('TrainingPlansView Feature', () => {
     await waitForAsync()
 
     // Basic test - component should render
-    expect(wrapper.exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'CreateTrainingPlanForm' }).exists()).toBe(true)
     expect(wrapper.find('.h-full').exists()).toBe(true)
   })
 
