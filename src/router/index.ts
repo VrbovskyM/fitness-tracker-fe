@@ -94,19 +94,12 @@ const routes = [
         },
       },
       {
-        path: 'profile/diagnostics',
-        name: 'AppDiagnostics',
-        component: () => import('@/views/AppDiagnosticsView.vue'),
-        meta: { title: 'App diagnostics', showBack: true },
-      },
-      {
         path: 'profile',
         name: 'Profile',
         component: ProfileView,
         props: true,
         meta: {
-          title: 'User Profile',
-          subtitle: 'Manage your profile',
+          title: 'Settings',
           showBack: false, // Hide back button on profile page
         },
       },

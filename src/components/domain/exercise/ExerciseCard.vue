@@ -51,7 +51,7 @@
       leave-to-class="opacity-0 -translate-y-2"
     >
       <div
-        v-show="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
+        v-show="!isReorderMode && exerciseVisibility && trackCount > 0"
         class="mt-2 bg-main rounded-md flow-root"
       >
         <TransitionGroup

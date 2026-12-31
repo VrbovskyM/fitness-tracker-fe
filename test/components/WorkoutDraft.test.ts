@@ -32,7 +32,10 @@ function mountExerciseCard(exercise: Exercise): VueWrapper {
   })
   return mount(ExerciseCard, {
     props: { exercise, exerciseVisibility: true },
-    global: { plugins: [router], stubs: { ExerciseHeader: true, ExerciseCardActions: true } },
+    global: {
+      plugins: [router],
+      stubs: { ExerciseHeader: true, ExerciseCardActions: true, transition: true },
+    },
   })
 }
 
@@ -124,6 +127,21 @@ it('keeps unsaved input when history changes and isolates the exercise editor', 
   workout.unmount()
   editor.unmount()
 })
+
+it.each([true, false])(
+  'restores exercise visibility (%s) after reordering',
+  async (exerciseVisibility) => {
+    const card = mountExerciseCard(Object.assign(new Exercise(), { id: 2, progressTracks: [track] }))
+    await card.setProps({ exerciseVisibility })
+    const sets = card.get<HTMLElement>('.flow-root').element
+    expect(sets.style.display).toBe(exerciseVisibility ? '' : 'none')
+    await card.setProps({ isReorderMode: true })
+    expect(sets.style.display).toBe('none')
+    await card.setProps({ isReorderMode: false })
+    expect(sets.style.display).toBe(exerciseVisibility ? '' : 'none')
+    card.unmount()
+  },
+)
 
 it('keeps a failed save and displays the first successful result after clearing the draft', async () => {
   const store = useWorkoutDraftStore()
