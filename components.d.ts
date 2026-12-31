@@ -31,6 +31,7 @@ declare module 'vue' {
     DaysNavigation: typeof import('./src/components/domain/exercise-day/DaysNavigation.vue')['default']
     DeleteIcon: typeof import('./src/components/icons/DeleteIcon.vue')['default']
     DiscoverIcon: typeof import('./src/components/icons/DiscoverIcon.vue')['default']
+    DraftCheckIcon: typeof import('./src/components/icons/DraftCheckIcon.vue')['default']
     DragHandle: typeof import('./src/components/ui/base/DragHandle.vue')['default']
     DumbbellIcon: typeof import('./src/components/icons/DumbbellIcon.vue')['default']
     EditDaysIcon: typeof import('./src/components/icons/EditDaysIcon.vue')['default']

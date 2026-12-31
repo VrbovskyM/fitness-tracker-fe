@@ -21,7 +21,7 @@
         <template v-if="trackCount && !isReorderMode && !exerciseVisibility" #status>
           <span
             class="text-xs font-medium tabular-nums mr-1"
-            :class="loggedCount === trackCount ? 'text-success' : 'text-muted'"
+            :class="loggedCount === trackCount ? 'text-secondary' : 'text-muted'"
             :aria-label="`${loggedCount} of ${trackCount} tracks logged today`"
             title="Tracks logged today"
           >

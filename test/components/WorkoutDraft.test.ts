@@ -71,7 +71,8 @@ it('restores partial inputs from storage and drops the draft when reverted', asy
     Object.values(changed),
   )
   expect(second.get('[aria-label="Save set"]').attributes('disabled')).toBeDefined()
-  expect(second.find('[title="Unsaved changes"]').exists()).toBe(true)
+  expect(second.find('[aria-label="Save set"] circle[stroke-dasharray]').exists()).toBe(true)
+  expect(second.find('.bg-warning').exists()).toBe(false)
   for (const [i, field] of second.findAll('input').entries()) {
     await field.setValue(String(Object.values(saved)[i]))
   }

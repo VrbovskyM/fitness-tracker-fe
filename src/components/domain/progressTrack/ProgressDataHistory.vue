@@ -104,7 +104,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-if="history.length === 0">
+            <tr v-if="!isLoading && history.length === 0">
               <td colspan="6" class="px-3 py-8 text-center text-muted">
                 No progress data recorded yet
               </td>
@@ -149,7 +149,7 @@
           </div>
         </div>
 
-        <div v-if="history.length === 0" class="text-center py-12">
+        <div v-if="!isLoading && history.length === 0" class="text-center py-12">
           <p class="text-muted">No progress data to display</p>
         </div>
       </div>
@@ -220,7 +220,8 @@
           <input
             v-model="getEditForm(data.id).createdAt"
             type="datetime-local"
-            class="w-full bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
+            class="w-full cursor-pointer bg-elevated border border-default rounded-lg px-3 py-2 text-primary focus:ring-2 focus:ring-accent focus:border-accent"
+            @click="($event.currentTarget as HTMLInputElement).showPicker?.()"
           />
         </div>
 

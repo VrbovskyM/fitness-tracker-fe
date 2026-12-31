@@ -17,7 +17,8 @@
           <div
             ref="content"
             :class="[
-              'relative z-50 text-primary max-h-[90%] overflow-auto rounded-lg shadow-lg box-border',
+              'relative z-50 text-primary max-h-[90%] rounded-lg shadow-lg box-border',
+              $slots.footer ? 'flex flex-col overflow-hidden' : 'overflow-auto',
               props.isView ? 'bg-main' : 'bg-surface',
               modalClass,
             ]"
@@ -25,7 +26,7 @@
             data-modal-content
           >
             <!-- Regular Header -->
-            <div class="flex p-2 justify-end">
+            <div class="flex shrink-0 p-2 justify-end">
               <button
                 @click="close"
                 class="text-muted hover:text-primary transition-colors rounded-lg p-1 hover:bg-hover"
@@ -34,10 +35,14 @@
                 <CloseIcon class-name="w-6 h-6" />
               </button>
             </div>
+            <slot name="header" />
 
             <!-- Regular Content -->
-            <div :class="isView ? '' : 'pb-5 px-5'">
+            <div :class="$slots.footer ? 'min-h-0 overflow-y-auto' : isView ? '' : 'pb-5 px-5'">
               <slot />
+            </div>
+            <div v-if="$slots.footer" class="shrink-0">
+              <slot name="footer" />
             </div>
           </div>
         </div>

@@ -23,6 +23,20 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('keeps header and footer controls outside the scrollable body', () => {
+  const pinia = createPinia()
+  useModalStore(pinia).open('picker')
+  const wrapper = mount(Modal, {
+    props: { modalId: 'picker' },
+    global: { plugins: [pinia], stubs: { teleport: true } },
+    slots: { header: '<div>Mode</div>', default: 'Colors', footer: 'Apply' },
+  })
+  expect(wrapper.get('.overflow-y-auto').text()).toBe('Colors')
+  expect(wrapper.get('button').element.parentElement?.nextElementSibling?.textContent).toBe('Mode')
+  expect(wrapper.text()).toContain('Apply')
+  wrapper.unmount()
+})
+
 describe('Modal keyboard positioning', () => {
   it('tracks visible height and pan without replacing the input or moving the backdrop', async () => {
     const viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 })

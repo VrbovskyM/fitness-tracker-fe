@@ -13,16 +13,7 @@
         <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
           <div
             class="w-1.5 h-1.5 rounded-full"
-            :class="
-              editSet
-                ? 'bg-accent-secondary-stats'
-                : draft
-                  ? 'bg-warning'
-                  : isTrackUpdated
-                    ? 'bg-success'
-                    : 'bg-accent-stats'
-            "
-            :title="draft ? 'Unsaved changes' : undefined"
+            :class="editSet ? 'bg-accent-secondary-stats' : 'bg-accent-stats'"
           ></div>
 
           <!-- Editable set name -->
@@ -38,14 +29,14 @@
           <!-- Display set name with history icon -->
           <div v-else class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
             <span
-              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer hover:text-accent-stats transition-colors"
+              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer"
               @click="emits('toggle-track')"
               >{{ track.name }}</span
             >
             <span
               v-if="!trackVisibility && latest"
               class="shrink-0 text-xs tabular-nums cursor-pointer"
-              :class="isTrackUpdated ? 'text-success' : 'text-muted'"
+              :class="isTrackUpdated ? 'text-secondary' : 'text-muted'"
               title="Last saved set"
               @click="emits('toggle-track')"
               >{{ latest.weight }} {{ weightUnit }} × {{ latest.reps }}</span
@@ -93,15 +84,13 @@
           </div>
         </div>
 
-        <!-- Multiplication dot -->
-        <div
-          class="overflow-x-clip transition-all duration-300 ease-in-out"
-          :class="
-            editSet ? 'w-1 opacity-100' : trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'
-          "
+        <span
+          aria-hidden="true"
+          class="grid place-content-center text-secondary text-[15px] leading-none transition-all duration-300 ease-in-out"
+          :class="editSet || trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'"
         >
-          <div class="w-1 h-1 bg-muted rounded-full"></div>
-        </div>
+          ×
+        </span>
 
         <!-- Reps input -->
         <div
@@ -145,9 +134,11 @@
             class="!py-1.5 !px-3 flex items-center justify-center"
             :disabled="saving || incomplete"
             :aria-label="editSet ? 'Remove set' : 'Save set'"
+            :aria-description="draft ? 'Unsaved changes' : undefined"
             @click="handleAction"
           >
             <TrashIcon v-if="editSet" class-name="w-5 h-5" />
+            <DraftCheckIcon v-else-if="draft" class-name="w-4 h-4 -m-0.5" />
             <CheckIcon v-else-if="isTrackUpdated" class-name="w-3 h-3" />
             <PlusIcon v-else class-name="w-3 h-3" />
           </AppButton>
@@ -227,7 +218,7 @@ import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { Units } from '@/types'
-import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
+import { CheckIcon, DraftCheckIcon, TrashIcon, HistoryIcon } from '@/components/icons'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'

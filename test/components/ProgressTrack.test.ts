@@ -26,10 +26,13 @@ it('shows the last saved values separately from edits on a collapsed track', asy
   expect(wrapper.emitted('toggle-track')).toHaveLength(1)
   await wrapper.setProps({ trackVisibility: true })
   expect(wrapper.find('[title="Last saved set"]').exists()).toBe(false)
+  const dot = wrapper.get('.rounded-full.w-1\\.5')
+  expect(dot.classes()).toContain('bg-accent-stats')
   await wrapper.get('input[inputmode="decimal"]').setValue('85')
+  expect(wrapper.find('[aria-label="Save set"] circle[stroke-dasharray]').exists()).toBe(true)
+  expect(dot.classes()).toContain('bg-accent-stats')
   await wrapper.setProps({ trackVisibility: false })
   expect(wrapper.get('[title="Last saved set"]').text()).toBe('82.5 kg × 8')
-  expect(wrapper.find('[title="Unsaved changes"]').exists()).toBe(true)
   wrapper.unmount()
 })
 
@@ -44,6 +47,26 @@ it('retains unsaved set values across collapse and expand', async () => {
   await wrapper.setProps({ trackVisibility: true })
   expect(wrapper.findAll('input').map((field) => field.element.value)).toEqual(values)
   expect(wrapper.emitted('data-updated')).toBeUndefined()
+  wrapper.unmount()
+})
+
+it('waits for history to load before showing an empty result', async () => {
+  let finish!: () => void
+  vi.spyOn(ProgressTrackService.prototype, 'getWithAllData').mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => resolve({ id: 1, order: 1, name: 'Set', progressData: [] })
+      }),
+  )
+  const wrapper = mount(ProgressDataHistory, { props: { trackId: 1 } })
+  useModalStore().open('progress-data-history-1')
+  await nextTick()
+  expect(wrapper.text()).toContain('Loading progress data')
+  expect(wrapper.text()).not.toContain('No progress data')
+  finish()
+  await flushPromises()
+  expect(wrapper.text()).not.toContain('Loading progress data')
+  expect(wrapper.text()).toContain('No progress data recorded yet')
   wrapper.unmount()
 })
 
@@ -75,9 +98,11 @@ it('discards cancelled edits, saves decimals once and preserves the original tim
   await wrapper.get('form button[type="button"]').trigger('click')
   await edit.trigger('click')
   expect(wrapper.get<HTMLInputElement>(weight).element.value).toBe('80')
-  expect(wrapper.get<HTMLInputElement>('input[type="datetime-local"]').element.value).toBe(
-    '2025-06-03T18:30',
-  )
+  const dateInput = wrapper.get<HTMLInputElement>('input[type="datetime-local"]')
+  expect(dateInput.element.value).toBe('2025-06-03T18:30')
+  dateInput.element.showPicker = vi.fn()
+  await dateInput.trigger('click')
+  expect(dateInput.element.showPicker).toHaveBeenCalledOnce()
   await wrapper.get(weight).setValue('')
   await wrapper.get('form').trigger('submit')
   expect(save).not.toHaveBeenCalled()
