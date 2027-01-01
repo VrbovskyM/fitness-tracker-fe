@@ -17,14 +17,33 @@
           ></div>
 
           <!-- Editable set name -->
-          <AppInput
+          <div
             v-if="editForm"
-            v-model="editForm.setName"
-            size="sm"
-            background="main-50"
-            class="flex-1 w-15 text-sm font-medium"
-            placeholder="Set name"
-          />
+            class="group/name relative flex-1 min-w-0 h-7.5 transition-[height] duration-200 motion-reduce:transition-none"
+            :style="{ height: nameHeight }"
+          >
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm font-medium px-2 py-1 border border-transparent group-focus-within/name:invisible"
+            >
+              {{ editForm.setName }}
+            </span>
+            <AppTextarea
+              v-model="editForm.setName"
+              :rows="1"
+              resize="none"
+              size="sm"
+              background="main-50"
+              class="absolute inset-0 w-full h-full font-medium overflow-hidden transition-none!"
+              :class="{ 'not-focus:text-transparent!': editForm.setName }"
+              placeholder="Set name"
+              aria-label="Set name"
+              @focus="resizeName"
+              @input="resizeName"
+              @blur="nameHeight = undefined"
+              @keydown.enter.prevent
+            />
+          </div>
 
           <!-- Display set name with history icon -->
           <div v-else class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
@@ -121,7 +140,8 @@
           <AppButton
             :variant="editSet ? 'ghost' : 'primary'"
             :intent="editSet ? 'danger' : isTrackUpdated ? 'success' : 'default'"
-            class="!py-1.5 !px-3 flex items-center justify-center"
+            class="!py-1.5 flex items-center justify-center"
+            :class="editSet ? '!px-2' : '!px-3'"
             :disabled="saving || incomplete"
             :aria-label="editSet ? 'Remove set' : 'Save set'"
             :aria-description="draft ? 'Unsaved changes' : undefined"
@@ -144,14 +164,9 @@
           <DragHandle />
         </div>
         <div
-          class="group/note relative flex-1 min-w-0 grid grid-rows-[minmax(1.875rem,0fr)] focus-within:grid-rows-[minmax(1.875rem,1fr)] transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none"
+          class="group/note relative flex-1 min-w-0 h-7.5 transition-[height] duration-200 ease-in-out motion-reduce:transition-none"
+          :style="{ height: noteHeight }"
         >
-          <div
-            aria-hidden="true"
-            class="invisible overflow-hidden whitespace-pre-wrap wrap-anywhere text-sm pl-2 pr-6 py-1 border border-transparent"
-          >
-            {{ inputs.note }}&#8203;
-          </div>
           <div
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm pl-2 pr-6 py-1 border border-transparent group-focus-within/note:invisible"
@@ -161,6 +176,9 @@
           <AppTextarea
             :model-value="inputs.note"
             @update:model-value="updateInputs({ note: $event })"
+            @focus="resizeNote"
+            @input="resizeNote"
+            @blur="noteHeight = undefined"
             :rows="1"
             resize="none"
             size="sm"
@@ -228,6 +246,7 @@ import type { IWorkoutInputs } from '@/stores/workoutDraftStore'
 import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { useExpandingNote } from '@/composables/useExpandingNote'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { Units } from '@/types'
 import { CheckIcon, DraftCheckIcon, TrashIcon, HistoryIcon } from '@/components/icons'
@@ -271,6 +290,8 @@ const emits = defineEmits<{
 const drafts = useWorkoutDraftStore()
 const modalStore = useModalStore()
 const { addProgressData } = useProgressTrack()
+const { noteHeight, resizeNote } = useExpandingNote()
+const { noteHeight: nameHeight, resizeNote: resizeName } = useExpandingNote()
 const settingsStore = useSettingsStore()
 
 // ======================

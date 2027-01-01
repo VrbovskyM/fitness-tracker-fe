@@ -151,6 +151,36 @@ it('returns to Add note on blur only when the note is empty', async () => {
   expect(wrapper.get(field).classes()).toContain('bg-main')
 })
 
+it('keeps the assigned day when collapsing and reopening the plan panel', async () => {
+  const { wrapper, selectExercise } = await openForm()
+  await selectExercise()
+  const toggle = wrapper.get('button[aria-expanded]')
+  await toggle.trigger('click')
+  expect(toggle.attributes('aria-expanded')).toBe('true')
+  expect(wrapper.text()).toContain('Assign to Plan')
+  await toggle.trigger('click')
+  expect(toggle.attributes('aria-expanded')).toBe('false')
+  await vi.waitFor(() => expect(wrapper.find('select').exists()).toBe(false))
+  await toggle.trigger('click')
+  expect(wrapper.findAll('option:checked').map((option) => option.text())).toEqual([
+    'Full Body',
+    'Wednesday',
+  ])
+})
+
+it('can remove the last set and add a fresh first set', async () => {
+  const { wrapper, button, selectExercise } = await openForm()
+  await selectExercise()
+  await wrapper.get('[aria-label="Set name"]').setValue('Warm-up')
+  await wrapper.get('[aria-label="Remove set"]').trigger('click')
+  expect(wrapper.text()).toContain('No sets added yet')
+  expect(wrapper.find('[aria-label="Set name"]').exists()).toBe(false)
+
+  await button('Add set').trigger('click')
+  expect(wrapper.text()).not.toContain('No sets added yet')
+  expect(wrapper.get<HTMLTextAreaElement>('[aria-label="Set name"]').element.value).toBe('Set 1')
+})
+
 it('preserves the note, assignment and editable sets when backing out of the picker', async () => {
   const { wrapper, button, selectExercise } = await openForm()
   await selectExercise()
