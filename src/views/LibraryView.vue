@@ -1,5 +1,9 @@
 <template>
-  <div class="max-w-md w-full mx-auto bg-main text-primary" :class="isExercisePicker ? 'p-4' : ''">
+  <div
+    v-show="showingLibrary"
+    class="max-w-md w-full mx-auto bg-main text-primary"
+    :class="isExercisePicker ? 'p-4' : ''"
+  >
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="relative">
@@ -37,6 +41,7 @@
       <!-- Templates List -->
       <div v-show="activeTab === 'templates'">
         <ExerciseTemplates
+          v-if="showingLibrary"
           :activeTab="activeTab"
           :search-query="debouncedQuery"
           :type-filter="selectedType"
@@ -49,6 +54,8 @@
       </div>
       <div v-show="activeTab === 'workouts'">
         <Exercises
+          ref="exercises"
+          :visible="showingLibrary"
           :activeTab="activeTab"
           :search-query="debouncedQuery"
           :type-filter="selectedType"
@@ -61,12 +68,18 @@
       </div>
     </div>
   </div>
+  <RouterView
+    v-if="!isExercisePicker"
+    @saved="exercises?.refreshPage($event)"
+    @template-renamed="exercises?.refreshPage($event)"
+  />
 </template>
 
 <script setup lang="ts">
+// ======================
+// IMPORTS
+// ======================
 import { refDebounced } from '@vueuse/core'
-import { ref, onMounted, watch, inject } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import LibraryTabs from '@/components/domain/library/LibraryTabs.vue'
 import Exercises from '@/components/domain/library/Exercises.vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
@@ -78,15 +91,28 @@ import type { TypeFilter } from '@/types'
 import type { Exercise } from '@/models/ExerciseModel'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 
-const route = useRoute()
-const router = useRouter()
-
-const isExercisePicker = inject('isExercisePicker', false)
+// ======================
+// EMITS
+// ======================
 const emit = defineEmits<{
   'exercise-selected': [exercise: Exercise | ExerciseTemplate]
 }>()
 
-// Initialize activeTab from URL query parameter, default to 'templates'
+// ======================
+// COMPOSABLES & SERVICES
+// ======================
+const route = useRoute()
+const router = useRouter()
+
+// ======================
+// PROVIDE / INJECT
+// ======================
+const isExercisePicker = inject('isExercisePicker', false)
+
+// ======================
+// REACTIVE STATE
+// ======================
+const exercises = useTemplateRef<InstanceType<typeof Exercises>>('exercises')
 const activeTab = ref<'templates' | 'workouts'>('templates')
 const searchQuery = ref('')
 const debouncedQuery = refDebounced(searchQuery, 200)
@@ -96,52 +122,43 @@ const selectedBodyParts = ref<BodyPart[]>([])
 const selectedTargetMuscles = ref<Muscle[]>([])
 const selectedSecondaryMuscles = ref<Muscle[]>([])
 
-// Initialize tab from URL on component mount
-onMounted(() => {
-  const tabFromUrl = route.query.tab as string
-  if (tabFromUrl === 'templates' || tabFromUrl === 'workouts') {
-    activeTab.value = tabFromUrl
-  } else {
-    // If no tab specified in URL, set default tab and update URL
-    activeTab.value = 'templates'
-    router.replace({
-      query: {
-        ...route.query,
-        tab: 'templates',
-      },
-    })
-  }
-})
+// ======================
+// COMPUTED
+// ======================
+const showingLibrary = computed(() => isExercisePicker || route.name === 'Library')
 
-// Watch for URL query changes (browser back/forward)
-watch(
-  () => route.query.tab,
-  (newTab) => {
-    if (newTab === 'templates' || newTab === 'workouts') {
-      activeTab.value = newTab
-    } else if (!newTab) {
-      activeTab.value = 'templates'
-    }
-  },
-)
-
-function handleTabChange(tab: string) {
+// ======================
+// METHODS
+// ======================
+function handleTabChange(tab: string): void {
   if (tab === 'templates' || tab === 'workouts') {
     activeTab.value = tab
-
-    // Update URL with the selected tab (using replace to avoid adding unnecessary history entries)
-    router.replace({
-      query: {
-        ...route.query,
-        tab: tab,
-      },
-    })
-
     selectedType.value = 'all'
+    router.replace({ query: { ...route.query, tab } })
   }
 }
 
-function handleTypeFilter(type: TypeFilter) {
+function handleTypeFilter(type: TypeFilter): void {
   selectedType.value = type
 }
+
+// ======================
+// WATCHERS
+// ======================
+watch(
+  [showingLibrary, () => route.query.tab],
+  ([visible, tab]) => {
+    if (visible) activeTab.value = tab === 'workouts' ? 'workouts' : 'templates'
+  },
+  { immediate: true },
+)
+
+// ======================
+// LIFECYCLE HOOKS
+// ======================
+onMounted(() => {
+  if (showingLibrary.value && route.query.tab !== activeTab.value) {
+    router.replace({ query: { ...route.query, tab: activeTab.value } })
+  }
+})
 </script>

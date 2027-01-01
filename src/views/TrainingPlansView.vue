@@ -2,6 +2,8 @@
   <div class="h-full flex flex-col">
     <!-- Main Content -->
     <div class="flex-1 flex flex-col overflow-y-auto">
+      <AppInstall banner />
+
       <!-- Reorder Mode Header -->
       <ReorderHeader v-model:isReorderActive="isReorderMode" v-if="!isLoading" />
 
@@ -74,6 +76,7 @@
 
 <script setup lang="ts">
 import draggable from 'vuedraggable'
+import AppInstall from '@/components/domain/announcements/AppInstall.vue'
 import { PlusIcon } from '@/components/icons'
 import { useModalStore } from '@/stores/modalStore'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'

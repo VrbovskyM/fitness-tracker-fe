@@ -6,7 +6,7 @@
     </template>
     <div class="space-y-3">
       <div
-        v-for="exercise in filteredExercises"
+        v-for="exercise in results?.data"
         :key="exercise.id"
         class="gradient-surface-br backdrop-blur-sm rounded-md border border-muted hover:border-subtle hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
         @click="
@@ -123,16 +123,17 @@
 
     <!-- Exercise Actions Popup -->
     <ExercisesActions
+      v-if="visible"
       popup-id="exercise-actions"
       :trigger-element="popupTrigger"
       @edit="handleEditExercise"
       @delete="modalStore.open('delete-exercise')"
     />
 
-    <ExerciseDelete :exercise="selectedExercise" @pop-exercise="handlePopExercise" />
+    <ExerciseDelete v-if="visible" :exercise="selectedExercise" @pop-exercise="handlePopExercise" />
     <!-- Empty State -->
     <EmptyState
-      v-if="filteredExercises.length === 0 && !isLoading"
+      v-if="!results?.data.length && !isLoading"
       :icon="LightBulb"
       :title="
         typeFilter === LibraryEnum.All
@@ -151,7 +152,12 @@
     />
   </div>
 
-  <Pagination :pagination="pagination" @go-to-page="goToPage" @change-page-size="changePageSize" />
+  <Pagination
+    v-if="results"
+    :pagination="results.pagination"
+    @go-to-page="goToPage"
+    @change-page-size="changePageSize"
+  />
 
   <div class="z-30 fixed bottom-20 right-6">
     <AppButton
@@ -169,9 +175,8 @@
 // ======================
 // IMPORTS
 // ======================
-import { ref, computed, watch, onMounted, inject } from 'vue'
-import { useRouter } from 'vue-router'
 import type { Exercise } from '@/models/ExerciseModel.ts'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import { ExerciseService } from '@/services/ExerciseService.ts'
 import { LibraryEnum } from '@/components/domain/library/LibraryEnum.ts'
 import ExerciseImage from '@/components/domain/exercise/ExerciseImage.vue'
@@ -180,7 +185,7 @@ import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import type { Muscle } from '@/models/MuscleModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
-import type { PaginationInfo, TypeFilter } from '@/types'
+import type { IExercisePage, TypeFilter } from '@/types'
 import { handleAsync } from '@/utils/handleAsync.ts'
 import ExercisesActions from '@/components/domain/library/ExercisesActions.vue'
 import { usePopupStore } from '@/stores/popupStore.ts'
@@ -193,7 +198,8 @@ import AppButton from '@/components/ui/base/AppButton.vue'
 // ======================
 // TYPES & INTERFACES
 // ======================
-interface Props {
+interface IProps {
+  visible: boolean
   activeTab: 'templates' | 'workouts'
   searchQuery?: string
   typeFilter?: TypeFilter
@@ -206,7 +212,7 @@ interface Props {
 // ======================
 // PROPS
 // ======================
-const props = defineProps<Props>()
+const props = defineProps<IProps>()
 
 // ======================
 // EMITS
@@ -233,17 +239,9 @@ const isExercisePicker = inject('isExercisePicker', false)
 // ======================
 const selectedExercise = ref<Exercise | null>(null)
 const popupTrigger = ref<HTMLElement | null>(null)
-const filteredExercises = ref<Exercise[]>([])
 const isLoading = ref<boolean>(true)
-const currentPage = ref<number>(1)
-const pagination = ref<PaginationInfo>({
-  page: 1,
-  pageSize: 20,
-  total: 0,
-  totalPages: 0,
-  hasNext: false,
-  hasPrev: false,
-})
+const results = shallowRef<IExercisePage>()
+const pageSize = ref(20)
 
 // ======================
 // COMPUTED
@@ -257,81 +255,50 @@ const filters = computed(() => ({
   secondaryMuscleFilters: props.secondaryMuscleFilters,
 }))
 
-// Filtered exercises based on search and filter
-
-const loadExercises = async (page: number = 1): Promise<void> => {
+// ======================
+// METHODS
+// ======================
+async function loadExercises(page = 1): Promise<void> {
   if (props.activeTab !== 'workouts') return
 
-  await handleAsync(
-    async () => {
-      const result = await exerciseService.getPaginated(filters.value, {
-        page,
-        pageSize: pagination.value.pageSize,
-      })
-
-      filteredExercises.value = result.data
-      pagination.value = result.pagination
-      currentPage.value = page
-    },
-    {
-      isLoading,
-      onError: () => {
-        filteredExercises.value = []
-        pagination.value = {
-          page: 1,
-          pageSize: pagination.value.pageSize,
-          total: 0,
-          totalPages: 0,
-          hasNext: false,
-          hasPrev: false,
-        }
-      },
-      errorMessage: 'Failed to load exercises',
-    },
+  results.value = await handleAsync(
+    () => exerciseService.getPaginated(filters.value, { page, pageSize: pageSize.value }),
+    { isLoading, errorMessage: 'Failed to load exercises' },
   )
 }
 
-// Navigation functions
+async function refreshPage(change: number | ExerciseTemplate): Promise<void> {
+  const current = results.value
+  if (!current) return
+  const updated = await handleAsync(
+    () => exerciseService.refreshPage(current, filters.value, change),
+    { errorMessage: 'Failed to refresh exercise' },
+  )
+  if (updated && results.value?.exercises === current.exercises) results.value = updated
+}
+
+defineExpose({ refreshPage })
+
 const goToPage = (page: number): void => {
-  if (page >= 1 && page <= pagination.value.totalPages && page !== currentPage.value) {
+  const pagination = results.value?.pagination
+  if (pagination && page >= 1 && page <= pagination.totalPages && page !== pagination.page) {
     loadExercises(page)
   }
 }
 
-const resetToFirstPage = (): void => {
-  loadExercises(1)
+function changePageSize(size: number): void {
+  pageSize.value = size
+  loadExercises()
 }
 
-const changePageSize = (pageSize: number): void => {
-  pagination.value.pageSize = pageSize
-  resetToFirstPage()
-}
-
-// Watch for filter changes
-watch(
-  () => filters.value,
-  () => {
-    resetToFirstPage()
-  },
-  { deep: true },
-)
-watch(
-  () => props.activeTab,
-  (newTab) => {
-    if (newTab === 'workouts') {
-      resetToFirstPage()
-    }
-  },
-)
-// Add togglePopup method to handle popup menu toggling
-function togglePopup(exercise: Exercise, event: Event) {
+function togglePopup(exercise: Exercise, event: Event): void {
   selectedExercise.value = exercise
   popupTrigger.value = event.currentTarget as HTMLElement
   popupStore.toggle('exercise-actions')
 }
 
 // Exercise action handlers
-function handleEditExercise() {
+function handleEditExercise(): void {
   if (selectedExercise.value) {
     router.push({
       name: 'ExerciseEdit',
@@ -341,11 +308,18 @@ function handleEditExercise() {
   }
 }
 
-function handlePopExercise(exerciseId: number) {
-  filteredExercises.value = filteredExercises.value.filter((exercise) => exercise.id !== exerciseId)
+function handlePopExercise(exerciseId: number): void {
+  if (!results.value) return
+  const keep = (exercise: Exercise): boolean => exercise.id !== exerciseId
+  results.value = {
+    ...results.value,
+    exercises: results.value.exercises.filter(keep),
+    data: results.value.data.filter(keep),
+  }
 }
-// Initial load
-onMounted(() => {
-  loadExercises(1)
-})
+
+// ======================
+// WATCHERS
+// ======================
+watch([filters, () => props.activeTab], () => loadExercises(), { deep: true, immediate: true })
 </script>

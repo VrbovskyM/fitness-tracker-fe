@@ -81,6 +81,7 @@
     "useExercise": true,
     "useExerciseDay": true,
     "useExerciseTemplate": true,
+    "useExpandingNote": true,
     "useFilterLogic": true,
     "useI18n": true,
     "useId": true,

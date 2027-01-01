@@ -1,4 +1,6 @@
 import type { Exercise, IExercise } from '@/models/ExerciseModel.ts'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
+import type { ExerciseFilters, IExercisePage } from '@/types'
 import { ServiceContainer } from './ServiceContainer'
 
 export class ExerciseService {
@@ -30,9 +32,9 @@ export class ExerciseService {
   }
 
   async getPaginated(
-    filters = {},
+    filters: ExerciseFilters = {},
     pagination = { page: 1, pageSize: 20 } as { page: number; pageSize: number },
-  ) {
+  ): Promise<IExercisePage> {
     if (pagination.page <= 0 || !Number.isInteger(pagination.page)) {
       throw new Error('Page must be a positive integer')
     }
@@ -43,6 +45,28 @@ export class ExerciseService {
       throw new Error('Filters must be an object')
     }
     return await this.repository.getPaginated(filters, pagination)
+  }
+
+  async refreshPage(
+    { exercises, pagination }: IExercisePage,
+    filters: ExerciseFilters,
+    change: number | ExerciseTemplate,
+  ): Promise<IExercisePage> {
+    if (typeof change === 'number') {
+      const saved = await this.get(change)
+      const index = exercises.findIndex((exercise) => exercise.id === change)
+      if (saved && this.repository.matchesAssignment(saved, filters)) {
+        if (index < 0) exercises.push(saved)
+        else exercises[index] = saved
+      } else if (index >= 0) {
+        exercises.splice(index, 1)
+      }
+    } else {
+      for (const exercise of exercises) {
+        if (exercise.exerciseTemplateUid === change.uid) exercise.exerciseTemplate = change
+      }
+    }
+    return this.repository.paginate(exercises, filters, pagination)
   }
 
   async update(data: Partial<Exercise>): Promise<number> {

@@ -10,6 +10,7 @@ import '@/api/ApiLogs.ts'
 import { setupErrorHandlers } from './utils/errorHandlers'
 import { startLogCleanup } from './utils/logCleanup'
 import { ServiceContainer } from '@/services/ServiceContainer'
+import { useAppInstallStore } from '@/stores/appInstallStore'
 import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useSettingsStore } from './stores/settingsStore'
 import { registerSW } from 'virtual:pwa-register'
@@ -31,6 +32,7 @@ const app = createApp(App)
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.use(pinia)
+useAppInstallStore()
 
 const workoutDrafts = useWorkoutDraftStore()
 workoutDrafts.clearExpiredDrafts()

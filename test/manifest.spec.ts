@@ -14,6 +14,7 @@ it.runIf(process.env.TEST_PWA_BUILD === '1')(
       scope: '/',
       orientation: 'portrait',
       display: 'standalone',
+      related_applications: [{ platform: 'webapp', url: '/manifest.webmanifest', id: '/' }],
       theme_color: '#101828',
       background_color: '#101828',
       lang: 'en',

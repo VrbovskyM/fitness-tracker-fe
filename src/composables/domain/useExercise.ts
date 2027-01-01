@@ -26,7 +26,7 @@ export function useExercise() {
 
   const createExercise = async (
     exercise: Partial<Exercise>,
-    onSuccess?: () => void,
+    onSuccess?: (exerciseId: number) => void,
     messages?: AsyncOperationMessages,
   ): Promise<void> => {
     await handleAsync(
@@ -52,7 +52,7 @@ export function useExercise() {
           throw new Error('Failed to create exercise. Please try again.')
         }
 
-        onSuccess?.()
+        onSuccess?.(savedResult)
       },
       {
         errorMessage: messages?.errorMessage ?? 'Failed to create exercise. Please try again.',
@@ -63,7 +63,7 @@ export function useExercise() {
 
   const updateExercise = async (
     exercise: Partial<Exercise>,
-    onSuccess?: () => void,
+    onSuccess?: (exerciseId: number) => void,
     messages?: AsyncOperationMessages,
   ): Promise<void> => {
     await handleAsync(
@@ -74,7 +74,7 @@ export function useExercise() {
           throw new Error('Failed to update exercise. Please try again.')
         }
 
-        onSuccess?.()
+        onSuccess?.(savedResult)
       },
       {
         errorMessage: messages?.errorMessage ?? 'Failed to update exercise. Please try again.',

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col">
+  <div v-show="showingWorkout" class="flex flex-col">
     <!-- Days Navigation (Horizontal) - Fixed -->
     <DaysNavigation :is-loading="isLoading" :days="exerciseDays" />
 
@@ -33,9 +33,9 @@
                 @edit="
                   !isReorderMode &&
                   router.push({
-                    name: 'ExerciseEdit',
-                    params: { id: element.id },
-                    query: { trainingPlanId: trainingPlanId, exerciseDayId: activeDayId },
+                    name: 'WorkoutExerciseEdit',
+                    params: { id: trainingPlanId, exerciseId: element.id },
+                    query: { exerciseDayId: activeDayId },
                   })
                 "
                 @remove="!isReorderMode && handleDeleteExercise(element.id)"
@@ -59,8 +59,9 @@
           icon-position="left"
           @click="
             router.push({
-              name: 'ExerciseCreate',
-              query: { trainingPlanId: trainingPlanId, exerciseDayId: activeDayId },
+              name: 'WorkoutExerciseCreate',
+              params: { id: trainingPlanId },
+              query: { exerciseDayId: activeDayId },
             })
           "
           class="w-full text-sm mt-6"
@@ -79,7 +80,7 @@
     </div>
   </div>
 
-  <!-- Exercise Edit Modal -->
+  <RouterView @saved="refreshExercise" @template-renamed="updateLinkedTemplate" />
 
   <ExerciseDelete :exercise="editingExercise" @pop-exercise="popExercise" />
 
@@ -94,6 +95,7 @@ import DaysNavigation from '@/components/domain/exercise-day/DaysNavigation.vue'
 import ExerciseCard from '@/components/domain/exercise/ExerciseCard.vue'
 import ReorderHeader from '@/components/ui/interaction/ReorderHeader.vue'
 import type { Exercise } from '@/models/ExerciseModel.ts'
+import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 import type { TrainingPlan } from '@/models/TrainingPlanModel'
 import { TrainingPlanService } from '@/services/TrainingPlanService'
 import { useModalStore } from '@/stores/modalStore'
@@ -107,12 +109,12 @@ import ColorPickerModal from '@/components/domain/exercise/ColorPickerModal.vue'
 import EmptyState from '@/components/ui/feedback/EmptyState.vue'
 import { useWorkoutStateStore } from '@/stores/workoutStateStore'
 import { usePageHeaderStore } from '@/stores/pageHeaderStore'
-import router from '@/router'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const props = defineProps<{
   id?: number | string
 }>()
 const route = useRoute()
+const router = useRouter()
 
 // Reactive
 const isReorderMode = ref<boolean>(false)
@@ -129,6 +131,7 @@ const workoutStateStore = useWorkoutStateStore()
 const pageHeaderStore = usePageHeaderStore()
 
 // Computed
+const showingWorkout = computed(() => route.name === 'TrainingPlanDetail')
 const exerciseDays = computed(() => trainingPlan.value?.exerciseDays || [])
 const exerciseService = new ExerciseService()
 
@@ -143,14 +146,14 @@ const exercises = computed({
 })
 
 const handleScroll = () => {
-  if (!activeDayId.value) return
+  if (!showingWorkout.value || !activeDayId.value) return
 
   const scrollPosition = window.pageYOffset || document.documentElement.scrollTop
   workoutStateStore.setScrollPosition(activeDayId.value, scrollPosition)
 }
 
 const restoreScrollPosition = async () => {
-  if (!activeDayId.value) return
+  if (!showingWorkout.value || !activeDayId.value) return
 
   await nextTick()
   window.scrollTo({
@@ -175,6 +178,38 @@ const popExercise = (exerciseId: number) => {
   editingExercise.value = null
 }
 
+function updateLinkedTemplate(template: ExerciseTemplate): void {
+  for (const day of exerciseDays.value) {
+    for (const exercise of day.exercises ?? []) {
+      if (exercise.exerciseTemplateUid === template.uid) exercise.exerciseTemplate = template
+    }
+  }
+}
+
+async function refreshExercise(id: number): Promise<void> {
+  const source = exercises.value
+  await handleAsync(
+    async () => {
+      const saved = await exerciseService.get(id)
+      if (!saved) throw new Error('Exercise not found')
+
+      const destination = exerciseDays.value.find((day) => day.id === saved.exerciseDayId)
+      const index = source.findIndex((exercise) => exercise.id === id)
+      if (index >= 0 && destination?.exercises === source) {
+        source[index] = saved
+        return
+      }
+      if (index >= 0) source.splice(index, 1)
+      if (destination) {
+        destination.exercises ??= []
+        destination.exercises.push(saved)
+        destination.exercises.sort((a, b) => a.order - b.order || a.id - b.id)
+      }
+    },
+    { errorMessage: 'Failed to refresh exercise' },
+  )
+}
+
 function handleDeleteExercise(exerciseId: number) {
   editingExercise.value = exercises.value.find((ex) => ex.id === exerciseId) || null
   modalStore.open('delete-exercise')
@@ -197,7 +232,6 @@ const fetchTrainingPlan = async () => {
       const plan = await trainingPlanService.getCascade(trainingPlanId)
       if (!plan) throw new Error('Training plan not found')
       trainingPlan.value = plan
-      pageHeaderStore.set(plan.name, plan.note ?? null)
       selectDayForToday(plan.exerciseDays ?? [])
     },
     {
@@ -221,7 +255,12 @@ onMounted(async () => {
   restoreScrollPosition()
 })
 
-// Clean up scroll throttle timer
+watchEffect(() => {
+  const plan = trainingPlan.value
+  if (showingWorkout.value && plan) pageHeaderStore.set(plan.name, plan.note ?? null)
+  else pageHeaderStore.clear()
+})
+
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   pageHeaderStore.clear()

@@ -11,7 +11,11 @@
     <!-- Main Content Area -->
     <main
       class="px-4 pb-16 max-w-2xl mx-auto no-scrollbar"
-      :class="{ 'pb-20': isIOS(), 'flex flex-col grow w-full': isProfile }"
+      :class="{
+        'pb-20': isIOS(),
+        'flex flex-col grow w-full': isProfile,
+        '[overflow-anchor:none]': route.name === 'TrainingPlanDetail',
+      }"
     >
       <router-view />
     </main>

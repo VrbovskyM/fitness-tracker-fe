@@ -75,6 +75,7 @@ export default defineConfig({
         scope: '/',
         id: '/',
         display: 'standalone',
+        related_applications: [{ platform: 'webapp', url: '/manifest.webmanifest', id: '/' }],
         icons: [
           {
             src: 'manifest-icon-192.maskable.png',

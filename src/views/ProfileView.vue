@@ -1,5 +1,7 @@
 <template>
   <div class="flex grow flex-col gap-6 p-4">
+    <AppInstall />
+
     <ProfileSection title="Units">
       <div class="inline-flex bg-main rounded-md border border-subtle">
         <AppButton
@@ -184,6 +186,7 @@
 // ======================
 // IMPORTS
 // ======================
+import AppInstall from '@/components/domain/announcements/AppInstall.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import ProfileSection from '@/components/domain/profile/ProfileSection.vue'
 import ImportDataModal from '@/components/domain/profile/ImportDataModal.vue'

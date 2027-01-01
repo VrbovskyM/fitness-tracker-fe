@@ -22,55 +22,60 @@
         />
       </button>
       <Transition name="expand">
-        <div v-if="assignmentOpen" class="grid grid-rows-[1fr]">
-          <div class="min-h-0">
-            <div class="space-y-2 border-b border-subtle pb-3">
-              <div class="flex items-center justify-between min-h-9">
-                <span class="text-sm font-medium text-secondary">Assign to Plan</span>
-                <AppToggle v-model="assignToggle" aria-label="Assign to Plan" />
-              </div>
-              <template v-if="assignToggle">
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="text-xs text-muted">
-                    Training plan
-                    <select
-                      v-model="selectedTrainingPlan"
-                      class="w-full mt-1 bg-surface text-primary p-2 rounded-md border border-subtle"
-                      @change="selectedExerciseDay = null"
-                    >
-                      <option :value="null">Choose plan</option>
-                      <option v-for="plan in trainingPlans" :key="plan.id" :value="plan">
-                        {{ plan.name }}
-                      </option>
-                    </select>
-                  </label>
-                  <label class="text-xs text-muted">
-                    Exercise day
-                    <select
-                      v-model="selectedExerciseDay"
-                      :disabled="!selectedTrainingPlan"
-                      class="w-full mt-1 bg-surface text-primary p-2 rounded-md border border-subtle disabled:opacity-50"
-                    >
-                      <option :value="null">Choose day</option>
-                      <option
-                        v-for="day in selectedTrainingPlan?.exerciseDays"
-                        :key="day.id"
-                        :value="day"
-                      >
-                        {{ day.name }}
-                      </option>
-                    </select>
-                  </label>
-                </div>
-                <div
-                  v-if="selectedTrainingPlan && !selectedExerciseDay"
-                  class="text-xs text-warning flex items-center gap-1"
-                >
-                  <WarningIcon class-name="size-4" /> Select an exercise day
-                </div>
-              </template>
-              <p v-else class="text-xs text-muted">You can assign this exercise later.</p>
+        <div v-if="assignmentOpen">
+          <div class="space-y-2 border-b border-subtle pb-3">
+            <div class="flex items-center justify-between min-h-9">
+              <span class="text-sm font-medium text-secondary">Assign to Plan</span>
+              <AppToggle v-model="assignToggle" aria-label="Assign to Plan" />
             </div>
+            <Transition name="expand">
+              <div v-if="assignToggle">
+                <div class="space-y-2">
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="text-xs text-muted">
+                      Training plan
+                      <select
+                        v-model="selectedTrainingPlan"
+                        class="w-full mt-1 bg-surface text-primary p-2 rounded-md border border-subtle"
+                        @change="selectedExerciseDay = null"
+                      >
+                        <option :value="null">Choose plan</option>
+                        <option v-for="plan in trainingPlans" :key="plan.id" :value="plan">
+                          {{ plan.name }}
+                        </option>
+                      </select>
+                    </label>
+                    <label class="text-xs text-muted">
+                      Exercise day
+                      <select
+                        v-model="selectedExerciseDay"
+                        :disabled="!selectedTrainingPlan"
+                        class="w-full mt-1 bg-surface text-primary p-2 rounded-md border border-subtle disabled:opacity-50"
+                      >
+                        <option :value="null">Choose day</option>
+                        <option
+                          v-for="day in selectedTrainingPlan?.exerciseDays"
+                          :key="day.id"
+                          :value="day"
+                        >
+                          {{ day.name }}
+                        </option>
+                      </select>
+                    </label>
+                  </div>
+                  <Transition name="expand">
+                    <div v-if="selectedTrainingPlan && !selectedExerciseDay">
+                      <div class="text-xs text-warning flex items-center gap-1">
+                        <WarningIcon class-name="size-4" /> Select an exercise day
+                      </div>
+                    </div>
+                  </Transition>
+                </div>
+              </div>
+              <div v-else>
+                <p class="text-xs text-muted">You can assign this exercise later.</p>
+              </div>
+            </Transition>
           </div>
         </div>
       </Transition>
@@ -85,76 +90,78 @@
         <ExerciseImage :image-src="selectedTemplate.imageSrc" :name="selectedTemplate.name" />
       </button>
       <div class="min-w-0 flex-1">
-        <AppInput
-          v-if="renaming"
-          v-model="customName"
-          v-focus
-          aria-label="Exercise name"
-          placeholder="Exercise name"
-          size="sm"
-          background="main"
-          class="edit-field w-full min-h-9 font-semibold"
-          @blur="renaming = false"
-          @keydown.enter.prevent="renaming = false"
-        />
-        <button
-          v-else
-          type="button"
-          :aria-label="`Rename exercise ${customName}`"
-          class="flex min-h-9 w-full items-center gap-2 text-left text-sm font-semibold text-primary hover:text-accent-secondary cursor-text"
-          @click="renaming = true"
+        <div class="relative border-b border-subtle">
+          <Transition name="inline-edit">
+            <AppInput
+              v-if="renaming"
+              v-model="customName"
+              v-focus
+              aria-label="Exercise name"
+              placeholder="Exercise name"
+              size="sm"
+              background="main"
+              class="w-full min-h-9 font-semibold"
+              @blur="renaming = false"
+              @keydown.enter.prevent="renaming = false"
+            />
+            <button
+              v-else
+              type="button"
+              :aria-label="`Rename exercise ${customName}`"
+              class="flex min-h-9 w-full items-center gap-2 text-left text-sm font-semibold text-primary hover:text-accent-secondary cursor-text"
+              @click="renaming = true"
+            >
+              <span
+                class="min-w-0 flex-1 wrap-anywhere"
+                :class="{
+                  capitalize: !selectedTemplate.isCustom && customName === selectedTemplate.name,
+                }"
+              >
+                {{ customName.trim() || 'Exercise name' }}
+              </span>
+              <PencilIcon class="size-3.5 shrink-0 text-muted" />
+            </button>
+          </Transition>
+        </div>
+        <div
+          class="edit-height relative h-9 min-h-9"
+          :style="{ height: noteOpen ? noteHeight : undefined }"
         >
-          <span
-            class="min-w-0 flex-1 wrap-anywhere"
-            :class="{
-              capitalize: !selectedTemplate.isCustom && customName === selectedTemplate.name,
-            }"
-          >
-            {{ customName.trim() || 'Exercise name' }}
-          </span>
-          <PencilIcon class="size-3.5 shrink-0 text-muted" />
-        </button>
-        <div class="border-t border-subtle">
-          <label
-            v-if="noteOpen || currentExercise.note"
-            class="relative flex h-9 min-h-9 items-center gap-2 text-muted transition-[height] duration-200 motion-reduce:transition-none"
-            :style="{ height: noteOpen ? noteHeight : undefined }"
-          >
+          <Transition name="inline-edit">
             <AppTextarea
+              v-if="noteOpen"
               v-model="currentExercise.note"
-              v-focus="noteOpen"
-              :variant="noteOpen ? 'default' : 'ghost'"
+              v-focus
               :rows="1"
               resize="none"
               background="main"
               size="sm"
               placeholder="Add note..."
               aria-label="Exercise note"
-              class="edit-field absolute inset-0 w-full h-full overflow-hidden transition-none!"
-              :class="{ 'opacity-0': !noteOpen }"
-              @focus="focusNote"
+              class="block w-full h-full py-1.75! overflow-hidden"
+              @focus="resizeNote"
               @input="resizeNote"
               @blur="noteOpen = false"
             />
-            <template v-if="!noteOpen">
-              <span
-                aria-hidden="true"
-                class="pointer-events-none flex-1 truncate text-xs text-secondary"
-              >
-                {{ currentExercise.note }}
-              </span>
-              <PencilIcon class="pointer-events-none size-3.5 shrink-0" />
-            </template>
-          </label>
-          <button
-            v-else
-            type="button"
-            aria-label="Add exercise note"
-            class="flex min-h-9 w-full items-center gap-1.5 text-accent-secondary-stats text-sm cursor-pointer hover:text-primary"
-            @click="noteOpen = true"
-          >
-            <PlusIcon class-name="size-4" /> Add note
-          </button>
+            <button
+              v-else
+              type="button"
+              :aria-label="currentExercise.note ? 'Edit exercise note' : 'Add exercise note'"
+              class="flex h-full w-full items-center gap-1.5 text-left"
+              :class="
+                currentExercise.note
+                  ? 'text-xs text-secondary hover:text-accent-secondary cursor-text'
+                  : 'text-sm text-accent-secondary-stats hover:text-primary cursor-pointer'
+              "
+              @click="noteOpen = true"
+            >
+              <template v-if="currentExercise.note">
+                <span class="flex-1 truncate">{{ currentExercise.note }}</span>
+                <PencilIcon class="size-3.5 shrink-0 text-muted" />
+              </template>
+              <template v-else><PlusIcon class-name="size-4" /> Add note</template>
+            </button>
+          </Transition>
         </div>
       </div>
       <AppButton
@@ -196,45 +203,52 @@
       </div>
     </div>
 
-    <section ref="setsSection" class="space-y-2 border-t border-subtle pt-3">
-      <h2 class="flex items-center gap-1.5 text-sm font-semibold text-primary">
-        <span class="size-1.5 bg-accent-secondary-stats rounded-full"></span>Sets
-      </h2>
-      <draggable
-        v-if="currentExercise.progressTracks?.length"
-        v-model="currentExercise.progressTracks"
-        item-key="id"
-        handle=".drag-handle"
-        ghost-class="ghost"
-        chosen-class="chosen"
-        drag-class="drag"
-        :force-fallback="true"
-        class="space-y-2"
-        @end="updateTrackOrder"
-      >
-        <template #item="{ element, index }">
-          <div data-set-item>
-            <ProgressTrack
-              :track="element"
-              edit-set
-              @pop-progress-track="animateSets(() => removeTrack(index))"
-              @track-changed="updateTrack(index, $event)"
-            />
-          </div>
-        </template>
-      </draggable>
-      <div v-else data-set-item class="text-center py-3 text-xs text-muted">No sets added yet</div>
-      <AppButton
-        variant="secondary"
-        intent="secondary"
-        :icon="PlusIcon"
-        data-set-item
-        class="w-full min-h-10"
-        @click="animateSets(addNewTrack)"
-      >
-        Add set
-      </AppButton>
-    </section>
+    <draggable
+      v-model="currentExercise.progressTracks"
+      v-animate-list="currentExercise.progressTracks?.length"
+      tag="section"
+      item-key="id"
+      handle=".drag-handle"
+      ghost-class="ghost"
+      chosen-class="chosen"
+      drag-class="drag"
+      :force-fallback="true"
+      class="space-y-2 border-t border-subtle pt-3"
+      @end="updateTrackOrder"
+    >
+      <template #header>
+        <h2 class="flex items-center gap-1.5 text-sm font-semibold text-primary">
+          <span class="size-1.5 bg-accent-secondary-stats rounded-full"></span>Sets
+        </h2>
+      </template>
+      <template #item="{ element, index }">
+        <div>
+          <ProgressTrack
+            :track="element"
+            edit-set
+            @pop-progress-track="removeTrack(index)"
+            @track-changed="updateTrack(index, $event)"
+          />
+        </div>
+      </template>
+      <template #footer>
+        <div
+          v-if="!currentExercise.progressTracks?.length"
+          class="text-center py-3 text-xs text-muted"
+        >
+          No sets added yet
+        </div>
+        <AppButton
+          variant="secondary"
+          intent="secondary"
+          :icon="PlusIcon"
+          class="w-full min-h-10"
+          @click="addNewTrack"
+        >
+          Add set
+        </AppButton>
+      </template>
+    </draggable>
 
     <footer
       class="fixed inset-x-0 z-20 border-t border-subtle bg-main"
@@ -281,6 +295,7 @@ import {
 import { useExercise } from '@/composables/domain/useExercise'
 import { useExerciseTemplate } from '@/composables/domain/useExerciseTemplate'
 import { useExpandingNote } from '@/composables/useExpandingNote'
+import { vAnimateList } from '@/directives/animateList'
 import type { Exercise } from '@/models/ExerciseModel'
 import type { ExerciseDay } from '@/models/ExerciseDayModel'
 import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
@@ -299,6 +314,14 @@ import LibraryView from '@/views/LibraryView.vue'
 // PROPS
 // ======================
 const props = defineProps<{ id?: number }>()
+
+// ======================
+// EMITS
+// ======================
+const emit = defineEmits<{
+  saved: [exerciseId: number]
+  'template-renamed': [template: ExerciseTemplate]
+}>()
 
 // ======================
 // COMPOSABLES & SERVICES
@@ -323,7 +346,6 @@ const currentExercise = ref<Partial<Exercise>>({
   progressTracks: [],
 })
 const isPrefilling = ref(true)
-const setsSection = ref<HTMLElement>()
 const footerOffset = ref(0)
 const trainingPlans = ref<TrainingPlan[]>([])
 const selectedTrainingPlan = ref<TrainingPlan | null>(null)
@@ -357,15 +379,9 @@ const assignmentLabel = computed((): string => {
 // METHODS
 // ======================
 const vFocus = {
-  mounted(element: HTMLInputElement | HTMLTextAreaElement, binding: { value?: boolean }): void {
-    if (binding.value !== false) element.focus()
+  mounted(element: HTMLInputElement | HTMLTextAreaElement): void {
+    element.focus()
   },
-}
-
-async function focusNote(event: FocusEvent): Promise<void> {
-  noteOpen.value = true
-  await nextTick()
-  resizeNote(event)
 }
 
 function dismissPicker(): void {
@@ -413,38 +429,15 @@ const handleSave = async (template: ExerciseTemplate): Promise<void> => {
   if (name !== template.name.trim()) {
     const saved = await editExerciseTemplate(template, { name })
     if (!saved) return
+    if (template.isCustom) emit('template-renamed', saved)
     currentExercise.value.exerciseTemplateUid = saved.uid
     currentExercise.value.exerciseTemplate = saved
   }
   const save = props.id ? updateExercise : createExercise
-  await save(currentExercise.value, () => router.back())
-}
-
-async function animateSets(change: () => void): Promise<void> {
-  const section = setsSection.value
-  if (!section?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    change()
-    return
-  }
-
-  const items = (): HTMLElement[] => Array.from(section.querySelectorAll('[data-set-item]'))
-  const positions = new Map(items().map((item) => [item, item.offsetTop]))
-  change()
-  await nextTick()
-
-  for (const item of items()) {
-    const previousTop = positions.get(item)
-    if (previousTop === item.offsetTop) continue
-    const entering = previousTop === undefined
-    const offset = entering ? -8 : previousTop - item.offsetTop
-    item.animate(
-      [
-        { transform: `translateY(${offset}px)`, opacity: entering ? 0 : 1 },
-        { transform: 'translateY(0)', opacity: 1 },
-      ],
-      { duration: 200, easing: 'ease-out' },
-    )
-  }
+  await save(currentExercise.value, (id) => {
+    emit('saved', id)
+    router.back()
+  })
 }
 
 const addNewTrack = (): void => {
@@ -558,7 +551,7 @@ const prefillAssignment = async (): Promise<void> => {
   let plansToSearch = trainingPlans.value
 
   if (!props.id || !dayId) {
-    const planId = Number(route.query.trainingPlanId)
+    const planId = Number(route.query.trainingPlanId ?? route.params.id)
     dayId = Number(route.query.exerciseDayId)
     plansToSearch = trainingPlans.value.filter((plan) => plan.id === planId)
   }
@@ -603,37 +596,6 @@ onMounted(async (): Promise<void> => {
 </script>
 
 <style scoped>
-@media (prefers-reduced-motion: no-preference) {
-  .edit-field:focus {
-    animation: enter-edit 150ms ease-out;
-  }
-
-  @keyframes enter-edit {
-    from {
-      opacity: 0.5;
-      transform: translateX(-4px);
-    }
-  }
-
-  .expand-enter-active,
-  .expand-leave-active {
-    overflow: hidden;
-    transition:
-      grid-template-rows 200ms ease,
-      opacity 200ms ease;
-  }
-
-  .expand-leave-active {
-    pointer-events: none;
-  }
-
-  .expand-enter-from,
-  .expand-leave-to {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-}
-
 .ghost {
   opacity: 0.5;
   background: var(--surface-elevated);

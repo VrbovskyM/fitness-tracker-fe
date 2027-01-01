@@ -4,11 +4,12 @@
     <!-- Header -->
     <div class="mb-2 flex justify-between">
       <button
+        :aria-expanded="props.showFilters"
         @click="props.toggleFilters"
         class="flex items-center gap-2 text-xs text-muted hover:text-secondary transition-all"
       >
         <svg
-          class="w-3 h-3 transition-transform duration-200"
+          class="w-3 h-3 motion-safe:transition-transform motion-safe:duration-200"
           :class="{ 'rotate-90': props.showFilters }"
           fill="none"
           stroke="currentColor"
@@ -39,53 +40,57 @@
       </button>
     </div>
 
-    <!-- Search Bar -->
-    <div v-if="props.showFilters && props.showSearch" class="mb-2">
-      <div class="relative">
-        <AppInput
-          :modelValue="props.searchQuery"
-          @update:modelValue="$emit('update:searchQuery', $event)"
-          type="text"
-          :placeholder="props.searchPlaceholder"
-          size="md"
-          borderStyle="none"
-          background="surface"
-          class="w-full text-xs"
-        />
-        <svg
-          class="absolute right-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-muted pointer-events-none"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          ></path>
-        </svg>
-      </div>
-    </div>
+    <Transition name="expand">
+      <div v-if="props.showFilters">
+        <div>
+          <!-- Search Bar -->
+          <div v-if="props.showSearch" class="relative mb-2">
+            <AppInput
+              :modelValue="props.searchQuery"
+              @update:modelValue="$emit('update:searchQuery', $event)"
+              type="text"
+              :placeholder="props.searchPlaceholder"
+              size="md"
+              borderStyle="none"
+              background="surface"
+              class="w-full text-xs"
+            />
+            <svg
+              class="absolute right-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-muted pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              ></path>
+            </svg>
+          </div>
 
-    <!-- Filter Items -->
-    <div v-if="props.showFilters" class="flex flex-wrap gap-1">
-      <button
-        v-for="item in props.filteredItems"
-        :key="item[props.itemKey]"
-        @click="props.toggleItem(item)"
-        class="px-2 py-1 rounded-full text-xs font-medium transition-colors"
-        :class="
-          props.isItemSelected(item[props.itemKey])
-            ? isExercisePicker
-              ? 'bg-accent-secondary text-on-accent'
-              : 'bg-accent text-on-accent'
-            : 'bg-surface text-secondary hover:bg-hover'
-        "
-      >
-        {{ item[props.displayProperty] }}
-      </button>
-    </div>
+          <!-- Filter Items -->
+          <div class="flex flex-wrap gap-1">
+            <button
+              v-for="item in props.filteredItems"
+              :key="item[props.itemKey]"
+              @click="props.toggleItem(item)"
+              class="px-2 py-1 rounded-full text-xs font-medium transition-colors"
+              :class="
+                props.isItemSelected(item[props.itemKey])
+                  ? isExercisePicker
+                    ? 'bg-accent-secondary text-on-accent'
+                    : 'bg-accent text-on-accent'
+                  : 'bg-surface text-secondary hover:bg-hover'
+              "
+            >
+              {{ item[props.displayProperty] }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 

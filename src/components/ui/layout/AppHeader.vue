@@ -47,7 +47,10 @@
       <!-- Progress bar accent -->
     </div>
     <div class="h-0.5 bg-subtle overflow-hidden">
-      <div class="h-full bg-accent-stats w-full"></div>
+      <div
+        class="h-full w-full"
+        :class="route.meta.secondaryAccent ? 'bg-accent-secondary-stats' : 'bg-accent-stats'"
+      ></div>
     </div>
   </header>
 
