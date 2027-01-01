@@ -1,0 +1,57 @@
+.expand-panel,
+.expand-enter-active,
+.expand-leave-active {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.expand-panel[inert],
+.expand-enter-from,
+.expand-leave-to {
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+}
+
+.expand-leave-active,
+.inline-edit-leave-active {
+  pointer-events: none;
+}
+
+.inline-edit-leave-active {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline-edit-leave-active {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .expand-panel,
+  .expand-enter-active,
+  .expand-leave-active {
+    transition:
+      grid-template-rows 200ms ease,
+      opacity 200ms ease;
+  }
+
+  .edit-height {
+    transition: height 200ms ease;
+  }
+
+  .inline-edit-enter-active,
+  .inline-edit-leave-active {
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+
+  .inline-edit-enter-from,
+  .inline-edit-leave-to {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}

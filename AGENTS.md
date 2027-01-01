@@ -47,6 +47,7 @@ Read only the code and documentation relevant to the task. Follow existing patte
 ## UI conventions
 
 - Reuse controls in [src/components/ui](src/components/ui) and follow the surrounding feature's translation pattern.
+- Animate UI changes smoothly in both directions and respect reduced motion. Reuse [expand and inline-edit transitions](src/assets/transitions.css) for panels and text-to-input changes. Use [v-animate-list](src/directives/animateList.ts) with the item count for draggable lists.
 - Use Tailwind for layout and typography. Use [semantic utilities](src/assets/themes/utilities.css) for colors, including hover states. Never hardcode Tailwind colors in templates.
 - Use `useTheme` for component variants. See the [theme guide](src/assets/themes/README.md) for theme work.
 - Use named icons from [src/components/icons](src/components/icons). New icons take a `className` prop and are exported from the index. Keep SVG markup inside icon components.

@@ -19,12 +19,12 @@
           <!-- Editable set name -->
           <div
             v-if="editForm"
-            class="group/name relative flex-1 min-w-0 h-7.5 transition-[height] duration-200 motion-reduce:transition-none"
+            class="group/name relative flex-1 min-w-0 h-7.5 edit-height"
             :style="{ height: nameHeight }"
           >
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm font-medium px-2 py-1 border border-transparent group-focus-within/name:invisible"
+              class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm font-medium px-2 py-1 border border-transparent motion-safe:transition-opacity group-focus-within/name:opacity-0"
             >
               {{ editForm.setName }}
             </span>
@@ -34,7 +34,7 @@
               resize="none"
               size="sm"
               background="main-50"
-              class="absolute inset-0 w-full h-full font-medium overflow-hidden transition-none!"
+              class="absolute inset-0 w-full h-full font-medium overflow-hidden motion-reduce:transition-none"
               :class="{ 'not-focus:text-transparent!': editForm.setName }"
               placeholder="Set name"
               aria-label="Set name"
@@ -164,12 +164,12 @@
           <DragHandle />
         </div>
         <div
-          class="group/note relative flex-1 min-w-0 h-7.5 transition-[height] duration-200 ease-in-out motion-reduce:transition-none"
+          class="group/note relative flex-1 min-w-0 h-7.5 edit-height"
           :style="{ height: noteHeight }"
         >
           <div
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm pl-2 pr-6 py-1 border border-transparent group-focus-within/note:invisible"
+            class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm pl-2 pr-6 py-1 border border-transparent motion-safe:transition-opacity group-focus-within/note:opacity-0"
           >
             {{ inputs.note }}
           </div>
@@ -183,7 +183,7 @@
             resize="none"
             size="sm"
             background="main-50"
-            class="absolute inset-0 w-full h-full pr-6! overflow-hidden transition-none!"
+            class="absolute inset-0 w-full h-full pr-6! overflow-hidden motion-reduce:transition-none"
             :class="{ 'not-focus:text-transparent!': inputs.note }"
             placeholder="Add note..."
             aria-label="Set note"

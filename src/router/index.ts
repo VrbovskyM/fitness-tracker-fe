@@ -9,6 +9,31 @@ import ProfileView from '@/views/ProfileView.vue'
 import { useModalStore } from '@/stores/modalStore'
 import ManageExerciseFormView from '@/views/ManageExerciseFormView.vue'
 
+const createExerciseRoute = {
+  component: ManageExerciseFormView,
+  meta: {
+    title: 'New Exercise',
+    subtitle: '',
+    secondaryAccent: true,
+    showBottomNav: false,
+    showBack: true,
+  },
+}
+
+const editExerciseRoute = {
+  component: ManageExerciseFormView,
+  props: (route: import('vue-router').RouteLocationNormalized) => ({
+    id: Number(route.params.exerciseId ?? route.params.id),
+  }),
+  meta: {
+    title: 'Edit Exercise',
+    subtitle: '',
+    secondaryAccent: true,
+    showBottomNav: false,
+    showBack: true,
+  },
+}
+
 const routes = [
   {
     path: '/',
@@ -37,6 +62,10 @@ const routes = [
           subtitle: 'Explore exercises',
           showBack: false, // Hide back button on main library page
         },
+        children: [
+          { ...createExerciseRoute, path: '/exercise/new', name: 'ExerciseCreate' },
+          { ...editExerciseRoute, path: '/exercise/:id(\\d+)/edit', name: 'ExerciseEdit' },
+        ],
       },
       {
         path: 'logs',
@@ -57,6 +86,14 @@ const routes = [
           title: 'Workout',
           subtitle: 'Your workout details',
         },
+        children: [
+          { ...createExerciseRoute, path: 'exercise/new', name: 'WorkoutExerciseCreate' },
+          {
+            ...editExerciseRoute,
+            path: 'exercise/:exerciseId(\\d+)/edit',
+            name: 'WorkoutExerciseEdit',
+          },
+        ],
       },
       {
         path: 'exercise-template/:id',
@@ -66,27 +103,6 @@ const routes = [
         meta: {
           title: 'Exercise Template',
           subtitle: 'Exercise details',
-        },
-      },
-      {
-        path: 'exercise/new',
-        name: 'ExerciseCreate',
-        component: ManageExerciseFormView,
-        meta: {
-          title: 'New Exercise',
-          showBottomNav: false,
-        },
-      },
-      {
-        path: '/exercise/:id(\\d+)/edit',
-        name: 'ExerciseEdit',
-        component: ManageExerciseFormView,
-        props: (route: import('vue-router').RouteLocationNormalized) => ({
-          id: Number(route.params.id),
-        }),
-        meta: {
-          title: 'Edit Exercise',
-          showBottomNav: false,
         },
       },
       {

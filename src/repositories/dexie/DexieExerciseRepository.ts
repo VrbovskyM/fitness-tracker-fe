@@ -5,7 +5,7 @@ import type { Exercise, IExercise } from '@/models/ExerciseModel.ts'
 import { db } from '@/db/dexie'
 import { ServiceContainer } from '@/services/ServiceContainer'
 import { DexieProgressTrackRepository } from './DexieProgressTrackRepository'
-import type { ExerciseFilters } from '@/types'
+import type { ExerciseFilters, IExercisePage } from '@/types'
 import { DexieTrainingPlanRepository } from './DexieTrainingPlanRepository'
 import { DexieExerciseDayRepository } from './DexieExerciseDayRepository'
 import { logger } from '@/utils/logger'
@@ -216,17 +216,30 @@ export class DexieExerciseRepository {
     return await db.exercises.where('exerciseDayId').equals(exerciseDayId).count()
   }
 
-  async getPaginated(filters: ExerciseFilters = {}, pagination = { page: 1, pageSize: 20 }) {
-    const { page, pageSize } = pagination
-    const offset = (page - 1) * pageSize
-
+  async getPaginated(
+    filters: ExerciseFilters = {},
+    pagination = { page: 1, pageSize: 20 },
+  ): Promise<IExercisePage> {
     const query = db.exercises.toCollection()
-    if (filters.typeFilter === 'assigned') query.filter((exercise) => exercise.exerciseDayId != null)
-    if (filters.typeFilter === 'unassigned') query.filter((exercise) => !exercise.exerciseDayId)
-
+    if (filters.typeFilter === 'assigned' || filters.typeFilter === 'unassigned') {
+      query.filter((exercise) => this.matchesAssignment(exercise, filters))
+    }
     const exercises = await query.toArray()
     await this.attachExerciseTemplate(exercises)
+    return this.paginate(exercises, filters, pagination)
+  }
 
+  matchesAssignment(exercise: Exercise, filters: ExerciseFilters): boolean {
+    if (filters.typeFilter === 'assigned') return exercise.exerciseDayId != null
+    if (filters.typeFilter === 'unassigned') return !exercise.exerciseDayId
+    return true
+  }
+
+  async paginate(
+    exercises: Exercise[],
+    filters: ExerciseFilters,
+    pagination: { page: number; pageSize: number },
+  ): Promise<IExercisePage> {
     const getName = (exercise: Exercise): string => exercise.exerciseTemplate?.name ?? ''
     const searchTerm = filters.searchQuery?.trim()
     let matches = exercises.filter(
@@ -240,17 +253,24 @@ export class DexieExerciseRepository {
     }
 
     const total = matches.length
+    const { pageSize } = pagination
+    const totalPages = Math.ceil(total / pageSize)
+    const page = Math.min(pagination.page, totalPages || 1)
+    const offset = (page - 1) * pageSize
     const data = matches.slice(offset, offset + pageSize)
-    await this.attachExerciseDayAndTrainingPlan(data)
-    await this.attachProgressTracksWithLatestData(data)
+    await this.attachExerciseDayAndTrainingPlan(
+      data.filter((exercise) => exercise.exerciseDayId && !exercise.exerciseDay),
+    )
+    await this.attachProgressTracksWithLatestData(data.filter((exercise) => !exercise.progressTracks))
 
     return {
+      exercises,
       data,
       pagination: {
         page,
         pageSize,
         total,
-        totalPages: Math.ceil(total / pageSize),
+        totalPages,
         hasNext: page * pageSize < total,
         hasPrev: page > 1,
       },

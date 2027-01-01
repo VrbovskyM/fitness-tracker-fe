@@ -1,5 +1,6 @@
 import type { BodyPart } from '@/models/BodyPartModel'
 import type { Equipment } from '@/models/EquipmentModel'
+import type { Exercise } from '@/models/ExerciseModel'
 import type { Muscle } from '@/models/MuscleModel'
 /**
  * Shared TypeScript types for the fitness tracker app
@@ -11,6 +12,12 @@ export interface PaginationInfo {
   totalPages: number
   hasNext: boolean
   hasPrev: boolean
+}
+
+export interface IExercisePage {
+  exercises: Exercise[]
+  data: Exercise[]
+  pagination: PaginationInfo
 }
 
 export interface ExerciseFilters {

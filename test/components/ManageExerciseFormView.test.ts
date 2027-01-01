@@ -138,17 +138,20 @@ it('returns to Add note on blur only when the note is empty', async () => {
   await selectExercise()
   const field = '[aria-label="Exercise note"]'
   await button('Add note').trigger('click')
-  expect(wrapper.get(field).classes()).toContain('bg-main')
+  expect(document.activeElement).toBe(wrapper.get(field).element)
   await wrapper.get(field).trigger('blur')
-  expect(wrapper.find(field).exists()).toBe(false)
+  await vi.waitFor(() => expect(wrapper.find(field).exists()).toBe(false))
 
   await button('Add note').trigger('click')
   await wrapper.get(field).setValue('Pause at the bottom')
   await wrapper.get(field).trigger('blur')
+  await vi.waitFor(() => expect(wrapper.find(field).exists()).toBe(false))
+  await button('Pause at the bottom').trigger('click')
+  expect(document.activeElement).toBe(wrapper.get(field).element)
   expect(wrapper.get<HTMLTextAreaElement>(field).element.value).toBe('Pause at the bottom')
-  expect(wrapper.get(field).classes()).toContain('bg-transparent')
-  await wrapper.get(field).trigger('focus')
-  expect(wrapper.get(field).classes()).toContain('bg-main')
+  await wrapper.get(field).setValue('')
+  await wrapper.get(field).trigger('blur')
+  expect(button('Add note')).toBeDefined()
 })
 
 it('keeps the assigned day when collapsing and reopening the plan panel', async () => {
@@ -186,7 +189,7 @@ it('preserves the note, assignment and editable sets when backing out of the pic
   await selectExercise()
   await wrapper.get('button[aria-expanded="false"]').trigger('click')
   await wrapper.get('[role="switch"]').trigger('click')
-  expect(wrapper.find('select').exists()).toBe(false)
+  await vi.waitFor(() => expect(wrapper.find('select').exists()).toBe(false))
   await button('Add note').trigger('click')
   const note = wrapper.get<HTMLTextAreaElement>('[aria-label="Exercise note"]')
   expect(document.activeElement).toBe(note.element)
@@ -203,6 +206,18 @@ it('preserves the note, assignment and editable sets when backing out of the pic
   expect(wrapper.get('section').element.lastElementChild).toBe(button('Add set').element)
 })
 
+it('returns to the updated name on Enter and focuses it again on click', async () => {
+  const { wrapper, button, selectExercise } = await openForm()
+  await selectExercise()
+  await button(template.name).trigger('click')
+  const name = wrapper.get('[aria-label="Exercise name"]')
+  await name.setValue('Close grip')
+  await name.trigger('keydown.enter')
+  await vi.waitFor(() => expect(wrapper.find('[aria-label="Exercise name"]').exists()).toBe(false))
+  await button('Close grip').trigger('click')
+  expect(document.activeElement).toBe(wrapper.get('[aria-label="Exercise name"]').element)
+})
+
 it('edits the title in place and saves a renamed built-in as a new custom template', async () => {
   const { wrapper, button, selectExercise } = await openForm()
   await selectExercise()
@@ -210,11 +225,11 @@ it('edits the title in place and saves a renamed built-in as a new custom templa
   const name = wrapper.get<HTMLInputElement>('[aria-label="Exercise name"]')
   expect(document.activeElement).toBe(name.element)
   expect(name.element.value).toBe(template.name)
-  expect(wrapper.text()).not.toContain(template.name)
+  await vi.waitFor(() => expect(wrapper.text()).not.toContain(template.name))
   await name.setValue('Incline press')
   await name.trigger('blur')
   expect(wrapper.text()).toContain('Incline press')
-  expect(wrapper.find('[aria-label="Exercise name"]').exists()).toBe(false)
+  await vi.waitFor(() => expect(wrapper.find('[aria-label="Exercise name"]').exists()).toBe(false))
   await button('Save exercise').trigger('click')
   await vi.waitFor(async () => expect(await db.exercises.count()).toBe(1))
   const [exercise] = await db.exercises.toArray()
@@ -261,7 +276,7 @@ it('reserves space for the iPhone home indicator and follows the keyboard', asyn
   }
 })
 
-it('expands a saved exercise note on focus and preserves it when cancelling a swap', async () => {
+it('expands a saved exercise note and preserves it when cancelling a swap', async () => {
   const savedNote = 'Pause at the top.\nKeep breathing and lower slowly.'
   await db.exercises.add({
     id: 1,
@@ -272,13 +287,14 @@ it('expands a saved exercise note on focus and preserves it when cancelling a sw
   })
   const { wrapper } = await openForm(1)
   expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  const preview = wrapper.get('[aria-label="Edit exercise note"]')
+  expect(preview.text()).toBe(savedNote)
+  const height = vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockReturnValue(68)
+  await preview.trigger('click')
   const note = wrapper.get<HTMLTextAreaElement>('textarea[aria-label="Exercise note"]')
   expect(note.element.value).toBe(savedNote)
-  expect(document.activeElement).not.toBe(note.element)
+  expect(document.activeElement).toBe(note.element)
   const container = note.element.parentElement!
-  const height = vi.spyOn(note.element, 'scrollHeight', 'get').mockReturnValue(68)
-  await note.trigger('focus')
-  await nextTick()
   expect(container.style.height).toBe('68px')
   height.mockReturnValue(88)
   await note.setValue(savedNote + '\nRepeat.')
@@ -289,5 +305,5 @@ it('expands a saved exercise note on focus and preserves it when cancelling a sw
   await wrapper.get('[aria-label="Replace exercise"]').trigger('click')
   expect(wrapper.get('[role="dialog"]').text()).toContain('Choose an exercise')
   await wrapper.get('[aria-label="Back"]').trigger('click')
-  expect(note.element.value).toBe(savedNote + '\nRepeat.')
+  expect(wrapper.get('[aria-label="Edit exercise note"]').text()).toBe(savedNote + '\nRepeat.')
 })

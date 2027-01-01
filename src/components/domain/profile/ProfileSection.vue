@@ -13,15 +13,9 @@
         :class="{ 'rotate-180': expanded }"
       />
     </button>
-    <div
-      class="grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200"
-      :class="expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
-      :inert="expanded ? undefined : true"
-    >
-      <div class="overflow-hidden">
-        <div class="px-4 pb-4">
-          <slot />
-        </div>
+    <div class="expand-panel" :inert="expanded ? undefined : true">
+      <div class="px-4 pb-4">
+        <slot />
       </div>
     </div>
   </section>

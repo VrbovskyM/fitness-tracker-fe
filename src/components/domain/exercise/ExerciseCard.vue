@@ -41,28 +41,12 @@
     </div>
 
     <!-- Progress Tracks -->
-    <Transition
-      enter-active-class="transition-all duration-200 ease-in-out"
-      leave-active-class="transition-all duration-200 ease-in-out"
-      enter-from-class="opacity-0 -translate-y-2"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-2"
-    >
+    <Transition name="expand">
       <div
         v-show="!isReorderMode && exerciseVisibility && trackCount > 0"
         class="mt-2 bg-main rounded-md flow-root"
       >
-        <TransitionGroup
-          tag="div"
-          class="space-y-2"
-          enter-active-class="transition-all duration-200 ease-in-out"
-          leave-active-class="transition-all duration-200 ease-in-out"
-          enter-from-class="opacity-0 -translate-y-2"
-          enter-to-class="opacity-100 translate-y-0"
-          leave-from-class="opacity-100 translate-y-0"
-          leave-to-class="opacity-0 -translate-y-2"
-        >
+        <TransitionGroup name="expand" tag="div" class="space-y-2">
           <div v-for="track in exercise.progressTracks" :key="`${track.id}-track`">
             <ProgressTrack
               :track="track"
