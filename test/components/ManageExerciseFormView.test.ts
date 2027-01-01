@@ -1,5 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { db } from '@/db/dexie'
@@ -11,7 +12,14 @@ import ManageExerciseFormView from '@/views/ManageExerciseFormView.vue'
 enableAutoUnmount(afterEach)
 afterEach(() => vi.restoreAllMocks())
 
-const template = { id: 1, uid: 'press', name: 'Bench Press', isCustom: false }
+const template = {
+  id: 1,
+  uid: 'press',
+  name: 'Bench Press',
+  isCustom: false,
+  targetMuscles: ['chest'],
+  equipments: ['barbell'],
+}
 
 async function openForm(id?: number, query = 'trainingPlanId=1&exerciseDayId=2') {
   await db.trainingPlans.add({ id: 1, name: 'Full Body', order: 1 })
@@ -77,8 +85,10 @@ it('opens the picker automatically on create and saves with the prefilled day an
     expect(picker.text()).toContain(label)
   }
   await selectExercise()
-  expect(button('Replace')).toBeDefined()
-  expect(button('Save exercise')).toBeDefined()
+  expect(wrapper.text()).not.toContain('chest')
+  expect(wrapper.text()).not.toContain('barbell')
+  expect(button('Swap')).toBeDefined()
+  expect(wrapper.get('footer button').text()).toBe('Save exercise')
   expect(wrapper.find('select').exists()).toBe(false)
   expect(wrapper.findAll('input[inputmode="decimal"]')).toHaveLength(1)
   expect(wrapper.find('[aria-label="Exercise name"]').exists()).toBe(false)
@@ -117,24 +127,28 @@ it('shows copy mode for a workout and hides it after switching to a template', a
   await selectExercise()
   expect(wrapper.text()).toContain('Copy Mode')
 
-  await button('Replace').trigger('click')
+  await button('Swap').trigger('click')
   await button('Templates').trigger('click')
   await selectExercise()
   expect(wrapper.text()).not.toContain('Copy Mode')
 })
 
-it('returns to Add exercise note on blur only when the note is empty', async () => {
+it('returns to Add note on blur only when the note is empty', async () => {
   const { wrapper, button, selectExercise } = await openForm()
   await selectExercise()
   const field = '[aria-label="Exercise note"]'
-  await button('Add exercise note').trigger('click')
+  await button('Add note').trigger('click')
+  expect(wrapper.get(field).classes()).toContain('bg-main')
   await wrapper.get(field).trigger('blur')
   expect(wrapper.find(field).exists()).toBe(false)
 
-  await button('Add exercise note').trigger('click')
+  await button('Add note').trigger('click')
   await wrapper.get(field).setValue('Pause at the bottom')
   await wrapper.get(field).trigger('blur')
-  expect(wrapper.get<HTMLInputElement>(field).element.value).toBe('Pause at the bottom')
+  expect(wrapper.get<HTMLTextAreaElement>(field).element.value).toBe('Pause at the bottom')
+  expect(wrapper.get(field).classes()).toContain('bg-transparent')
+  await wrapper.get(field).trigger('focus')
+  expect(wrapper.get(field).classes()).toContain('bg-main')
 })
 
 it('preserves the note, assignment and editable sets when backing out of the picker', async () => {
@@ -143,13 +157,13 @@ it('preserves the note, assignment and editable sets when backing out of the pic
   await wrapper.get('button[aria-expanded="false"]').trigger('click')
   await wrapper.get('[role="switch"]').trigger('click')
   expect(wrapper.find('select').exists()).toBe(false)
-  await button('Add exercise note').trigger('click')
-  const note = wrapper.get<HTMLInputElement>('[aria-label="Exercise note"]')
+  await button('Add note').trigger('click')
+  const note = wrapper.get<HTMLTextAreaElement>('[aria-label="Exercise note"]')
   expect(document.activeElement).toBe(note.element)
   await note.setValue('Pause at the bottom')
   await button('Add set').trigger('click')
   await wrapper.get('input[inputmode="decimal"]').setValue('25')
-  await wrapper.get('[aria-label="Replace exercise"]').trigger('click')
+  await button('Swap').trigger('click')
   expect(wrapper.get('[role="dialog"]').text()).toContain('Choose an exercise')
   await wrapper.get('[aria-label="Back"]').trigger('click')
   expect(wrapper.text()).toContain('Unassigned')
@@ -182,24 +196,68 @@ it('edits the title in place and saves a renamed built-in as a new custom templa
   })
 })
 
-it('keeps an existing note visible when replacing an exercise', async () => {
+it('reserves space for the iPhone home indicator and follows the keyboard', async () => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone')
+  const viewport = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0 })
+  vi.stubGlobal('visualViewport', viewport)
+  try {
+    const { wrapper, selectExercise } = await openForm()
+    await selectExercise()
+    const footer = wrapper.get('footer').element
+    const actions = wrapper.get<HTMLElement>('footer > div').element
+    expect(footer.style.bottom).toBe('0px')
+    expect(actions.style.paddingBottom).toContain('2.25rem')
+    expect(actions.style.paddingBottom).toContain('safe-area-inset-bottom')
+
+    viewport.height -= 300
+    viewport.dispatchEvent(new Event('resize'))
+    await nextTick()
+    expect(footer.style.bottom).toBe('300px')
+    expect(actions.style.paddingBottom).toBe('0.625rem')
+
+    viewport.offsetTop = 90
+    viewport.dispatchEvent(new Event('scroll'))
+    await nextTick()
+    expect(footer.style.bottom).toBe('210px')
+
+    viewport.height = window.innerHeight
+    viewport.offsetTop = 0
+    viewport.dispatchEvent(new Event('resize'))
+    await nextTick()
+    expect(footer.style.bottom).toBe('0px')
+    expect(actions.style.paddingBottom).toContain('2.25rem')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('expands a saved exercise note on focus and preserves it when cancelling a swap', async () => {
+  const savedNote = 'Pause at the top.\nKeep breathing and lower slowly.'
   await db.exercises.add({
     id: 1,
     exerciseDayId: 2,
     exerciseTemplateUid: template.uid,
     order: 1,
-    note: 'TRICEPS',
+    note: savedNote,
   })
-  const { wrapper, button } = await openForm(1)
+  const { wrapper } = await openForm(1)
   expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
-  const note = wrapper.get<HTMLInputElement>('[aria-label="Exercise note"]')
-  expect(note.element.value).toBe('TRICEPS')
+  const note = wrapper.get<HTMLTextAreaElement>('textarea[aria-label="Exercise note"]')
+  expect(note.element.value).toBe(savedNote)
   expect(document.activeElement).not.toBe(note.element)
-  expect(button('Update')).toBeDefined()
+  const container = note.element.parentElement!
+  const height = vi.spyOn(note.element, 'scrollHeight', 'get').mockReturnValue(68)
+  await note.trigger('focus')
+  await nextTick()
+  expect(container.style.height).toBe('68px')
+  height.mockReturnValue(88)
+  await note.setValue(savedNote + '\nRepeat.')
+  expect(container.style.height).toBe('88px')
+  await note.trigger('blur')
+  expect(container.style.height).toBe('')
+  expect(wrapper.get('footer button').text()).toBe('Update')
   await wrapper.get('[aria-label="Replace exercise"]').trigger('click')
   expect(wrapper.get('[role="dialog"]').text()).toContain('Choose an exercise')
   await wrapper.get('[aria-label="Back"]').trigger('click')
-  expect(wrapper.get<HTMLInputElement>('[aria-label="Exercise note"]').element.value).toBe(
-    'TRICEPS',
-  )
+  expect(note.element.value).toBe(savedNote + '\nRepeat.')
 })

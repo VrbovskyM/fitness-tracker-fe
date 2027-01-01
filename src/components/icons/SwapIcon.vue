@@ -1,7 +1,7 @@
 <template>
   <svg :class="className" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
     <path
-      d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-6 6Zm0 0v-6h6M7 8h10M7 12h5"
+      d="M3 7h17l-4-4M21 17H4l4 4"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"

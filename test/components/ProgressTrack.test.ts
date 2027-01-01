@@ -36,6 +36,28 @@ it('shows the last saved values separately from edits on a collapsed track', asy
   wrapper.unmount()
 })
 
+it.each(['Set name', 'Set note'])('expands %s on focus and input', async (label) => {
+  const name = 'Close grip bench press'
+  const note = 'Pause at the top.\nLower slowly.\nRepeat.'
+  const saved = Object.assign(new ProgressData(), { note })
+  const wrapper = mount(ProgressTrack, {
+    props: { editSet: true, track: { id: 1, name, order: 1, progressData: [saved] } },
+  })
+  const field = wrapper.get<HTMLTextAreaElement>(`textarea[aria-label="${label}"]`)
+  const container = field.element.parentElement!
+  const height = vi.spyOn(field.element, 'scrollHeight', 'get').mockReturnValue(68)
+  await field.trigger('focus')
+  expect(container.style.height).toBe('68px')
+  expect(wrapper.emitted('track-changed')).toBeUndefined()
+
+  height.mockReturnValue(88)
+  await field.setValue(field.element.value + ' Last rep.')
+  expect(container.style.height).toBe('88px')
+  await field.trigger('blur')
+  expect(container.style.height).toBe('')
+  wrapper.unmount()
+})
+
 it('retains unsaved set values across collapse and expand', async () => {
   const wrapper = mount(ProgressTrack, {
     attachTo: document.body,
