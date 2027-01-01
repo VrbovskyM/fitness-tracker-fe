@@ -9,9 +9,9 @@
       :key="exerciseTemplate.id"
       class="gradient-surface-br backdrop-blur-sm rounded-md p-2 border border-muted shadow-sm hover:shadow-md transition-all duration-200 hover:border-subtle cursor-pointer"
       @click="
-        !managingExercise
-          ? $router.push(`/exercise-template/${exerciseTemplate.id}`)
-          : emit('exercise-selected', exerciseTemplate)
+        isExercisePicker
+          ? emit('exercise-selected', exerciseTemplate)
+          : $router.push(`/exercise-template/${exerciseTemplate.id}`)
       "
     >
       <div class="flex items-center gap-3">
@@ -32,7 +32,7 @@
             <AppPill
               v-for="muscle in exerciseTemplate.targetMuscles?.slice(0, 3) || []"
               :key="`muscle${Date.now()}${muscle}`"
-              :variant="managingExercise ? 'primary' : 'default'"
+              :variant="isExercisePicker ? 'primary' : 'default'"
               size="xs"
             >
               {{ muscle }}
@@ -117,8 +117,8 @@
   </div>
   <div class="z-30 fixed bottom-20 right-6">
     <AppButton
-      :variant="managingExercise ? 'primary' : 'primary'"
-      :intent="managingExercise ? 'secondary' : 'default'"
+      variant="primary"
+      :intent="isExercisePicker ? 'secondary' : 'default'"
       class="w-12 h-12 rounded-full shadow-lg hover:shadow-xl !p-0 flex items-center justify-center"
       @click="modalStore.open('create-exerciseTemplate')"
     >
@@ -162,7 +162,6 @@ import { usePopupStore } from '@/stores/popupStore.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { PaginationInfo, TypeFilter } from '@/types'
-import type { Exercise } from '@/models/ExerciseModel.ts'
 import { handleAsync } from '@/utils/handleAsync.ts'
 import AppButton from '@/components/ui/base/AppButton.vue'
 import AppPill from '@/components/ui/base/AppPill.vue'
@@ -220,7 +219,7 @@ const popupStore = usePopupStore()
 // ======================
 // PROVIDE / INJECT
 // ======================
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 
 // ======================
 // REACTIVE STATE

@@ -13,7 +13,7 @@
           <div
             :class="[
               'w-1.5 h-1.5 rounded-full',
-              managingExercise ? 'bg-accent-secondary-stats' : 'bg-accent-stats',
+              isExercisePicker ? 'bg-accent-secondary-stats' : 'bg-accent-stats',
             ]"
           ></div>
           <span class="font-medium text-primary">
@@ -67,7 +67,7 @@
             :class="
               !pagination.hasPrev
                 ? 'bg-surface text-muted border border-muted'
-                : managingExercise
+                : isExercisePicker
                   ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
                   : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
             "
@@ -92,7 +92,7 @@
                 class="w-8 h-8 rounded-md transition-all duration-200 font-medium text-xs flex items-center justify-center"
                 :class="
                   pageNum === pagination.page
-                    ? managingExercise
+                    ? isExercisePicker
                       ? 'bg-accent-secondary text-on-accent border border-accent-secondary'
                       : 'bg-accent text-on-accent border border-accent'
                     : 'bg-surface text-secondary hover:bg-hover border border-muted'
@@ -112,7 +112,7 @@
             :class="
               !pagination.hasNext
                 ? 'bg-surface text-muted border border-muted'
-                : managingExercise
+                : isExercisePicker
                   ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
                   : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
             "
@@ -140,7 +140,7 @@
                 class="w-8 h-8 rounded-md transition-all duration-200 font-medium text-xs flex items-center justify-center"
                 :class="
                   pageNum === pagination.page
-                    ? managingExercise
+                    ? isExercisePicker
                       ? 'bg-accent-secondary text-on-accent border border-accent-secondary'
                       : 'bg-accent text-on-accent border border-accent'
                     : 'bg-surface text-secondary hover:bg-hover border border-muted'
@@ -162,7 +162,7 @@
               :class="
                 !pagination.hasPrev
                   ? 'bg-surface text-muted border border-muted'
-                  : managingExercise
+                  : isExercisePicker
                     ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
                     : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
               "
@@ -186,7 +186,7 @@
               :class="
                 !pagination.hasNext
                   ? 'bg-surface text-muted border border-muted'
-                  : managingExercise
+                  : isExercisePicker
                     ? 'bg-accent-secondary-muted text-accent-secondary-stats border border-accent-secondary-subtle hover:border-accent-secondary'
                     : 'bg-accent-muted text-accent-stats border border-accent-subtle hover:border-accent'
               "
@@ -210,7 +210,7 @@
         <div
           :class="[
             'h-full transition-all duration-500 ease-out',
-            managingExercise ? 'bg-accent-secondary-stats' : 'bg-accent-stats',
+            isExercisePicker ? 'bg-accent-secondary-stats' : 'bg-accent-stats',
           ]"
           :style="{ width: `${(pagination.page / pagination.totalPages) * 100}%` }"
         ></div>
@@ -224,13 +224,12 @@
 // IMPORTS
 // ======================
 import { ref, computed, inject } from 'vue'
-import type { Exercise } from '@/models/ExerciseModel'
 import type { PaginationInfo } from '@/types'
 
 // ======================
 // PROVIDE / INJECT
 // ======================
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 
 // ======================
 // TYPES & INTERFACES

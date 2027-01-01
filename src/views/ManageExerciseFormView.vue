@@ -293,7 +293,7 @@ const renaming = ref(false)
 const isDeepCopy = ref(true)
 const showCopyModeToggle = ref(false)
 
-provide('managingExercise', currentExercise.value)
+provide('isExercisePicker', true)
 
 // ======================
 // COMPUTED

@@ -9,7 +9,7 @@
         class="px-3 py-1.5 text-xs font-semibold rounded-full transition-all"
         :class="
           props.selectedType === type
-            ? managingExercise
+            ? isExercisePicker
               ? 'bg-accent-secondary-subtle text-accent-secondary-subtle'
               : 'bg-accent-subtle text-accent-subtle'
             : 'bg-gray-subtle text-secondary hover:bg-hover'
@@ -42,7 +42,6 @@ import type { Muscle } from '@/models/MuscleModel.ts'
 import type { BodyPart } from '@/models/BodyPartModel.ts'
 import type { Equipment } from '@/models/EquipmentModel.ts'
 import type { TypeFilter } from '@/types'
-import type { Exercise } from '@/models/ExerciseModel.ts'
 import BodyPartFilter from '@/components/domain/filters/BodyPartFilter.vue'
 import TargetMuscleFilter from '@/components/domain/filters/TargetMuscleFilter.vue'
 import SecondaryMuscleFilter from '@/components/domain/filters/SecondaryMuscleFilter.vue'
@@ -51,7 +50,7 @@ import EquipmentFilter from '@/components/domain/filters/EquipmentFilter.vue'
 // ======================
 // PROVIDE / INJECT
 // ======================
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 
 // ======================
 // TYPES & INTERFACES

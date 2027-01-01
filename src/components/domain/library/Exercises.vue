@@ -10,13 +10,13 @@
         :key="exercise.id"
         class="gradient-surface-br backdrop-blur-sm rounded-md border border-muted hover:border-subtle hover:shadow-md transition-all duration-200 cursor-pointer items-center all"
         @click="
-          !managingExercise
-            ? router.push({
+          isExercisePicker
+            ? emit('exercise-selected', exercise)
+            : router.push({
                 name: 'ExerciseEdit',
                 params: { id: exercise.id },
                 query: { from: 'library' },
               })
-            : emit('exercise-selected', exercise)
         "
       >
         <div class="flex items-center gap-3 p-2">
@@ -155,8 +155,8 @@
 
   <div class="z-30 fixed bottom-20 right-6">
     <AppButton
-      :variant="managingExercise ? 'primary' : 'primary'"
-      :intent="managingExercise ? 'secondary' : 'default'"
+      variant="primary"
+      :intent="isExercisePicker ? 'secondary' : 'default'"
       class="w-12 h-12 rounded-full shadow-lg hover:shadow-xl !p-0 flex items-center justify-center"
       @click="router.push({ name: 'ExerciseCreate', query: { from: 'library' } })"
     >
@@ -226,7 +226,7 @@ const router = useRouter()
 // ======================
 // PROVIDE / INJECT
 // ======================
-const managingExercise = inject<Partial<Exercise> | null>('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 
 // ======================
 // REACTIVE STATE
