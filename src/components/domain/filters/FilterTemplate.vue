@@ -28,7 +28,7 @@
         @click="props.clearSelection"
         :class="[
           'text-xs transition-colors',
-          managingExercise
+          isExercisePicker
             ? 'text-accent-secondary hover:text-accent-secondary-hover'
             : 'text-accent hover:text-accent-hover',
           { 'opacity-50 cursor-not-allowed': !props.selectedItems.length },
@@ -77,7 +77,7 @@
         class="px-2 py-1 rounded-full text-xs font-medium transition-colors"
         :class="
           props.isItemSelected(item[props.itemKey])
-            ? managingExercise
+            ? isExercisePicker
               ? 'bg-accent-secondary text-on-accent'
               : 'bg-accent text-on-accent'
             : 'bg-surface text-secondary hover:bg-hover'
@@ -94,13 +94,12 @@
 // IMPORTS
 // ======================
 import { inject } from 'vue'
-import type { Exercise } from '@/models/ExerciseModel.ts'
 import AppInput from '@/components/ui/base/AppInput.vue'
 
 // ======================
 // PROVIDE / INJECT
 // ======================
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 
 // ======================
 // TYPES & INTERFACES

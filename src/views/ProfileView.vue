@@ -1,261 +1,94 @@
 <template>
-  <div class="flex justify-end items-center mb-2">
-    <span class="text-xs text-subtle">v{{ getAppVersion() }}</span>
-  </div>
-  <div class="p-4 space-y-6">
-    <!-- Coming Soon Notice -->
-    <div class="gradient-primary rounded-md p-4 border border-accent-subtle">
-      <div class="flex items-center gap-3">
-        <div class="flex-shrink-0">
-          <InfoIcon class-name="w-6 h-6 text-accent" />
-        </div>
-        <div>
-          <h3 class="font-medium text-primary text-sm mb-1">Coming Soon!</h3>
-          <p class="text-muted text-xs leading-relaxed">
-            Profile customization, cloud sync, detailed analytics, and more features are currently
-            in development. Stay tuned for updates!
-          </p>
-        </div>
-      </div>
-    </div>
-    <!-- Profile Image Section -->
-    <div
-      class="gradient-surface-br rounded-md p-6 border border-muted shadow-sm hover:shadow-md transition-all duration-200 hover:border-subtle"
-    >
-      <div class="flex items-center gap-4">
-        <!-- Profile Image Placeholder -->
-        <div class="relative">
-          <div class="w-20 h-20 gradient-surface rounded-full flex items-center justify-center">
-            <UserIcon class-name="text-muted" />
-          </div>
-          <!-- Upload indicator -->
-          <div
-            class="absolute -bottom-1 -right-1 w-6 h-6 bg-accent rounded-full flex items-center justify-center border-2 border-main"
-          >
-            <PlusIcon class-name="w-3 h-3 text-on-accent" />
-          </div>
-        </div>
-
-        <!-- Profile Info -->
-        <div class="flex-1 space-y-2">
-          <div class="relative">
-            <AppInput
-              type="text"
-              size="lg"
-              background="main"
-              class="w-full"
-              placeholder="Your Name"
-              disabled
-            />
-            <label class="absolute -top-2.5 left-2 bg-surface px-1 text-xs text-muted">Name</label>
-          </div>
-
-          <div class="relative">
-            <AppInput
-              type="email"
-              size="md"
-              background="main"
-              class="w-full"
-              placeholder="your.email@example.com"
-              disabled
-            />
-            <label class="absolute -top-2.5 left-2 bg-surface px-1 text-xs text-muted">Email</label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Settings Section -->
-    <div class="gradient-surface-br rounded-md p-4 border border-muted space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-1.5 h-1.5 bg-accent-secondary-stats rounded-full"></div>
-        <span class="font-medium text-primary text-sm">Settings</span>
-      </div>
-
-      <!-- Settings Items -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-secondary text-sm">Units</span>
-          <div class="flex bg-main rounded-md border border-subtle">
-            <AppButton
-              :variant="isMetric ? 'primary' : 'ghost'"
-              :intent="isMetric ? 'default' : 'neutral'"
-              size="sm"
-              class="!px-3 !py-1 text-xs rounded-l rounded-r-none"
-              @click="handleUnitsChange(Units.METRIC)"
-            >
-              KG
-            </AppButton>
-            <AppButton
-              :variant="!isMetric ? 'primary' : 'ghost'"
-              :intent="!isMetric ? 'default' : 'neutral'"
-              size="sm"
-              class="!px-3 !py-1 text-xs rounded-l-none rounded-r"
-              @click="handleUnitsChange(Units.IMPERIAL)"
-            >
-              LBS
-            </AppButton>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <span class="text-secondary text-sm">Theme</span>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="flex flex-col gap-2">
-              <button
-                v-for="t in darkThemes"
-                :key="t.value"
-                type="button"
-                :class="[
-                  'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
-                  settingsStore.theme === t.value
-                    ? 'border-accent bg-accent-muted'
-                    : 'border-subtle bg-main hover:border-default',
-                ]"
-                @click="settingsStore.setTheme(t.value)"
-              >
-                <div class="flex items-center justify-between w-full">
-                  <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
-                  <CheckIcon
-                    v-if="settingsStore.theme === t.value"
-                    class-name="w-3.5 h-3.5 text-accent flex-shrink-0"
-                  />
-                </div>
-                <div class="flex gap-1">
-                  <span
-                    v-for="swatch in t.swatches"
-                    :key="swatch"
-                    class="w-3.5 h-3.5 rounded-full border border-black/10"
-                    :style="{ backgroundColor: swatch }"
-                  />
-                </div>
-              </button>
-            </div>
-            <div class="flex flex-col gap-2">
-              <button
-                v-for="t in lightThemes"
-                :key="t.value"
-                type="button"
-                :class="[
-                  'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
-                  settingsStore.theme === t.value
-                    ? 'border-accent bg-accent-muted'
-                    : 'border-subtle bg-main hover:border-default',
-                ]"
-                @click="settingsStore.setTheme(t.value)"
-              >
-                <div class="flex items-center justify-between w-full">
-                  <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
-                  <CheckIcon
-                    v-if="settingsStore.theme === t.value"
-                    class-name="w-3.5 h-3.5 text-accent flex-shrink-0"
-                  />
-                </div>
-                <div class="flex gap-1">
-                  <span
-                    v-for="swatch in t.swatches"
-                    :key="swatch"
-                    class="w-3.5 h-3.5 rounded-full border border-black/10"
-                    :style="{ backgroundColor: swatch }"
-                  />
-                </div>
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-
-    <!-- What's New Section -->
-    <div class="gradient-surface-br rounded-md p-4 border border-muted space-y-3">
-      <div class="flex items-center gap-3">
-        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div>
-        <span class="font-medium text-primary text-sm">What's New</span>
-      </div>
-
-      <div class="space-y-2">
-        <div
-          v-for="announcement in visibleAnnouncements"
-          :key="announcement.id"
-          class="rounded-md border border-subtle overflow-hidden"
+  <div class="flex grow flex-col gap-6 p-4">
+    <ProfileSection title="Units">
+      <div class="inline-flex bg-main rounded-md border border-subtle">
+        <AppButton
+          :variant="isMetric ? 'primary' : 'ghost'"
+          :intent="isMetric ? 'default' : 'neutral'"
+          size="sm"
+          class="!px-3 !py-1 text-xs rounded-l rounded-r-none"
+          @click="handleUnitsChange(Units.METRIC)"
         >
+          KG
+        </AppButton>
+        <AppButton
+          :variant="!isMetric ? 'primary' : 'ghost'"
+          :intent="!isMetric ? 'default' : 'neutral'"
+          size="sm"
+          class="!px-3 !py-1 text-xs rounded-l-none rounded-r"
+          @click="handleUnitsChange(Units.IMPERIAL)"
+        >
+          LBS
+        </AppButton>
+      </div>
+    </ProfileSection>
+
+    <ProfileSection title="Theme">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="flex flex-col gap-2">
           <button
+            v-for="t in darkThemes"
+            :key="t.value"
             type="button"
-            class="w-full flex items-center justify-between gap-3 px-3 py-2.5 bg-main hover:bg-hover transition-colors text-left"
-            @click="toggleExpanded(announcement.id)"
-            >
-            <div class="flex items-center gap-2 min-w-0">
-              <span
-              
-                v-if="!isAcknowledged(announcement.id)"
-                class="flex-shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-accent text-on-accent"
-                >New</span
-              >
-              <span class="text-sm font-medium text-primary truncate">{{
-                announcement.title
-              }}</span>
+            :class="[
+              'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
+              settingsStore.theme === t.value
+                ? 'border-accent bg-accent-muted'
+                : 'border-subtle bg-main hover:border-default',
+            ]"
+            @click="settingsStore.setTheme(t.value)"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
+              <CheckIcon
+                v-if="settingsStore.theme === t.value"
+                class-name="w-3.5 h-3.5 text-accent flex-shrink-0"
+              />
             </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <span class="text-xs text-muted">v{{ announcement.version }}</span>
-              <ChevronDownIcon
-                class="w-4 h-4 text-muted transition-transform duration-200"
-                :class="{ 'rotate-180': expandedId === announcement.id }"
+            <div class="flex gap-1">
+              <span
+                v-for="swatch in t.swatches"
+                :key="swatch"
+                class="w-3.5 h-3.5 rounded-full border border-black/10"
+                :style="{ backgroundColor: swatch }"
               />
             </div>
           </button>
-
-          <div
-            v-if="expandedId === announcement.id"
-            class="px-3 py-3 border-t border-subtle bg-elevated"
+        </div>
+        <div class="flex flex-col gap-2">
+          <button
+            v-for="t in lightThemes"
+            :key="t.value"
+            type="button"
+            :class="[
+              'flex flex-col gap-2 p-3 rounded-md border text-left transition-all',
+              settingsStore.theme === t.value
+                ? 'border-accent bg-accent-muted'
+                : 'border-subtle bg-main hover:border-default',
+            ]"
+            @click="settingsStore.setTheme(t.value)"
           >
-            <div
-              class="announcement-content text-sm text-secondary"
-              v-html="announcement.content"
-            />
-          </div>
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-medium text-primary leading-tight">{{ t.label }}</span>
+              <CheckIcon
+                v-if="settingsStore.theme === t.value"
+                class-name="w-3.5 h-3.5 text-accent flex-shrink-0"
+              />
+            </div>
+            <div class="flex gap-1">
+              <span
+                v-for="swatch in t.swatches"
+                :key="swatch"
+                class="w-3.5 h-3.5 rounded-full border border-black/10"
+                :style="{ backgroundColor: swatch }"
+              />
+            </div>
+          </button>
         </div>
       </div>
-      <button
-                v-if="allAnnouncements.length > ANNOUNCEMENTS_PREVIEW_COUNT"
-                type="button"
-                class="w-full text-xs text-accent hover:text-primary transition-colors py-1"
-                @click="showAllAnnouncements = !showAllAnnouncements"
-              >
-                {{
-                  showAllAnnouncements
-                    ? 'Show less'
-                    : `Show ${allAnnouncements.length - ANNOUNCEMENTS_PREVIEW_COUNT} more`
-                }}
-              </button>
-    </div>
+    </ProfileSection>
 
-    <!-- Sync Section -->
-    <div class="gradient-surface-br rounded-md p-4 border border-muted">
-      <div class="flex items-center gap-3 mb-3">
-        <div class="w-1.5 h-1.5 bg-warning rounded-full"></div>
-        <span class="font-medium text-primary text-sm">Cloud Sync</span>
-      </div>
-
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-secondary text-sm">Status</span>
-          <AppPill variant="gray" size="xs">Local Only</AppPill>
-        </div>
-
-        <AppButton variant="primary" intent="default" class="w-full" disabled>
-          Create Account & Sync
-        </AppButton>
-      </div>
-    </div>
-
-    <!-- Data Management Section -->
-    <div class="gradient-surface-br rounded-md p-4 border border-muted">
-      <div class="flex items-center gap-3 mb-3">
-        <div class="w-1.5 h-1.5 bg-accent-secondary rounded-full"></div>
-        <span class="font-medium text-primary text-sm">Data Management</span>
-      </div>
-
+    <ProfileSection title="Data Management">
       <div class="space-y-3">
         <p class="text-muted text-xs leading-relaxed">
           Export all your training plans, exercises, and progress history as a JSON file. Use this
@@ -283,14 +116,66 @@
           </AppButton>
         </div>
       </div>
-    </div>
+    </ProfileSection>
 
-    <RouterLink
-      :to="{ name: 'AppDiagnostics' }"
-      class="inline-block py-3 text-sm text-muted underline underline-offset-4 hover:text-primary"
-    >
-      App diagnostics
-    </RouterLink>
+    <footer class="mt-auto">
+      <div class="flex items-center justify-center gap-2 text-xs text-muted">
+        <router-link to="/logs" class="inline-flex items-center min-h-11 hover:text-secondary">
+          Track Gainz v{{ getAppVersion() }}
+          <span class="sr-only">Open application logs</span>
+        </router-link>
+        <template v-if="selectedRelease">
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 min-h-11 text-accent hover:text-accent-hover underline underline-offset-4 cursor-pointer"
+            aria-haspopup="dialog"
+            @click="openReleaseNotes"
+          >
+            Release notes
+            <ArrowUpRightIcon class-name="w-3.5 h-3.5" />
+          </button>
+        </template>
+      </div>
+    </footer>
+
+    <Modal v-if="selectedRelease" modal-id="release-notes" modal-class="w-full max-w-lg mx-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="release-title">
+        <h2 id="release-title" class="text-xl font-bold text-primary">Release notes</h2>
+        <div class="flex flex-wrap gap-1 mb-4" role="group" aria-label="Release versions">
+          <button
+            v-for="release in announcements"
+            :key="release.id"
+            type="button"
+            class="min-h-11 px-2 text-xs border-b-2 cursor-pointer"
+            :class="
+              release.id === selectedRelease.id
+                ? 'border-accent text-accent font-semibold'
+                : 'border-subtle text-muted hover:text-primary'
+            "
+            :aria-pressed="release.id === selectedRelease.id"
+            @click="selectedRelease = release"
+          >
+            v{{ release.version }}
+          </button>
+        </div>
+        <article aria-live="polite">
+          <time class="text-xs text-muted" :datetime="selectedRelease.date">
+            {{
+              new Date(selectedRelease.date).toLocaleDateString(undefined, {
+                dateStyle: 'medium',
+                timeZone: 'UTC',
+              })
+            }}
+          </time>
+          <div
+            class="announcement-content text-sm text-secondary mt-2"
+            v-html="selectedRelease.content"
+          />
+        </article>
+      </div>
+    </Modal>
+
     <ImportDataModal />
   </div>
 </template>
@@ -299,11 +184,10 @@
 // ======================
 // IMPORTS
 // ======================
-import { computed, onMounted, ref } from 'vue'
-import AppInput from '@/components/ui/base/AppInput.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
-import AppPill from '@/components/ui/base/AppPill.vue'
+import ProfileSection from '@/components/domain/profile/ProfileSection.vue'
 import ImportDataModal from '@/components/domain/profile/ImportDataModal.vue'
+import announcements from '@/config/announcements'
 import { getAppVersion } from '@/utils/genericHelper'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useModalStore } from '@/stores/modalStore'
@@ -314,7 +198,6 @@ import { Theme, Units } from '@/types'
 // ======================
 const settingsStore = useSettingsStore()
 const modalStore = useModalStore()
-const { allAnnouncements, loadAcknowledgedMap, isAcknowledged } = useAnnouncements()
 const { exportData, isExporting } = useDataExport()
 
 // ======================
@@ -391,38 +274,24 @@ const lightThemes: { value: Theme; label: string; swatches: string[] }[] = [
   },
 ]
 
-const expandedId = ref<string | null>(null)
-const showAllAnnouncements = ref(false)
-const ANNOUNCEMENTS_PREVIEW_COUNT = 3
+const selectedRelease = ref(announcements[0])
 
 // ======================
 // COMPUTED
 // ======================
 const isMetric = computed(() => settingsStore.units === Units.METRIC)
 
-const visibleAnnouncements = computed(() =>
-  showAllAnnouncements.value
-    ? allAnnouncements.value
-    : allAnnouncements.value.slice(0, ANNOUNCEMENTS_PREVIEW_COUNT),
-)
-
 // ======================
 // METHODS
 // ======================
-const handleUnitsChange = (units: Units) => {
+function openReleaseNotes(): void {
+  selectedRelease.value = announcements[0]
+  modalStore.open('release-notes')
+}
+
+const handleUnitsChange = (units: Units): void => {
   settingsStore.setUnits(units)
 }
-
-const toggleExpanded = (id: string) => {
-  expandedId.value = expandedId.value === id ? null : id
-}
-
-// ======================
-// LIFECYCLE HOOKS
-// ======================
-onMounted(async () => {
-  await loadAcknowledgedMap()
-})
 </script>
 
 <style scoped>

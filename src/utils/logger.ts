@@ -20,6 +20,7 @@ class Logger {
     message: string,
     stack?: string,
     additionalData?: Record<string, string> | string,
+    source = this.getSource(),
   ): Promise<void> {
     if (additionalData && typeof additionalData === 'object') {
       additionalData = JSON.stringify(additionalData)
@@ -29,7 +30,7 @@ class Logger {
       level,
       timestamp: new Date().toISOString(),
       stack,
-      source: this.getSource(),
+      source,
       url: window.location.href,
       userAgent: navigator.userAgent,
       sessionId: this.sessionId,
@@ -109,8 +110,9 @@ class Logger {
     message: string,
     stack?: string,
     additionalData?: Record<string, string> | string,
+    source?: string,
   ): Promise<void> {
-    return this.log('error', message, stack, additionalData)
+    return this.log('error', message, stack, additionalData, source)
   }
 
   // Log an error object directly

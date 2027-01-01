@@ -26,24 +26,80 @@ it('shows the last saved values separately from edits on a collapsed track', asy
   expect(wrapper.emitted('toggle-track')).toHaveLength(1)
   await wrapper.setProps({ trackVisibility: true })
   expect(wrapper.find('[title="Last saved set"]').exists()).toBe(false)
+  const dot = wrapper.get('.rounded-full.w-1\\.5')
+  expect(dot.classes()).toContain('bg-accent-stats')
   await wrapper.get('input[inputmode="decimal"]').setValue('85')
+  expect(wrapper.find('[aria-label="Save set"] circle[stroke-dasharray]').exists()).toBe(true)
+  expect(dot.classes()).toContain('bg-accent-stats')
   await wrapper.setProps({ trackVisibility: false })
   expect(wrapper.get('[title="Last saved set"]').text()).toBe('82.5 kg × 8')
-  expect(wrapper.find('[title="Unsaved changes"]').exists()).toBe(true)
+  wrapper.unmount()
+})
+
+it.each(['Set name', 'Set note'])('expands %s on focus and input', async (label) => {
+  const name = 'Close grip bench press'
+  const note = 'Pause at the top.\nLower slowly.\nRepeat.'
+  const saved = Object.assign(new ProgressData(), { note })
+  const wrapper = mount(ProgressTrack, {
+    props: { editSet: true, track: { id: 1, name, order: 1, progressData: [saved] } },
+  })
+  const field = wrapper.get<HTMLTextAreaElement>(`textarea[aria-label="${label}"]`)
+  const container = field.element.parentElement!
+  const height = vi.spyOn(field.element, 'scrollHeight', 'get').mockReturnValue(68)
+  await field.trigger('focus')
+  expect(container.style.height).toBe('68px')
+  expect(wrapper.emitted('track-changed')).toBeUndefined()
+
+  height.mockReturnValue(88)
+  await field.setValue(field.element.value + ' Last rep.')
+  expect(container.style.height).toBe('88px')
+  await field.trigger('blur')
+  expect(container.style.height).toBe('')
   wrapper.unmount()
 })
 
 it('retains unsaved set values across collapse and expand', async () => {
   const wrapper = mount(ProgressTrack, {
+    attachTo: document.body,
     props: { track: { id: 1, name: 'Set', order: 1 }, trackVisibility: true },
   })
-  const values = ['82.5', '12', 'unsaved note']
-  for (const [i, field] of wrapper.findAll('input').entries()) await field.setValue(values[i])
+  const values = ['82.5', '12', 'Hold at the top for two seconds.\nLower slowly on each rep.']
+  const fields = wrapper.findAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  for (const [i, field] of fields.entries()) await field.setValue(values[i])
+  const note = wrapper.get<HTMLTextAreaElement>('textarea')
+  note.element.focus()
+  note.element.blur()
+  expect(note.element.value).toBe(values[2])
+  expect(wrapper.get('[aria-hidden="true"].truncate').text()).toContain(values[2])
   await wrapper.setProps({ trackVisibility: false })
+  expect(wrapper.get('textarea').isVisible()).toBe(false)
+  expect(wrapper.get('[title="View history"]').isVisible()).toBe(true)
   expect(wrapper.findAll('.w-0.overflow-x-clip input')).toHaveLength(2)
   await wrapper.setProps({ trackVisibility: true })
-  expect(wrapper.findAll('input').map((field) => field.element.value)).toEqual(values)
+  expect(wrapper.get('textarea').isVisible()).toBe(true)
+  expect(wrapper.get('[title="View history"]').isVisible()).toBe(true)
+  expect(fields.map((field) => field.element.value)).toEqual(values)
   expect(wrapper.emitted('data-updated')).toBeUndefined()
+  wrapper.unmount()
+})
+
+it('waits for history to load before showing an empty result', async () => {
+  let finish!: () => void
+  vi.spyOn(ProgressTrackService.prototype, 'getWithAllData').mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => resolve({ id: 1, order: 1, name: 'Set', progressData: [] })
+      }),
+  )
+  const wrapper = mount(ProgressDataHistory, { props: { trackId: 1 } })
+  useModalStore().open('progress-data-history-1')
+  await nextTick()
+  expect(wrapper.text()).toContain('Loading progress data')
+  expect(wrapper.text()).not.toContain('No progress data')
+  finish()
+  await flushPromises()
+  expect(wrapper.text()).not.toContain('Loading progress data')
+  expect(wrapper.text()).toContain('No progress data recorded yet')
   wrapper.unmount()
 })
 
@@ -75,9 +131,11 @@ it('discards cancelled edits, saves decimals once and preserves the original tim
   await wrapper.get('form button[type="button"]').trigger('click')
   await edit.trigger('click')
   expect(wrapper.get<HTMLInputElement>(weight).element.value).toBe('80')
-  expect(wrapper.get<HTMLInputElement>('input[type="datetime-local"]').element.value).toBe(
-    '2025-06-03T18:30',
-  )
+  const dateInput = wrapper.get<HTMLInputElement>('input[type="datetime-local"]')
+  expect(dateInput.element.value).toBe('2025-06-03T18:30')
+  dateInput.element.showPicker = vi.fn()
+  await dateInput.trigger('click')
+  expect(dateInput.element.showPicker).toHaveBeenCalledOnce()
   await wrapper.get(weight).setValue('')
   await wrapper.get('form').trigger('submit')
   expect(save).not.toHaveBeenCalled()
@@ -115,11 +173,11 @@ it('blocks blank historical set fields in exercise management but accepts zero',
   })
   const wrapper = mount(ManageExerciseFormView, {
     props: { id: 1 },
-    global: { plugins: [router], stubs: { ExerciseHeader: true, LibraryView: true } },
+    global: { plugins: [router], stubs: { LibraryView: true } },
   })
   await vi.waitFor(() => expect(wrapper.find('[role="switch"]').exists()).toBe(true))
   await wrapper.get('[role="switch"]').trigger('click')
-  const update = wrapper.get('button')
+  const update = wrapper.findAll('button').find((button) => button.text() === 'Update')!
   for (const [mode, field] of [
     ['decimal', 'weight'],
     ['numeric', 'reps'],

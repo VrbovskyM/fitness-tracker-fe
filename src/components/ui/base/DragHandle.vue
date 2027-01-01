@@ -1,18 +1,27 @@
 <template>
-    <div class="flex flex-col gap-1">
-        <div class="flex gap-1">
-            <div class="w-1 h-1 bg-current rounded-full"></div>
-            <div class="w-1 h-1 bg-current rounded-full"></div>
-            <div class="w-1 h-1 bg-current rounded-full"></div>
-        </div>
-        <div class="flex gap-1">
-            <div class="w-1 h-1 bg-current rounded-full"></div>
-            <div class="w-1 h-1 bg-current rounded-full"></div>
-            <div class="w-1 h-1 bg-current rounded-full"></div>
-        </div>
-    </div>
+  <div
+    class="grid grid-cols-[auto_auto_auto] place-content-center gap-1"
+    :class="{ 'glowing-dots w-11 h-12 shrink-0 text-accent-subtle hover:text-primary': glow }"
+  >
+    <span
+      v-for="dot in 6"
+      :key="dot"
+      class="bg-current rounded-full"
+      :class="glow ? 'size-1.5' : 'size-1'"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
-// Simple drag handle component with 6 dots (2 rows of 3)
+// ======================
+// PROPS
+// ======================
+withDefaults(defineProps<{ glow?: boolean }>(), { glow: false })
 </script>
+
+<style scoped>
+.glowing-dots {
+  filter: drop-shadow(0 0 3px var(--accent-primary-stats))
+    drop-shadow(0 0 7px var(--accent-primary-stats));
+}
+</style>

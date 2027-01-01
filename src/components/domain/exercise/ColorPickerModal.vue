@@ -1,12 +1,12 @@
 <template>
   <Modal modal-id="color-picker" modal-class="w-full max-w-md mx-4">
-    <div class="space-y-5">
+    <template #header>
       <!-- Color Mode Toggle -->
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid shrink-0 grid-cols-2 gap-2 px-3.5 pb-2.5">
         <button
           @click="colorMode = 'theme'"
           :class="[
-            'flex flex-col items-start gap-1 rounded-lg border-2 px-3 py-2.5 transition-all duration-200',
+            'min-h-10 rounded-lg border-2 px-1 transition-colors duration-200',
             colorMode === 'theme'
               ? 'border-accent bg-accent-subtle'
               : 'border-subtle bg-surface hover:border-default',
@@ -20,13 +20,12 @@
           >
             App Theme
           </span>
-          <span class="text-xs text-muted leading-tight">Follows the active theme</span>
         </button>
 
         <button
           @click="colorMode = 'custom'"
           :class="[
-            'flex flex-col items-start gap-1 rounded-lg border-2 px-3 py-2.5 transition-all duration-200',
+            'min-h-10 rounded-lg border-2 px-1 transition-colors duration-200',
             colorMode === 'custom'
               ? 'border-accent bg-accent-subtle'
               : 'border-subtle bg-surface hover:border-default',
@@ -40,12 +39,12 @@
           >
             Custom Color
           </span>
-          <span class="text-xs text-muted leading-tight">Pick your own color</span>
         </button>
       </div>
-
+    </template>
+    <div class="space-y-2.5 px-3.5">
       <!-- Preview -->
-      <div class="bg-main rounded-md p-4">
+      <div class="bg-main rounded-md p-2">
         <div class="flex gap-3 items-center">
           <div
             class="w-12 h-12 bg-elevated rounded-md flex items-center justify-center flex-shrink-0"
@@ -70,7 +69,7 @@
       <!-- Custom color controls (disabled in theme mode) -->
       <div
         :class="[
-          'space-y-4 transition-opacity duration-200',
+          'space-y-2.5 transition-opacity duration-200',
           isPickerDisabled ? 'opacity-30 pointer-events-none select-none' : '',
         ]"
       >
@@ -95,12 +94,12 @@
           show-swatches
           :swatches="vuetifyDefaultSwatches"
           swatches-max-height="150px"
-          min-width="100%"
+          width="100%"
         ></v-color-picker>
       </div>
-
-      <!-- Actions -->
-      <div class="flex gap-3 pt-4 border-t border-muted">
+    </div>
+    <template #footer>
+      <div class="mx-3.5 flex gap-3 py-2.5 border-t border-muted">
         <AppButton
           @click="modalStore.close('color-picker')"
           variant="secondary"
@@ -113,7 +112,7 @@
           Apply
         </AppButton>
       </div>
-    </div>
+    </template>
   </Modal>
 </template>
 
@@ -290,13 +289,15 @@ input[type='color']::-webkit-color-swatch {
   border-top: none !important;
 }
 
-:deep(.v-color-picker__canvas) {
+:deep(.v-color-picker-canvas) {
+  height: clamp(92px, 90dvh - 515px, 150px);
   box-shadow: none !important;
   border: none !important;
   border-bottom: none !important;
 }
 
 :deep(.v-color-picker__controls) {
+  padding-block: 8px;
   border: none !important;
   border-top: none !important;
   border-bottom: none !important;

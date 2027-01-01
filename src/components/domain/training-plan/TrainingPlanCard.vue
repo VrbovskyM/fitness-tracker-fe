@@ -6,20 +6,24 @@
       props.class,
       {
         'cursor-pointer hover:border-subtle': !isReorderMode,
-        'cursor-grab active:cursor-grabbing': isReorderMode,
+        'relative cursor-grab active:cursor-grabbing': isReorderMode,
       },
     ]"
     @click="!isReorderMode && $emit('click')"
   >
+    <div
+      v-if="isReorderMode"
+      class="pointer-events-none absolute inset-0 rounded-md bg-main opacity-65"
+    />
+
     <!-- Main Content Row -->
     <div class="flex items-center gap-2.5 mb-1.5">
       <!-- Drag Handle -->
-      <div
+      <DragHandle
         v-if="isReorderMode"
-        class="drag-handle text-muted hover:text-secondary transition-colors cursor-grab active:cursor-grabbing flex-shrink-0"
-      >
-        <DragHandle />
-      </div>
+        glow
+        class="drag-handle relative cursor-grab active:cursor-grabbing"
+      />
 
       <!-- Content -->
       <div class="flex-1 min-w-0">
@@ -37,14 +41,17 @@
           </p>
         </div>
         <!-- Stats Row -->
-        <div class="flex items-center gap-4 mt-2 ml-3.5">
+        <div
+          class="flex items-center gap-4 mt-2 ml-3.5"
+          :class="isReorderMode ? 'text-muted' : 'text-subtle'"
+        >
           <!-- Days Count -->
           <div class="flex items-center gap-1">
             <div class="w-1 h-1 bg-accent-secondary-stats rounded-full"></div>
             <span class="text-sm font-medium text-accent-secondary-stats">
               {{ (trainingPlan.exerciseDays || []).length }}
             </span>
-            <span class="text-xs text-subtle">
+            <span class="text-xs">
               {{ (trainingPlan.exerciseDays || []).length === 1 ? 'day' : 'days' }}
             </span>
           </div>
@@ -55,7 +62,7 @@
             <span class="text-sm font-medium text-accent-stats">
               {{ (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length }}
             </span>
-            <span class="text-xs text-subtle">
+            <span class="text-xs">
               {{
                 (trainingPlan.exerciseDays || []).flatMap((day) => day.exercises || []).length === 1
                   ? 'exercise'

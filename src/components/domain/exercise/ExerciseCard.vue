@@ -3,25 +3,24 @@
     <!-- Exercise Header -->
     <div class="flex gap-4 mb-2">
       <!-- Drag Handle (only visible in reorder mode) -->
-      <div
+      <DragHandle
         v-if="isReorderMode"
-        class="drag-handle text-muted hover:text-secondary mt-4 cursor-grab"
-      >
-        <DragHandle />
-      </div>
+        glow
+        class="drag-handle cursor-grab active:cursor-grabbing"
+      />
 
       <ExerciseHeader
         :exercise="exercise"
         :index="index"
         :clickable="!isReorderMode"
         @click="$emit('toggle-exercise')"
-        mode="view"
         class="flex-1"
+        :class="{ 'opacity-35': isReorderMode }"
       >
         <template v-if="trackCount && !isReorderMode && !exerciseVisibility" #status>
           <span
             class="text-xs font-medium tabular-nums mr-1"
-            :class="loggedCount === trackCount ? 'text-success' : 'text-muted'"
+            :class="loggedCount === trackCount ? 'text-secondary' : 'text-muted'"
             :aria-label="`${loggedCount} of ${trackCount} tracks logged today`"
             title="Tracks logged today"
           >
@@ -51,7 +50,7 @@
       leave-to-class="opacity-0 -translate-y-2"
     >
       <div
-        v-show="exerciseVisibility && exercise.progressTracks && exercise.progressTracks.length > 0"
+        v-show="!isReorderMode && exerciseVisibility && trackCount > 0"
         class="mt-2 bg-main rounded-md flow-root"
       >
         <TransitionGroup

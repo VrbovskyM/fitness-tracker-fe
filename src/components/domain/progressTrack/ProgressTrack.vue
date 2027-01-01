@@ -4,62 +4,62 @@
     :class="editSet || trackVisibility ? 'p-2 mb-1.5' : 'px-2 py-1 mb-1'"
   >
     <!-- Main content in single row -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 grid grid-cols-[minmax(0,1fr)_auto] items-center min-w-0">
       <div
         class="flex items-center transition-all duration-300 ease-in-out min-w-0"
-        :class="editSet || trackVisibility ? 'gap-2 mb-1.5' : 'gap-0 mb-0'"
+        :class="editSet || trackVisibility ? 'col-span-2 gap-2 mb-1.5' : 'gap-0 mb-0'"
       >
         <!-- Set name - editable or display -->
         <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
           <div
             class="w-1.5 h-1.5 rounded-full"
-            :class="
-              editSet
-                ? 'bg-accent-secondary-stats'
-                : draft
-                  ? 'bg-warning'
-                  : isTrackUpdated
-                    ? 'bg-success'
-                    : 'bg-accent-stats'
-            "
-            :title="draft ? 'Unsaved changes' : undefined"
+            :class="editSet ? 'bg-accent-secondary-stats' : 'bg-accent-stats'"
           ></div>
 
           <!-- Editable set name -->
-          <AppInput
+          <div
             v-if="editForm"
-            v-model="editForm.setName"
-            size="sm"
-            background="main-50"
-            class="flex-1 w-15 text-sm font-medium"
-            placeholder="Set name"
-          />
+            class="group/name relative flex-1 min-w-0 h-7.5 transition-[height] duration-200 motion-reduce:transition-none"
+            :style="{ height: nameHeight }"
+          >
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm font-medium px-2 py-1 border border-transparent group-focus-within/name:invisible"
+            >
+              {{ editForm.setName }}
+            </span>
+            <AppTextarea
+              v-model="editForm.setName"
+              :rows="1"
+              resize="none"
+              size="sm"
+              background="main-50"
+              class="absolute inset-0 w-full h-full font-medium overflow-hidden transition-none!"
+              :class="{ 'not-focus:text-transparent!': editForm.setName }"
+              placeholder="Set name"
+              aria-label="Set name"
+              @focus="resizeName"
+              @input="resizeName"
+              @blur="nameHeight = undefined"
+              @keydown.enter.prevent
+            />
+          </div>
 
           <!-- Display set name with history icon -->
           <div v-else class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">
             <span
-              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer hover:text-accent-stats transition-colors"
+              class="flex-1 font-medium text-primary text-sm truncate cursor-pointer"
               @click="emits('toggle-track')"
               >{{ track.name }}</span
             >
             <span
               v-if="!trackVisibility && latest"
               class="shrink-0 text-xs tabular-nums cursor-pointer"
-              :class="isTrackUpdated ? 'text-success' : 'text-muted'"
+              :class="isTrackUpdated ? 'text-secondary' : 'text-muted'"
               title="Last saved set"
               @click="emits('toggle-track')"
               >{{ latest.weight }} {{ weightUnit }} × {{ latest.reps }}</span
             >
-            <!-- History icon - always visible in display mode -->
-            <AppButton
-              variant="ghost"
-              intent="neutral"
-              class="!p-1 flex-shrink-0"
-              title="View history"
-              @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
-            >
-              <HistoryIcon class="text-muted hover:text-accent-stats transition-colors" />
-            </AppButton>
           </div>
         </div>
 
@@ -93,15 +93,13 @@
           </div>
         </div>
 
-        <!-- Multiplication dot -->
-        <div
-          class="overflow-x-clip transition-all duration-300 ease-in-out"
-          :class="
-            editSet ? 'w-1 opacity-100' : trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'
-          "
+        <span
+          aria-hidden="true"
+          class="grid place-content-center text-secondary text-[15px] leading-none transition-all duration-300 ease-in-out"
+          :class="editSet || trackVisibility ? 'w-1 opacity-100' : 'w-0 opacity-0'"
         >
-          <div class="w-1 h-1 bg-muted rounded-full"></div>
-        </div>
+          ×
+        </span>
 
         <!-- Reps input -->
         <div
@@ -142,43 +140,55 @@
           <AppButton
             :variant="editSet ? 'ghost' : 'primary'"
             :intent="editSet ? 'danger' : isTrackUpdated ? 'success' : 'default'"
-            class="!py-1.5 !px-3 flex items-center justify-center"
+            class="!py-1.5 flex items-center justify-center"
+            :class="editSet ? '!px-2' : '!px-3'"
             :disabled="saving || incomplete"
             :aria-label="editSet ? 'Remove set' : 'Save set'"
+            :aria-description="draft ? 'Unsaved changes' : undefined"
             @click="handleAction"
           >
             <TrashIcon v-if="editSet" class-name="w-5 h-5" />
+            <DraftCheckIcon v-else-if="draft" class-name="w-4 h-4 -m-0.5" />
             <CheckIcon v-else-if="isTrackUpdated" class-name="w-3 h-3" />
             <PlusIcon v-else class-name="w-3 h-3" />
           </AppButton>
         </div>
       </div>
 
-      <!-- Notes section with smooth expand/collapse -->
       <div
-        class="flex items-center gap-3 overflow-hidden transition-all duration-300 ease-in-out"
-        :class="
-          editSet
-            ? 'max-h-20 opacity-100'
-            : trackVisibility
-              ? 'max-h-20 opacity-100'
-              : 'w-0 h-0 opacity-0'
-        "
+        v-show="editSet || trackVisibility"
+        class="flex items-center gap-3 min-w-0"
+        :class="{ 'col-span-2': editSet }"
       >
         <div v-if="editSet" class="drag-handle text-muted hover:text-secondary cursor-grab">
           <DragHandle />
         </div>
-        <div class="relative flex-1">
-          <AppInput
+        <div
+          class="group/note relative flex-1 min-w-0 h-7.5 transition-[height] duration-200 ease-in-out motion-reduce:transition-none"
+          :style="{ height: noteHeight }"
+        >
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-10 truncate text-primary text-sm pl-2 pr-6 py-1 border border-transparent group-focus-within/note:invisible"
+          >
+            {{ inputs.note }}
+          </div>
+          <AppTextarea
             :model-value="inputs.note"
-            @update:model-value="updateInputs({ note: String($event) })"
-            type="text"
+            @update:model-value="updateInputs({ note: $event })"
+            @focus="resizeNote"
+            @input="resizeNote"
+            @blur="noteHeight = undefined"
+            :rows="1"
+            resize="none"
             size="sm"
             background="main-50"
-            class="flex-1 flex w-full text-sm pr-6"
+            class="absolute inset-0 w-full h-full pr-6! overflow-hidden transition-none!"
+            :class="{ 'not-focus:text-transparent!': inputs.note }"
             placeholder="Add note..."
+            aria-label="Set note"
           />
-          <div class="absolute right-2 top-1/2 -translate-y-1/2">
+          <div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
             <svg class="w-3 h-3 text-subtle" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -191,9 +201,20 @@
         </div>
       </div>
 
+      <AppButton
+        v-if="!editSet"
+        variant="ghost"
+        intent="neutral"
+        class="!p-1 ml-1.5"
+        title="View history"
+        @click="modalStore.toggle(`progress-data-history-${props.track.id}`)"
+      >
+        <HistoryIcon class="text-muted hover:text-accent-stats transition-colors" />
+      </AppButton>
+
       <!-- Progress indicator bar with smooth expand/collapse -->
       <div
-        class="overflow-hidden transition-all duration-300 ease-in-out"
+        class="col-span-2 overflow-hidden transition-all duration-300 ease-in-out"
         :class="
           editSet
             ? 'max-h-4 opacity-100 mt-1.5'
@@ -225,11 +246,13 @@ import type { IWorkoutInputs } from '@/stores/workoutDraftStore'
 import { useWorkoutDraftStore } from '@/stores/workoutDraftStore'
 import { useModalStore } from '@/stores/modalStore.ts'
 import { useProgressTrack } from '@/composables/domain/useProgressTrack'
+import { useExpandingNote } from '@/composables/useExpandingNote'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { Units } from '@/types'
-import { CheckIcon, TrashIcon, HistoryIcon } from '../../icons'
+import { CheckIcon, DraftCheckIcon, TrashIcon, HistoryIcon } from '@/components/icons'
 import DragHandle from '@/components/ui/base/DragHandle.vue'
 import AppInput from '@/components/ui/base/AppInput.vue'
+import AppTextarea from '@/components/ui/base/AppTextarea.vue'
 import AppButton from '@/components/ui/base/AppButton.vue'
 
 // ======================
@@ -267,6 +290,8 @@ const emits = defineEmits<{
 const drafts = useWorkoutDraftStore()
 const modalStore = useModalStore()
 const { addProgressData } = useProgressTrack()
+const { noteHeight, resizeNote } = useExpandingNote()
+const { noteHeight: nameHeight, resizeNote: resizeName } = useExpandingNote()
 const settingsStore = useSettingsStore()
 
 // ======================

@@ -43,9 +43,7 @@ const routes = [
         name: 'Logs',
         component: LogsView,
         meta: {
-          title: 'Exercise Logs',
-          subtitle: 'View your exercise logs',
-          showBack: false, // Hide back button on main logs page
+          title: 'Application Logs',
         },
       },
       {
@@ -76,7 +74,6 @@ const routes = [
         component: ManageExerciseFormView,
         meta: {
           title: 'New Exercise',
-          subtitle: 'Create a new exercise',
           showBottomNav: false,
         },
       },
@@ -89,15 +86,8 @@ const routes = [
         }),
         meta: {
           title: 'Edit Exercise',
-          subtitle: 'Update exercise details',
           showBottomNav: false,
         },
-      },
-      {
-        path: 'profile/diagnostics',
-        name: 'AppDiagnostics',
-        component: () => import('@/views/AppDiagnosticsView.vue'),
-        meta: { title: 'App diagnostics', showBack: true },
       },
       {
         path: 'profile',
@@ -105,8 +95,7 @@ const routes = [
         component: ProfileView,
         props: true,
         meta: {
-          title: 'User Profile',
-          subtitle: 'Manage your profile',
+          title: 'Settings',
           showBack: false, // Hide back button on profile page
         },
       },

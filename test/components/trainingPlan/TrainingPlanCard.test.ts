@@ -105,6 +105,16 @@ describe('TrainingPlanCard', () => {
     })
   })
 
+  it('dims the plan and highlights the drag handle only while reordering', async () => {
+    const wrapper = mount(TrainingPlanCard, { props: { trainingPlan: testTrainingPlan } })
+    await wrapper.setProps({ isReorderMode: true })
+    expect(wrapper.get('.drag-handle').classes()).toContain('glowing-dots')
+    expect(wrapper.get('.opacity-65').classes()).toContain('pointer-events-none')
+    await wrapper.setProps({ isReorderMode: false })
+    expect(wrapper.find('.drag-handle').exists()).toBe(false)
+    expect(wrapper.find('.opacity-65').exists()).toBe(false)
+  })
+
   it('requests editing without showing inline inputs', () => {
     const wrapper = mount(TrainingPlanCard, { props: { trainingPlan: testTrainingPlan } })
     wrapper.getComponent({ name: 'TrainingPlanActions' }).vm.$emit('edit')

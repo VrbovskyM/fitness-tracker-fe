@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-md w-full mx-auto bg-main text-primary" :class="managingExercise ? 'p-4' : ''">
+  <div class="max-w-md w-full mx-auto bg-main text-primary" :class="isExercisePicker ? 'p-4' : ''">
     <!-- Search Bar -->
     <div class="mb-4">
       <div class="relative">
@@ -81,7 +81,7 @@ import type { ExerciseTemplate } from '@/models/ExerciseTemplateModel'
 const route = useRoute()
 const router = useRouter()
 
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 const emit = defineEmits<{
   'exercise-selected': [exercise: Exercise | ExerciseTemplate]
 }>()

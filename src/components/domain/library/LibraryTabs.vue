@@ -6,7 +6,7 @@
         class="flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-all cursor-pointer"
         :class="
           props.activeTab === 'templates'
-            ? managingExercise
+            ? isExercisePicker
               ? 'bg-accent-secondary text-on-accent'
               : 'bg-accent text-on-accent'
             : 'text-muted hover:text-primary'
@@ -19,7 +19,7 @@
         class="flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-all cursor-pointer"
         :class="
           props.activeTab === 'workouts'
-            ? managingExercise
+            ? isExercisePicker
               ? 'bg-accent-secondary text-on-accent'
               : 'bg-accent text-on-accent'
             : 'text-muted hover:text-primary'
@@ -36,7 +36,6 @@
 // IMPORTS
 // ======================
 import { inject } from 'vue'
-import type { Exercise } from '@/models/ExerciseModel.ts'
 
 // ======================
 // TYPES & INTERFACES
@@ -60,5 +59,5 @@ const emit = defineEmits<{
 // ======================
 // PROVIDE / INJECT
 // ======================
-const managingExercise: Partial<Exercise> | null = inject('managingExercise', null)
+const isExercisePicker = inject('isExercisePicker', false)
 </script>
