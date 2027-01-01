@@ -23,6 +23,7 @@ describe('browser theme color', () => {
     meta.name = 'theme-color'
     meta.content = '#101828'
     style.textContent = `
+      [data-theme="dark-midnight"] { --surface-main: #101828 }
       [data-theme="dark-lavender"] { --surface-main: #1b1922 }
       [data-theme="light-lavender"] { --surface-main: #f2f1f8 }
     `
@@ -52,11 +53,10 @@ describe('browser theme color', () => {
     getCurrentUser.mockResolvedValue({ id: 1 })
     vi.stubGlobal('matchMedia', () => ({ matches: light }))
     await useSettingsStore().loadSettings()
-    expect(updateTheme).toHaveBeenLastCalledWith(
-      1,
-      light ? Theme.LIGHT_LAVENDER : Theme.DARK_LAVENDER,
-    )
-    expect(meta.content).toBe(light ? '#f2f1f8' : '#1b1922')
+    const expectedTheme = light ? Theme.LIGHT_LAVENDER : Theme.DARK_MIDNIGHT
+    expect(updateTheme).toHaveBeenLastCalledWith(1, expectedTheme)
+    expect(document.documentElement.dataset.theme).toBe(expectedTheme)
+    expect(meta.content).toBe(light ? '#f2f1f8' : '#101828')
   })
 
   it('preserves the static hint when the surface cannot be resolved', async () => {

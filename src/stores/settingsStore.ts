@@ -8,7 +8,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const userService = new UserService()
 
   // Reactive state
-  const theme = ref<Theme>(Theme.DARK_LAVENDER)
+  const theme = ref<Theme>(Theme.DARK_MIDNIGHT)
   const units = ref<Units>(Units.METRIC)
   const isLoaded = ref(false)
   const userId = ref<number | null>(null)
@@ -32,7 +32,7 @@ export const useSettingsStore = defineStore('settings', () => {
         } else {
           // Detect system preference
           const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches
-          theme.value = prefersLight ? Theme.LIGHT_LAVENDER : Theme.DARK_LAVENDER
+          theme.value = prefersLight ? Theme.LIGHT_LAVENDER : Theme.DARK_MIDNIGHT
           // Save detected preference
           await userService.updateTheme(user.id, theme.value)
         }
