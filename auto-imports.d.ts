@@ -69,6 +69,7 @@ declare global {
   const useExercise: typeof import('./src/composables/domain/useExercise')['useExercise']
   const useExerciseDay: typeof import('./src/composables/domain/useExerciseDay')['useExerciseDay']
   const useExerciseTemplate: typeof import('./src/composables/domain/useExerciseTemplate')['useExerciseTemplate']
+  const useExpandingNote: typeof import('./src/composables/useExpandingNote')['useExpandingNote']
   const useFilterLogic: typeof import('./src/composables/domain/useFilterLogic')['useFilterLogic']
   const useI18n: typeof import('vue-i18n')['useI18n']
   const useId: typeof import('vue')['useId']

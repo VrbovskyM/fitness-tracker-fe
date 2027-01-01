@@ -13,6 +13,7 @@ declare module 'vue' {
     AppHeader: typeof import('./src/components/ui/layout/AppHeader.vue')['default']
     AppImage: typeof import('./src/components/ui/base/AppImage.vue')['default']
     AppInput: typeof import('./src/components/ui/base/AppInput.vue')['default']
+    AppInstall: typeof import('./src/components/domain/announcements/AppInstall.vue')['default']
     AppPill: typeof import('./src/components/ui/base/AppPill.vue')['default']
     AppTextarea: typeof import('./src/components/ui/base/AppTextarea.vue')['default']
     AppToggle: typeof import('./src/components/ui/base/AppToggle.vue')['default']
