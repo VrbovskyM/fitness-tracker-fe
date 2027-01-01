@@ -3,20 +3,19 @@
     <!-- Exercise Header -->
     <div class="flex gap-4 mb-2">
       <!-- Drag Handle (only visible in reorder mode) -->
-      <div
+      <DragHandle
         v-if="isReorderMode"
-        class="drag-handle text-muted hover:text-secondary mt-4 cursor-grab"
-      >
-        <DragHandle />
-      </div>
+        glow
+        class="drag-handle cursor-grab active:cursor-grabbing"
+      />
 
       <ExerciseHeader
         :exercise="exercise"
         :index="index"
         :clickable="!isReorderMode"
         @click="$emit('toggle-exercise')"
-        mode="view"
         class="flex-1"
+        :class="{ 'opacity-35': isReorderMode }"
       >
         <template v-if="trackCount && !isReorderMode && !exerciseVisibility" #status>
           <span

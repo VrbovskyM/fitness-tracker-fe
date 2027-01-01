@@ -16,20 +16,6 @@
         />
       </router-link>
 
-      <router-link
-        to="/logs"
-        class="rounded-md p-1 transition-colors"
-        :class="
-          isActiveRoute('/logs')
-            ? 'bg-accent-muted text-accent'
-            : 'text-muted hover:text-secondary hover:bg-surface'
-        "
-      >
-        <DiscoverIcon
-          :class-name="`w-7.5 h-7.5 ${isActiveRoute('/logs') ? 'text-accent-stats' : 'text-muted hover:text-secondary'}`"
-        />
-      </router-link>
-
       <!-- Library Exercises -->
       <router-link
         to="/library"
@@ -67,7 +53,7 @@
 // IMPORTS
 // ======================
 import { useRoute } from 'vue-router'
-import { DumbbellIcon, DiscoverIcon } from '@/components/icons'
+import { DumbbellIcon } from '@/components/icons'
 
 // ======================
 // COMPOSABLES & SERVICES

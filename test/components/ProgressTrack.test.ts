@@ -151,11 +151,11 @@ it('blocks blank historical set fields in exercise management but accepts zero',
   })
   const wrapper = mount(ManageExerciseFormView, {
     props: { id: 1 },
-    global: { plugins: [router], stubs: { ExerciseHeader: true, LibraryView: true } },
+    global: { plugins: [router], stubs: { LibraryView: true } },
   })
   await vi.waitFor(() => expect(wrapper.find('[role="switch"]').exists()).toBe(true))
   await wrapper.get('[role="switch"]').trigger('click')
-  const update = wrapper.get('button')
+  const update = wrapper.findAll('button').find((button) => button.text() === 'Update')!
   for (const [mode, field] of [
     ['decimal', 'weight'],
     ['numeric', 'reps'],

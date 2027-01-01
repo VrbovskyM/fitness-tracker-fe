@@ -43,9 +43,7 @@ const routes = [
         name: 'Logs',
         component: LogsView,
         meta: {
-          title: 'Exercise Logs',
-          subtitle: 'View your exercise logs',
-          showBack: false, // Hide back button on main logs page
+          title: 'Application Logs',
         },
       },
       {
@@ -76,7 +74,6 @@ const routes = [
         component: ManageExerciseFormView,
         meta: {
           title: 'New Exercise',
-          subtitle: 'Create a new exercise',
           showBottomNav: false,
         },
       },
@@ -89,7 +86,6 @@ const routes = [
         }),
         meta: {
           title: 'Edit Exercise',
-          subtitle: 'Update exercise details',
           showBottomNav: false,
         },
       },

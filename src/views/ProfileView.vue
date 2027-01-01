@@ -120,7 +120,10 @@
 
     <footer class="mt-auto">
       <div class="flex items-center justify-center gap-2 text-xs text-muted">
-        <span>Track Gainz v{{ getAppVersion() }}</span>
+        <router-link to="/logs" class="inline-flex items-center min-h-11 hover:text-secondary">
+          Track Gainz v{{ getAppVersion() }}
+          <span class="sr-only">Open application logs</span>
+        </router-link>
         <template v-if="selectedRelease">
           <span aria-hidden="true">·</span>
           <button

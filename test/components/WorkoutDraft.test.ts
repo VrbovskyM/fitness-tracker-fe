@@ -140,8 +140,12 @@ it.each([true, false])(
     expect(sets.style.display).toBe(exerciseVisibility ? '' : 'none')
     await card.setProps({ isReorderMode: true })
     expect(sets.style.display).toBe('none')
+    expect(card.get('.drag-handle').classes()).toContain('glowing-dots')
+    expect(card.getComponent({ name: 'ExerciseHeader' }).classes()).toContain('opacity-35')
     await card.setProps({ isReorderMode: false })
     expect(sets.style.display).toBe(exerciseVisibility ? '' : 'none')
+    expect(card.find('.drag-handle').exists()).toBe(false)
+    expect(card.getComponent({ name: 'ExerciseHeader' }).classes()).not.toContain('opacity-35')
     card.unmount()
   },
 )

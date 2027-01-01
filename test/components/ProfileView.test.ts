@@ -1,8 +1,32 @@
-import { mount } from '@vue/test-utils'
+import { mount, RouterLinkStub } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
+import { routeLocationKey } from 'vue-router'
+import BottomNavigator from '@/components/ui/layout/BottomNavigator.vue'
 import announcements from '@/config/announcements'
 import { useModalStore } from '@/stores/modalStore'
 import ProfileView from '@/views/ProfileView.vue'
+
+it('moves logs from the bottom bar to the Settings version link', () => {
+  const nav = mount(BottomNavigator, {
+    global: {
+      provide: { [routeLocationKey]: { path: '/profile' } },
+      stubs: { 'router-link': RouterLinkStub },
+    },
+  })
+  expect(nav.findAllComponents(RouterLinkStub).map((link) => link.props('to'))).toEqual([
+    '/training-plans',
+    '/library',
+    '/profile',
+  ])
+  const profile = mount(ProfileView, {
+    global: { stubs: { ImportDataModal: true, 'router-link': RouterLinkStub } },
+  })
+  const version = profile.get('footer').getComponent(RouterLinkStub)
+  expect(version.text()).toContain('Track Gainz v')
+  expect(version.props('to')).toBe('/logs')
+  profile.unmount()
+  nav.unmount()
+})
 
 it('lets each settings card collapse and reopen independently', async () => {
   const profile = mount(ProfileView, { global: { stubs: { ImportDataModal: true } } })
